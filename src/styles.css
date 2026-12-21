@@ -438,6 +438,17 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .u-url-label { margin-bottom: 12px; }
 .u-url-label input { font-size: 12px; }
 .settings-actions .btn.hidden { display: none; }
+/* 更新渠道选择 */
+.u-channel-wrap { margin-bottom: 12px; }
+.u-channel-label { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.u-channel-note { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 6px; }
+.u-channel-list { display: flex; gap: 8px; flex-wrap: wrap; }
+.u-channel-btn { flex: 1 1 150px; min-width: 140px; text-align: left; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); cursor: pointer; transition: border-color .15s, background .15s; }
+.u-channel-btn b { display: block; font-size: 13px; margin-bottom: 2px; }
+.u-channel-btn span { display: block; font-size: 11px; color: var(--muted); }
+.u-channel-btn:hover { border-color: var(--accent); }
+.u-channel-btn.on { border-color: var(--accent); background: rgba(120,160,255,.12); box-shadow: inset 0 0 0 1px var(--accent); }
+.u-channel-btn.on b { color: var(--accent); }
 
 #toast { position: absolute; bottom: 78px; left: 50%; transform: translateX(-50%) translateY(20px); z-index: 40; background: rgba(26,31,41,.98); border: 1px solid var(--line); border-radius: 12px; padding: 12px 20px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }

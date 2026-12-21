@@ -1,16 +1,16 @@
 {
   "version": "0.1.1",
   "runtimeVersion": "0.1.0",
-  "generatedAt": "2026-12-21T14:58:42.874Z",
+  "generatedAt": "2026-12-21T15:02:27.358Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "main.js": {
-      "sha256": "3425c03264e20c9acabb712bff9d026e521da4235be0b1fcdc62def31d2968f2",
-      "size": 16258
+      "sha256": "1a269d8149d2987a3334e15693e242f1049480569b383988c3ef1b3cedecb65f",
+      "size": 17303
     },
     "preload.js": {
-      "sha256": "16401de6b6fdc63be7f8f939a1897e8e0f61df1e19763462e9235136d01ce115",
-      "size": 2317
+      "sha256": "a8657394b2cd0990b5e6d56c9a28e73c8b6e808ab4fdc7ccb7e383d6fa61e2f3",
+      "size": 2439
     },
     "package.json": {
       "sha256": "064a5a721b9d1d3d9abe27e01343f76225516e18119c5439f0cdab0956788260",
@@ -33,24 +33,24 @@
       "size": 4341
     },
     "lib/updater.js": {
-      "sha256": "0325d664080d712af18e0a67cc9712773af848b4dfdf6e18428bb962c59fcad3",
-      "size": 17172
+      "sha256": "207e501bab0a488b579c24306f5cb600c21f92dfe69011c6c258bd4dd3c9512b",
+      "size": 17963
     },
     "lib/scan-platforms.js": {
       "sha256": "6f3ace017dffa7ca37e2c3448f5bfcc9b0401559202151a26c537fb52751cad1",
       "size": 6604
     },
     "src/index.html": {
-      "sha256": "31192a63befd4050c49cb254f13f470384badb05c30f759797e62c0abbdc31d9",
-      "size": 11715
+      "sha256": "95619f2b25b41020c9ffcb5e3534666e4ba7030831dc145e9792b465938be0ec",
+      "size": 12370
     },
     "src/renderer.js": {
-      "sha256": "9eadfd526650eb6896df22812f8fe7c4fdcad566fe26ec3585c4b87d2cc074bd",
-      "size": 67212
+      "sha256": "425d9ca6c3418cdf9cc8782deefde77292e0bfef78aacf84512059f669d2b0bd",
+      "size": 68372
     },
     "src/styles.css": {
-      "sha256": "964e84a65c7aa55452fe6470c885433cfdf14ecc308229055d23238bb2598b65",
-      "size": 29679
+      "sha256": "49b6d9d06775912f2078c52cad2e44db64514c8ed3e9905fd09b5c263e9fb73a",
+      "size": 30633
     },
     "src/pad-art.js": {
       "sha256": "b01b0479e9992f31e3cdabd8ed604a9badb11c477ce3a718869efabf16e4c2b7",

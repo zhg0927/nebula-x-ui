@@ -1016,14 +1016,33 @@ function fmtSize(n) {
 
 async function renderUpdatePanel() {
   try {
-    const info = await api.updateGetUrl();
+    const info = await api.updateGetConfig ? await api.updateGetConfig() : await api.updateGetUrl();
     const urlInput = $('#u-url');
     if (urlInput) urlInput.value = info.url || '';
+    const channel = info.channel || 'github';
+    $$('.u-channel-btn').forEach(b => b.classList.toggle('on', b.dataset.channel === channel));
+    const note = $('#u-channel-note');
+    const ch = (info.channels || {})[channel];
+    if (note) note.textContent = ch ? ('当前：' + ch.label + (ch.note ? ' · ' + ch.note : '')) : '';
     const applied = await api.updateApplied();
     if (applied && applied.version) setUpdateStatus('已更新到 ' + applied.version + '，可检查是否还有新版本');
   } catch (e) { /* ignore */ }
   if (appInfo && appInfo.version) $('#u-current').textContent = appInfo.version;
   if (appInfo && appInfo.clientVersion) $('#u-client').textContent = appInfo.clientVersion;
+}
+
+async function setUpdateChannel(channel) {
+  try {
+    const r = await api.updateSetChannel(channel);
+    if (!r || !r.ok) { toast('切换渠道失败'); return; }
+    const label = channel === 'gitee' ? 'Gitee' : channel === 'custom' ? '自定义' : 'GitHub';
+    toast('已切换更新渠道：' + label + '，请重新检查更新');
+    updateResult = null;
+    showBtn('#u-download', false);
+    showBtn('#u-apply', false);
+    setUpdateStatus('渠道已切换，请重新检查');
+    await renderUpdatePanel();
+  } catch (e) { toast('切换渠道失败：' + e.message); }
 }
 
 async function checkUpdate() {
@@ -1112,8 +1131,9 @@ async function applyUpdate() {
 async function saveUpdateUrl() {
   const url = $('#u-url').value.trim();
   const r = await api.updateSetUrl(url);
-  toast(r && r.ok ? '更新源地址已保存' : '保存失败');
-  if (r && r.ok) await renderUpdatePanel();
+  if (r && r.ok) await api.updateSetChannel('custom');
+  toast(r && r.ok ? '自定义地址已保存并启用' : '保存失败');
+  if (r && r.ok) { updateResult = null; await renderUpdatePanel(); }
 }
 
 async function applyAutostart() {
@@ -1518,6 +1538,7 @@ function bind() {
   $('#u-download').onclick = downloadUpdate;
   $('#u-apply').onclick = applyUpdate;
   $('#u-save-url').onclick = saveUpdateUrl;
+  $$('.u-channel-btn').forEach(b => { b.onclick = () => setUpdateChannel(b.dataset.channel); });
   $('#btn-pad-test').onclick = openPadTest;
   $('#btn-apply-autostart').onclick = applyAutostart;
   $('#btn-restore-shell').onclick = restoreShell;

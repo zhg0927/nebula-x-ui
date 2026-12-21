@@ -375,23 +375,47 @@ ipcMain.handle('app:info', () => ({
   clientVersion: updater.localClientVersion()
 }));
 
-// ===== 在线增量更新 =====
-function updateUrl() {
-  let url = DEFAULT_UPDATE_URL;
+// ===== 在线增量更新（双渠道）=====
+// 渠道：github / gitee 为内置渠道，custom 为用户自定义地址。默认 github。
+const LEGACY_URLS = [
+  'https://gitee.com/zhang_darkmoon/nebula-x-ui/raw/master',
+  'https://raw.githubusercontent.com/zhg0927/nebula-x-ui/master'
+];
+function validChannel(name) {
+  return !!(name && (updater.CHANNELS[name] || name === 'custom'));
+}
+function updateChannel() {
   try {
-    const saved = (store.getSettings().updateUrl || '').trim();
-    // 旧默认地址（Gitee）视为未自定义，统一迁移到 GitHub；只保留用户真正自定义的其它地址
-    const legacyDefaults = [
-      'https://gitee.com/zhang_darkmoon/nebula-x-ui/raw/master',
-      'https://raw.githubusercontent.com/zhg0927/nebula-x-ui/master'
-    ];
-    // 兼容用户把 GitHub 仓库主页填成更新源：自动转换为 raw 地址
-    const repoHome = /^https?:\/\/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?\/?$/i.exec(saved);
-    if (repoHome) saved = `https://raw.githubusercontent.com/${repoHome[1]}/${repoHome[2].replace(/\.git$/, '')}/master`;
-    // 只接受 http(s) 开头且非已知旧默认值的自定义地址，避免误填非空字符串导致更新源失效
-    if (saved && /^https?:\/\//i.test(saved) && legacyDefaults.indexOf(saved.replace(/\/+$/, '')) === -1) url = saved;
+    const saved = (store.getSettings().updateChannel || '').trim().toLowerCase();
+    if (validChannel(saved)) return saved;
+    // 迁移旧数据：曾保存过自定义地址（且非旧默认）则视为 custom 渠道
+    const u = (store.getSettings().updateUrl || '').trim().replace(/\/+$/, '');
+    if (u && /^https?:\/\//i.test(u) && LEGACY_URLS.indexOf(u) === -1) return 'custom';
   } catch (e) {}
-  return url;
+  return updater.DEFAULT_CHANNEL;
+}
+function updateUrl() {
+  const ch = updateChannel();
+  if (ch === 'custom') {
+    try {
+      const saved = (store.getSettings().updateUrl || '').trim();
+      // 兼容把 GitHub 仓库主页填成更新源
+      const repoHome = /^https?:\/\/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?\/?$/i.exec(saved);
+      if (repoHome) return `https://raw.githubusercontent.com/${repoHome[1]}/${repoHome[2].replace(/\.git$/, '')}/master`;
+      if (saved && /^https?:\/\//i.test(saved) && LEGACY_URLS.indexOf(saved.replace(/\/+$/, '')) === -1) return saved;
+    } catch (e) {}
+    return updater.channelBase(updater.DEFAULT_CHANNEL);
+  }
+  return updater.channelBase(ch);
+}
+function saveUpdateChannel(channel) {
+  try {
+    if (!validChannel(channel)) return false;
+    const s = store.getSettings();
+    s.updateChannel = String(channel).trim().toLowerCase();
+    store.saveSettings(s);
+    return true;
+  } catch (e) { return false; }
 }
 function saveUpdateUrl(url) {
   try {
@@ -441,7 +465,18 @@ ipcMain.handle('update:apply', async (_, version, files) => {
     return { ok: false, error: e.message };
   }
 });
-ipcMain.handle('update:get-url', () => ({ url: updateUrl(), defaultUrl: DEFAULT_UPDATE_URL }));
+ipcMain.handle('update:get-url', () => ({
+  url: updateUrl(),
+  defaultUrl: DEFAULT_UPDATE_URL,
+  channel: updateChannel(),
+  channels: updater.CHANNELS
+}));
+ipcMain.handle('update:get-config', () => ({
+  channel: updateChannel(),
+  url: updateUrl(),
+  channels: updater.CHANNELS
+}));
+ipcMain.handle('update:set-channel', (_, channel) => ({ ok: saveUpdateChannel(channel) }));
 ipcMain.handle('update:set-url', (_, url) => ({ ok: saveUpdateUrl(url) }));
 ipcMain.handle('update:applied', () => ({ version: updater.readAppliedMarker() }));
 ipcMain.handle('update:clear', () => { updater.clearPending(); return { ok: true }; });

@@ -41,6 +41,8 @@ contextBridge.exposeInMainWorld('api', {
   updateDownloadPackage: (clientUpdate) => call('update:download-package', clientUpdate),
   updateApplyFull: (version) => call('update:apply-full', version),
   updateGetUrl: () => call('update:get-url'),
+  updateGetConfig: () => call('update:get-config'),
+  updateSetChannel: (channel) => call('update:set-channel', channel),
   updateSetUrl: (url) => call('update:set-url', url),
   updateApplied: () => call('update:applied'),
   updateClear: () => call('update:clear'),
