@@ -1,0 +1,1493 @@
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+let games = [];
+let settings = {};
+let appInfo = {};
+let selected = 0;
+let currentView = 'home';
+let filter = 'all';
+let currentGame = null;
+let toastTimer = null;
+
+/* 全局手柄焦点 */
+let focusEl = null;
+let focusBeforeModal = null;
+let focusBeforeOsk = null;
+let keyboardTarget = null;
+let oskShift = false;
+let oskSymbols = false;
+let gpPrev = {};
+let gpCool = 0;
+let keyCapture = null; // { action, lastKey, holdStart, confirmed }
+let gpPrevMatch = {};  // 各 action 上一帧是否匹配，用于边沿触发
+let gpPrevPressed = new Set(); // 上一帧按下的按键集合，用于判断"新按键按下"
+
+const FOCUS_SEL = 'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), .game-card, .radio-card, .scan-row, [tabindex="0"]';
+
+const PAD_LABELS = {
+  xbox: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', back: '视图', start: '菜单', dpad: '方向键', l3: 'L3', r3: 'R3', up: '↑', down: '↓', left: '←', right: '→' },
+  playstation: { a: '×', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', back: '分享', start: '选项', dpad: '方向键', l3: 'L3', r3: 'R3', up: '↑', down: '↓', left: '←', right: '→' },
+  switch: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'L', rb: 'R', lt: 'ZL', rt: 'ZR', back: '-', start: '+', dpad: '方向键', l3: 'L3', r3: 'R3', up: '↑', down: '↓', left: '←', right: '→' }
+};
+
+const PAD_BUTTONS = [
+  { pad: 'a', idx: 0 }, { pad: 'b', idx: 1 }, { pad: 'x', idx: 2 }, { pad: 'y', idx: 3 },
+  { pad: 'lb', idx: 4 }, { pad: 'rb', idx: 5 }, { pad: 'lt', idx: 6 }, { pad: 'rt', idx: 7 },
+  { pad: 'back', idx: 8 }, { pad: 'start', idx: 9 }, { pad: 'l3', idx: 10 }, { pad: 'r3', idx: 11 },
+  { pad: 'up', idx: 12 }, { pad: 'down', idx: 13 }, { pad: 'left', idx: 14 }, { pad: 'right', idx: 15 }
+];
+
+let padTestOpen = false;
+
+function toast(message) {
+  const el = $('#toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function fmtMinutes(m) {
+  m = m || 0;
+  return m >= 60 ? Math.floor(m / 60) + ' 小时 ' + (m % 60) + ' 分' : m + ' 分钟';
+}
+
+function mediaUrl(g, type) {
+  return 'media://' + g.id + '/' + type + '?t=' + (g.mediaVersion || 0);
+}
+
+function escapeAttr(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function padLabels() {
+  return PAD_LABELS[settings.padType] || PAD_LABELS.xbox;
+}
+
+/* ---------- 组合键匹配 ---------- */
+
+// 当前手柄实际按下的按键 id 集合
+function pressedPadSet(p) {
+  const set = new Set();
+  if (!p) return set;
+  PAD_BUTTONS.forEach(b => {
+    const btn = p.buttons[b.idx];
+    if (btn && (btn.pressed || btn.value > 0.5)) set.add(b.pad);
+  });
+  // 摇杆方向并入方向键，便于把导航绑定配置成组合键
+  const x = p.axes[0] || 0, y = p.axes[1] || 0;
+  if (x < -0.6) set.add('left');
+  if (x > 0.6) set.add('right');
+  if (y < -0.6) set.add('up');
+  if (y > 0.6) set.add('down');
+  return set;
+}
+
+// 把按键 id 数组转成可读标签，如 LB + A
+function comboLabel(ids) {
+  const L = padLabels();
+  return (ids || []).map(id => L[id] || id).join(' + ');
+}
+
+// keyBindings 默认兜底（与 store.js 保持一致）
+const DEFAULT_BINDINGS = {
+  up: ['up'], down: ['down'], left: ['left'], right: ['right'],
+  confirm: ['a'], cancel: ['b'], favorite: ['x'], media: ['y'],
+  prevTab: ['lb'], nextTab: ['rb'], settings: ['start'], home: ['back'],
+  taskmgr: ['start', 'y'], osk: ['start', 'x'], showFrontend: ['back', 'start']
+};
+
+function bindings() {
+  return Object.assign({}, DEFAULT_BINDINGS, settings.keyBindings || {});
+}
+
+// 判断某个 action 的组合键是否与当前按下集合精确匹配（不多不少）
+function bindingMatches(action, pressedSet) {
+  const combo = bindings()[action] || [];
+  if (!combo.length || combo.length !== pressedSet.size) return false;
+  return combo.every(id => pressedSet.has(id));
+}
+
+function applyPadLabels() {
+  const L = padLabels();
+  $$('[data-pad]').forEach(el => {
+    if (L[el.dataset.pad]) el.textContent = L[el.dataset.pad];
+  });
+  $('#gp-hint').innerHTML = '<kbd>' + L.dpad + '</kbd> 移动 · <kbd>' + L.a + '</kbd> 确认 · <kbd>' + L.b + '</kbd> 返回 · <kbd>' + L.x + '</kbd> 收藏 · <kbd>' + L.y + '</kbd> 素材 · <kbd>' + L.lb + '/' + L.rb + '</kbd> 切换';
+  $('#osk-tip').textContent = L.dpad + '移动 · ' + L.a + ' 输入 · ' + L.x + ' 退格 · ' + L.y + ' 空格 · ' + L.b + ' 完成';
+  renderKeyBindings();
+}
+
+function visibleGames() {
+  let list = games.slice();
+  if (filter === 'favorites') list = list.filter(g => g.favorite);
+  if (filter === 'recent') list = list.filter(g => g.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed);
+  const sort = settings.sortBy || 'name';
+  if (sort === 'name') list.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'zh-CN'));
+  if (sort === 'recent') list.sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0));
+  if (sort === 'added') list.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+  if (sort === 'playtime') list.sort((a, b) => (b.playtimeMinutes || 0) - (a.playtimeMinutes || 0));
+  return list;
+}
+
+/* ---------- 焦点导航核心 ---------- */
+
+function modalOpen() { return !$('#modal').classList.contains('hidden'); }
+function oskOpen() { return !$('#osk').classList.contains('hidden'); }
+function overlayOpen() { return modalOpen() || oskOpen(); }
+function isHomeView() { return ['home', 'recent', 'favorites'].includes(currentView); }
+
+function isShown(el) {
+  if (!el || el.disabled) return false;
+  if (el.offsetParent === null) return false;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0;
+}
+
+function focusScope() {
+  if (oskOpen()) return $('#osk');
+  if (modalOpen()) return $('#modal');
+  return document.querySelector('.view:not(.hidden)') || document;
+}
+
+function focusables() {
+  const scope = focusScope();
+  let list = $$(FOCUS_SEL).filter(el => scope.contains(el) && isShown(el));
+  list = list.filter(el => {
+    const rc = el.closest('.radio-card');
+    const sr = el.closest('.scan-row');
+    return !(rc && rc !== el) && !(sr && sr !== el);
+  });
+  if (!overlayOpen()) list = list.concat($$('#bottombar .nav-item').filter(isShown));
+  return list;
+}
+
+function clearFocus() {
+  if (focusEl) focusEl.classList.remove('gp-focus');
+  focusEl = null;
+}
+
+function defaultFocus() {
+  if (oskOpen()) return $('#osk-keys button');
+  if (modalOpen()) return focusables()[0] || null;
+  if (currentView === 'detail') return $('#detail-play');
+  if (currentView === 'settings') return $('.set-tab.active') || $('#view-settings .radio-card') || $('#btn-save-settings');
+  return $$('#grid .game-card')[selected] || $('#btn-import');
+}
+
+function setFocus(el) {
+  if (!el || !isShown(el)) return;
+  if (focusEl && focusEl !== el) focusEl.classList.remove('gp-focus');
+  focusEl = el;
+  el.classList.add('gp-focus');
+  el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (el.classList.contains('game-card')) {
+    const idx = $$('#grid .game-card').indexOf(el);
+    if (idx >= 0 && idx !== selected) setSelected(idx, false);
+  }
+}
+
+function center(el, axis) {
+  const r = el.getBoundingClientRect();
+  return axis === 'x' ? r.left + r.width / 2 : r.top + r.height / 2;
+}
+
+function navigate(dir) {
+  const list = focusables();
+  if (!list.length) return;
+  if (!focusEl || !list.includes(focusEl)) { setFocus(list[0]); return; }
+
+  const cur = focusEl.getBoundingClientRect();
+  const cx = cur.left + cur.width / 2;
+  const cy = cur.top + cur.height / 2;
+  const axis = (dir === 'left' || dir === 'right') ? 'x' : 'y';
+  let best = null;
+  let bestScore = Infinity;
+
+  for (const el of list) {
+    if (el === focusEl) continue;
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const dx = x - cx;
+    const dy = y - cy;
+    let primary, secondary;
+    if (dir === 'left') { if (dx >= -3) continue; primary = -dx; secondary = Math.abs(dy); }
+    else if (dir === 'right') { if (dx <= 3) continue; primary = dx; secondary = Math.abs(dy); }
+    else if (dir === 'up') { if (dy >= -3) continue; primary = -dy; secondary = Math.abs(dx); }
+    else { if (dy <= 3) continue; primary = dy; secondary = Math.abs(dx); }
+    const score = primary + secondary * 2.2;
+    if (score < bestScore) { bestScore = score; best = el; }
+  }
+
+  if (!best) {
+    const forward = dir === 'right' || dir === 'down';
+    best = list.slice().sort((a, b) => forward ? center(a, axis) - center(b, axis) : center(b, axis) - center(a, axis))[0];
+  }
+  if (best) setFocus(best);
+}
+
+function activate() {
+  if (!focusEl) { const list = focusables(); if (list[0]) setFocus(list[0]); return; }
+  if (focusEl.classList.contains('game-card')) {
+    const idx = $$('#grid .game-card').indexOf(focusEl);
+    if (idx >= 0) {
+      setSelected(idx, false);
+      openDetail(visibleGames()[selected]);
+    }
+    return;
+  }
+  if (focusEl.matches('input[type="text"], input[type="password"]')) { openKeyboard(focusEl); return; }
+  if (focusEl.tagName === 'SELECT') { openPicker(focusEl); return; }
+  focusEl.click();
+}
+
+/* ---------- 屏幕键盘 ---------- */
+
+function openKeyboard(input) {
+  focusBeforeOsk = focusEl;
+  keyboardTarget = input;
+  oskShift = false;
+  oskSymbols = false;
+  $('#osk').classList.remove('hidden');
+  renderKeyboard();
+  setFocus($('#osk-keys button'));
+}
+
+function renderKeyboard() {
+  const box = $('#osk-keys');
+  box.innerHTML = '';
+  const rows = oskSymbols
+    ? ['!@#$%^&*()', '-_=+[]{};:', '.,/?\\|~`<>']
+    : ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+
+  rows.forEach((row, ri) => {
+    const line = document.createElement('div');
+    line.className = 'osk-row';
+    for (const ch of row) {
+      const key = document.createElement('button');
+      key.className = 'osk-key';
+      key.textContent = oskShift ? ch.toUpperCase() : ch;
+      key.onclick = () => typeChar(key.textContent);
+      line.appendChild(key);
+    }
+    if (ri === 0) {
+      const page = document.createElement('button');
+      page.className = 'osk-key osk-toggle';
+      page.textContent = oskSymbols ? 'ABC' : '符号';
+      page.onclick = () => { oskSymbols = !oskSymbols; renderKeyboard(); setFocus($('#osk-keys button')); };
+      line.appendChild(page);
+      if (!oskSymbols) {
+        const shift = document.createElement('button');
+        shift.className = 'osk-key osk-toggle' + (oskShift ? ' on' : '');
+        shift.textContent = oskShift ? '大写' : '小写';
+        shift.onclick = () => { oskShift = !oskShift; renderKeyboard(); setFocus($('#osk-keys button')); };
+        line.appendChild(shift);
+      }
+    }
+    box.appendChild(line);
+  });
+  updateOskValue();
+}
+
+function updateOskValue() {
+  if (!keyboardTarget) return;
+  const v = keyboardTarget.value || '';
+  $('#osk-value').textContent = keyboardTarget.type === 'password' ? '•'.repeat(v.length) : (v || '（空）');
+}
+
+function typeChar(ch) {
+  if (!keyboardTarget) return;
+  keyboardTarget.value += ch;
+  updateOskValue();
+}
+
+function backspace() {
+  if (!keyboardTarget) return;
+  keyboardTarget.value = keyboardTarget.value.slice(0, -1);
+  updateOskValue();
+}
+
+function closeKeyboard() {
+  $('#osk').classList.add('hidden');
+  keyboardTarget = null;
+  const back = focusBeforeOsk && isShown(focusBeforeOsk) ? focusBeforeOsk : defaultFocus();
+  focusBeforeOsk = null;
+  clearFocus();
+  setFocus(back);
+}
+
+/* ---------- 按键配置 ---------- */
+
+const KEY_ACTION_META = [
+  { id: 'up', name: '向上', group: '导航' },
+  { id: 'down', name: '向下', group: '导航' },
+  { id: 'left', name: '向左', group: '导航' },
+  { id: 'right', name: '向右', group: '导航' },
+  { id: 'confirm', name: '选择 / 确认', group: '导航' },
+  { id: 'cancel', name: '取消 / 返回', group: '导航' },
+  { id: 'favorite', name: '收藏', group: '导航' },
+  { id: 'media', name: '下载素材', group: '导航' },
+  { id: 'prevTab', name: '上一个标签', group: '导航' },
+  { id: 'nextTab', name: '下一个标签', group: '导航' },
+  { id: 'settings', name: '打开设置', group: '导航' },
+  { id: 'home', name: '返回游戏库', group: '导航' },
+  { id: 'taskmgr', name: '打开任务管理器', group: '快捷功能' },
+  { id: 'osk', name: '打开屏幕键盘', group: '快捷功能' },
+  { id: 'showFrontend', name: '呼出游戏前端', group: '快捷功能' }
+];
+
+function renderKeyBindings() {
+  const box = $('#keybind-list');
+  if (!box) return;
+  const b = bindings();
+  const groups = ['导航', '快捷功能'];
+  box.innerHTML = groups.map(g => {
+    const rows = KEY_ACTION_META.filter(m => m.group === g).map(m => {
+      const ids = b[m.id] || [];
+      return '<button class="keybind-row" data-action="' + m.id + '">' +
+        '<span class="kb-name">' + m.name + '</span>' +
+        '<span class="kb-combo">' + comboLabel(ids) + '</span>' +
+        '<span class="kb-edit">设置</span></button>';
+    }).join('');
+    return '<div class="keybind-group"><div class="kb-group-title">' + g + '</div>' + rows + '</div>';
+  }).join('');
+  $$('.keybind-row').forEach(row => { row.onclick = () => openKeyCapture(row.dataset.action); });
+}
+
+function openKeyCapture(action) {
+  const meta = KEY_ACTION_META.find(m => m.id === action);
+  if (!meta) return;
+  keyCapture = { action, lastKey: '', holdStart: 0, confirmed: false };
+  const cur = comboLabel((bindings()[action] || []));
+  openModal('设置按键 · ' + meta.name,
+    '<p class="hint">请按下单独按键或组合按键并保持 2 秒进行设置。</p>' +
+    '<div class="capture-box"><div class="capture-title" id="capture-title">等待按键…</div>' +
+    '<div class="capture-keys" id="capture-keys">—</div>' +
+    '<div class="capture-bar"><div id="capture-progress"></div></div>' +
+    '<div class="capture-status" id="capture-status">当前：' + escapeAttr(cur) + '</div></div>' +
+    '<div class="modal-actions"><button class="btn" id="cap-cancel">取消</button>' +
+    '<button class="btn primary" id="cap-ok" disabled>确定</button></div>');
+  $('#cap-cancel').onclick = () => { keyCapture = null; closeModal(); };
+  $('#cap-ok').onclick = () => {
+    if (!keyCapture || !keyCapture.confirmed) return;
+    const ids = keyCapture.lastKey.split('+').filter(Boolean);
+    settings.keyBindings = Object.assign({}, bindings());
+    settings.keyBindings[action] = ids;
+    keyCapture = null;
+    closeModal();
+    renderKeyBindings();
+    toast('按键已设置，点击「保存设置」生效');
+  };
+}
+
+function updateCaptureDisplay(pressedSet) {
+  if (!keyCapture) return;
+  const title = $('#capture-title');
+  const keys = $('#capture-keys');
+  const status = $('#capture-status');
+  const prog = $('#capture-progress');
+  const ok = $('#cap-ok');
+  const shownIds = keyCapture.confirmed
+    ? keyCapture.lastKey.split('+').filter(Boolean)
+    : Array.from(pressedSet);
+  if (keys) keys.textContent = shownIds.length ? comboLabel(shownIds) : '—';
+  if (title) title.textContent = keyCapture.confirmed ? '已锁定按键' : (pressedSet.size ? '已检测到按键，请保持…' : '请按下单独按键或组合按键');
+  if (status) status.textContent = keyCapture.confirmed ? '已锁定，点击确定保存' : '保持 2 秒以确认';
+  if (prog) {
+    const pct = keyCapture.confirmed ? 100 : (keyCapture.holdStart ? Math.min(100, (performance.now() - keyCapture.holdStart) / 2000 * 100) : 0);
+    prog.style.width = pct + '%';
+  }
+  if (ok) ok.disabled = !keyCapture.confirmed;
+}
+
+function showCaptureConfirmed(ids) {
+  const status = $('#capture-status');
+  const prog = $('#capture-progress');
+  const ok = $('#cap-ok');
+  if (status) status.textContent = '已锁定：' + comboLabel(ids) + '，点击确定保存';
+  if (prog) prog.style.width = '100%';
+  if (ok) ok.disabled = false;
+}
+
+/* ---------- 下拉选择 ---------- */
+
+function openPicker(sel) {
+  const label = sel.closest('label') ? sel.closest('label').childNodes[0].textContent.trim() : '选项';
+  const opts = Array.from(sel.options).map(o =>
+    '<button class="btn picker-opt" data-value="' + escapeAttr(o.value) + '">' + escapeAttr(o.textContent) + '</button>'
+  ).join('');
+  openModal('选择' + label, opts + '<div class="modal-actions"><button class="btn" id="picker-cancel">取消</button></div>');
+  $$('.picker-opt').forEach(b => {
+    b.onclick = () => { sel.value = b.dataset.value; closeModal(); };
+  });
+  $('#picker-cancel').onclick = closeModal;
+  const cur = $$('.picker-opt').find(b => b.dataset.value === sel.value);
+  if (cur) setFocus(cur);
+}
+
+/* ---------- 通用确认与路径输入 ---------- */
+
+function confirmDialog(title, message, onYes) {
+  openModal(title, '<p class="hint" style="font-size:13px">' + escapeAttr(message) + '</p>' +
+    '<div class="modal-actions"><button class="btn" id="cf-no">取消</button><button class="btn danger" id="cf-yes">确定</button></div>');
+  $('#cf-no').onclick = closeModal;
+  $('#cf-yes').onclick = () => { closeModal(); onYes(); };
+}
+
+function openPathDialog(title, initial, onConfirm, native) {
+  openModal(title, `
+    <label>路径<input id="pd-path" type="text" value="${escapeAttr(initial || '')}" placeholder="可直接用屏幕键盘输入"></label>
+    <p class="hint">在输入框上按 A 呼出屏幕键盘，输入完整路径后按确定。</p>
+    <div class="modal-actions">
+      <button class="btn" id="pd-native">系统选择器</button>
+      <button class="btn" id="pd-cancel">取消</button>
+      <button class="btn primary" id="pd-ok">确定</button>
+    </div>`);
+  $('#pd-ok').onclick = async () => {
+    const p = $('#pd-path').value.trim();
+    if (!p) { toast('请输入路径'); return; }
+    const ok = await onConfirm(p);
+    if (ok !== false) closeModal();
+  };
+  $('#pd-cancel').onclick = closeModal;
+  $('#pd-native').onclick = async () => {
+    const p = await native();
+    if (p) { $('#pd-path').value = p; setFocus($('#pd-ok')); }
+  };
+  setFocus($('#pd-path'));
+}
+
+/* ---------- 页面渲染 ---------- */
+
+function renderHero() {
+  const list = visibleGames();
+  const g = list[selected];
+  const title = $('#hero-title');
+  const meta = $('#hero-meta');
+  const desc = $('#hero-desc');
+  const logo = $('#hero-logo');
+
+  if (!g) {
+    $('#bg').style.backgroundImage = 'none';
+    logo.style.display = 'none';
+    title.textContent = '没有游戏';
+    meta.innerHTML = '';
+    desc.textContent = '按方向键移动到「导入游戏」，按 A 添加你的第一款游戏。';
+    return;
+  }
+
+  const bg = 'media://' + g.id + '/background?t=' + (g.mediaVersion || 0);
+  $('#bg').style.backgroundImage = 'url("' + bg + '")';
+  logo.onerror = () => { logo.style.display = 'none'; };
+  logo.src = mediaUrl(g, 'logo');
+  logo.style.display = '';
+  title.textContent = g.name || '未命名游戏';
+  meta.innerHTML = [
+    '<span class="meta">' + (g.platform || 'PC') + '</span>',
+    '<span class="meta">已游玩 ' + fmtMinutes(g.playtimeMinutes) + '</span>',
+    g.lastPlayed ? '<span class="meta">最近 ' + new Date(g.lastPlayed).toLocaleDateString('zh-CN') + '</span>' : '',
+    g.favorite ? '<span class="meta">收藏</span>' : ''
+  ].join('');
+  desc.textContent = g.description || '在详情页可编辑游戏信息，或从 Steam / SteamGridDB / IGDB 下载封面、背景与图标。';
+}
+
+function updateCardSelection() {
+  $$('#grid .game-card').forEach((c, i) => c.classList.toggle('selected', i === selected));
+}
+
+function renderGrid() {
+  const grid = $('#grid');
+  const list = visibleGames();
+  const hadCardFocus = !!(focusEl && focusEl.classList.contains('game-card'));
+  grid.innerHTML = '';
+  grid.classList.toggle('empty-state', !list.length);
+  if (selected >= list.length) selected = Math.max(0, list.length - 1);
+
+  if (!list.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = '这里还没有游戏，按方向键移动到「导入游戏」并按 A 开始添加。';
+    grid.appendChild(empty);
+    renderHero();
+    return;
+  }
+
+  list.forEach((g, i) => {
+    const card = document.createElement('div');
+    card.className = 'game-card' + (i === selected ? ' selected' : '');
+
+    const img = document.createElement('img');
+    img.className = 'cover';
+    img.src = mediaUrl(g, 'cover');
+    const ph = document.createElement('div');
+    ph.className = 'cover-ph';
+    ph.textContent = (g.name || '?').slice(0, 1).toUpperCase();
+    ph.style.display = 'none';
+    img.onerror = () => {
+      img.remove();
+      card.insertBefore(ph, card.firstChild);
+    };
+
+    const name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = g.name || '未命名';
+
+    card.appendChild(img);
+    card.appendChild(ph);
+    card.appendChild(name);
+    if (g.favorite) {
+      const dot = document.createElement('div');
+      dot.className = 'fav-dot';
+      card.appendChild(dot);
+    }
+    card.onclick = () => { setSelected(i, false); setFocus(card); openDetail(g); };
+    grid.appendChild(card);
+  });
+
+  const active = grid.children[selected];
+  if (active && active.scrollIntoView) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  if (hadCardFocus && active) { clearFocus(); setFocus(active); }
+  renderHero();
+}
+
+function setSelected(i, rerender = true) {
+  const list = visibleGames();
+  if (!list.length) return;
+  selected = (i + list.length) % list.length;
+  if (rerender) renderGrid();
+  else { updateCardSelection(); renderHero(); }
+}
+
+function render() {
+  const titles = { all: '全部游戏', recent: '最近游玩', favorites: '我的收藏' };
+  $('#lib-title').textContent = titles[filter] || '全部游戏';
+  renderGrid();
+}
+
+function switchView(view) {
+  const changed = currentView !== view;
+  currentView = view;
+  $('#view-home').classList.toggle('hidden', view === 'settings' || view === 'detail');
+  $('#view-detail').classList.toggle('hidden', view !== 'detail');
+  $('#view-settings').classList.toggle('hidden', view !== 'settings');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view || (view === 'detail' && b.dataset.view === 'home')));
+
+  if (view === 'home' || view === 'recent' || view === 'favorites') {
+    filter = view === 'home' ? 'all' : view;
+    selected = 0;
+    render();
+  }
+  if (view === 'settings') renderSettings();
+  if (changed && !overlayOpen()) { clearFocus(); setFocus(defaultFocus()); }
+}
+
+function switchSettingsTab(name) {
+  const tab = document.querySelector('.set-tab[data-tab="' + name + '"]');
+  const panel = document.querySelector('.set-panel[data-panel="' + name + '"]');
+  if (!tab || !panel) return;
+  $$('.set-tab').forEach(t => t.classList.toggle('active', t === tab));
+  $$('.set-panel').forEach(p => p.classList.toggle('hidden', p !== panel));
+  if (name === 'update') renderUpdatePanel();
+  setFocus(tab);
+}
+
+function openDetail(g) {
+  if (!g) return;
+  currentGame = g;
+  const desc = $('#detail-desc');
+  if (g.descriptionZh) {
+    desc.textContent = g.descriptionZh;
+    desc.classList.remove('empty');
+  } else {
+    desc.textContent = '尚无简介，点击「下载素材」可自动获取并翻译成中文。';
+    desc.classList.add('empty');
+  }
+  $('#desc-source').textContent = g.descriptionSource ? '（' + g.descriptionSource + '）' : '';
+
+  const cover = $('#detail-cover');
+  const coverPh = $('#detail-cover-ph');
+  coverPh.textContent = (g.name || '?').slice(0, 1).toUpperCase();
+  cover.onerror = () => { cover.style.display = 'none'; coverPh.style.display = 'flex'; };
+  cover.onload = () => { cover.style.display = ''; coverPh.style.display = 'none'; };
+  cover.style.display = '';
+  coverPh.style.display = 'none';
+  cover.src = mediaUrl(g, 'cover');
+
+  const logo = $('#detail-logo');
+  logo.onerror = () => { logo.style.display = 'none'; };
+  logo.style.display = '';
+  logo.src = mediaUrl(g, 'logo');
+
+  $('#detail-name').textContent = g.name || '未命名游戏';
+  $('#detail-meta').innerHTML = [
+    '<span class="meta">' + (g.platform || 'PC') + '</span>',
+    '<span class="meta">启动 ' + (g.launchCount || 0) + ' 次</span>',
+    '<span class="meta">累计 ' + fmtMinutes(g.playtimeMinutes) + '</span>'
+  ].join('');
+  $('#detail-fav').textContent = g.favorite ? '取消收藏' : '收藏';
+  switchView('detail');
+}
+
+function openConfig() {
+  if (!currentGame) return;
+  const g = currentGame;
+  openModal('启动配置 - ' + (g.name || '未命名游戏'), `
+    <div class="form-grid">
+      <label>显示名称<input id="f-name" type="text" value="${escapeAttr(g.name || '')}"></label>
+      <label>启动程序<span class="input-row"><input id="f-exe" type="text" value="${escapeAttr(g.exePath || '')}"><button id="f-exe-browse" class="mini-btn">键盘</button><button id="f-exe-native" class="mini-btn">浏览</button></span></label>
+      <label>启动参数<input id="f-args" type="text" value="${escapeAttr(g.args || '')}" placeholder="例如 -windowed -nohlt"></label>
+      <label>工作目录<input id="f-cwd" type="text" value="${escapeAttr(g.cwd || '')}" placeholder="留空则使用程序所在目录"></label>
+      <label>Steam AppID<input id="f-appid" type="text" value="${escapeAttr(g.appId || '')}" placeholder="用于 Steam 素材与中文简介获取"></label>
+    </div>
+    <p class="hint">修改后点击「保存修改」，窗口会自动关闭。</p>
+    <div class="modal-actions"><button class="btn primary" id="f-save">保存修改</button></div>
+  `);
+
+  $('#f-exe-browse').onclick = () => openKeyboard($('#f-exe'));
+  $('#f-exe-native').onclick = async () => {
+    const p = await api.openFile();
+    if (p) { $('#f-exe').value = p; setFocus($('#f-exe')); }
+  };
+  $('#f-save').onclick = async () => {
+    g.name = $('#f-name').value.trim() || g.name;
+    g.exePath = $('#f-exe').value.trim();
+    g.args = $('#f-args').value.trim();
+    g.cwd = $('#f-cwd').value.trim();
+    g.appId = $('#f-appid').value.trim();
+    await api.saveGames(games);
+    closeModal();
+    openDetail(g);
+    render();
+    toast('启动配置已保存');
+  };
+}
+
+async function toggleFavorite() {
+  const list = visibleGames();
+  const g = list[selected];
+  if (!g) return;
+  g.favorite = !g.favorite;
+  await api.saveGames(games);
+  render();
+  toast(g.favorite ? '已加入收藏' : '已取消收藏');
+}
+
+async function launchGame(g) {
+  if (!g) return;
+  const r = await api.launchGame(g);
+  if (!r.ok) { toast(r.error || '启动失败'); return; }
+  toast('正在启动 ' + g.name);
+  setTimeout(() => api.showDesktop(), 500);
+}
+
+async function downloadMediaFor(g, source) {
+  if (!g) return;
+  const names = { steam: 'Steam CDN', sgdb: 'SteamGridDB', igdb: 'IGDB' };
+  const sources = source === 'all' ? ['steam', 'sgdb', 'igdb'] : [source];
+  let okCount = 0;
+  let anyOk = false;
+
+  for (const s of sources) {
+    toast('正在从 ' + names[s] + ' 下载素材…');
+    let r;
+    try {
+      r = await api.downloadMedia(g, settings, s, ['cover', 'background', 'icon', 'logo']);
+    } catch (e) {
+      continue;
+    }
+    if (!r.ok) continue;
+    for (const item of r.results) {
+      if (item.ok) { anyOk = true; okCount++; }
+    }
+  }
+
+  // 素材下载后同步获取游戏简介并翻译成中文
+  let descOk = false;
+  try {
+    toast('正在获取游戏简介并翻译…');
+    const d = await api.downloadDescription(g);
+    if (d && d.ok && d.text) {
+      g.descriptionZh = d.text;
+      g.descriptionSource = d.source || '';
+      descOk = true;
+    }
+  } catch (e) { /* 简介获取失败不影响素材结果 */ }
+
+  if (anyOk || descOk) {
+    g.mediaVersion = (g.mediaVersion || 0) + 1;
+    await api.saveGames(games);
+    if (currentGame && currentGame.id === g.id) openDetail(currentGame);
+  }
+  render();
+  if (anyOk) toast('已下载 ' + okCount + ' 项素材' + (descOk ? '，简介已更新' : ''));
+  else if (descOk) toast('简介已更新');
+  else toast('没有下载到素材，请检查 AppID 或游戏名称');
+}
+
+function openModal(title, html, wide) {
+  focusBeforeModal = focusEl;
+  $('#modal-title').textContent = title;
+  $('#modal-body').innerHTML = html;
+  const box = $('#modal .modal-box');
+  if (box) box.classList.toggle('wide', !!wide);
+  $('#modal').classList.remove('hidden');
+  clearFocus();
+  setFocus(focusables()[0]);
+}
+
+function closeModal() {
+  padTestOpen = false;
+  $('#modal').classList.add('hidden');
+  $('#modal-body').innerHTML = '';
+  const back = focusBeforeModal && isShown(focusBeforeModal) ? focusBeforeModal : defaultFocus();
+  focusBeforeModal = null;
+  clearFocus();
+  setFocus(back);
+}
+
+function openImport() {
+  openModal('导入游戏', `
+    <h2 style="font-size:14px;margin-bottom:10px">手动添加</h2>
+    <div class="form-grid">
+      <label>游戏名称<input id="i-name" type="text"></label>
+      <label>启动程序<span class="input-row"><input id="i-exe" type="text"><button id="i-browse" class="mini-btn">键盘</button><button id="i-browse-native" class="mini-btn">浏览</button></span></label>
+      <label>启动参数<input id="i-args" type="text"></label>
+      <label>Steam AppID<input id="i-appid" type="text"></label>
+    </div>
+    <div class="modal-actions"><button class="btn primary" id="i-save">添加游戏</button></div>
+    <h2 style="font-size:14px;margin:22px 0 10px">批量扫描文件夹</h2>
+    <label>游戏文件夹<span class="input-row"><input id="i-folder" type="text" placeholder="例如 C:\\Games"><button id="i-scan" class="mini-btn">扫描</button><button id="i-folder-native" class="mini-btn">浏览</button></span></label>
+    <p class="hint">扫描所选文件夹（最多三层）中的 exe 文件，勾选后批量添加。按 A 在输入框上可用屏幕键盘输入路径。</p>
+    <div class="scan-list" id="i-list"></div>
+    <div class="modal-actions"><button class="btn primary" id="i-add-selected">添加选中项</button></div>
+  `);
+
+  $('#i-browse').onclick = () => openKeyboard($('#i-exe'));
+  $('#i-browse-native').onclick = async () => {
+    const p = await api.openFile();
+    if (p) { $('#i-exe').value = p; setFocus($('#i-exe')); }
+  };
+  $('#i-save').onclick = async () => {
+    const name = $('#i-name').value.trim();
+    const exePath = $('#i-exe').value.trim();
+    if (!name || !exePath) { toast('请填写名称和启动程序'); return; }
+    games.push({
+      id: 'g' + Date.now() + Math.floor(Math.random() * 1000),
+      name, exePath,
+      args: $('#i-args').value.trim(),
+      appId: $('#i-appid').value.trim(),
+      cwd: '', platform: 'PC', favorite: false,
+      lastPlayed: null, playtimeMinutes: 0, launchCount: 0,
+      addedAt: Date.now(), description: ''
+    });
+    await api.saveGames(games);
+    closeModal();
+    selected = 0;
+    render();
+    toast('已添加 ' + name);
+  };
+  $('#i-folder-native').onclick = async () => {
+    const p = await api.openFolder();
+    if (p) { $('#i-folder').value = p; setFocus($('#i-folder')); }
+  };
+  $('#i-scan').onclick = async () => {
+    const folder = $('#i-folder').value.trim();
+    if (!folder) { toast('请输入文件夹路径'); return; }
+    const found = await api.scanFolder(folder);
+    const list = $('#i-list');
+    list.innerHTML = '';
+    if (!found.length) { list.textContent = '未找到 exe 文件'; return; }
+    found.forEach((item, idx) => {
+      const row = document.createElement('label');
+      row.className = 'scan-row';
+      row.innerHTML = '<input type="checkbox" data-idx="' + idx + '"> <span>' + escapeAttr(item.name) + '</span> <span style="color:#98a1b0;margin-left:auto">' + escapeAttr(item.exePath) + '</span>';
+      list.appendChild(row);
+    });
+    list._found = found;
+    toast('找到 ' + found.length + ' 个可执行文件');
+    setFocus(list.querySelector('.scan-row'));
+  };
+  $('#i-add-selected').onclick = async () => {
+    const list = $('#i-list');
+    const found = list._found || [];
+    const checked = Array.from(list.querySelectorAll('input:checked'));
+    if (!checked.length) { toast('请先勾选游戏'); return; }
+    for (const box of checked) {
+      const item = found[Number(box.dataset.idx)];
+      games.push({
+        id: 'g' + Date.now() + Math.floor(Math.random() * 10000),
+        name: item.name, exePath: item.exePath, args: '', appId: '', cwd: '',
+        platform: 'PC', favorite: false, lastPlayed: null,
+        playtimeMinutes: 0, launchCount: 0, addedAt: Date.now(), description: ''
+      });
+    }
+    await api.saveGames(games);
+    closeModal();
+    render();
+    toast('已添加 ' + checked.length + ' 款游戏');
+  };
+  setFocus($('#i-name'));
+}
+
+function exportGames() {
+  openPathDialog('导出游戏库', 'nebulax-games.json', async (path) => {
+    const r = await api.exportGamesTo(games, path);
+    toast(r.ok ? '已导出到 ' + r.path : '导出失败：' + r.error);
+    return r.ok;
+  }, () => toast('可在路径框输入目标文件'));
+}
+
+function importGames() {
+  openPathDialog('导入游戏库', '', async (path) => {
+    const r = await api.importGamesFrom(path);
+    if (!r.ok) { toast(r.error || '导入失败'); return false; }
+    const existing = new Set(games.map(g => g.exePath));
+    let added = 0;
+    for (const g of r.games) {
+      if (!g.id || existing.has(g.exePath)) continue;
+      games.push(g);
+      added++;
+    }
+    await api.saveGames(games);
+    render();
+    toast('已导入 ' + added + ' 款游戏');
+    return true;
+  }, () => toast('可在路径框输入 JSON 文件'));
+}
+
+async function renderSettings() {
+  $('#s-clock').checked = !!settings.showClock;
+  $('#s-battery').checked = !!settings.showBattery;
+  $('#s-intro').checked = settings.showIntro !== false;
+  $('#s-controller').checked = !!settings.controller;
+  $('#s-sort').value = settings.sortBy || 'name';
+  $('#s-padtype').value = settings.padType || 'xbox';
+  document.querySelectorAll('input[name="autostart"]').forEach(r => { r.checked = r.value === settings.autostart; });
+  renderKeyBindings();
+
+  try {
+    const st = await api.autostartStatus();
+    $('#autostart-status').innerHTML = '当前 Shell：' + (st.shell || '未读取到') + '<br>' +
+      'Shell 替换：' + (st.shellReplaced ? '<span class="ok">已启用</span>' : '<span class="err">未启用</span>') + ' · ' +
+      '登录自启：' + (st.runEnabled ? '<span class="ok">已启用</span>' : '<span class="err">未启用</span>') +
+      '<br>数据目录：' + (appInfo.userData || '');
+  } catch (e) {
+    $('#autostart-status').textContent = '无法读取启动状态';
+  }
+}
+
+async function saveSettings() {
+  settings.showClock = $('#s-clock').checked;
+  settings.showBattery = $('#s-battery').checked;
+  settings.showIntro = $('#s-intro').checked;
+  settings.controller = $('#s-controller').checked;
+  settings.padType = $('#s-padtype').value;
+  settings.sortBy = $('#s-sort').value;
+  await api.saveSettings(settings);
+  applyPadLabels();
+  render();
+  tick();
+  toast('设置已保存');
+}
+
+// ===== 在线增量更新 =====
+let updateResult = null;  // 最近一次检查结果
+
+function setUpdateStatus(text, cls) {
+  const el = $('#u-status');
+  if (!el) return;
+  el.textContent = text;
+  el.className = cls || '';
+}
+function showBtn(sel, show) { const el = $(sel); if (el) el.classList.toggle('hidden', !show); }
+
+async function renderUpdatePanel() {
+  try {
+    const info = await api.updateGetUrl();
+    const urlInput = $('#u-url');
+    if (urlInput) urlInput.value = info.url || '';
+    const applied = await api.updateApplied();
+    if (applied && applied.version) setUpdateStatus('已更新到 ' + applied.version + '，可检查是否还有新版本');
+  } catch (e) { /* ignore */ }
+  if (appInfo && appInfo.version) $('#u-current').textContent = appInfo.version;
+}
+
+async function checkUpdate() {
+  setUpdateStatus('正在检查…');
+  $('#u-changes').innerHTML = '';
+  showBtn('#u-download', false);
+  showBtn('#u-apply', false);
+  let r;
+  try { r = await api.updateCheck(); }
+  catch (e) { setUpdateStatus('检查失败：' + e.message, 'err'); return; }
+  if (!r || !r.ok) { setUpdateStatus((r && r.error) || '检查失败', 'err'); toast('检查更新失败：' + ((r && r.error) || '未知错误')); return; }
+  $('#u-latest').textContent = r.remoteVersion || '—';
+  if (!r.hasUpdate) {
+    setUpdateStatus('已是最新版本', 'ok');
+    $('#u-changes').innerHTML = '<div class="uc-item">所有文件均为最新，无需更新。</div>';
+    updateResult = null;
+    return;
+  }
+  updateResult = r;
+  const n = r.changes.length;
+  const ver = r.versionChanged ? (r.currentVersion + ' → ' + r.remoteVersion) : ('文件差异 ' + n + ' 项');
+  setUpdateStatus('发现更新：' + ver, 'ok');
+  $('#u-changes').innerHTML = r.changes.map(c =>
+    '<div class="uc-item">' + (c.missing ? '<span class="uc-new">新增</span> ' : '') + escapeAttr(c.path) + '</div>'
+  ).join('');
+  showBtn('#u-download', true);
+  toast('发现 ' + n + ' 个文件需要更新');
+}
+
+async function downloadUpdate() {
+  if (!updateResult || !updateResult.changes.length) { toast('请先检查更新'); return; }
+  const btn = $('#u-download');
+  if (btn) btn.disabled = true;
+  setUpdateStatus('正在下载…');
+  let r;
+  try {
+    r = await api.updateDownload(updateResult.changes);
+  } catch (e) { setUpdateStatus('下载失败：' + e.message, 'err'); if (btn) btn.disabled = false; return; }
+  if (btn) btn.disabled = false;
+  if (!r || !r.ok) { setUpdateStatus('下载失败：' + ((r && r.error) || '未知错误'), 'err'); toast('下载失败：' + ((r && r.error) || '未知错误')); return; }
+  setUpdateStatus('已下载 ' + r.downloaded.length + ' 个文件，点击「安装并重启」生效', 'ok');
+  showBtn('#u-download', false);
+  showBtn('#u-apply', true);
+  toast('更新文件已下载，点击安装并重启');
+}
+
+async function applyUpdate() {
+  if (!updateResult) { toast('没有可安装的更新'); return; }
+  const version = updateResult.remoteVersion;
+  const files = updateResult.changes.map(c => c.path);
+  confirmDialog('安装更新', '将安装更新并重启应用，请确保已保存当前工作。确定继续？', async () => {
+    toast('正在安装更新并重启…');
+    const r = await api.updateApply(version, files);
+    if (!r || !r.ok) toast('安装失败：' + ((r && r.error) || '未知错误'));
+  });
+}
+
+async function saveUpdateUrl() {
+  const url = $('#u-url').value.trim();
+  const r = await api.updateSetUrl(url);
+  toast(r && r.ok ? '更新源地址已保存' : '保存失败');
+  if (r && r.ok) await renderUpdatePanel();
+}
+
+async function applyAutostart() {
+  const picked = document.querySelector('input[name="autostart"]:checked');
+  if (!picked) return;
+  const mode = picked.value;
+  await saveSettings();
+  toast('已提交启动设置，请在 UAC 弹窗中确认');
+  const r = await api.autostartApply(mode);
+  if (!r || r.ok === false) { toast('设置失败，请手动运行恢复脚本'); return; }
+  setTimeout(renderSettings, 1500);
+}
+
+async function restoreShell() {
+  confirmDialog('恢复桌面 Shell', '将取消开机直入前端，注销并重新登录后恢复常规桌面。确定继续？', async () => {
+    await api.autostartApply('none');
+    settings.autostart = 'none';
+    await api.saveSettings(settings);
+    toast('已提交恢复桌面 Shell，注销后生效');
+    setTimeout(renderSettings, 1500);
+  });
+}
+
+function tick() {
+  const d = new Date();
+  const clock = $('#status-clock');
+  clock.textContent = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+  clock.style.display = settings.showClock ? '' : 'none';
+  const battery = $('#status-battery');
+  battery.style.display = settings.showBattery ? '' : 'none';
+}
+
+function back() {
+  if (oskOpen()) { closeKeyboard(); return; }
+  if (modalOpen()) { closeModal(); return; }
+  if (currentView === 'detail' || currentView === 'settings') switchView('home');
+}
+
+function cycleTab(delta) {
+  if (overlayOpen()) return;
+  const tabs = ['home', 'recent', 'favorites', 'settings'];
+  let i = tabs.indexOf(currentView);
+  if (i < 0) i = 0;
+  switchView(tabs[(i + delta + tabs.length) % tabs.length]);
+}
+
+function quickFavorite() {
+  if (!isHomeView() || overlayOpen()) return;
+  toggleFavorite();
+}
+
+function quickDownload() {
+  if (!isHomeView() || overlayOpen()) return;
+  const g = visibleGames()[selected];
+  if (g) downloadMediaFor(g, 'steam');
+}
+
+function padTypeName() {
+  return { xbox: 'Xbox', playstation: 'PlayStation', switch: 'Switch Pro' }[settings.padType] || 'Xbox';
+}
+
+// 检测面板状态：已测按键集合、摇杆峰值/回中偏移、震动、多玩家
+let padSeen = new Set();
+let padPlayer = 0;
+let padPeak = { ls: 0, rs: 0 };
+let padDrift = { ls: 0, rs: 0 };
+let padRaw = { buttons: [], axes: [] };
+
+function openPadTest() {
+  padTestOpen = true;
+  padSeen = new Set();
+  padPlayer = 0;
+  padPeak = { ls: 0, rs: 0 };
+  padDrift = { ls: 0, rs: 0 };
+  openModal('手柄按键检测', `
+    <p class="hint">按下手柄任意按键，图上对应位置会点亮。点「重置」可重新统计。</p>
+    <div class="pad-top">
+      <div class="pad-slots" id="pad-slots"></div>
+      <span class="pad-dev" id="pad-name">等待手柄 · 按任意键识别</span>
+      <button class="btn sm" id="pad-reset">重置</button>
+    </div>
+    <div id="pad-visual" class="pad-visual"></div>
+    <div class="pad-tested">按键 <b id="pad-tested">0</b> / 17 已测</div>
+    <div class="pad-panels">
+      <div class="pad-panel">
+        <h3>摇杆 <small>圆度与漂移</small></h3>
+        <div class="pad-row"><span>左摇杆</span><b id="pad-ls">—</b></div>
+        <div class="pad-row"><span>圆度误差</span><b id="pad-ls-round">—</b></div>
+        <div class="pad-row"><span>松手偏移</span><b id="pad-ls-drift">—</b></div>
+        <div class="pad-row"><span>右摇杆</span><b id="pad-rs">—</b></div>
+        <div class="pad-row"><span>圆度误差</span><b id="pad-rs-round">—</b></div>
+        <div class="pad-row"><span>松手偏移</span><b id="pad-rs-drift">—</b></div>
+      </div>
+      <div class="pad-panel">
+        <h3>扳机 <small>压感与行程</small></h3>
+        <div class="pad-row"><span>${escapeAttr(padLabels().lt)} 左扳机</span><b id="pad-lt">—</b></div>
+        <div class="pad-row"><span>最大 / 静止</span><b id="pad-lt-range">—</b></div>
+        <div class="pad-row"><span>${escapeAttr(padLabels().rt)} 右扳机</span><b id="pad-rt">—</b></div>
+        <div class="pad-row"><span>最大 / 静止</span><b id="pad-rt-range">—</b></div>
+        <h3 style="margin-top:14px">震动</h3>
+        <div class="pad-vibe">
+          <button class="btn sm" data-vibe="light">轻震</button>
+          <button class="btn sm" data-vibe="heavy">重震</button>
+          <button class="btn sm" data-vibe="pulse">脉冲</button>
+        </div>
+      </div>
+    </div>
+    <div class="pad-raw"><div class="pad-raw-title">原始数据 <span>B0–B16 · A0–A3</span></div><div id="pad-raw-data">等待手柄…</div></div>
+    <div class="modal-actions"><button class="btn primary" id="pad-test-close">关闭检测</button></div>
+  `, true);
+  renderPadTest();
+  $('#pad-test-close').onclick = closeModal;
+  $('#pad-reset').onclick = () => { padSeen = new Set(); padPeak = { ls: 0, rs: 0 }; padDrift = { ls: 0, rs: 0 }; renderPadTest(); toast('检测数据已重置'); };
+  $$('#pad-slots button').forEach(b => b.onclick = () => { padPlayer = Number(b.dataset.player); renderPadTest(); });
+  $$('[data-vibe]').forEach(b => b.onclick = () => vibrate(b.dataset.vibe));
+  setFocus($('#pad-test-close'));
+}
+
+function renderPadSlots() {
+  const box = $('#pad-slots');
+  if (!box) return;
+  box.innerHTML = [0, 1, 2, 3].map(i =>
+    '<button class="' + (i === padPlayer ? 'on' : '') + '" data-player="' + i + '">P' + (i + 1) + '</button>'
+  ).join('');
+}
+
+function renderPadTest() {
+  const box = $('#pad-visual');
+  if (!box) return;
+  const L = padLabels();
+  const sw = settings.padType === 'switch';
+  box.innerHTML = PAD_ART_SVG;
+  // 面键字母按手柄类型重排：Xbox/PS 上Y右B下A左X，Switch 上X右A下B左Y
+  const facePos = sw ? { top: 'x', right: 'a', bottom: 'b', left: 'y' } : { top: 'y', right: 'b', bottom: 'a', left: 'x' };
+  $$('#pad-visual [data-pos]').forEach(g => {
+    const key = facePos[g.dataset.pos];
+    g.setAttribute('data-p', key);
+    const t = g.querySelector('text.pzi-l');
+    if (t) t.textContent = L[key] || key;
+  });
+  // 其余按键/扳机标签跟随手柄类型
+  const map = { view: 'back', menu: 'start', home: 'home', lb: 'lb', rb: 'rb', lt: 'lt', rt: 'rt' };
+  Object.keys(map).forEach(p => {
+    const g = $('#pad-visual [data-p="' + p + '"]');
+    if (g) {
+      const t = g.querySelector('text.pzi-l');
+      if (t) t.textContent = L[map[p]] || p;
+    }
+  });
+  const clt = $('#pad-visual [data-c="lt"] .pzi-cn');
+  if (clt) clt.textContent = L.lt;
+  const crt = $('#pad-visual [data-c="rt"] .pzi-cn');
+  if (crt) crt.textContent = L.rt;
+  renderPadSlots();
+  updateTestedCount();
+}
+
+function updateTestedCount() {
+  const el = $('#pad-tested');
+  if (el) el.textContent = padSeen.size;
+}
+
+function setNum(id, val) {
+  const el = $('#' + id);
+  if (el) el.textContent = val;
+}
+
+function updatePadTest(p) {
+  if (!padTestOpen || !p) return;
+  padRaw = { buttons: p.buttons.map(b => b.value || (b.pressed ? 1 : 0)), axes: (p.axes || []).slice() };
+  const name = $('#pad-name');
+  if (name) name.textContent = (p.id || '手柄 P' + (padPlayer + 1)) + ' · 按任意键识别';
+  const ctl = $('#pad-visual [data-c]');
+  if (ctl) ctl.classList.add('on');
+
+  // 按键点亮 + 已测标记
+  $$('#pad-visual .pzi-k[data-p]').forEach(el => {
+    const key = el.getAttribute('data-p');
+    const b = PAD_BUTTONS.find(x => x.pad === key);
+    if (!b) return;
+    const btn = p.buttons[b.idx];
+    const on = !!(btn && (btn.pressed || btn.value > 0.5));
+    el.classList.toggle('on', on);
+    if (on) {
+      if (!padSeen.has(key)) { padSeen.add(key); updateTestedCount(); }
+      el.classList.add('ok');
+    }
+  });
+
+  // 摇杆：位置点移动 + 圆度/回中偏移统计
+  const reach = parseFloat($('#pad-visual svg')?.getAttribute('data-reach')) || 11;
+  const stickCfg = [['ls', 0, 1, 'l', 120], ['rs', 2, 3, 'r', 140]];
+  stickCfg.forEach(([tag, xi, yi]) => {
+    const x = p.axes[xi] || 0, y = p.axes[yi] || 0;
+    const mag = Math.hypot(x, y);
+    const cap = $('#pad-visual [data-s="' + tag + '"]');
+    if (cap) cap.setAttribute('transform', 'translate(' + (x * reach).toFixed(2) + ' ' + (y * reach).toFixed(2) + ')');
+    if (mag > padPeak[tag]) padPeak[tag] = mag;
+    // 回中偏移：仅当轴值较小且稳定时记录（近似松手状态）
+    if (mag < 0.15 && mag > 0.02) padDrift[tag] = Math.max(padDrift[tag] * 0.9, mag);
+    setNum('pad-' + tag, x.toFixed(2) + ', ' + y.toFixed(2));
+    setNum('pad-' + tag + '-round', padPeak[tag] > 0 ? (Math.abs(1 - padPeak[tag]) * 100).toFixed(0) + '%' : '—');
+    setNum('pad-' + tag + '-drift', padDrift[tag] >= 0.1 ? padDrift[tag].toFixed(2) + ' 漂移?' : (padDrift[tag] > 0.02 ? padDrift[tag].toFixed(2) : '—'));
+    const call = $('#pad-visual [data-c="' + tag + '"]');
+    if (call) call.classList.toggle('on', mag > 0.1);
+    const cv = $('#pad-visual [data-v="' + tag + '"]');
+    if (cv) cv.textContent = x.toFixed(2) + ', ' + y.toFixed(2);
+  });
+
+  // 扳机：压感行程填充 + 最大/静止
+  const trig = parseFloat($('#pad-visual svg')?.getAttribute('data-trig')) || 28.2;
+  [['lt', 6], ['rt', 7]].forEach(([tag, idx]) => {
+    const raw = p.buttons[idx] ? (p.buttons[idx].value || 0) : 0;
+    const tf = $('#pad-visual [data-t="' + tag + '"]');
+    if (tf) tf.style.transform = 'translateY(' + (-raw * trig).toFixed(2) + 'px)';
+    const pct = Math.round(raw * 100);
+    setNum('pad-' + tag, pct + '%');
+    const call = $('#pad-visual [data-c="' + tag + '"]');
+    if (call) call.classList.toggle('on', raw > 0.05);
+    const cv = $('#pad-visual [data-v="' + tag + '"]');
+    if (cv) cv.textContent = pct + '%';
+  });
+  const ltIdle = padRaw.buttons[6] == null ? '—' : Math.round(padRaw.buttons[6] * 100) + '%';
+  setNum('pad-lt-range', ltIdle);
+  setNum('pad-rt-range', padRaw.buttons[7] == null ? '—' : Math.round(padRaw.buttons[7] * 100) + '%');
+
+  // 原始数据
+  const rawBox = $('#pad-raw-data');
+  if (rawBox) {
+    const bs = padRaw.buttons.map((v, i) => '<span>B' + i + ' <b>' + Math.round(v * 100) + '</b></span>').join('');
+    const as = padRaw.axes.map((v, i) => '<span>A' + i + ' <b>' + v.toFixed(2) + '</b></span>').join('');
+    rawBox.innerHTML = '<div class="pad-raw-line">' + bs + '</div><div class="pad-raw-line">' + as + '</div>';
+  }
+}
+
+function vibrate(kind) {
+  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
+  const p = pads[padPlayer] && pads[padPlayer].connected ? pads[padPlayer] : pads.find(x => x && x.connected);
+  if (!p) { toast('未检测到手柄'); return; }
+  const act = p.vibrationActuator || (p.hapticActuators && p.hapticActuators[0]);
+  if (!act || !act.playEffect) { toast('此手柄不支持震动'); return; }
+  try {
+    const cfg = kind === 'light' ? { duration: 200, strongMagnitude: 0.15, weakMagnitude: 0.35 }
+      : kind === 'pulse' ? { duration: 600, strongMagnitude: 0.8, weakMagnitude: 0.4, startDelay: 0 }
+        : { duration: 500, strongMagnitude: 1, weakMagnitude: 1 };
+    if (act.playEffect.length !== undefined && kind !== 'pulse') act.playEffect('dual-rumble', cfg).catch(() => {});
+    else if (act.playEffect) act.playEffect('dual-rumble', cfg).catch(() => {});
+    toast(kind === 'light' ? '轻震' : kind === 'pulse' ? '脉冲震动' : '重震');
+  } catch (e) { toast('震动调用失败'); }
+}
+
+function gamepadLoop(ts) {
+  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
+  const p = pads.find(x => x && x.connected);
+  // 启动动画期间，手柄任意按键跳过
+  if (introActive && p) {
+    const anyBtn = p.buttons.some(b => b && (b.pressed || b.value > 0.5));
+    const anyAxis = (p.axes || []).some(v => Math.abs(v) > 0.6);
+    if (anyBtn || anyAxis) finishIntro();
+  }
+  if (padTestOpen) {
+    const target = pads[padPlayer] && pads[padPlayer].connected ? pads[padPlayer] : p;
+    if (target) updatePadTest(target);
+    else {
+      const nm = $('#pad-name');
+      if (nm) nm.textContent = '等待手柄 · 按任意键识别';
+    }
+  }
+  if (currentView === 'settings') {
+    const conn = $('#pad-connected');
+    if (conn) conn.textContent = p ? '已连接：' + (p.id || '未知手柄') : '未检测到手柄';
+  }
+
+  const pressedSet = pressedPadSet(p);
+  const pressedKey = Array.from(pressedSet).sort().join('+');
+
+  // 捕获模式：实时展示按键，按住不变持续 2 秒即锁定；锁定后保持，直到确定或取消
+  if (keyCapture) {
+    if (!keyCapture.confirmed) {
+      if (pressedKey && pressedKey !== keyCapture.lastKey) {
+        keyCapture.lastKey = pressedKey;
+        keyCapture.holdStart = ts;
+      } else if (!pressedKey) {
+        keyCapture.lastKey = '';
+        keyCapture.holdStart = 0;
+      } else if (keyCapture.holdStart && ts - keyCapture.holdStart >= 2000) {
+        keyCapture.confirmed = true;
+        showCaptureConfirmed(keyCapture.lastKey.split('+'));
+      }
+    }
+    updateCaptureDisplay(pressedSet);
+    gpPrevMatch = {};
+    gpPrevPressed = new Set(pressedSet);
+    requestAnimationFrame(gamepadLoop);
+    return;
+  }
+
+  if (p && settings.controller !== false) {
+    // 是否有"新按下"的键（相对上一帧），用于边沿触发；松开键不产生新键，避免组合键松开时误触发
+    let hasNewKey = false;
+    pressedSet.forEach(id => { if (!gpPrevPressed.has(id)) hasNewKey = true; });
+
+    const fire = action => {
+      const cur = bindingMatches(action, pressedSet);
+      const isNew = cur && hasNewKey && !gpPrevMatch[action];
+      gpPrevMatch[action] = cur;
+      return isNew;
+    };
+    const nav = dir => { if (ts > gpCool) { navigate(dir); gpCool = ts + 170; } };
+
+    // 方向键：持续匹配 + 冷却，推住摇杆可连续导航
+    if (bindingMatches('up', pressedSet)) nav('up');
+    else if (bindingMatches('down', pressedSet)) nav('down');
+    else if (bindingMatches('left', pressedSet)) nav('left');
+    else if (bindingMatches('right', pressedSet)) nav('right');
+
+    if (fire('confirm')) {
+      if (oskOpen()) { const k = $('#osk-keys .gp-focus'); if (k) k.click(); }
+      else activate();
+    }
+    if (fire('cancel')) back();
+
+    if (oskOpen()) {
+      if (fire('favorite')) backspace();
+      if (fire('media')) typeChar(' ');
+    } else {
+      if (fire('favorite')) quickFavorite();
+      if (fire('media')) quickDownload();
+    }
+    if (fire('prevTab')) cycleTab(-1);
+    if (fire('nextTab')) cycleTab(1);
+    if (fire('settings') && !overlayOpen()) switchView('settings');
+    if (fire('home') && !overlayOpen()) switchView('home');
+    if (fire('taskmgr')) api.openTaskManager();
+    if (fire('osk')) api.openOSK();
+    if (fire('showFrontend')) api.showFrontend();
+
+    gpPrevPressed = new Set(pressedSet);
+  } else {
+    gpPrevMatch = {};
+    gpPrevPressed = new Set();
+  }
+  requestAnimationFrame(gamepadLoop);
+}
+
+function fitScreen() {
+  const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  document.documentElement.style.setProperty('--ui-scale', scale);
+}
+
+function bind() {
+  fitScreen();
+  window.addEventListener('resize', fitScreen);
+
+  $('#btn-import').onclick = openImport;
+  $('#btn-export').onclick = exportGames;
+  $('#btn-export2').onclick = exportGames;
+  $('#btn-import2').onclick = importGames;
+
+  document.querySelectorAll('.nav-item').forEach(b => {
+    b.onclick = () => switchView(b.dataset.view);
+  });
+
+  $('#modal-close').onclick = closeModal;
+  $('#modal').onclick = (e) => { if (e.target === $('#modal')) closeModal(); };
+
+  $('#osk-close').onclick = closeKeyboard;
+  $('#osk-backspace').onclick = backspace;
+  $('#osk-space').onclick = () => typeChar(' ');
+  $('#osk-enter').onclick = closeKeyboard;
+
+  $('#detail-play').onclick = () => launchGame(currentGame);
+  $('#detail-download').onclick = () => downloadMediaFor(currentGame, 'all');
+  $('#detail-config').onclick = openConfig;
+  $('#detail-fav').onclick = async () => {
+    if (!currentGame) return;
+    currentGame.favorite = !currentGame.favorite;
+    await api.saveGames(games);
+    openDetail(currentGame);
+    render();
+  };
+  $('#detail-delete').onclick = () => {
+    if (!currentGame) return;
+    const name = currentGame.name;
+    confirmDialog('删除游戏', '确定删除「' + name + '」？素材文件不会被删除。', async () => {
+      games = games.filter(g => g.id !== currentGame.id);
+      await api.saveGames(games);
+      currentGame = null;
+      switchView('home');
+      toast('已删除游戏');
+    });
+  };
+  $('#btn-save-settings').onclick = saveSettings;
+  $$('.set-tab').forEach(t => { t.onclick = () => switchSettingsTab(t.dataset.tab); });
+  $('#u-check').onclick = checkUpdate;
+  $('#u-download').onclick = downloadUpdate;
+  $('#u-apply').onclick = applyUpdate;
+  $('#u-save-url').onclick = saveUpdateUrl;
+  $('#btn-pad-test').onclick = openPadTest;
+  $('#btn-apply-autostart').onclick = applyAutostart;
+  $('#btn-restore-shell').onclick = restoreShell;
+  $('#btn-exit').onclick = () => api.exitApp();
+  $('#btn-shutdown').onclick = () => {
+    confirmDialog('关机', '确定关闭掌机吗？系统将在 5 秒后关机，请先保存游戏进度。', async () => {
+      const r = await api.shutdown();
+      toast(r && r.ok ? '系统将在 5 秒后关机，请保存游戏进度' : '关机指令发送失败：' + ((r && r.error) || '未知错误'));
+    });
+  };
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest(FOCUS_SEL);
+    if (el && !el.classList.contains('nav-item') && isShown(el) && el !== focusEl) setFocus(el);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (oskOpen()) {
+      if (e.key === 'Escape' || e.key === 'Enter') { closeKeyboard(); e.preventDefault(); }
+      return;
+    }
+    const tag = e.target.tagName;
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) {
+      if (e.key === 'Escape') { e.target.blur(); back(); }
+      return;
+    }
+    if (e.key === 'Escape') { back(); e.preventDefault(); return; }
+    const dirs = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+    if (dirs[e.key]) { navigate(dirs[e.key]); e.preventDefault(); return; }
+    if (e.key === 'Enter') { activate(); e.preventDefault(); return; }
+    if (modalOpen()) return;
+    if (isHomeView()) {
+      if (e.key.toLowerCase() === 'd') openDetail(visibleGames()[selected]);
+      if (e.key.toLowerCase() === 'f') toggleFavorite();
+    }
+  });
+
+  if (navigator.getBattery) {
+    navigator.getBattery().then(b => {
+      const update = () => {
+        $('#status-battery').textContent = (b.charging ? '充电 ' : '电池 ') + Math.round(b.level * 100) + '%';
+      };
+      update();
+      b.addEventListener('levelchange', update);
+      b.addEventListener('chargingchange', update);
+    }).catch(() => {});
+  }
+}
+
+/* ---------- 启动动画 ---------- */
+let introActive = false;
+
+function finishIntro() {
+  if (!introActive) return;
+  introActive = false;
+  const intro = $('#intro');
+  if (!intro) return;
+  intro.classList.add('fade-out');
+  setTimeout(() => intro.classList.add('hidden'), 650);
+}
+
+function playIntro() {
+  // 用户设置里关闭了片头则直接跳过
+  if (settings && settings.showIntro === false) return;
+  const intro = $('#intro');
+  const video = $('#intro-video');
+  if (!intro || !video) return;
+  introActive = true;
+  intro.classList.remove('hidden', 'fade-out');
+
+  try { video.src = 'assets/intro.mp4'; } catch (e) {}
+
+  // 播完自动进入
+  video.addEventListener('ended', finishIntro);
+  // 视频出错/无法解码时兜底跳过，避免卡死
+  video.addEventListener('error', finishIntro);
+  video.addEventListener('stalled', () => setTimeout(finishIntro, 400));
+
+  // 鼠标点击跳过
+  intro.addEventListener('click', finishIntro);
+  // 键盘任意键跳过
+  const keySkip = () => finishIntro();
+  window.addEventListener('keydown', keySkip, { once: true, capture: true });
+
+  // 超时兜底：无论如何最多 20 秒后进入主界面
+  setTimeout(finishIntro, 20000);
+
+  // 尝试播放（自动播放策略下 muted 通常允许）
+  const p = video.play();
+  if (p && p.catch) p.catch(() => {
+    // 若被策略拦截，提示点击跳过
+    const tip = $('#intro-skip');
+    if (tip) tip.textContent = '点击任意位置进入';
+  });
+}
+
+async function init() {
+  settings = await api.getSettings();
+  games = await api.getGames();
+  appInfo = await api.appInfo();
+  applyPadLabels();
+  bind();
+  switchView('home');
+  clearFocus();
+  setFocus(defaultFocus());
+  playIntro();
+  tick();
+  setInterval(tick, 1000);
+  api.onToast(p => toast(p.message));
+  api.onGameExited(async (p) => {
+    games = await api.getGames();
+    await api.showFrontend();
+    render();
+    toast(p.error ? '游戏启动异常：' + p.error : '游戏已关闭，本次游玩约 ' + p.minutes + ' 分钟');
+  });
+  requestAnimationFrame(gamepadLoop);
+}
+
+init();

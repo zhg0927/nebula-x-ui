@@ -1,0 +1,400 @@
+const fs = require('fs');
+const path = require('path');
+const { app, BrowserWindow, ipcMain, dialog, protocol, globalShortcut, Notification } = require('electron');
+const { exec } = require('child_process');
+
+// 固定数据目录名，避免产品改名导致已有游戏库/素材"消失"；旧目录数据自动迁移
+const DATA_DIR_NAME = 'nebulax-ui';
+const LEGACY_DATA_DIR_NAME = 'handheld-frontend';
+const appDataRoot = app.getPath('appData');
+const newDataDir = path.join(appDataRoot, DATA_DIR_NAME);
+const legacyDataDir = path.join(appDataRoot, LEGACY_DATA_DIR_NAME);
+if (!fs.existsSync(newDataDir)) fs.mkdirSync(newDataDir, { recursive: true });
+app.setPath('userData', newDataDir);
+if (fs.existsSync(legacyDataDir) && path.resolve(legacyDataDir) !== path.resolve(newDataDir)) {
+  const copyIfAbsent = (name) => {
+    const src = path.join(legacyDataDir, name);
+    const dst = path.join(newDataDir, name);
+    if (fs.existsSync(src) && !fs.existsSync(dst)) {
+      try { fs.copyFileSync(src, dst); } catch (e) { console.error('[migrate]', name, e.message); }
+    }
+  };
+  copyIfAbsent('games.json');
+  copyIfAbsent('settings.json');
+  for (const folder of ['media', 'scripts']) {
+    const src = path.join(legacyDataDir, folder);
+    const dst = path.join(newDataDir, folder);
+    if (fs.existsSync(src) && !fs.existsSync(dst)) {
+      try { fs.cpSync(src, dst, { recursive: true }); } catch (e) { console.error('[migrate]', folder, e.message); }
+    }
+  }
+  console.log('[migrate] legacy data from', legacyDataDir);
+}
+
+const store = require('./lib/store');
+const media = require('./lib/media');
+const launcher = require('./lib/launcher');
+const autostart = require('./lib/autostart');
+const updater = require('./lib/updater');
+
+// Gitee raw 更新源默认地址（构建/发布前填入；设置页可覆盖）。格式：
+// https://gitee.com/<用户>/<仓库>/raw/<分支>
+const DEFAULT_UPDATE_URL = '';
+
+let win = null;
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'media', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } }
+]);
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (win) {
+      if (win.isMinimized()) win.restore();
+      win.show();
+      win.focus();
+    }
+  });
+}
+
+function toast(message) {
+  if (win && !win.isDestroyed()) win.webContents.send('app:toast', { message });
+}
+
+function notify(title, body) {
+  if (Notification.isSupported()) new Notification({ title, body }).show();
+}
+
+function createWindow() {
+  const forced = process.env.HF_DEBUG_SIZE;
+  const size = forced ? forced.split('x').map(Number) : null;
+  win = new BrowserWindow({
+    width: size ? size[0] : 1280,
+    height: size ? size[1] : 720,
+    fullscreen: !size,
+    frame: false,
+    backgroundColor: '#0d0f14',
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+
+  if (process.env.HF_DEBUG) {
+    console.log('[UD]', store.dataDir());
+    win.webContents.on('console-message', (_, level, message) => console.log('[CONSOLE]', level, message));
+    win.webContents.on('render-process-gone', (_, details) => console.log('[RENDER_GONE]', JSON.stringify(details)));
+    win.webContents.on('did-finish-load', () => setTimeout(async () => {
+      // 调试截图前先跳过片头动画，避免遮挡（HF_DEBUG_INTRO=1 时保留动画用于验证）
+      if (!process.env.HF_DEBUG_INTRO) {
+        try { await win.webContents.executeJavaScript('if (typeof finishIntro === "function") finishIntro();'); } catch (e) {}
+      }
+      await new Promise(r => setTimeout(r, 750));
+      const view = process.env.HF_DEBUG_VIEW;
+      if (view) {
+        try {
+          await win.webContents.executeJavaScript('document.querySelector(\'.nav-item[data-view="' + view + '"]\').click()');
+          await new Promise(r => setTimeout(r, 600));
+        } catch (e) {
+          console.log('[VIEW_ERR]', e.message);
+        }
+      }
+      const js = process.env.HF_DEBUG_JS;
+      if (js) {
+        try {
+          await win.webContents.executeJavaScript(js);
+          await new Promise(r => setTimeout(r, 350));
+        } catch (e) {
+          console.log('[JS_ERR]', e.message);
+        }
+      }
+      try {
+        const text = await win.webContents.executeJavaScript('document.body.innerText');
+        console.log('[DOM]', text.slice(0, 600).replace(/\s+/g, ' '));
+      } catch (e) {
+        console.log('[DOM_ERR]', e.message);
+      }
+      try {
+        const shot = await win.webContents.capturePage();
+        fs.writeFileSync(path.join(__dirname, process.env.HF_DEBUG_SHOT || 'preview.png'), shot.toPNG());
+      } catch (e) {
+        console.log('[SHOT_ERR]', e.message);
+      }
+    }, 1200));
+  }
+
+  win.loadFile(path.join(__dirname, 'src', 'index.html'));
+  win.once('ready-to-show', () => {
+    win.show();
+    win.focus();
+  });
+  win.on('closed', () => { win = null; });
+}
+
+app.whenReady().then(() => {
+  protocol.registerFileProtocol('media', (request, callback) => {
+    try {
+      const u = new URL(request.url);
+      const id = decodeURIComponent(u.hostname);
+      const type = u.pathname.replace(/^\//, '').split('?')[0];
+      const file = store.mediaPath(id, type);
+      if (file) callback({ path: file });
+      else callback({ error: -6 });
+    } catch (e) {
+      callback({ error: -6 });
+    }
+  });
+
+  createWindow();
+
+  // 启动后台自动检查更新：延迟 6 秒，避免与片头动画/启动争抢资源
+  if (app.isPackaged && !process.env.HF_DEBUG) {
+    setTimeout(async () => {
+      try {
+        const r = await updater.checkForUpdate(updateUrl(), app.getVersion());
+        if (r.ok && r.hasUpdate) {
+          const ver = r.versionChanged ? ('（' + r.currentVersion + ' → ' + r.remoteVersion + '）') : '';
+          toast('发现新版本' + ver + '，请在 设置 → 在线更新 中下载');
+        }
+      } catch (e) { /* 静默失败，不打扰用户 */ }
+    }, 6000);
+  }
+
+  globalShortcut.register('Ctrl+Alt+D', () => {
+    if (win) win.hide();
+    toast('已返回桌面，按 Ctrl+Alt+F 回到前端');
+  });
+  globalShortcut.register('Ctrl+Alt+F', () => {
+    if (win) { win.show(); win.focus(); }
+  });
+  globalShortcut.register('Ctrl+Alt+E', () => {
+    launcher.openExplorer();
+    toast('已启动 explorer.exe');
+  });
+  globalShortcut.register('Ctrl+Alt+X', () => app.quit());
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+
+app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});
+
+ipcMain.handle('games:get', () => store.getGames());
+ipcMain.handle('games:save', (_, games) => {
+  store.saveGames(games);
+  return { ok: true };
+});
+
+ipcMain.handle('settings:get', () => store.getSettings());
+ipcMain.handle('settings:save', (_, settings) => {
+  store.saveSettings(settings);
+  return { ok: true };
+});
+
+ipcMain.handle('dialog:file', async (_, options) => {
+  const result = await dialog.showOpenDialog(win, {
+    title: (options && options.title) || '选择文件',
+    filters: (options && options.filters) || [{ name: '可执行文件', extensions: ['exe', 'lnk', 'bat', 'cmd'] }],
+    properties: ['openFile']
+  });
+  return result.canceled ? null : result.filePaths[0];
+});
+
+ipcMain.handle('dialog:folder', async () => {
+  const result = await dialog.showOpenDialog(win, {
+    title: '选择游戏文件夹',
+    properties: ['openDirectory']
+  });
+  return result.canceled ? null : result.filePaths[0];
+});
+
+function walk(dir, depth, out) {
+  if (depth > 3 || out.length >= 200) return;
+  let entries = [];
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch (e) {
+    return;
+  }
+  for (const entry of entries) {
+    if (entry.isDirectory()) {
+      walk(path.join(dir, entry.name), depth + 1, out);
+    } else if (entry.isFile() && /\.exe$/i.test(entry.name)) {
+      const full = path.join(dir, entry.name);
+      if (/unins|uninstall|setup|redist/i.test(entry.name)) continue;
+      out.push({ name: entry.name.replace(/\.exe$/i, ''), exePath: full });
+    }
+  }
+}
+
+ipcMain.handle('games:scan', (_, folder) => {
+  const out = [];
+  walk(folder, 0, out);
+  return out;
+});
+
+ipcMain.handle('games:export', async (_, games) => {
+  const result = await dialog.showSaveDialog(win, {
+    title: '导出游戏库',
+    defaultPath: 'nebulax-games.json',
+    filters: [{ name: 'JSON', extensions: ['json'] }]
+  });
+  if (result.canceled) return { ok: false };
+  fs.writeFileSync(result.filePath, JSON.stringify(games, null, 2), 'utf8');
+  return { ok: true, path: result.filePath };
+});
+
+ipcMain.handle('games:import', async () => {
+  const result = await dialog.showOpenDialog(win, {
+    title: '导入游戏库 JSON',
+    filters: [{ name: 'JSON', extensions: ['json'] }],
+    properties: ['openFile']
+  });
+  if (result.canceled) return { ok: false };
+  try {
+    const list = JSON.parse(fs.readFileSync(result.filePaths[0], 'utf8'));
+    if (!Array.isArray(list)) throw new Error('文件格式不正确');
+    return { ok: true, games: list };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle('games:export:path', (_, games, target) => {
+  try {
+    fs.writeFileSync(target, JSON.stringify(games, null, 2), 'utf8');
+    return { ok: true, path: target };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle('games:import:path', (_, source) => {
+  try {
+    const list = JSON.parse(fs.readFileSync(source, 'utf8'));
+    if (!Array.isArray(list)) throw new Error('文件格式不正确');
+    return { ok: true, games: list };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle('game:launch', (_, game) => {
+  if (!game || !game.exePath) return { ok: false, error: '未配置启动路径' };
+  if (!fs.existsSync(game.exePath)) return { ok: false, error: '找不到可执行文件: ' + game.exePath };
+
+  const info = launcher.launch(game, ({ minutes, error }) => {
+    const games = store.getGames();
+    const target = games.find(g => g.id === game.id);
+    if (target) {
+      target.lastPlayed = Date.now();
+      target.playtimeMinutes = (target.playtimeMinutes || 0) + minutes;
+      target.launchCount = (target.launchCount || 0) + 1;
+      store.saveGames(games);
+    }
+    if (win && !win.isDestroyed()) {
+      win.webContents.send('game:exited', { id: game.id, minutes, error });
+    }
+    if (!error) notify('游戏已关闭', (game.name || '游戏') + ' 本次游玩约 ' + minutes + ' 分钟');
+  });
+
+  return { ok: true, pid: info.pid };
+});
+
+ipcMain.handle('media:download', async (_, game, settings, source, types) => {
+  try {
+    const results = await media.downloadFor(game, settings, source, types);
+    return { ok: true, results };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle('media:description', async (_, game) => {
+  try {
+    return await media.fetchDescription(game || {});
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle('autostart:apply', async (_, mode) => {
+  return autostart.runElevated(mode, app.isPackaged ? process.execPath : process.execPath);
+});
+
+ipcMain.handle('autostart:status', () => autostart.getStatus());
+ipcMain.handle('app:exit', () => app.quit());
+ipcMain.handle('app:taskmgr', () => {
+  try {
+    exec('taskmgr.exe', { windowsHide: false });
+    return { ok: true };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('app:osk', () => {
+  try {
+    exec('osk.exe', { windowsHide: false });
+    return { ok: true };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('app:shutdown', () => new Promise(resolve => {
+  exec('shutdown.exe /s /t 5 /c "NebulaX UI 即将关机"', { windowsHide: true }, (err) => {
+    resolve({ ok: !err, error: err ? err.message : null });
+  });
+}));
+ipcMain.handle('app:desktop', () => { if (win) win.hide(); return { ok: true }; });
+ipcMain.handle('app:front', () => { if (win) { win.show(); win.focus(); } return { ok: true }; });
+ipcMain.handle('app:explorer', () => ({ ok: launcher.openExplorer() }));
+ipcMain.handle('app:notify', (_, title, body) => { notify(title, body); return { ok: true }; });
+
+ipcMain.handle('app:info', () => ({
+  packaged: app.isPackaged,
+  execPath: process.execPath,
+  userData: store.dataDir(),
+  version: app.getVersion()
+}));
+
+// ===== 在线增量更新 =====
+function updateUrl() {
+  let url = DEFAULT_UPDATE_URL;
+  try { url = (store.getSettings().updateUrl || '').trim() || url; } catch (e) {}
+  return url;
+}
+function saveUpdateUrl(url) {
+  try {
+    const s = store.getSettings();
+    s.updateUrl = (url || '').trim();
+    store.saveSettings(s);
+    return true;
+  } catch (e) { return false; }
+}
+
+ipcMain.handle('update:check', async () => {
+  return updater.checkForUpdate(updateUrl(), app.getVersion());
+});
+ipcMain.handle('update:download', async (_, changes) => {
+  return updater.downloadUpdate(updateUrl(), changes || []);
+});
+ipcMain.handle('update:apply', async (_, version, files) => {
+  try {
+    const exePath = process.execPath;
+    const root = updater.appRoot();
+    const { vbsPath } = updater.writeApplyScriptByList(exePath, root, files || [], version);
+    updater.launchApply(vbsPath);
+    setTimeout(() => app.quit(), 300);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+ipcMain.handle('update:get-url', () => ({ url: updateUrl(), defaultUrl: DEFAULT_UPDATE_URL }));
+ipcMain.handle('update:set-url', (_, url) => ({ ok: saveUpdateUrl(url) }));
+ipcMain.handle('update:applied', () => ({ version: updater.readAppliedMarker() }));
+ipcMain.handle('update:clear', () => { updater.clearPending(); return { ok: true }; });

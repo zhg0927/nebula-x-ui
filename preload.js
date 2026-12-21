@@ -1,0 +1,47 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+const call = (channel, ...args) => ipcRenderer.invoke(channel, ...args);
+
+contextBridge.exposeInMainWorld('api', {
+  getGames: () => call('games:get'),
+  saveGames: (games) => call('games:save', games),
+  exportGames: (games) => call('games:export', games),
+  importGames: () => call('games:import'),
+
+  getSettings: () => call('settings:get'),
+  saveSettings: (settings) => call('settings:save', settings),
+
+  openFile: (options) => call('dialog:file', options),
+  openFolder: () => call('dialog:folder'),
+  exportGamesTo: (games, path) => call('games:export:path', games, path),
+  importGamesFrom: (path) => call('games:import:path', path),
+  scanFolder: (folder) => call('games:scan', folder),
+
+  launchGame: (game) => call('game:launch', game),
+  downloadMedia: (game, settings, source, types) => call('media:download', game, settings, source, types),
+  downloadDescription: (game) => call('media:description', game),
+
+  autostartApply: (mode) => call('autostart:apply', mode),
+  autostartStatus: () => call('autostart:status'),
+
+  exitApp: () => call('app:exit'),
+  shutdown: () => call('app:shutdown'),
+  openTaskManager: () => call('app:taskmgr'),
+  openOSK: () => call('app:osk'),
+  showDesktop: () => call('app:desktop'),
+  showFrontend: () => call('app:front'),
+  openExplorer: () => call('app:explorer'),
+  appInfo: () => call('app:info'),
+  notify: (title, body) => call('app:notify', title, body),
+
+  updateCheck: () => call('update:check'),
+  updateDownload: (changes) => call('update:download', changes),
+  updateApply: (version, files) => call('update:apply', version, files),
+  updateGetUrl: () => call('update:get-url'),
+  updateSetUrl: (url) => call('update:set-url', url),
+  updateApplied: () => call('update:applied'),
+  updateClear: () => call('update:clear'),
+
+  onGameExited: (cb) => ipcRenderer.on('game:exited', (_, payload) => cb(payload)),
+  onToast: (cb) => ipcRenderer.on('app:toast', (_, payload) => cb(payload))
+});

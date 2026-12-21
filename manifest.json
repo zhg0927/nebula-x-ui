@@ -1,0 +1,71 @@
+{
+  "version": "0.1.0",
+  "generatedAt": "2026-12-21T13:33:36.024Z",
+  "note": "NebulaX UI 增量更新清单，由 scripts/gen-manifest.js 生成",
+  "files": {
+    "main.js": {
+      "sha256": "ea5641635964217122fe669a6668679f033f755c055ae6f507ef9d12a2305f45",
+      "size": 11711
+    },
+    "preload.js": {
+      "sha256": "7b5731c9dc58f4844be7183092f20f0ef1a590e78bd67451e5d11a40f9487106",
+      "size": 1637
+    },
+    "package.json": {
+      "sha256": "62b1776b345bdb0cab5c841516ae307485055f3d604d60d02d1fe27730bb2bda",
+      "size": 1103
+    },
+    "lib/store.js": {
+      "sha256": "b32587ddd13f66eebbc5aa2caf575e85ce06a1ad7e0bd105f050759478844451",
+      "size": 2466
+    },
+    "lib/media.js": {
+      "sha256": "b618754b566e0d0815cab283342068432a0bc113e0aab5177ab5fabe3bf5af2d",
+      "size": 11734
+    },
+    "lib/launcher.js": {
+      "sha256": "6627b0c0f208ac551dc58ffa3e5c792e59842cc2a91ab0d8b3280754e5bf59e1",
+      "size": 1493
+    },
+    "lib/autostart.js": {
+      "sha256": "1d17c3ce31d60675262d5e96cb994f37db0faec7bd69f49b4f65b1cd43757059",
+      "size": 4341
+    },
+    "lib/updater.js": {
+      "sha256": "608bb024ad9bf540f099558df5e75e493e7ce3726238e6ae4793fa95c3dcd178",
+      "size": 8003
+    },
+    "src/index.html": {
+      "sha256": "b453c77723da1c0595043e3c186194dc5030d22d07acd8d17a419399ec9a729f",
+      "size": 10628
+    },
+    "src/renderer.js": {
+      "sha256": "bcac0d9ceaa6e1d7aea50e26c0feca478925d25434183ca1f24b304cb0c4e60a",
+      "size": 55652
+    },
+    "src/styles.css": {
+      "sha256": "326934e55b1fdfec6e0f18c253264b17f3dfa4288641483aa0c01eb39e8aed01",
+      "size": 28110
+    },
+    "src/pad-art.js": {
+      "sha256": "4bd422325357a8b2e9002ffae0611a150aef71573cd043e4cbffeafd56939dfc",
+      "size": 6342
+    },
+    "src/assets/logo.png": {
+      "sha256": "fec398db78142bbb7f0cfea51342332df36bd48b81b6d695c1f0b80316123f6c",
+      "size": 277074
+    },
+    "src/assets/intro.mp4": {
+      "sha256": "6ff8ff51ac40a461e5214b76b0154455eee8ea0aec044e5eb4394c0f714c4627",
+      "size": 2130653
+    },
+    "scripts/restore-shell.ps1": {
+      "sha256": "54bfdd11beb4a8a81143d069d3035b3846e3574296f7cc6f95bd07b5fa73f83f",
+      "size": 489
+    },
+    "scripts/restore-shell.vbs": {
+      "sha256": "549f8ad0e7421b963953114bd2fa49c494ed69b95ba8a1000512235b48f8ba99",
+      "size": 343
+    }
+  }
+}
