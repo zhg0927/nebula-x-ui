@@ -385,6 +385,9 @@ function updateUrl() {
       'https://gitee.com/zhang_darkmoon/nebula-x-ui/raw/master',
       'https://raw.githubusercontent.com/zhg0927/nebula-x-ui/master'
     ];
+    // 兼容用户把 GitHub 仓库主页填成更新源：自动转换为 raw 地址
+    const repoHome = /^https?:\/\/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?\/?$/i.exec(saved);
+    if (repoHome) saved = `https://raw.githubusercontent.com/${repoHome[1]}/${repoHome[2].replace(/\.git$/, '')}/master`;
     // 只接受 http(s) 开头且非已知旧默认值的自定义地址，避免误填非空字符串导致更新源失效
     if (saved && /^https?:\/\//i.test(saved) && legacyDefaults.indexOf(saved.replace(/\/+$/, '')) === -1) url = saved;
   } catch (e) {}
