@@ -461,30 +461,41 @@ ipcMain.handle('update:download-package', async (_, clientUpdate) => {
     }
   });
 });
+// 统一的重启动作：释放单实例锁 + app.relaunch + app.exit。
+// 比依赖外部脚本拼字符串重启可靠得多（单实例锁已释放，新实例一定能起来）。
+function restartApp() {
+  try { app.releaseSingleInstanceLock(); } catch (e) {}
+  try { app.relaunch({ args: process.argv.slice(1) }); } catch (e) {}
+  // 用 exit 而非 quit：跳过 will-quit 里可能存在的拦截，确保立即退出
+  setTimeout(() => app.exit(0), 300);
+}
+
 ipcMain.handle('update:apply-full', async (_, version) => {
   try {
     const exePath = process.execPath;
     const root = updater.platformRoot();
     const zipPath = require('path').join(updater.pendingDir(), 'client-package.zip');
     const { vbsPath } = updater.writeFullUpdateScript(exePath, root, zipPath, version);
-    // 等脚本进程真正启动后再退出，避免 app.quit() 抢先导致脚本未运行
+    // 完整包要覆盖正在运行的 exe，必须先由外部脚本在进程退出后替换（Node 自身无法覆盖占用中的 exe）。
     const launched = await updater.launchApply(vbsPath);
     if (!launched.ok) return { ok: false, error: '启动更新脚本失败：' + launched.error };
+    // 脚本里已带重启；这里再退出让脚本接管。脚本重启失败时，用户手动重开也会触发启动自恢复。
     setTimeout(() => app.quit(), 400);
     return { ok: true };
   } catch (e) {
     return { ok: false, error: e.message };
   }
 });
+
 ipcMain.handle('update:apply', async (_, version, files) => {
   try {
-    const exePath = process.execPath;
-    const root = updater.appRoot();
-    const { vbsPath } = updater.writeApplyScriptByList(exePath, root, files || [], version);
-    const launched = await updater.launchApply(vbsPath);
-    if (!launched.ok) return { ok: false, error: '启动更新脚本失败：' + launched.error };
-    setTimeout(() => app.quit(), 400);
-    return { ok: true };
+    // 主进程内直接覆盖差异文件：无需等待进程退出，不受文件占用影响。
+    // 即使随后重启失败，更新也已落地，用户手动重开即为新版本。
+    const res = updater.applyFilesNow(files || [], version);
+    if (!res.ok) return { ok: false, error: '应用更新失败：' + res.errors.join('；') };
+    // 用 Electron 官方 API 重启，稳定可靠
+    restartApp();
+    return { ok: true, applied: res.applied };
   } catch (e) {
     return { ok: false, error: e.message };
   }
