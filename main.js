@@ -36,6 +36,7 @@ const media = require('./lib/media');
 const launcher = require('./lib/launcher');
 const autostart = require('./lib/autostart');
 const updater = require('./lib/updater');
+const scanPlatforms = require('./lib/scan-platforms');
 
 // Gitee raw 更新源默认地址（构建/发布前填入；设置页可覆盖）。格式：
 // https://gitee.com/<用户>/<仓库>/raw/<分支>
@@ -239,6 +240,12 @@ ipcMain.handle('games:scan', (_, folder) => {
   const out = [];
   walk(folder, 0, out);
   return out;
+});
+
+// 扫描本机 Steam / Epic 已安装游戏（纯本地，不联网、无需凭据）
+ipcMain.handle('games:scan-platforms', () => {
+  try { return scanPlatforms.scanAll(); }
+  catch (e) { return { ok: false, steam: { ok: false, error: e.message, count: 0 }, epic: { ok: false, error: e.message, count: 0 }, games: [] }; }
 });
 
 ipcMain.handle('games:export', async (_, games) => {

@@ -10,7 +10,7 @@ const version = process.argv[2] || JSON.parse(fs.readFileSync(path.join(root, 'p
 
 const FILES = [
   'main.js', 'preload.js', 'package.json',
-  'lib/store.js', 'lib/media.js', 'lib/launcher.js', 'lib/autostart.js', 'lib/updater.js',
+  'lib/store.js', 'lib/media.js', 'lib/launcher.js', 'lib/autostart.js', 'lib/updater.js', 'lib/scan-platforms.js',
   'src/index.html', 'src/renderer.js', 'src/styles.css', 'src/pad-art.js',
   'src/assets/logo.png', 'src/assets/intro.mp4',
   'scripts/restore-shell.ps1', 'scripts/restore-shell.vbs'

@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('api', {
   exportGamesTo: (games, path) => call('games:export:path', games, path),
   importGamesFrom: (path) => call('games:import:path', path),
   scanFolder: (folder) => call('games:scan', folder),
+  scanPlatforms: () => call('games:scan-platforms'),
 
   launchGame: (game) => call('game:launch', game),
   downloadMedia: (game, settings, source, types) => call('media:download', game, settings, source, types),

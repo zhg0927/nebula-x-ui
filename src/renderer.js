@@ -726,6 +726,26 @@ async function downloadMediaFor(g, source) {
   else toast('没有下载到素材，请检查 AppID 或游戏名称');
 }
 
+// 批量静默下载资料（供平台扫描导入使用），返回 { okCount, descCount }
+async function downloadMediaSilent(g, onStep) {
+  let okCount = 0;
+  for (const s of ['steam', 'igdb']) {
+    if (onStep) onStep('从 ' + ({ steam: 'Steam', igdb: 'IGDB' }[s]) + ' 下载素材…');
+    try {
+      const r = await api.downloadMedia(g, settings, s, ['cover', 'background', 'icon', 'logo']);
+      if (r && r.ok) for (const item of r.results) if (item.ok) okCount++;
+    } catch (e) { /* 单个来源失败继续下一个 */ }
+  }
+  let descOk = false;
+  if (onStep) onStep('获取中文简介…');
+  try {
+    const d = await api.downloadDescription(g);
+    if (d && d.ok && d.text) { g.descriptionZh = d.text; g.descriptionSource = d.source || ''; descOk = true; }
+  } catch (e) { /* 简介失败不影响素材 */ }
+  if (okCount || descOk) g.mediaVersion = (g.mediaVersion || 0) + 1;
+  return { okCount, descOk };
+}
+
 function openModal(title, html, wide) {
   focusBeforeModal = focusEl;
   $('#modal-title').textContent = title;
@@ -762,6 +782,15 @@ function openImport() {
     <p class="hint">扫描所选文件夹（最多三层）中的 exe 文件，勾选后批量添加。按 A 在输入框上可用屏幕键盘输入路径。</p>
     <div class="scan-list" id="i-list"></div>
     <div class="modal-actions"><button class="btn primary" id="i-add-selected">添加选中项</button></div>
+
+    <h2 style="font-size:14px;margin:22px 0 10px">扫描游戏平台</h2>
+    <p class="hint">自动读取本机已安装的 Steam / Epic 游戏，添加时可自动下载封面、背景、图标、Logo 及中文简介。</p>
+    <div class="modal-actions" style="justify-content:flex-start">
+      <button class="btn" id="i-scan-platforms"><span class="btn-ico">⌕</span>扫描已安装游戏</button>
+      <label class="radio-card" style="display:flex;align-items:center;gap:8px;padding:8px 14px"><input type="checkbox" id="i-auto-media" checked> 添加后自动下载资料</label>
+    </div>
+    <div class="scan-list" id="i-platform-list"></div>
+    <div class="modal-actions"><button class="btn primary" id="i-add-platform">添加选中并下载资料</button></div>
   `);
 
   $('#i-browse').onclick = () => openKeyboard($('#i-exe'));
@@ -828,6 +857,83 @@ function openImport() {
     render();
     toast('已添加 ' + checked.length + ' 款游戏');
   };
+
+  // ---- 扫描已安装平台游戏 ----
+  $('#i-scan-platforms').onclick = async () => {
+    const btn = $('#i-scan-platforms');
+    btn.disabled = true;
+    toast('正在扫描 Steam / Epic…');
+    let r;
+    try { r = await api.scanPlatforms(); } catch (e) { r = null; }
+    btn.disabled = false;
+    const list = $('#i-platform-list');
+    list.innerHTML = '';
+    list._found = [];
+    if (!r || !r.games || !r.games.length) {
+      const parts = [];
+      if (r && r.steam && !r.steam.ok) parts.push('Steam：' + r.steam.error);
+      if (r && r.epic && !r.epic.ok) parts.push('Epic：' + r.epic.error);
+      list.textContent = parts.length ? '未找到游戏（' + parts.join('；') + '）' : '未找到已安装的游戏';
+      return;
+    }
+    // 与现有游戏库去重（按 appId 或 exePath）
+    const existingIds = new Set(games.map(g => g.appId).filter(Boolean));
+    const existingPaths = new Set(games.map(g => g.exePath).filter(Boolean));
+    const fresh = r.games.filter(g => !(g.appId && existingIds.has(g.appId)) && !existingPaths.has(g.exePath));
+    const skipped = r.games.length - fresh.length;
+    r.games.forEach(g => {
+      const isDup = !(fresh.includes(g));
+      const row = document.createElement('label');
+      row.className = 'scan-row';
+      row.innerHTML = '<input type="checkbox" data-idx="' + r.games.indexOf(g) + '"' + (isDup ? ' disabled' : ' checked') + '> ' +
+        '<span class="plat-tag">' + escapeAttr(g.platform) + '</span> ' +
+        '<span>' + escapeAttr(g.name) + '</span> ' +
+        '<span style="color:#98a1b0;margin-left:auto">' + (isDup ? '已存在' : (g.appId ? 'AppID ' + escapeAttr(g.appId) : escapeAttr(g.source || ''))) + '</span>';
+      list.appendChild(row);
+    });
+    list._found = r.games;
+    toast('找到 ' + r.games.length + ' 款' + (skipped ? '，' + skipped + ' 款已在库中' : '') + '，默认勾选未添加的');
+    setFocus(list.querySelector('input:not([disabled])') ? list.querySelector('.scan-row') : btn);
+  };
+
+  $('#i-add-platform').onclick = async () => {
+    const list = $('#i-platform-list');
+    const found = list._found || [];
+    const checked = Array.from(list.querySelectorAll('input:checked:not([disabled])'));
+    if (!checked.length) { toast('请先勾选游戏'); return; }
+    const autoMedia = !!($('#i-auto-media') && $('#i-auto-media').checked);
+    const added = [];
+    for (const box of checked) {
+      const item = found[Number(box.dataset.idx)];
+      if (!item) continue;
+      const g = {
+        id: 'g' + Date.now() + Math.floor(Math.random() * 10000),
+        name: item.name, exePath: item.exePath, args: item.args || '', appId: item.appId || '',
+        cwd: item.cwd || '', platform: item.platform, favorite: false, lastPlayed: null,
+        playtimeMinutes: 0, launchCount: 0, addedAt: Date.now(), description: ''
+      };
+      games.push(g);
+      added.push(g);
+    }
+    await api.saveGames(games);
+    closeModal();
+    render();
+    toast('已添加 ' + added.length + ' 款游戏，开始下载资料…');
+
+    if (autoMedia && added.length) {
+      let totalOk = 0, totalDesc = 0;
+      for (let i = 0; i < added.length; i++) {
+        toast('下载资料 ' + (i + 1) + '/' + added.length + '：' + added[i].name);
+        const res = await downloadMediaSilent(added[i]);
+        totalOk += res.okCount;
+        if (res.descOk) totalDesc++;
+      }
+      await api.saveGames(games);
+      render();
+      toast('资料下载完成：' + totalOk + ' 项素材' + (totalDesc ? '，' + totalDesc + ' 篇简介' : ''));
+    }
+  };
+
   setFocus($('#i-name'));
 }
 
