@@ -1491,9 +1491,33 @@ function gamepadLoop(ts) {
   requestAnimationFrame(gamepadLoop);
 }
 
+// 全屏自适应：以 1280×720 为设计基准，X/Y 双轴独立缩放铺满任意分辨率。
+// - 常见比例（16:9 桌面、16:10 掌机如 ROG Ally 1280×800）：双轴拉伸铺满，无黑边，形变极小。
+// - 极端比例（4:3、21:9 等宽高比偏差过大）：退化为等比居中，避免 UI 被明显拉变形。
 function fitScreen() {
-  const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
-  document.documentElement.style.setProperty('--ui-scale', scale);
+  const DESIGN_W = 1280;
+  const DESIGN_H = 720;
+  const w = window.innerWidth || DESIGN_W;
+  const h = window.innerHeight || DESIGN_H;
+  const sx = w / DESIGN_W;
+  const sy = h / DESIGN_H;
+  const designRatio = DESIGN_W / DESIGN_H;
+  const screenRatio = w / h;
+  const ratioDiff = Math.abs(screenRatio - designRatio) / designRatio;
+  const root = document.documentElement.style;
+
+  if (ratioDiff <= 0.16) {
+    // 比例接近设计基准：双轴铺满，完全填满视口
+    root.setProperty('--ui-scale-x', sx);
+    root.setProperty('--ui-scale-y', sy);
+  } else {
+    // 极端比例：等比居中，只留必要留白，避免严重拉伸变形
+    const s = Math.min(sx, sy);
+    root.setProperty('--ui-scale-x', s);
+    root.setProperty('--ui-scale-y', s);
+  }
+  // 兼容可能读取单值的旧代码
+  root.setProperty('--ui-scale', Math.min(sx, sy));
 }
 
 function bind() {
