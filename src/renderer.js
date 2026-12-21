@@ -1189,7 +1189,7 @@ function openPadTest() {
   padPeak = { ls: 0, rs: 0 };
   padDrift = { ls: 0, rs: 0 };
   openModal('手柄按键检测', `
-    <p class="hint">按下手柄任意按键，图上对应位置会点亮。点「重置」可重新统计。</p>
+    <p class="hint">按下手柄任意按键，图上对应位置会点亮。检测期间手柄按键仅用于检测显示，不会操作其它界面；完成后请点击「关闭检测」退出。</p>
     <div class="pad-top">
       <div class="pad-slots" id="pad-slots"></div>
       <span class="pad-dev" id="pad-name">等待手柄 · 按任意键识别</span>
@@ -1368,12 +1368,17 @@ function vibrate(kind) {
 function gamepadLoop(ts) {
   const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
   const p = pads.find(x => x && x.connected);
+  const pressedSet = pressedPadSet(p);
+  const pressedKey = Array.from(pressedSet).sort().join('+');
   // 启动动画期间，手柄任意按键跳过
   if (introActive && p) {
     const anyBtn = p.buttons.some(b => b && (b.pressed || b.value > 0.5));
     const anyAxis = (p.axes || []).some(v => Math.abs(v) > 0.6);
     if (anyBtn || anyAxis) finishIntro();
   }
+  // 检测面板打开时独占手柄：按键只用于检测图点亮与原始数据展示，
+  // 不驱动主界面导航/确认/返回，也不触发收藏/素材/切标签/系统快捷键等任何动作。
+  // 同步按键状态，避免关闭检测后残留按键被当作"新按下"误触发；关闭后自动恢复正常。
   if (padTestOpen) {
     const target = pads[padPlayer] && pads[padPlayer].connected ? pads[padPlayer] : p;
     if (target) updatePadTest(target);
@@ -1381,14 +1386,15 @@ function gamepadLoop(ts) {
       const nm = $('#pad-name');
       if (nm) nm.textContent = '等待手柄 · 按任意键识别';
     }
+    gpPrevMatch = {};
+    gpPrevPressed = new Set(pressedSet);
+    requestAnimationFrame(gamepadLoop);
+    return;
   }
   if (currentView === 'settings') {
     const conn = $('#pad-connected');
     if (conn) conn.textContent = p ? '已连接：' + (p.id || '未知手柄') : '未检测到手柄';
   }
-
-  const pressedSet = pressedPadSet(p);
-  const pressedKey = Array.from(pressedSet).sort().join('+');
 
   // 捕获模式：实时展示按键，按住不变持续 2 秒即锁定；锁定后保持，直到确定或取消
   if (keyCapture) {
