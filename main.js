@@ -39,7 +39,7 @@ const updater = require('./lib/updater');
 
 // Gitee raw 更新源默认地址（构建/发布前填入；设置页可覆盖）。格式：
 // https://gitee.com/<用户>/<仓库>/raw/<分支>
-const DEFAULT_UPDATE_URL = '';
+const DEFAULT_UPDATE_URL = 'https://gitee.com/zhang_darkmoon/nebula-x-ui/raw/master';
 
 let win = null;
 
