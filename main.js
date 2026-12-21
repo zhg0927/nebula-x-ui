@@ -150,6 +150,27 @@ app.whenReady().then(() => {
     }
   });
 
+  // 启动自恢复：若上次更新脚本因文件占用/被中断未落地，用 Node 自身补齐差异文件。
+  // 必须在 createWindow 之前同步完成，确保窗口加载到的是最新文件。
+  try {
+    const rec = updater.recoverPendingOnStartup();
+    if (rec && rec.recovered) {
+      console.log('[update] startup recovered files:', rec.files.join(', '));
+      // 清除 FAILED 标记，改为成功版本，避免“已更新”提示反复出现
+      try {
+        const fs = require('fs');
+        const path = require('path');
+        const mf = path.join(updater.pendingDir(), 'applied.marker');
+        fs.writeFileSync(mf, rec.version || 'recovered', 'utf8');
+      } catch (e) {}
+    }
+    if (rec && rec.errors && rec.errors.length) {
+      console.error('[update] startup recover errors:', rec.errors.join(' | '));
+    }
+  } catch (e) {
+    console.error('[update] recoverPendingOnStartup failed:', e.message);
+  }
+
   createWindow();
 
   // 启动后台自动检查更新：延迟 6 秒，避免与片头动画/启动争抢资源
@@ -446,8 +467,10 @@ ipcMain.handle('update:apply-full', async (_, version) => {
     const root = updater.platformRoot();
     const zipPath = require('path').join(updater.pendingDir(), 'client-package.zip');
     const { vbsPath } = updater.writeFullUpdateScript(exePath, root, zipPath, version);
-    updater.launchApply(vbsPath);
-    setTimeout(() => app.quit(), 300);
+    // 等脚本进程真正启动后再退出，避免 app.quit() 抢先导致脚本未运行
+    const launched = await updater.launchApply(vbsPath);
+    if (!launched.ok) return { ok: false, error: '启动更新脚本失败：' + launched.error };
+    setTimeout(() => app.quit(), 400);
     return { ok: true };
   } catch (e) {
     return { ok: false, error: e.message };
@@ -458,8 +481,9 @@ ipcMain.handle('update:apply', async (_, version, files) => {
     const exePath = process.execPath;
     const root = updater.appRoot();
     const { vbsPath } = updater.writeApplyScriptByList(exePath, root, files || [], version);
-    updater.launchApply(vbsPath);
-    setTimeout(() => app.quit(), 300);
+    const launched = await updater.launchApply(vbsPath);
+    if (!launched.ok) return { ok: false, error: '启动更新脚本失败：' + launched.error };
+    setTimeout(() => app.quit(), 400);
     return { ok: true };
   } catch (e) {
     return { ok: false, error: e.message };
