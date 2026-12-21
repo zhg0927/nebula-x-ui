@@ -38,11 +38,14 @@ contextBridge.exposeInMainWorld('api', {
   updateCheck: () => call('update:check'),
   updateDownload: (changes) => call('update:download', changes),
   updateApply: (version, files) => call('update:apply', version, files),
+  updateDownloadPackage: (clientUpdate) => call('update:download-package', clientUpdate),
+  updateApplyFull: (version) => call('update:apply-full', version),
   updateGetUrl: () => call('update:get-url'),
   updateSetUrl: (url) => call('update:set-url', url),
   updateApplied: () => call('update:applied'),
   updateClear: () => call('update:clear'),
 
+  onPackageProgress: (cb) => ipcRenderer.on('update:pkg-progress', (_, payload) => cb(payload)),
   onGameExited: (cb) => ipcRenderer.on('game:exited', (_, payload) => cb(payload)),
   onToast: (cb) => ipcRenderer.on('app:toast', (_, payload) => cb(payload))
 });

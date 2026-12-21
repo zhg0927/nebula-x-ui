@@ -1009,6 +1009,11 @@ function setUpdateStatus(text, cls) {
 }
 function showBtn(sel, show) { const el = $(sel); if (el) el.classList.toggle('hidden', !show); }
 
+function fmtSize(n) {
+  if (!n) return '—';
+  return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
+}
+
 async function renderUpdatePanel() {
   try {
     const info = await api.updateGetUrl();
@@ -1018,6 +1023,7 @@ async function renderUpdatePanel() {
     if (applied && applied.version) setUpdateStatus('已更新到 ' + applied.version + '，可检查是否还有新版本');
   } catch (e) { /* ignore */ }
   if (appInfo && appInfo.version) $('#u-current').textContent = appInfo.version;
+  if (appInfo && appInfo.clientVersion) $('#u-client').textContent = appInfo.clientVersion;
 }
 
 async function checkUpdate() {
@@ -1025,11 +1031,13 @@ async function checkUpdate() {
   $('#u-changes').innerHTML = '';
   showBtn('#u-download', false);
   showBtn('#u-apply', false);
+  const prog = $('#u-pkg-progress'); if (prog) prog.classList.add('hidden');
   let r;
   try { r = await api.updateCheck(); }
   catch (e) { setUpdateStatus('检查失败：' + e.message, 'err'); return; }
   if (!r || !r.ok) { setUpdateStatus((r && r.error) || '检查失败', 'err'); toast('检查更新失败：' + ((r && r.error) || '未知错误')); return; }
   $('#u-latest').textContent = r.remoteVersion || '—';
+  if (r.clientUpdate && r.clientUpdate.localVersion) $('#u-client').textContent = r.clientUpdate.localVersion;
   if (!r.hasUpdate) {
     setUpdateStatus('已是最新版本', 'ok');
     $('#u-changes').innerHTML = '<div class="uc-item">所有文件均为最新，无需更新。</div>';
@@ -1037,40 +1045,66 @@ async function checkUpdate() {
     return;
   }
   updateResult = r;
-  const n = r.changes.length;
-  const ver = r.versionChanged ? (r.currentVersion + ' → ' + r.remoteVersion) : ('文件差异 ' + n + ' 项');
-  setUpdateStatus('发现更新：' + ver, 'ok');
-  $('#u-changes').innerHTML = r.changes.map(c =>
-    '<div class="uc-item">' + (c.missing ? '<span class="uc-new">新增</span> ' : '') + escapeAttr(c.path) + '</div>'
-  ).join('');
+  const rows = [];
+  if (r.clientUpdate) {
+    const cu = r.clientUpdate;
+    rows.push('<div class="uc-item"><span class="uc-new">完整包</span> 客户端 ' + escapeAttr(cu.localVersion || '旧版') + ' → ' + escapeAttr(cu.version) + '（含程序本体，' + fmtSize(cu.size) + '）</div>');
+  }
+  for (const c of r.changes) {
+    rows.push('<div class="uc-item">' + (c.missing ? '<span class="uc-new">新增</span> ' : '') + escapeAttr(c.path) + '</div>');
+  }
+  $('#u-changes').innerHTML = rows.join('');
+  if (r.clientUpdate) {
+    setUpdateStatus('发现客户端新版本 ' + r.clientUpdate.version, 'ok');
+    toast('发现客户端新版本，将下载完整包');
+  } else {
+    const ver = r.versionChanged ? (r.currentVersion + ' → ' + r.remoteVersion) : ('文件差异 ' + r.changes.length + ' 项');
+    setUpdateStatus('发现更新：' + ver, 'ok');
+    toast('发现 ' + r.changes.length + ' 个文件需要更新');
+  }
   showBtn('#u-download', true);
-  toast('发现 ' + n + ' 个文件需要更新');
 }
 
 async function downloadUpdate() {
-  if (!updateResult || !updateResult.changes.length) { toast('请先检查更新'); return; }
+  if (!updateResult) { toast('请先检查更新'); return; }
+  const isFull = !!updateResult.clientUpdate;
+  if (!isFull && !updateResult.changes.length) { toast('请先检查更新'); return; }
   const btn = $('#u-download');
   if (btn) btn.disabled = true;
   setUpdateStatus('正在下载…');
   let r;
   try {
-    r = await api.updateDownload(updateResult.changes);
+    if (isFull) {
+      showBtn('#u-download', false);
+      const prog = $('#u-pkg-progress'); if (prog) prog.classList.remove('hidden');
+      if (api.onPackageProgress) {
+        api.onPackageProgress((p) => {
+          const bar = $('#u-pkg-bar'); const pct = $('#u-pkg-pct');
+          if (bar) bar.style.width = (p.pct || 0) + '%';
+          if (pct) pct.textContent = (p.pct || 0) + '%';
+          setUpdateStatus('正在下载完整包 ' + fmtSize(p.received) + ' / ' + fmtSize(p.total));
+        });
+      }
+      r = await api.updateDownloadPackage(updateResult.clientUpdate);
+    } else {
+      r = await api.updateDownload(updateResult.changes);
+    }
   } catch (e) { setUpdateStatus('下载失败：' + e.message, 'err'); if (btn) btn.disabled = false; return; }
   if (btn) btn.disabled = false;
   if (!r || !r.ok) { setUpdateStatus('下载失败：' + ((r && r.error) || '未知错误'), 'err'); toast('下载失败：' + ((r && r.error) || '未知错误')); return; }
-  setUpdateStatus('已下载 ' + r.downloaded.length + ' 个文件，点击「安装并重启」生效', 'ok');
+  setUpdateStatus(isFull ? '完整包已下载，点击「安装并重启」生效' : ('已下载 ' + r.downloaded.length + ' 个文件，点击「安装并重启」生效'), 'ok');
   showBtn('#u-download', false);
   showBtn('#u-apply', true);
-  toast('更新文件已下载，点击安装并重启');
+  toast(isFull ? '完整包已下载，点击安装并重启' : '更新文件已下载，点击安装并重启');
 }
 
 async function applyUpdate() {
   if (!updateResult) { toast('没有可安装的更新'); return; }
-  const version = updateResult.remoteVersion;
-  const files = updateResult.changes.map(c => c.path);
-  confirmDialog('安装更新', '将安装更新并重启应用，请确保已保存当前工作。确定继续？', async () => {
+  const isFull = !!updateResult.clientUpdate;
+  const version = isFull ? updateResult.clientUpdate.version : updateResult.remoteVersion;
+  confirmDialog('安装更新', '将安装' + (isFull ? '完整客户端包' : '更新') + '并重启应用，请确保已保存当前工作。确定继续？', async () => {
     toast('正在安装更新并重启…');
-    const r = await api.updateApply(version, files);
+    const r = isFull ? await api.updateApplyFull(version) : await api.updateApply(version, updateResult.changes.map(c => c.path));
     if (!r || !r.ok) toast('安装失败：' + ((r && r.error) || '未知错误'));
   });
 }

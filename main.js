@@ -38,9 +38,9 @@ const autostart = require('./lib/autostart');
 const updater = require('./lib/updater');
 const scanPlatforms = require('./lib/scan-platforms');
 
-// Gitee raw 更新源默认地址（构建/发布前填入；设置页可覆盖）。格式：
-// https://gitee.com/<用户>/<仓库>/raw/<分支>
-const DEFAULT_UPDATE_URL = 'https://gitee.com/zhang_darkmoon/nebula-x-ui/raw/master';
+// GitHub raw 更新源默认地址（设置页可覆盖）。格式：
+// https://raw.githubusercontent.com/<用户>/<仓库>/<分支>
+const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/zhg0927/nebula-x-ui/master';
 
 let win = null;
 
@@ -158,8 +158,14 @@ app.whenReady().then(() => {
       try {
         const r = await updater.checkForUpdate(updateUrl(), app.getVersion());
         if (r.ok && r.hasUpdate) {
-          const ver = r.versionChanged ? ('（' + r.currentVersion + ' → ' + r.remoteVersion + '）') : '';
-          toast('发现新版本' + ver + '，请在 设置 → 在线更新 中下载');
+          let msg;
+          if (r.clientUpdate) {
+            msg = '发现客户端新版本 ' + r.clientUpdate.version + '（含程序本体）';
+          } else {
+            const ver = r.versionChanged ? ('（' + r.currentVersion + ' → ' + r.remoteVersion + '）') : '';
+            msg = '发现新版本' + ver;
+          }
+          toast(msg + '，请在 设置 → 在线更新 中下载');
         }
       } catch (e) { /* 静默失败，不打扰用户 */ }
     }, 6000);
@@ -365,13 +371,22 @@ ipcMain.handle('app:info', () => ({
   packaged: app.isPackaged,
   execPath: process.execPath,
   userData: store.dataDir(),
-  version: app.getVersion()
+  version: app.getVersion(),
+  clientVersion: updater.localClientVersion()
 }));
 
 // ===== 在线增量更新 =====
 function updateUrl() {
   let url = DEFAULT_UPDATE_URL;
-  try { url = (store.getSettings().updateUrl || '').trim() || url; } catch (e) {}
+  try {
+    const saved = (store.getSettings().updateUrl || '').trim();
+    // 旧默认地址（Gitee）视为未自定义，统一迁移到 GitHub；只保留用户真正自定义的其它地址
+    const legacyDefaults = [
+      'https://gitee.com/zhang_darkmoon/nebula-x-ui/raw/master',
+      'https://raw.githubusercontent.com/zhg0927/nebula-x-ui/master'
+    ];
+    if (saved && legacyDefaults.indexOf(saved.replace(/\/+$/, '')) === -1) url = saved;
+  } catch (e) {}
   return url;
 }
 function saveUpdateUrl(url) {
@@ -388,6 +403,27 @@ ipcMain.handle('update:check', async () => {
 });
 ipcMain.handle('update:download', async (_, changes) => {
   return updater.downloadUpdate(updateUrl(), changes || []);
+});
+ipcMain.handle('update:download-package', async (_, clientUpdate) => {
+  return updater.downloadPackage(clientUpdate || {}, (received, total) => {
+    if (win && !win.isDestroyed()) {
+      const pct = total ? Math.min(100, Math.round(received / total * 100)) : 0;
+      win.webContents.send('update:pkg-progress', { received, total, pct });
+    }
+  });
+});
+ipcMain.handle('update:apply-full', async (_, version) => {
+  try {
+    const exePath = process.execPath;
+    const root = updater.platformRoot();
+    const zipPath = require('path').join(updater.pendingDir(), 'client-package.zip');
+    const { vbsPath } = updater.writeFullUpdateScript(exePath, root, zipPath, version);
+    updater.launchApply(vbsPath);
+    setTimeout(() => app.quit(), 300);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
 });
 ipcMain.handle('update:apply', async (_, version, files) => {
   try {

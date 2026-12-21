@@ -1,6 +1,8 @@
-// 生成增量更新清单 manifest.json
+// 生成在线更新清单 manifest.json
 // 用法：node scripts/gen-manifest.js <版本号>
-// 输出：项目根/manifest.json，供 Gitee raw 访问；列出需要更新的应用代码文件及其 SHA256。
+// 输出：项目根/manifest.json，供 GitHub raw / API 访问。
+//   - files: 应用代码文件（走 raw 增量下载）
+//   - pkg:   完整客户端包（走 Release zip，用于客户端本体更新）；sha256 从已打包的 zip 读取
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -30,14 +32,35 @@ for (const rel of FILES) {
   };
 }
 
+// 完整客户端包：优先从 dist 下已打包的 zip 读取哈希与大小
+const RELEASE_BASE = 'https://github.com/zhg0927/nebula-x-ui/releases/download';
+const zipName = 'NebulaX-UI-' + version + '-portable.zip';
+const zipPath = path.join(root, 'dist', zipName);
+let pkg = {
+  version,
+  url: RELEASE_BASE + '/v' + version + '/' + zipName,
+  sha256: '',
+  size: 0,
+  note: '完整客户端包（含 Electron 运行时）'
+};
+if (fs.existsSync(zipPath)) {
+  const buf = fs.readFileSync(zipPath);
+  pkg.sha256 = crypto.createHash('sha256').update(buf).digest('hex');
+  pkg.size = buf.length;
+  console.log('pkg zip found:', zipPath, 'size:', buf.length);
+} else {
+  console.warn('[warn] zip not found yet, pkg.sha256 留空（打包后请重新运行本脚本）:', zipPath);
+}
+
 const manifest = {
   version,
   generatedAt: new Date().toISOString(),
-  note: 'NebulaX UI 增量更新清单，由 scripts/gen-manifest.js 生成',
-  files
+  note: 'NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成',
+  files,
+  pkg
 };
 
 const out = path.join(root, 'manifest.json');
 fs.writeFileSync(out, JSON.stringify(manifest, null, 2), 'utf8');
 console.log('manifest.json written:', out);
-console.log('version:', version, 'files:', Object.keys(files).length);
+console.log('version:', version, 'files:', Object.keys(files).length, 'pkg.sha256:', pkg.sha256.slice(0, 16) || '(empty)');
