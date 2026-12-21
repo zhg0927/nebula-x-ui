@@ -385,7 +385,8 @@ function updateUrl() {
       'https://gitee.com/zhang_darkmoon/nebula-x-ui/raw/master',
       'https://raw.githubusercontent.com/zhg0927/nebula-x-ui/master'
     ];
-    if (saved && legacyDefaults.indexOf(saved.replace(/\/+$/, '')) === -1) url = saved;
+    // 只接受 http(s) 开头且非已知旧默认值的自定义地址，避免误填非空字符串导致更新源失效
+    if (saved && /^https?:\/\//i.test(saved) && legacyDefaults.indexOf(saved.replace(/\/+$/, '')) === -1) url = saved;
   } catch (e) {}
   return url;
 }
