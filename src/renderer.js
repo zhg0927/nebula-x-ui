@@ -35,8 +35,13 @@ const PAD_BUTTONS = [
   { pad: 'a', idx: 0 }, { pad: 'b', idx: 1 }, { pad: 'x', idx: 2 }, { pad: 'y', idx: 3 },
   { pad: 'lb', idx: 4 }, { pad: 'rb', idx: 5 }, { pad: 'lt', idx: 6 }, { pad: 'rt', idx: 7 },
   { pad: 'back', idx: 8 }, { pad: 'start', idx: 9 }, { pad: 'l3', idx: 10 }, { pad: 'r3', idx: 11 },
-  { pad: 'up', idx: 12 }, { pad: 'down', idx: 13 }, { pad: 'left', idx: 14 }, { pad: 'right', idx: 15 }
+  { pad: 'up', idx: 12 }, { pad: 'down', idx: 13 }, { pad: 'left', idx: 14 }, { pad: 'right', idx: 15 },
+  { pad: 'home', idx: 16 }
 ];
+
+// SVG 上的 data-p 名称与逻辑按键 id 的别名：
+// 摇杆按下在图上标 ls/rs，逻辑键为 l3/r3；view/share 都对应标准 B8（返回/视图）。
+const PAD_ART_ALIAS = { ls: 'l3', rs: 'r3', view: 'back', share: 'back' };
 
 let padTestOpen = false;
 
@@ -1312,13 +1317,14 @@ function updatePadTest(p) {
   // 按键点亮 + 已测标记
   $$('#pad-visual .pzi-k[data-p]').forEach(el => {
     const key = el.getAttribute('data-p');
-    const b = PAD_BUTTONS.find(x => x.pad === key);
+    const id = PAD_ART_ALIAS[key] || key;
+    const b = PAD_BUTTONS.find(x => x.pad === id);
     if (!b) return;
     const btn = p.buttons[b.idx];
     const on = !!(btn && (btn.pressed || btn.value > 0.5));
     el.classList.toggle('on', on);
     if (on) {
-      if (!padSeen.has(key)) { padSeen.add(key); updateTestedCount(); }
+      if (!padSeen.has(id)) { padSeen.add(id); updateTestedCount(); }
       el.classList.add('ok');
     }
   });

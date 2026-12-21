@@ -383,6 +383,9 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .pzi-l{font-family:inherit;fill:var(--ink-3);font-weight:600;font-size:12px}
 .pzi-k.ok .pzi-f{stroke:var(--acc)}
 .pzi-k.on .pzi-f{fill:var(--acc-fill);stroke:var(--acc);filter:drop-shadow(0 0 5px var(--acc))}
+/* LB/RB 与方向键的 .pzi-k 和 .pzi-f 是同一个元素，后代选择器匹配不到，需要同元素高亮 */
+.pzi-k.pzi-f.ok{stroke:var(--acc)}
+.pzi-k.pzi-f.on{fill:var(--acc-fill);stroke:var(--acc);filter:drop-shadow(0 0 5px var(--acc))}
 .pzi-k.on .pzi-g,.pzi-k.on .pzi-cd{stroke:var(--on-acc)}
 .pzi-k.on text.pzi-l{fill:var(--on-acc)}
 .pzi-cap{transform-box:view-box}
