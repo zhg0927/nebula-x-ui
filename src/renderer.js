@@ -17,6 +17,43 @@ const storeUI = {
   status: null, loading: false
 };
 
+/* 主机类型徽标：识别游戏平台，在封面左上角显示彩色标签 */
+const PLATFORM_BADGES = {
+  pc:     { label: 'PC',        short: 'PC',   c1: '#3a7bd5', c2: '#2350a0' },
+  win:    { label: 'PC',        short: 'PC',   c1: '#3a7bd5', c2: '#2350a0' },
+  steam:  { label: 'Steam',     short: 'ST',   c1: '#2a475e', c2: '#1b2838' },
+  epic:   { label: 'Epic',      short: 'EP',   c1: '#5a5f6b', c2: '#2b2f38' },
+  arcade: { label: '街机',      short: 'AC',   c1: '#e0513a', c2: '#a32a1c' },
+  nes:    { label: '红白机',    short: 'NES',  c1: '#e34a4a', c2: '#a32424' },
+  snes:   { label: '超任',      short: 'SNES', c1: '#8a5cd6', c2: '#5a2fa8' },
+  md:     { label: '世嘉 MD',   short: 'MD',   c1: '#3b6fd4', c2: '#1f3f8a' },
+  gb:     { label: 'Game Boy',  short: 'GB',   c1: '#7a8b6a', c2: '#4c5a40' },
+  gbc:    { label: 'GBC',       short: 'GBC',  c1: '#b06a3a', c2: '#7c4423' },
+  gba:    { label: 'GBA',       short: 'GBA',  c1: '#c0527e', c2: '#862f56' },
+  n64:    { label: 'N64',       short: 'N64',  c1: '#4a90c2', c2: '#285d86' },
+  nds:    { label: 'NDS',       short: 'NDS',  c1: '#4a6fb5', c2: '#2b4680' },
+  psx:    { label: 'PlayStation', short: 'PS', c1: '#6b7fa8', c2: '#3d4c6b' },
+  ps1:    { label: 'PlayStation', short: 'PS', c1: '#6b7fa8', c2: '#3d4c6b' },
+  psp:    { label: 'PSP',       short: 'PSP',  c1: '#4b79c9', c2: '#2a4c8c' },
+  pce:    { label: 'PC Engine', short: 'PCE',  c1: '#d08a35', c2: '#965c18' },
+  dos:    { label: 'DOS',       short: 'DOS',  c1: '#6d7787', c2: '#444c5a' }
+};
+// 从游戏对象推断平台 id：优先用 platformId（模拟器 ROM），否则按 platform 文本匹配
+function platformBadge(g) {
+  if (!g) return null;
+  const raw = String(g.platformId || g.platform || '').toLowerCase().trim();
+  if (!raw) return null;
+  if (PLATFORM_BADGES[raw]) return { id: raw, ...PLATFORM_BADGES[raw] };
+  // platform 可能是 "Steam" / "Nintendo Switch" 等文本，做关键词匹配
+  if (/steam/.test(raw)) return { id: 'steam', ...PLATFORM_BADGES.steam };
+  if (/epic/.test(raw)) return { id: 'epic', ...PLATFORM_BADGES.epic };
+  if (/switch|ns\b/.test(raw)) return { id: 'switch', label: 'Switch', short: 'NS', c1: '#e04b4b', c2: '#a92424' };
+  if (/xbox/.test(raw)) return { id: 'xbox', label: 'Xbox', short: 'XB', c1: '#2e9e5b', c2: '#1c6d3d' };
+  if (/playstation|ps5|ps4|ps3/.test(raw)) return { id: 'psx', ...PLATFORM_BADGES.psx };
+  if (/pc|windows|win\b/.test(raw)) return { id: 'pc', ...PLATFORM_BADGES.pc };
+  return { id: raw, label: g.platform || raw, short: (g.platform || raw).slice(0, 3).toUpperCase(), c1: '#5a6272', c2: '#363c48' };
+}
+
 /* 全局手柄焦点 */
 let focusEl = null;
 let focusBeforeModal = null;
@@ -535,6 +572,9 @@ function renderGrid() {
     const card = document.createElement('div');
     card.className = 'game-card' + (i === selected ? ' selected' : '');
 
+    const coverWrap = document.createElement('div');
+    coverWrap.className = 'cover-wrap';
+
     const img = document.createElement('img');
     img.className = 'cover';
     img.src = mediaUrl(g, 'cover');
@@ -544,20 +584,33 @@ function renderGrid() {
     ph.style.display = 'none';
     img.onerror = () => {
       img.remove();
-      card.insertBefore(ph, card.firstChild);
+      ph.style.display = 'flex';
     };
+
+    coverWrap.appendChild(img);
+    coverWrap.appendChild(ph);
+    // 主机类型徽标（封面左上角）
+    const badge = platformBadge(g);
+    if (badge) {
+      const tag = document.createElement('div');
+      tag.className = 'plat-badge';
+      tag.style.setProperty('--b-c1', badge.c1);
+      tag.style.setProperty('--b-c2', badge.c2);
+      tag.title = badge.label;
+      tag.innerHTML = '<span class="pb-ico">' + escapeAttr(badge.short) + '</span><span class="pb-label">' + escapeAttr(badge.label) + '</span>';
+      coverWrap.appendChild(tag);
+    }
 
     const name = document.createElement('div');
     name.className = 'name';
     name.textContent = g.name || '未命名';
 
-    card.appendChild(img);
-    card.appendChild(ph);
+    card.appendChild(coverWrap);
     card.appendChild(name);
     if (g.favorite) {
       const dot = document.createElement('div');
       dot.className = 'fav-dot';
-      card.appendChild(dot);
+      coverWrap.appendChild(dot);
     }
     card.onclick = () => { setSelected(i, false); setFocus(card); openDetail(g); };
     grid.appendChild(card);

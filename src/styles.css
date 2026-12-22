@@ -158,7 +158,19 @@ kbd, .pad-key {
 .game-card.selected { transform: scale(1.05); }
 .game-card.selected .cover, .game-card.selected .cover-ph { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.28), 0 12px 30px rgba(0,0,0,.7); }
 .game-card.selected .name { color: #fff; font-weight: 700; }
-.game-card .fav-dot { position: absolute; top: 10px; right: 16px; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.game-card .fav-dot { position: absolute; top: 11px; right: 11px; z-index: 2; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent), 0 0 0 2px rgba(0,0,0,.35); }
+/* 封面容器：让主机徽标精确贴合封面左上角 */
+.game-card .cover-wrap { position: relative; flex: 0 0 auto; width: 168px; height: 236px; }
+.game-card .cover-wrap .cover, .game-card .cover-wrap .cover-ph { width: 100%; height: 100%; }
+/* 主机类型徽标：渐变底色 + 缩写图标 + 中文名，玻璃质感 */
+.plat-badge { position: absolute; top: 9px; left: 9px; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px 0 0; border-radius: 7px; overflow: hidden;
+  background: linear-gradient(135deg, var(--b-c1), var(--b-c2)); border: 1px solid rgba(255,255,255,.28);
+  box-shadow: 0 3px 10px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.18);
+  color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .2px; white-space: nowrap; pointer-events: none; }
+.plat-badge .pb-ico { display: inline-flex; align-items: center; justify-content: center; align-self: stretch; min-width: 30px; padding: 0 5px;
+  font-size: 9px; font-weight: 800; letter-spacing: .3px; background: rgba(0,0,0,.28); border-right: 1px solid rgba(255,255,255,.18); }
+.plat-badge .pb-label { padding-right: 2px; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.game-card:not(.selected) .plat-badge .pb-label { opacity: .92; }
 .empty { color: var(--muted); font-size: 15px; font-weight: 500; padding: 20px; }
 
 /* 底部导航 */
