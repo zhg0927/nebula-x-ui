@@ -41,6 +41,23 @@
     window.EJS_language = 'zh-CN';
     window.EJS_volume = 0.8;
     window.EJS_defaultOptions = {};
+    // 退出游戏后自动关闭模拟器窗口，返回游戏前端。
+    // EmulatorJS 点菜单「退出」时会 callEvent("exit")；用 EJS_ready 钩子在实例就绪时注册，轮询兜底。
+    let exitHooked = false;
+    const hookExit = () => {
+      if (exitHooked) return;
+      const emu = window.EJS_emulator;
+      if (!emu || typeof emu.on !== 'function') return;
+      exitHooked = true;
+      emu.on('exit', () => {
+        // 稍等 EmulatorJS 写完存档，再关窗交给主进程 showFrontend() 回前端
+        setTimeout(() => {
+          if (window.emuApi && window.emuApi.close) window.emuApi.close();
+          else window.close();
+        }, 400);
+      });
+    };
+    window.EJS_ready = hookExit;
     window.addEventListener('message', e => {
       const d = e.data;
       if (d && d.type === 'ejs-progress') { $('#bar').style.width = Math.min(100, d.pct||0) + '%'; $('#lmsg').textContent = d.msg || '正在加载…'; }
@@ -56,6 +73,7 @@
     let hides = 0;
     const t = setInterval(() => {
       hides++;
+      hookExit(); // 兜底：确保实例就绪后注册退出钩子
       if (window.EJS_emulator || hides > 120) { $('#loading').classList.add('hide'); $('#bar').style.width='100%'; clearInterval(t); }
     }, 500);
   };

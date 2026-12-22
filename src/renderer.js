@@ -97,6 +97,13 @@ function toast(message) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
+// 按钮加载态：置灰 + 右侧小圆圈转（转圈由 CSS .btn.is-loading::after 绘制，不改动按钮文字）
+function setBtnLoading(btn, on) {
+  if (!btn) return;
+  btn.classList.toggle('is-loading', !!on);
+  btn.disabled = !!on;
+}
+
 function fmtMinutes(m) {
   m = m || 0;
   return m >= 60 ? Math.floor(m / 60) + ' 小时 ' + (m % 60) + ' 分' : m + ' 分钟';
@@ -772,7 +779,7 @@ async function launchGame(g) {
   setTimeout(() => api.showDesktop(), 500);
 }
 
-async function downloadMediaFor(g, source) {
+async function _downloadMediaFor(g, source) {
   if (!g) return;
   const names = { steam: 'Steam CDN', sgdb: 'SteamGridDB', igdb: 'IGDB' };
   const sources = source === 'all' ? ['steam', 'sgdb', 'igdb'] : [source];
@@ -840,6 +847,17 @@ async function downloadMediaFor(g, source) {
   if (anyOk) toast('已下载 ' + okCount + ' 项素材' + (descOk ? '，简介已更新' : ''));
   else if (descOk) toast('简介已更新');
   else toast('没有下载到素材，请检查 AppID 或游戏名称');
+}
+
+// 带按钮加载态的包装：下载期间按钮置灰 + 小圆圈转，结束/异常都恢复
+async function downloadMediaFor(g, source, btn) {
+  const button = btn || $('#detail-download');
+  setBtnLoading(button, true);
+  try {
+    await _downloadMediaFor(g, source);
+  } finally {
+    setBtnLoading(button, false);
+  }
 }
 
 // 批量静默下载资料（供平台扫描导入使用），返回 { okCount, descCount }
@@ -1070,18 +1088,18 @@ function openStoreDetail(idx) {
 }
 
 async function startStoreDownload(item, btn) {
-  btn.disabled = true;
+  setBtnLoading(btn, true);
   const state = $('#store-dl-state');
   state.textContent = '正在加入下载队列…';
   let r;
   try { r = await api.storeDownload(item.slug, item.platform); }
   catch (e) {
-    btn.disabled = false; btn.textContent = '重试';
+    setBtnLoading(btn, false); btn.textContent = '重试';
     state.textContent = '下载失败：' + e.message;
     return;
   }
   if (!r || !r.ok) {
-    btn.disabled = false; btn.textContent = '重试';
+    setBtnLoading(btn, false); btn.textContent = '重试';
     state.textContent = '下载失败：' + ((r && r.error) || '未知错误');
     return;
   }
@@ -1095,7 +1113,7 @@ async function startStoreDownload(item, btn) {
     if (st.phase === 'done') {
       state.textContent = (st.skipped ? '完成：本地已有文件，已更新 ' : '完成：已入库，下载 ') + st.okCount + ' 项素材' + (st.descOk ? '，简介已更新' : '') + (st.warn && !st.skipped ? '（' + st.warn + '）' : '');
       btn.textContent = '已下载';
-      btn.disabled = false;
+      setBtnLoading(btn, false);
       games = await api.getGames();
       item.have = true;
       render();
@@ -1103,7 +1121,7 @@ async function startStoreDownload(item, btn) {
     }
     if (st.phase === 'error') {
       state.textContent = '下载失败：' + (st.error || '未知错误');
-      btn.textContent = '重试'; btn.disabled = false;
+      btn.textContent = '重试'; setBtnLoading(btn, false);
       return;
     }
     if (st.phase === 'downloading') {
@@ -1714,10 +1732,26 @@ async function restoreShell() {
 function tick() {
   const d = new Date();
   const clock = $('#status-clock');
-  clock.textContent = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+  clock.querySelector('.chip-text').textContent = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
   clock.style.display = settings.showClock ? '' : 'none';
   const battery = $('#status-battery');
   battery.style.display = settings.showBattery ? '' : 'none';
+}
+
+function setBatteryStatus(level, charging, unknown) {
+  const el = $('#status-battery');
+  if (!el) return;
+  const fill = el.querySelector('.battery-level');
+  if (unknown) {
+    el.querySelector('.chip-text').textContent = '--%';
+    if (fill) fill.setAttribute('width', '0');
+    return;
+  }
+  const pct = Math.round(level * 100);
+  el.querySelector('.chip-text').textContent = pct + '%';
+  if (fill) fill.setAttribute('width', Math.max(0.01, 17.5 * Math.min(1, Math.max(0, level))).toFixed(1));
+  el.classList.toggle('is-charging', !!charging);
+  el.classList.toggle('is-low', !charging && level <= 0.2);
 }
 
 function back() {
@@ -2126,7 +2160,7 @@ function bind() {
   $('#osk-enter').onclick = closeKeyboard;
 
   $('#detail-play').onclick = () => launchGame(currentGame);
-  $('#detail-download').onclick = () => downloadMediaFor(currentGame, 'all');
+  $('#detail-download').onclick = (e) => downloadMediaFor(currentGame, 'all', e.currentTarget);
   $('#detail-config').onclick = openConfig;
   $('#detail-fav').onclick = async () => {
     if (!currentGame) return;
@@ -2194,13 +2228,13 @@ function bind() {
 
   if (navigator.getBattery) {
     navigator.getBattery().then(b => {
-      const update = () => {
-        $('#status-battery').textContent = (b.charging ? '充电 ' : '电池 ') + Math.round(b.level * 100) + '%';
-      };
+      const update = () => setBatteryStatus(b.level, b.charging);
       update();
       b.addEventListener('levelchange', update);
       b.addEventListener('chargingchange', update);
-    }).catch(() => {});
+    }).catch(() => setBatteryStatus(0, false, true));
+  } else {
+    setBatteryStatus(0, false, true);
   }
 }
 

@@ -49,8 +49,21 @@ body {
 .brand-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(230,0,18,.8); display: inline-block; }
 .gp-hint { color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .gp-hint kbd { margin: 0 2px; }
-.top-right { display: flex; gap: 10px; }
-.status-chip { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 7px 14px; font-size: 12px; font-weight: 700; color: var(--text); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.top-right { display: flex; align-items: center; gap: 18px; }
+.status-chip { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: .4px; text-shadow: 0 1px 5px rgba(0,0,0,.75); white-space: nowrap; }
+.status-chip .chip-text { font-variant-numeric: tabular-nums; }
+.status-chip svg { display: block; filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
+.battery-ico { width: 25px; height: 14px; }
+.battery-ico .battery-body { fill: rgba(0,0,0,.4); stroke: rgba(255,255,255,.9); stroke-width: 1.4; }
+.battery-ico .battery-cap { fill: rgba(255,255,255,.9); }
+.battery-ico .battery-level { fill: var(--accent2); transition: width .35s ease, fill .35s ease; }
+.battery-ico .battery-bolt { fill: #fff; opacity: 0; transition: opacity .25s ease; }
+.status-battery.is-charging .battery-bolt { opacity: 1; }
+.status-battery.is-charging .battery-level { fill: #4ade80; }
+.status-battery.is-low .battery-level { fill: #ff5252; }
+.clock-ico { width: 15px; height: 15px; }
+.clock-ico circle { fill: rgba(0,0,0,.3); stroke: rgba(255,255,255,.9); stroke-width: 1.4; }
+.clock-ico .clock-hands { fill: none; stroke: rgba(255,255,255,.92); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 手柄焦点：掌机上要一眼看到 */
 .gp-focus { outline: 3px solid var(--accent2) !important; outline-offset: 3px; box-shadow: 0 0 0 5px rgba(59,200,245,.22), 0 0 18px rgba(59,200,245,.35) !important; filter: brightness(1.08); }
@@ -95,6 +108,19 @@ body {
 .btn.danger:hover { background: linear-gradient(180deg, rgba(255,60,75,.26), rgba(255,60,75,.14)); }
 .btn.sm { padding: 8px 14px; min-height: 36px; font-size: 13px; border-radius: 10px; }
 .btn-ico { font-size: 15px; line-height: 1; margin-right: 4px; opacity: .95; }
+/* 下载/加载态：按钮置灰 + 边上小圆圈转 */
+.btn.is-loading { opacity: .55; cursor: default; pointer-events: none; filter: saturate(.5); }
+.btn.is-loading::after {
+  content: '';
+  width: 14px; height: 14px;
+  margin-left: 3px;
+  border: 2px solid rgba(255,255,255,.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: btn-spin .7s linear infinite;
+  flex: 0 0 auto;
+}
+@keyframes btn-spin { to { transform: rotate(360deg); } }
 kbd, .pad-key {
   background: rgba(0,0,0,.48);
   border: 1px solid rgba(255,255,255,.18);
