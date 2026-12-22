@@ -597,7 +597,15 @@ function renderGrid() {
       tag.style.setProperty('--b-c1', badge.c1);
       tag.style.setProperty('--b-c2', badge.c2);
       tag.title = badge.label;
-      tag.innerHTML = '<span class="pb-ico">' + escapeAttr(badge.short) + '</span><span class="pb-label">' + escapeAttr(badge.label) + '</span>';
+      // 缩写与中文名相同/已包含时只显示一段，避免 "PC PC"、"GBA GBA" 重复
+      const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9\u4e00-\u9fa5]/g, '');
+      const dup = norm(badge.short) === norm(badge.label) || norm(badge.label).indexOf(norm(badge.short)) >= 0;
+      if (dup) {
+        tag.classList.add('single');
+        tag.innerHTML = '<span class="pb-label">' + escapeAttr(badge.label) + '</span>';
+      } else {
+        tag.innerHTML = '<span class="pb-ico">' + escapeAttr(badge.short) + '</span><span class="pb-label">' + escapeAttr(badge.label) + '</span>';
+      }
       coverWrap.appendChild(tag);
     }
 

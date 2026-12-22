@@ -170,6 +170,8 @@ kbd, .pad-key {
 .plat-badge .pb-ico { display: inline-flex; align-items: center; justify-content: center; align-self: stretch; min-width: 30px; padding: 0 5px;
   font-size: 9px; font-weight: 800; letter-spacing: .3px; background: rgba(0,0,0,.28); border-right: 1px solid rgba(255,255,255,.18); }
 .plat-badge .pb-label { padding-right: 2px; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.plat-badge.single { padding: 0 10px; font-size: 11px; letter-spacing: .4px; }
+.plat-badge.single .pb-label { padding: 0; }
 .game-card:not(.selected) .plat-badge .pb-label { opacity: .92; }
 .empty { color: var(--muted); font-size: 15px; font-weight: 500; padding: 20px; }
 
