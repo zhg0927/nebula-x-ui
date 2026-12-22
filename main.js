@@ -602,9 +602,10 @@ ipcMain.handle('update:apply-full', async (_, version) => {
     const exePath = process.execPath;
     const root = updater.platformRoot();
     const zipPath = require('path').join(updater.pendingDir(), 'client-package.zip');
-    const { vbsPath } = updater.writeFullUpdateScript(exePath, root, zipPath, version);
+    const { ps1Path } = updater.writeFullUpdateScript(exePath, root, zipPath, version);
     // 完整包要覆盖正在运行的 exe，必须先由外部脚本在进程退出后替换（Node 自身无法覆盖占用中的 exe）。
-    const launched = await updater.launchApply(vbsPath);
+    // 用 PowerShell 脚本执行（旧的 VBS+命令行转义有语法错误，会导致升级不生效）。
+    const launched = await updater.launchApplyPs1(ps1Path);
     if (!launched.ok) return { ok: false, error: '启动更新脚本失败：' + launched.error };
     // 脚本里已带重启；这里再退出让脚本接管。脚本重启失败时，用户手动重开也会触发启动自恢复。
     setTimeout(() => app.quit(), 400);
