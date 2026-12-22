@@ -365,11 +365,16 @@ ipcMain.handle('games:import:path', (_, source) => {
 });
 
 // 启动模拟器游戏：全屏窗口加载内置 EJS 播放器 + 本地内核 + 本地 ROM
-function launchEmulator(game) {
+async function launchEmulator(game) {
   const resolved = cores.resolveForPlatform(game.platformId);
   if (!resolved) return { ok: false, error: '未知的游戏主机类型: ' + (game.platformId || '') };
-  if (!resolved.status.exists) {
-    return { ok: false, error: '缺少「' + resolved.platformName + '」内核（' + resolved.core + '），请到 设置 → 模拟器内核 下载' };
+  // 启动前自动补齐内核：EJS 会按 WebGL2/线程能力请求 legacy / thread 变体，
+  // 旧版本只下载了主文件时会报 "Error downloading core"。这里按需重新下载补齐全部变体。
+  if (!resolved.status.complete || !resolved.status.upToDate) {
+    const ens = await cores.ensureCore(resolved.core);
+    if (!ens.ok) {
+      return { ok: false, error: '内核「' + resolved.core + '」准备失败（' + (ens.reason || 'error') + '）：' + (ens.error || '请到 设置 → 模拟器内核 重新下载') };
+    }
   }
   if (!cores.ejsRuntimeStatus().ok) {
     return { ok: false, error: '模拟器运行环境不完整（ejs 目录缺少文件），请重新安装应用' };
@@ -417,13 +422,13 @@ function launchEmulator(game) {
 
 ipcMain.on('emu:close', () => { if (emuWin && !emuWin.isDestroyed()) emuWin.close(); });
 
-ipcMain.handle('game:launch', (_, game) => {
+ipcMain.handle('game:launch', async (_, game) => {
   if (!game || !game.exePath) return { ok: false, error: '未配置启动路径' };
   if (!fs.existsSync(game.exePath)) return { ok: false, error: '找不到可执行文件: ' + game.exePath };
 
   // 模拟器游戏（商店下载的 ROM）走内核启动；PC 游戏走原模式
   if (game.platformId && cores.PLATFORM_CORES[game.platformId]) {
-    return launchEmulator(game);
+    return await launchEmulator(game);
   }
 
   const info = launcher.launch(game, ({ minutes, error }) => {

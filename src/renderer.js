@@ -696,6 +696,15 @@ async function toggleFavorite() {
 
 async function launchGame(g) {
   if (!g) return;
+  // 模拟器游戏首次启动可能要下载内核（几秒），先给提示避免误以为卡死
+  if (g.platformId) {
+    try {
+      const st = await api.coresStatus();
+      const plat = st.platforms.find(p => p.id === g.platformId);
+      const active = plat && plat.cores.find(c => c.id === plat.default);
+      if (active && (!active.complete || !active.upToDate)) toast('正在准备游戏内核，请稍候…');
+    } catch (e) { /* 状态查询失败不影响启动 */ }
+  }
   const r = await api.launchGame(g);
   if (!r.ok) { toast(r.error || '启动失败'); return; }
   toast('正在启动 ' + g.name);
@@ -1124,14 +1133,15 @@ async function loadCoresPanel() {
   let html = '';
   for (const p of st.platforms) {
     const active = p.cores.find(c => c.id === p.default) || p.cores[0];
-    const ready = active && active.exists;
-    const ver = ready && active.version ? active.version : '未下载';
+    const ready = active && active.complete && active.upToDate;
+    const partial = active && active.exists && !active.complete;
+    const ver = ready && active.version ? active.version : (partial ? '需补齐' : '未下载');
     const opts = p.cores.map(c => '<option value="' + escapeAttr(c.id) + '"' + (c.id === p.default ? ' selected' : '') + '>' + escapeAttr(c.id) + (c.exists ? ' ✓' : '') + '</option>').join('');
     html += '<div class="core-row">'
       + '<div class="core-info"><b>' + escapeAttr(p.name) + '</b><span>' + escapeAttr(p.id) + '</span></div>'
       + '<select class="core-sel" data-pid="' + escapeAttr(p.id) + '">' + opts + '</select>'
-      + '<span class="core-ver ' + (ready ? 'ok' : 'missing') + '">' + (ready ? '已装 ' + escapeAttr(ver) : '未下载') + '</span>'
-      + '<button class="btn core-dl" data-core="' + escapeAttr(active ? active.id : '') + '" data-force="' + (ready ? '1' : '0') + '">' + (ready ? '更新' : '下载') + '</button>'
+      + '<span class="core-ver ' + (ready ? 'ok' : 'missing') + '">' + (ready ? '已装 ' + escapeAttr(ver) : (partial ? '缺变体 · 需更新' : '未下载')) + '</span>'
+      + '<button class="btn core-dl" data-core="' + escapeAttr(active ? active.id : '') + '" data-force="' + (ready ? '1' : '0') + '">' + (ready ? '更新' : (partial ? '补齐' : '下载')) + '</button>'
       + '</div>';
   }
   list.innerHTML = html;
