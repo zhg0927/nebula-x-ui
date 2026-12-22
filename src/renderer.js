@@ -1398,6 +1398,9 @@ async function loadDownloadPanel() {
   const box = $('#download-path-info');
   const input = $('#s-download-dir');
   if (input) input.value = settings.downloadDir || '';
+  const libBox = $('#library-config-info');
+  if (libBox) libBox.innerHTML = '配置目录：<b>' + escapeAttr(appInfo.userData || '—') + '</b><br>'
+    + '<span class="dl-sub">games.json（游戏库）· settings.json（设置）</span>';
   if (!box) return;
   try {
     const info = await api.pathsInfo();

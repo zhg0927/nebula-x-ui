@@ -11,7 +11,7 @@
   <div id="bg-shade"></div>
 
   <header id="topbar">
-    <div class="brand"><img src="assets/logo.png" alt="NebulaX UI" class="brand-logo"><span class="brand-ver">v0.3.1</span></div>
+    <div class="brand"><img src="assets/logo.png" alt="NebulaX UI" class="brand-logo"><span class="brand-ver">v0.3.2</span></div>
     <div class="gp-hint" id="gp-hint">
       <kbd>方向键</kbd> 移动 · <kbd>A</kbd> 确认 · <kbd>B</kbd> 返回 · <kbd>X</kbd> 收藏 · <kbd>Y</kbd> 素材 · <kbd>LB/RB</kbd> 切换
     </div>
@@ -132,20 +132,26 @@
 
         <div class="set-panel hidden" data-panel="data">
           <h2>数据管理</h2>
-          <div class="download-settings">
-            <div class="dl-title">下载位置</div>
-            <p class="hint">所有下载的内容（游戏、素材、商店封面、模拟器内核）分类保存在此目录下。留空则默认为 APP 所在文件夹的 Downloads 目录；若该目录不可写（如装在 Program Files）会自动改用应用数据目录。切换后旧文件仍可读取，并会自动复制到新目录。</p>
-            <div class="input-row">
-              <input id="s-download-dir" type="text" placeholder="留空 = APP 所在文件夹/Downloads">
-              <button id="btn-pick-download" class="btn">选择文件夹</button>
-              <button id="btn-apply-download" class="btn primary">应用</button>
-            </div>
-            <div id="download-path-info" class="status-box">正在读取下载目录…</div>
-          </div>
-          <p class="hint">游戏库配置保存在 userData/games.json 与 settings.json。建议定期导出备份。</p>
-          <div class="settings-actions">
-            <button id="btn-export2" class="btn"><span class="btn-ico">↗</span>导出游戏库</button>
-            <button id="btn-import2" class="btn"><span class="btn-ico">↙</span>导入游戏库</button>
+          <div class="data-grid">
+            <section class="data-card">
+              <div class="dl-title">下载位置</div>
+              <p class="hint">所有下载的内容（游戏、素材、商店封面、模拟器内核）分类保存在此目录下。留空则默认为 APP 所在文件夹的 Downloads 目录；若该目录不可写（如装在 Program Files）会自动改用应用数据目录。切换后旧文件仍可读取，并会自动复制到新目录。</p>
+              <div class="input-row">
+                <input id="s-download-dir" type="text" placeholder="留空 = APP 所在文件夹/Downloads">
+                <button id="btn-pick-download" class="btn">选择文件夹</button>
+                <button id="btn-apply-download" class="btn primary">应用</button>
+              </div>
+              <div id="download-path-info" class="status-box">正在读取下载目录…</div>
+            </section>
+            <section class="data-card">
+              <div class="dl-title">游戏库配置管理</div>
+              <p class="hint">游戏库与设置保存在应用数据目录的 games.json 与 settings.json。建议定期导出备份；导入会用备份文件覆盖当前游戏库与设置。</p>
+              <div class="settings-actions">
+                <button id="btn-export2" class="btn"><span class="btn-ico">↗</span>导出游戏库</button>
+                <button id="btn-import2" class="btn"><span class="btn-ico">↙</span>导入游戏库</button>
+              </div>
+              <div id="library-config-info" class="status-box">正在读取配置目录…</div>
+            </section>
           </div>
         </div>
 
