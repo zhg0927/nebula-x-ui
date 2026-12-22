@@ -1,7 +1,7 @@
 {
-  "version": "0.3.12",
+  "version": "0.3.13",
   "runtimeVersion": "0.2.0",
-  "generatedAt": "2026-12-22T06:54:08.208Z",
+  "generatedAt": "2026-12-22T07:53:05.163Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "main.js": {
@@ -17,7 +17,7 @@
       "size": 202
     },
     "package.json": {
-      "sha256": "17c8f2f144bd1998665c802c9d5aa355ede29b9592b72d42e9e1ccce9800b8c3",
+      "sha256": "fca7f24b354dd54dd995b92965506ff243031f695bccbcf767a059724354408d",
       "size": 1104
     },
     "lib/store.js": {
@@ -49,15 +49,15 @@
       "size": 29665
     },
     "lib/cores.js": {
-      "sha256": "3f7dc680e3a41156870fead4f93ffd1bc3e7724a0379cbd2785be9a2fb626f22",
-      "size": 16081
+      "sha256": "38766a47cadf3fbac55f2cf96510e103dac555e395d8b9cdefc2add64caf02ae",
+      "size": 16399
     },
     "lib/paths.js": {
       "sha256": "8700b8041a6eaaee75d67bb6e11cb2831625401800ba7f29d9f7d248da7672b1",
       "size": 5458
     },
     "src/index.html": {
-      "sha256": "1b121f4bd2a44e897cdb702df852c788136acb49dd5596b95557590139381427",
+      "sha256": "d5d6edf590092056fa018e8f354be27912ed2d42b89ba7ba06d7f712c2f7e1e6",
       "size": 20279
     },
     "src/renderer.js": {
@@ -132,8 +132,8 @@
   "pkg": {
     "version": "0.2.0",
     "url": "https://github.com/zhg0927/nebula-x-ui/releases/download/v0.2.0/NebulaX-UI-0.2.0-portable.zip",
-    "sha256": "21ec1477c4a7796af8fb3dad870471d6f00774acf091096b2e7617bb3712af30",
-    "size": 161483369,
+    "sha256": "15bf67efb800aed470a2e3edae2a34b3c18163d9c916deb54f4d3400850f9de4",
+    "size": 161483495,
     "note": "完整客户端包（含 Electron 运行时），仅运行时版本变化时更新"
   }
 }
