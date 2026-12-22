@@ -31,7 +31,7 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 const FILES = [
   'main.js', 'preload.js', 'package.json',
-  'lib/store.js', 'lib/media.js', 'lib/launcher.js', 'lib/autostart.js', 'lib/updater.js', 'lib/scan-platforms.js',
+  'lib/store.js', 'lib/media.js', 'lib/launcher.js', 'lib/autostart.js', 'lib/updater.js', 'lib/scan-platforms.js', 'lib/store-online.js',
   'src/index.html', 'src/renderer.js', 'src/styles.css', 'src/pad-art.js',
   'src/assets/logo.png', 'src/assets/intro.mp4',
   'scripts/restore-shell.ps1', 'scripts/restore-shell.vbs'

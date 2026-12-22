@@ -10,6 +10,13 @@ let filter = 'all';
 let currentGame = null;
 let toastTimer = null;
 
+/* 在线商店状态 */
+const storeUI = {
+  platform: '', q: '', page: 1, pageSize: 20, pages: 1, total: 0,
+  items: [], cats: [], coverCache: {}, poll: 0, buildPoll: 0, listKey: '',
+  status: null, loading: false
+};
+
 /* 全局手柄焦点 */
 let focusEl = null;
 let focusBeforeModal = null;
@@ -23,7 +30,7 @@ let keyCapture = null; // { action, lastKey, holdStart, confirmed }
 let gpPrevMatch = {};  // 各 action 上一帧是否匹配，用于边沿触发
 let gpPrevPressed = new Set(); // 上一帧按下的按键集合，用于判断"新按键按下"
 
-const FOCUS_SEL = 'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), .game-card, .radio-card, .scan-row, [tabindex="0"]';
+const FOCUS_SEL = 'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), .game-card, .store-card, .store-cat, .radio-card, .scan-row, [tabindex="0"]';
 
 const PAD_LABELS = {
   xbox: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', back: '视图', start: '菜单', dpad: '方向键', l3: 'L3', r3: 'R3', up: '↑', down: '↓', left: '←', right: '→' },
@@ -178,6 +185,7 @@ function defaultFocus() {
   if (modalOpen()) return focusables()[0] || null;
   if (currentView === 'detail') return $('#detail-play');
   if (currentView === 'settings') return $('.set-tab.active') || $('#view-settings .radio-card') || $('#btn-save-settings');
+  if (currentView === 'store') return $('#store-cats .store-cat') || $('#store-q') || $('#store-grid .store-card') || $('#store-source');
   return $$('#grid .game-card')[selected] || $('#btn-import');
 }
 
@@ -241,6 +249,10 @@ function activate() {
       setSelected(idx, false);
       openDetail(visibleGames()[selected]);
     }
+    return;
+  }
+  if (focusEl.classList.contains('store-card')) {
+    openStoreDetail(Number(focusEl.dataset.idx));
     return;
   }
   if (focusEl.matches('input[type="text"], input[type="password"]')) { openKeyboard(focusEl); return; }
@@ -574,9 +586,10 @@ function render() {
 function switchView(view) {
   const changed = currentView !== view;
   currentView = view;
-  $('#view-home').classList.toggle('hidden', view === 'settings' || view === 'detail');
+  $('#view-home').classList.toggle('hidden', view === 'settings' || view === 'detail' || view === 'store');
   $('#view-detail').classList.toggle('hidden', view !== 'detail');
   $('#view-settings').classList.toggle('hidden', view !== 'settings');
+  $('#view-store').classList.toggle('hidden', view !== 'store');
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view || (view === 'detail' && b.dataset.view === 'home')));
 
   if (view === 'home' || view === 'recent' || view === 'favorites') {
@@ -585,6 +598,7 @@ function switchView(view) {
     render();
   }
   if (view === 'settings') renderSettings();
+  if (view === 'store') renderStore();
   if (changed && !overlayOpen()) { clearFocus(); setFocus(defaultFocus()); }
 }
 
@@ -749,6 +763,290 @@ async function downloadMediaSilent(g, onStep) {
   } catch (e) { /* 简介失败不影响素材 */ }
   if (okCount || descOk) g.mediaVersion = (g.mediaVersion || 0) + 1;
   return { okCount, descOk };
+}
+
+/* ---------- 在线游戏商店 ---------- */
+
+function storeCoverUrl(item) {
+  if (!item.cover) return '';
+  return storeUI.coverCache[item.cover] || '';
+}
+
+async function resolveStoreCovers(items) {
+  const need = items.filter(it => it.cover && !storeUI.coverCache[it.cover]);
+  if (!need.length) return;
+  await Promise.all(need.map(async it => {
+    try {
+      const r = await api.storeCover(it.cover);
+      storeUI.coverCache[it.cover] = (r && r.ok && r.url) ? r.url : '';
+    } catch (e) {
+      storeUI.coverCache[it.cover] = '';
+    }
+  }));
+}
+
+async function loadStoreStatus() {
+  try {
+    const r = await api.storeStatus();
+    storeUI.status = r || null;
+    renderStoreStatus();
+    if (r && r.building) {
+      clearTimeout(storeUI.buildPoll);
+      storeUI.buildPoll = setTimeout(() => {
+        if (currentView === 'store') loadStoreStatus();
+      }, 1500);
+    }
+    return r;
+  } catch (e) { return null; }
+}
+
+function renderStoreStatus() {
+  const box = $('#store-status');
+  if (!box) return;
+  const r = storeUI.status;
+  if (!r) { box.textContent = ''; box.classList.remove('show'); return; }
+  let text = '';
+  if (r.building) {
+    text = '正在建立索引：' + (r.progress || '请稍候…');
+  } else if (r.sourceCount > 0) {
+    const when = r.builtAt ? new Date(r.builtAt * 1000).toLocaleDateString('zh-CN') : '';
+    text = '示例 ' + r.demoCount + ' 款 · 在线库 ' + r.sourceCount + ' 款' + (when ? '（' + when + '更新）' : '');
+  } else {
+    text = '当前展示内置示例游戏 · 配置源站后可抓取在线库';
+  }
+  box.textContent = text;
+  box.classList.toggle('show', !!text);
+}
+
+async function loadStoreCats() {
+  try {
+    const r = await api.storeCategories();
+    storeUI.cats = (r && r.platforms) || [];
+  } catch (e) {
+    storeUI.cats = [];
+  }
+  renderStoreCats();
+}
+
+function renderStoreCats() {
+  const box = $('#store-cats');
+  if (!box) return;
+  if (!storeUI.cats.length) { box.innerHTML = ''; return; }
+  const frag = document.createDocumentFragment();
+  const all = document.createElement('button');
+  all.className = 'store-cat' + (storeUI.platform ? '' : ' on');
+  all.dataset.plat = '';
+  all.textContent = '全部';
+  frag.appendChild(all);
+  for (const c of storeUI.cats) {
+    const b = document.createElement('button');
+    b.className = 'store-cat' + (storeUI.platform === c.id ? ' on' : '');
+    b.dataset.plat = c.id;
+    b.textContent = c.name + ' ' + c.count;
+    frag.appendChild(b);
+  }
+  box.replaceChildren(frag);
+}
+
+function renderStorePager() {
+  const nav = $('#store-pager');
+  if (!nav) return;
+  if (storeUI.pages <= 1) { nav.innerHTML = ''; nav.classList.remove('show'); return; }
+  const { page, pages, total } = storeUI;
+  nav.classList.add('show');
+  const nums = [];
+  for (let i = 1; i <= pages; i++) {
+    if (i === 1 || i === pages || Math.abs(i - page) <= 2) nums.push(i);
+    else if (nums[nums.length - 1] !== '…') nums.push('…');
+  }
+  nav.innerHTML =
+    '<button class="pg-btn" data-pg="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>‹ 上一页</button>' +
+    nums.map(n => n === '…' ? '<span class="pg-ell">…</span>'
+      : '<button class="pg-num' + (n === page ? ' on' : '') + '" data-pg="' + n + '">' + n + '</button>').join('') +
+    '<button class="pg-btn" data-pg="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>下一页 ›</button>' +
+    '<span class="pg-info">第 ' + page + ' / ' + pages + ' 页 · 共 ' + total + ' 款</span>';
+}
+
+async function loadStoreList() {
+  const grid = $('#store-grid');
+  if (!grid) return;
+  if (storeUI.loading) return;
+  storeUI.loading = true;
+  grid.classList.add('loading');
+  let r;
+  try {
+    r = await api.storeList(storeUI.platform, storeUI.q, storeUI.page, storeUI.pageSize);
+  } catch (e) {
+    grid.classList.remove('loading');
+    storeUI.loading = false;
+    grid.innerHTML = '<div class="store-empty">读取失败，请重试</div>';
+    return;
+  }
+  grid.classList.remove('loading');
+  storeUI.loading = false;
+  storeUI.items = (r && r.items) || [];
+  storeUI.total = (r && r.total) || 0;
+  storeUI.pages = Math.max(1, (r && r.pages) || 1);
+  storeUI.page = Math.max(1, Math.min(storeUI.pages, (r && r.page) || 1));
+
+  await resolveStoreCovers(storeUI.items);
+  renderStorePager();
+
+  if (!storeUI.items.length) {
+    grid.innerHTML = '<div class="store-empty">' + (storeUI.q ? '没有匹配的游戏' : '这个分类还没有游戏') + '</div>';
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  storeUI.items.forEach((it, i) => {
+    const card = document.createElement('div');
+    card.className = 'store-card';
+    card.dataset.idx = String(i);
+    const cover = storeCoverUrl(it);
+    const plat = storeUI.cats.find(c => c.id === it.platform);
+    const thumb = document.createElement('div');
+    thumb.className = 'store-thumb';
+    if (cover) {
+      const img = document.createElement('img');
+      img.src = cover;
+      img.alt = '';
+      img.onerror = () => img.remove();
+      thumb.appendChild(img);
+    } else {
+      const ph = document.createElement('div');
+      ph.className = 'store-thumb-ph';
+      ph.textContent = (it.title || '?').slice(0, 1);
+      thumb.appendChild(ph);
+    }
+    if (it.demo) {
+      const tag = document.createElement('span');
+      tag.className = 'store-demo-tag';
+      tag.textContent = '示例';
+      thumb.appendChild(tag);
+    }
+    const name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = it.title || '未命名';
+    const meta = document.createElement('div');
+    meta.className = 'store-card-meta';
+    meta.textContent = [plat ? plat.name : (it.platform || ''), it.year || '', it.rating ? '★' + it.rating : ''].filter(Boolean).join(' · ');
+    card.appendChild(thumb);
+    card.appendChild(name);
+    card.appendChild(meta);
+    frag.appendChild(card);
+  });
+  grid.replaceChildren(frag);
+  setFocus(grid.firstElementChild);
+}
+
+function openStoreDetail(idx) {
+  const it = storeUI.items[idx];
+  if (!it) return;
+  const cover = storeCoverUrl(it);
+  const plat = storeUI.cats.find(c => c.id === it.platform);
+  const meta = [plat ? plat.name : (it.platform || ''), it.year || (it.demo ? '经典游戏' : ''), it.rating ? '评分 ' + it.rating : ''].filter(Boolean).join(' · ');
+  openModal(it.title || '游戏详情', `
+    <div class="store-detail">
+      <div class="store-detail-cover">${cover ? '<img src="' + escapeAttr(cover) + '" alt="">' : '<div class="store-thumb-ph big">' + escapeAttr((it.title || '?').slice(0, 1)) + '</div>'}</div>
+      <div class="store-detail-info">
+        <div class="store-detail-meta">${escapeAttr(meta)}</div>
+        <p class="hint">${it.demo ? '这是内置示例游戏。点击下载会生成一个占位文件，并自动下载封面、背景、图标、Logo 与中文简介，完整演示「下载 → 入库 → 补资料」流程。配置源站后可下载真实游戏文件。' : '点击下载会把游戏文件保存到本地、加入游戏库，并自动下载封面、背景、图标、Logo 与中文简介。'}</p>
+        <div class="store-dl-state" id="store-dl-state"></div>
+        <div class="modal-actions"><button class="btn primary" id="store-dl-go">下载游戏并补资料</button></div>
+      </div>
+    </div>
+  `, true);
+  $('#store-dl-go').onclick = () => startStoreDownload(it, $('#store-dl-go'));
+  setFocus($('#store-dl-go'));
+}
+
+async function startStoreDownload(item, btn) {
+  btn.disabled = true;
+  const state = $('#store-dl-state');
+  state.textContent = '正在加入下载队列…';
+  let r;
+  try { r = await api.storeDownload(item.slug, item.platform); }
+  catch (e) {
+    btn.disabled = false; btn.textContent = '重试';
+    state.textContent = '下载失败：' + e.message;
+    return;
+  }
+  if (!r || !r.ok) {
+    btn.disabled = false; btn.textContent = '重试';
+    state.textContent = '下载失败：' + ((r && r.error) || '未知错误');
+    return;
+  }
+  btn.textContent = '下载中…';
+  const job = r.job;
+  const tick = async () => {
+    let st;
+    try { st = await api.storeProgress(job); }
+    catch (e) { st = { phase: 'error', error: '查询进度失败' }; }
+    if (!st) st = { phase: 'error', error: '任务丢失' };
+    if (st.phase === 'done') {
+      state.textContent = '完成：已入库，下载 ' + st.okCount + ' 项素材' + (st.descOk ? '，简介已更新' : '') + (st.warn ? '（' + st.warn + '）' : '');
+      btn.textContent = '已下载';
+      btn.disabled = false;
+      games = await api.getGames();
+      item.have = true;
+      render();
+      return;
+    }
+    if (st.phase === 'error') {
+      state.textContent = '下载失败：' + (st.error || '未知错误');
+      btn.textContent = '重试'; btn.disabled = false;
+      return;
+    }
+    if (st.phase === 'downloading') {
+      btn.textContent = st.total ? Math.round((st.got / st.total) * 100) + '%' : (st.got ? Math.round(st.got / 1024) + ' KB' : '下载中…');
+      state.textContent = '正在下载游戏文件…';
+    } else if (st.phase === 'media') {
+      btn.textContent = '补资料…';
+      state.textContent = st.step || '正在下载素材…';
+    }
+    setTimeout(tick, 700);
+  };
+  setTimeout(tick, 500);
+}
+
+async function openStoreSource() {
+  const r = await api.storeStatus();
+  const src = (r && r.source) || '';
+  openModal('在线库源站设置', `
+    <div class="form-grid">
+      <label>源站地址<input id="ss-url" type="text" value="${escapeAttr(src)}" placeholder="https://example.com （Next.js 在线库首页）"></label>
+    </div>
+    <p class="hint">留空则只用内置示例游戏。填入源站后点「更新索引」抓取在线库；抓取页面格式与 8 位牛在线库一致（/zh-TW/games?page=N）。源站封面经本地代理缓存，避免防盗链白图。</p>
+    <div class="modal-actions"><button class="btn primary" id="ss-save">保存并关闭</button></div>
+  `, true);
+  $('#ss-save').onclick = async () => {
+    settings.storeSource = $('#ss-url').value.trim();
+    await api.saveSettings(settings);
+    closeModal();
+    toast(settings.storeSource ? '源站已保存，点「更新索引」开始抓取' : '已清空源站，仅显示示例游戏');
+    loadStoreStatus();
+  };
+  setFocus($('#ss-url'));
+}
+
+async function rebuildStoreIndex() {
+  const r = await api.storeStatus();
+  if (!r || !r.source) {
+    openStoreSource();
+    toast('请先配置源站地址');
+    return;
+  }
+  confirmDialog('更新在线库索引', '从源站重新抓取游戏列表，可能需要几分钟。已抓到的页会缓存，中断后可继续。是否开始？', async () => {
+    await api.storeBuild(r.source, 'resume');
+    toast('已开始抓取，可继续浏览其它页面');
+    loadStoreStatus();
+  });
+}
+
+function renderStore() {
+  loadStoreStatus();
+  loadStoreCats();
+  loadStoreList();
 }
 
 function openModal(title, html, wide) {
@@ -1217,12 +1515,12 @@ function tick() {
 function back() {
   if (oskOpen()) { closeKeyboard(); return; }
   if (modalOpen()) { closeModal(); return; }
-  if (currentView === 'detail' || currentView === 'settings') switchView('home');
+  if (currentView === 'detail' || currentView === 'settings' || currentView === 'store') switchView('home');
 }
 
 function cycleTab(delta) {
   if (overlayOpen()) return;
-  const tabs = ['home', 'recent', 'favorites', 'settings'];
+  const tabs = ['home', 'recent', 'favorites', 'store', 'settings'];
   let i = tabs.indexOf(currentView);
   if (i < 0) i = 0;
   switchView(tabs[(i + delta + tabs.length) % tabs.length]);
@@ -1575,6 +1873,36 @@ function bind() {
   document.querySelectorAll('.nav-item').forEach(b => {
     b.onclick = () => switchView(b.dataset.view);
   });
+
+  // 商店交互
+  $('#store-source').onclick = openStoreSource;
+  $('#store-rebuild').onclick = rebuildStoreIndex;
+  $('#store-cats').onclick = (e) => {
+    const b = e.target.closest('.store-cat');
+    if (!b) return;
+    storeUI.platform = b.dataset.plat || '';
+    storeUI.page = 1;
+    renderStoreCats();
+    loadStoreList();
+  };
+  $('#store-pager').onclick = (e) => {
+    const b = e.target.closest('[data-pg]');
+    if (!b || b.disabled) return;
+    const n = Number(b.dataset.pg);
+    if (!n || n < 1 || n > storeUI.pages || n === storeUI.page) return;
+    storeUI.page = n;
+    loadStoreList();
+  };
+  $('#store-q').oninput = (e) => {
+    storeUI.q = e.target.value.trim();
+    storeUI.page = 1;
+    clearTimeout(storeUI.qTimer);
+    storeUI.qTimer = setTimeout(() => { if (currentView === 'store') loadStoreList(); }, 350);
+  };
+  $('#store-grid').onclick = (e) => {
+    const card = e.target.closest('.store-card');
+    if (card) openStoreDetail(Number(card.dataset.idx));
+  };
 
   $('#modal-close').onclick = closeModal;
   $('#modal').onclick = (e) => { if (e.target === $('#modal')) closeModal(); };

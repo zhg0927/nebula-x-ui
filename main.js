@@ -33,6 +33,7 @@ if (fs.existsSync(legacyDataDir) && path.resolve(legacyDataDir) !== path.resolve
 
 const store = require('./lib/store');
 const media = require('./lib/media');
+const storeOnline = require('./lib/store-online');
 const launcher = require('./lib/launcher');
 const autostart = require('./lib/autostart');
 const updater = require('./lib/updater');
@@ -45,7 +46,8 @@ const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/zhg0927/nebula-x-u
 let win = null;
 
 protocol.registerSchemesAsPrivileged([
-  { scheme: 'media', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } }
+  { scheme: 'media', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } },
+  { scheme: 'storecover', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } }
 ]);
 
 if (!app.requestSingleInstanceLock()) {
@@ -144,6 +146,19 @@ app.whenReady().then(() => {
       const type = u.pathname.replace(/^\//, '').split('?')[0];
       const file = store.mediaPath(id, type);
       if (file) callback({ path: file });
+      else callback({ error: -6 });
+    } catch (e) {
+      callback({ error: -6 });
+    }
+  });
+
+  // 商店封面：storecover://<hash>.jpg -> userData/store-covers/<hash>.jpg
+  protocol.registerFileProtocol('storecover', (request, callback) => {
+    try {
+      const name = decodeURIComponent(new URL(request.url).hostname);
+      if (!/^[0-9a-f]{20}\.(webp|png|jpg)$/.test(name)) return callback({ error: -6 });
+      const file = path.join(store.dataDir(), 'store-covers', name);
+      if (fs.existsSync(file)) callback({ path: file });
       else callback({ error: -6 });
     } catch (e) {
       callback({ error: -6 });
@@ -359,6 +374,25 @@ ipcMain.handle('media:description', async (_, game) => {
     return { ok: false, error: e.message };
   }
 });
+
+// ---------- 在线游戏商店 ----------
+ipcMain.handle('store:status', () => storeOnline.status());
+ipcMain.handle('store:categories', () => storeOnline.categoryCounts());
+ipcMain.handle('store:list', (_, platform, q, page, pageSize) => storeOnline.listItems(platform, q, page, pageSize));
+ipcMain.handle('store:build', async (_, source, mode) => {
+  try { return await storeOnline.build(source, mode); }
+  catch (e) { return { building: false, error: e.message }; }
+});
+ipcMain.handle('store:build-progress', () => storeOnline.status());
+ipcMain.handle('store:cover', async (_, url) => {
+  try { return { ok: true, ...(await storeOnline.proxyCover(url, store.getSettings())) }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('store:download', (_, slug, platform) => {
+  try { return { ok: true, ...storeOnline.startDownload(slug, platform, store.getSettings()) }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('store:progress', (_, job) => storeOnline.progress(job));
 
 ipcMain.handle('autostart:apply', async (_, mode) => {
   return autostart.runElevated(mode, app.isPackaged ? process.execPath : process.execPath);

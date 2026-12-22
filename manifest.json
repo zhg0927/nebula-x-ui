@@ -1,19 +1,19 @@
 {
-  "version": "0.12",
+  "version": "0.13",
   "runtimeVersion": "0.1.0",
-  "generatedAt": "2026-12-22T00:32:03.446Z",
+  "generatedAt": "2026-12-22T00:49:53.364Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "main.js": {
-      "sha256": "18f0bdbca85faf37ccc7201c192f21b8e419a2c9ef9a50a82dbfd689016d8e82",
-      "size": 19330
+      "sha256": "26cebca7e6e1f61546fddab5a625dacabc6db84f02d6f3e54c2054bb945dd8ed",
+      "size": 21059
     },
     "preload.js": {
-      "sha256": "a8657394b2cd0990b5e6d56c9a28e73c8b6e808ab4fdc7ccb7e383d6fa61e2f3",
-      "size": 2439
+      "sha256": "b0c7aab2e6288cff8c846092c559d6fd256b6d8e690f2e56dccd818cab1c178c",
+      "size": 2935
     },
     "package.json": {
-      "sha256": "439c3a2b33e67a109d3b481c20cbea9fb22e9f0e75556e807871f1b66f30cbef",
+      "sha256": "898c96d28b6e6cc2846f980e217b22935844eb2b0b16110577f4f994457a5430",
       "size": 1102
     },
     "lib/store.js": {
@@ -40,17 +40,21 @@
       "sha256": "6f3ace017dffa7ca37e2c3448f5bfcc9b0401559202151a26c537fb52751cad1",
       "size": 6604
     },
+    "lib/store-online.js": {
+      "sha256": "22f5395ef23604a1623ce072af28bf0320066d2dbb63e6c76433d1a386bea085",
+      "size": 25653
+    },
     "src/index.html": {
-      "sha256": "a580056712867060a9819a9b32c3d234b011ad9dbe39150ac587a6bb678222e4",
-      "size": 12369
+      "sha256": "308bffa12e283b66e9151ac826fa69c0ed8a745036e4f69c89e05899db6909ef",
+      "size": 13142
     },
     "src/renderer.js": {
-      "sha256": "27fdfbccfa0f8b296f4401e94477ffa44060b9dcef052701ed102364f4a629b0",
-      "size": 71567
+      "sha256": "35466d8ce194d754bb4de01964576aa63aafd11ca3831ecb7eac32a3bc119e08",
+      "size": 84092
     },
     "src/styles.css": {
-      "sha256": "529e6ede3117354d4d9bdcfe9254d798b86f804a01d49292c58ad5c7e32142b6",
-      "size": 31860
+      "sha256": "a0adc189a012e617d08e00728599417a3b593357e8756fb8f35cc932c1ea44c3",
+      "size": 36509
     },
     "src/pad-art.js": {
       "sha256": "b01b0479e9992f31e3cdabd8ed604a9badb11c477ce3a718869efabf16e4c2b7",

@@ -22,6 +22,15 @@ contextBridge.exposeInMainWorld('api', {
   downloadMedia: (game, settings, source, types) => call('media:download', game, settings, source, types),
   downloadDescription: (game) => call('media:description', game),
 
+  storeStatus: () => call('store:status'),
+  storeCategories: () => call('store:categories'),
+  storeList: (platform, q, page, pageSize) => call('store:list', platform, q, page, pageSize),
+  storeBuild: (source, mode) => call('store:build', source, mode),
+  storeBuildProgress: () => call('store:build-progress'),
+  storeCover: (url) => call('store:cover', url),
+  storeDownload: (slug, platform) => call('store:download', slug, platform),
+  storeProgress: (job) => call('store:progress', job),
+
   autostartApply: (mode) => call('autostart:apply', mode),
   autostartStatus: () => call('autostart:status'),
 

@@ -11,7 +11,7 @@
   <div id="bg-shade"></div>
 
   <header id="topbar">
-    <div class="brand"><img src="assets/logo.png" alt="NebulaX UI" class="brand-logo"><span class="brand-ver">v0.12</span></div>
+    <div class="brand"><img src="assets/logo.png" alt="NebulaX UI" class="brand-logo"><span class="brand-ver">v0.13</span></div>
     <div class="gp-hint" id="gp-hint">
       <kbd>方向键</kbd> 移动 · <kbd>A</kbd> 确认 · <kbd>B</kbd> 返回 · <kbd>X</kbd> 收藏 · <kbd>Y</kbd> 素材 · <kbd>LB/RB</kbd> 切换
     </div>
@@ -64,6 +64,21 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <section id="view-store" class="view hidden">
+    <div id="store-head">
+      <div class="lib-title" id="store-title">游戏商店</div>
+      <div class="store-tools">
+        <input id="store-q" type="text" placeholder="搜索游戏名…" autocomplete="off">
+        <button class="icon-btn" id="store-source"><span class="btn-ico">⚙</span>源站设置</button>
+        <button class="icon-btn" id="store-rebuild"><span class="btn-ico">↻</span>更新索引</button>
+      </div>
+    </div>
+    <div id="store-status" class="store-status"></div>
+    <div id="store-cats" class="store-cats"></div>
+    <div id="store-grid"></div>
+    <div id="store-pager" class="store-pager"></div>
   </section>
 
   <section id="view-settings" class="view hidden">
@@ -170,6 +185,7 @@
     <button class="nav-item active" data-view="home">游戏库</button>
     <button class="nav-item" data-view="recent">最近游玩</button>
     <button class="nav-item" data-view="favorites">收藏</button>
+    <button class="nav-item" data-view="store">游戏商店</button>
     <button class="nav-item" data-view="settings">设置</button>
   </nav>
 
