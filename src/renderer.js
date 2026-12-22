@@ -1417,10 +1417,17 @@ async function renderSettings() {
 
   try {
     const st = await api.autostartStatus();
-    $('#autostart-status').innerHTML = '当前 Shell：' + (st.shell || '未读取到') + '<br>' +
+    let html = '当前 Shell：' + (st.shell || '未读取到') + '<br>' +
       'Shell 替换：' + (st.shellReplaced ? '<span class="ok">已启用</span>' : '<span class="err">未启用</span>') + ' · ' +
       '登录自启：' + (st.runEnabled ? '<span class="ok">已启用</span>' : '<span class="err">未启用</span>') +
       '<br>数据目录：' + (appInfo.userData || '');
+    if (st.lastResult) {
+      const lr = st.lastResult;
+      if (lr.ok) html += '<br>上次操作：<span class="ok">成功</span>' + (lr.shell ? ' · Shell：' + lr.shell : '');
+      else html += '<br>上次操作：<span class="err">失败</span> · ' + (lr.error || '未知原因');
+    }
+    if (st.launchLog) html += '<br>启动日志：<br><span class="hint">' + st.launchLog.replace(/</g, '&lt;') + '</span>';
+    $('#autostart-status').innerHTML = html;
   } catch (e) {
     $('#autostart-status').textContent = '无法读取启动状态';
   }
@@ -1433,6 +1440,8 @@ async function saveSettings() {
   settings.controller = $('#s-controller').checked;
   settings.padType = $('#s-padtype').value;
   settings.sortBy = $('#s-sort').value;
+  const autostartRadio = document.querySelector('input[name="autostart"]:checked');
+  if (autostartRadio) settings.autostart = autostartRadio.value;
   await api.saveSettings(settings);
   applyPadLabels();
   render();
@@ -1583,10 +1592,25 @@ async function applyAutostart() {
   if (!picked) return;
   const mode = picked.value;
   await saveSettings();
-  toast('已提交启动设置，请在 UAC 弹窗中确认');
-  const r = await api.autostartApply(mode);
-  if (!r || r.ok === false) { toast('设置失败，请手动运行恢复脚本'); return; }
-  setTimeout(renderSettings, 1500);
+  toast('请在弹出的 UAC 窗口点击“是”，等待设置完成…');
+  const btn = $('#btn-apply-autostart');
+  if (btn) { btn.disabled = true; btn.textContent = '正在等待 UAC 确认…'; }
+  let r;
+  try {
+    r = await api.autostartApply(mode);
+  } catch (e) {
+    r = { ok: false, error: (e && e.message) || '调用失败' };
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '应用启动设置'; }
+  }
+  if (!r || r.ok === false) {
+    const why = (r && r.error) ? ('：' + r.error) : '';
+    toast('设置失败' + why + '（可手动运行恢复脚本）');
+    renderSettings();
+    return;
+  }
+  toast('启动设置已生效，注销并重新登录后生效');
+  renderSettings();
 }
 
 async function restoreShell() {
