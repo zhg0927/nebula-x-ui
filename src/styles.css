@@ -258,8 +258,10 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
   background: linear-gradient(180deg, rgba(30,36,48,.94), rgba(19,23,31,.94));
   border: 1px solid var(--line); border-radius: 16px;
   padding: 22px 26px; overflow: auto;
+  scrollbar-width: none; -ms-overflow-style: none;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 8px 24px rgba(0,0,0,.28);
 }
+.settings-content::-webkit-scrollbar { display: none; }
 .set-panel { display: flex; flex-direction: column; }
 .set-panel.hidden { display: none; }
 .set-panel h2 { font-size: 18px; font-weight: 700; margin-bottom: 12px; color: #fff; }
@@ -430,12 +432,15 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .osk-tip { color: var(--muted); font-size: 12px; font-weight: 600; margin-top: 10px; text-align: center; }
 
 /* 在线更新 */
+.set-panel[data-panel="update"], .set-panel[data-panel="update"] * { scrollbar-width: none; -ms-overflow-style: none; }
+.set-panel[data-panel="update"]::-webkit-scrollbar, .set-panel[data-panel="update"] *::-webkit-scrollbar { display: none; }
 .update-info { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 16px; margin-bottom: 14px; }
 .update-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .update-row:last-child { border-bottom: none; }
 .update-row span { color: var(--muted); font-weight: 600; }
 .update-row b { color: var(--text); font-weight: 700; }
-.update-changes { font-size: 12px; color: var(--muted); line-height: 1.7; max-height: 130px; overflow-y: auto; margin-bottom: 14px; }
+.update-changes { font-size: 12px; color: var(--muted); line-height: 1.7; margin-bottom: 14px; scrollbar-width: none; -ms-overflow-style: none; }
+.update-changes::-webkit-scrollbar { display: none; }
 .update-changes .uc-item { padding: 2px 0; }
 .update-changes .uc-new { color: #ff9ba4; font-weight: 600; }
 .u-pkg-progress { position: relative; height: 20px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin-bottom: 12px; }
