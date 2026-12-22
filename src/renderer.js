@@ -1201,7 +1201,7 @@ async function loadCoresPanel() {
       + '<div class="core-info"><b>' + escapeAttr(p.name) + '</b><span>' + escapeAttr(p.id) + '</span></div>'
       + '<select class="core-sel" data-pid="' + escapeAttr(p.id) + '">' + opts + '</select>'
       + '<span class="core-ver ' + (ready ? 'ok' : 'missing') + '">' + (ready ? '已装 ' + escapeAttr(ver) : (partial ? '缺变体 · 需更新' : '未下载')) + '</span>'
-      + '<button class="btn core-dl" data-core="' + escapeAttr(active ? active.id : '') + '" data-force="' + (ready ? '1' : '0') + '">' + (ready ? '更新' : (partial ? '补齐' : '下载')) + '</button>'
+      + '<button class="btn core-dl" data-core="' + escapeAttr(active ? active.id : '') + '" data-force="1">' + (ready ? '更新' : (partial ? '补齐' : '下载')) + '</button>'
       + '</div>';
   }
   list.innerHTML = html;
@@ -1220,6 +1220,7 @@ async function loadCoresPanel() {
       b.disabled = true;
       const r = await api.coresDownload(core, b.dataset.force === '1');
       if (r && r.job) coresProgressShow(r.job);
+      else if (r && r.ok) { b.disabled = false; toast('内核「' + core + '」已是最新'); loadCoresPanel(); }
       else { b.disabled = false; toast('下载失败：' + ((r && r.error) || '未知错误')); }
     };
   });
