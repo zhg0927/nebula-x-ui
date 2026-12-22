@@ -1059,9 +1059,9 @@ function openStoreDetail(idx) {
       <div class="store-detail-cover">${cover ? '<img src="' + escapeAttr(cover) + '" alt="">' : '<div class="store-thumb-ph big">' + escapeAttr((it.title || '?').slice(0, 1)) + '</div>'}</div>
       <div class="store-detail-info">
         <div class="store-detail-meta">${escapeAttr(meta)}</div>
-        <p class="hint">${it.have ? '本地已有这个文件，再点一次会多存一份。' : ''}点击下载会把游戏文件保存到本地、加入游戏库，并自动下载封面、背景、图标、Logo 与中文简介。</p>
+        <p class="hint">${it.have ? '本地已有这个文件，点击后不会重复下载，只更新封面、背景、图标、Logo 与中文简介。' : '点击下载会把游戏文件保存到本地、加入游戏库，并自动下载封面、背景、图标、Logo 与中文简介。'}</p>
         <div class="store-dl-state" id="store-dl-state"></div>
-        <div class="modal-actions"><button class="btn primary" id="store-dl-go">${it.have ? '重新下载并补资料' : '下载游戏并补资料'}</button></div>
+        <div class="modal-actions"><button class="btn primary" id="store-dl-go">${it.have ? '更新资料' : '下载游戏并补资料'}</button></div>
       </div>
     </div>
   `, true);
@@ -1093,7 +1093,7 @@ async function startStoreDownload(item, btn) {
     catch (e) { st = { phase: 'error', error: '查询进度失败' }; }
     if (!st) st = { phase: 'error', error: '任务丢失' };
     if (st.phase === 'done') {
-      state.textContent = '完成：已入库，下载 ' + st.okCount + ' 项素材' + (st.descOk ? '，简介已更新' : '') + (st.warn ? '（' + st.warn + '）' : '');
+      state.textContent = (st.skipped ? '完成：本地已有文件，已更新 ' : '完成：已入库，下载 ') + st.okCount + ' 项素材' + (st.descOk ? '，简介已更新' : '') + (st.warn && !st.skipped ? '（' + st.warn + '）' : '');
       btn.textContent = '已下载';
       btn.disabled = false;
       games = await api.getGames();
