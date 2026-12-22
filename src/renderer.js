@@ -1489,7 +1489,7 @@ async function renderUpdatePanel() {
     const info = await api.updateGetConfig ? await api.updateGetConfig() : await api.updateGetUrl();
     const urlInput = $('#u-url');
     if (urlInput) urlInput.value = info.url || '';
-    const channel = info.channel || 'github';
+    const channel = info.channel || 'gitee';
     $$('.u-channel-btn').forEach(b => b.classList.toggle('on', b.dataset.channel === channel));
     const note = $('#u-channel-note');
     const ch = (info.channels || {})[channel];

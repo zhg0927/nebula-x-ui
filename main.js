@@ -524,7 +524,7 @@ ipcMain.handle('app:info', () => ({
 }));
 
 // ===== 在线增量更新（双渠道）=====
-// 渠道：github / gitee 为内置渠道，custom 为用户自定义地址。默认 github。
+// 渠道：github / gitee 为内置渠道，custom 为用户自定义地址。默认 gitee（国内快）。
 const LEGACY_URLS = [
   'https://gitee.com/zhang_darkmoon/nebula-x-ui/raw/master',
   'https://raw.githubusercontent.com/zhg0927/nebula-x-ui/master'
