@@ -790,7 +790,7 @@ async function loadStoreStatus() {
     const r = await api.storeStatus();
     storeUI.status = r || null;
     renderStoreStatus();
-    if (r && r.building) {
+    if ((r && r.building) || storeUI.buildingLocal) {
       clearTimeout(storeUI.buildPoll);
       storeUI.buildPoll = setTimeout(() => {
         if (currentView === 'store') loadStoreStatus();
@@ -806,8 +806,10 @@ function renderStoreStatus() {
   const r = storeUI.status;
   if (!r) { box.textContent = ''; box.classList.remove('show'); return; }
   let text = '';
-  if (r.building) {
+  if (r.building || storeUI.buildingLocal) {
     text = '正在建立索引：' + (r.progress || '请稍候…');
+  } else if (r.error) {
+    text = '索引更新失败：' + r.error + '（点「更新索引」重试）';
   } else if (r.sourceCount > 0) {
     const when = r.builtAt ? new Date(r.builtAt * 1000).toLocaleDateString('zh-CN') : '';
     text = '示例 ' + r.demoCount + ' 款 · 在线库 ' + r.sourceCount + ' 款' + (when ? '（' + when + '更新）' : '');
@@ -1030,16 +1032,32 @@ async function openStoreSource() {
 }
 
 async function rebuildStoreIndex() {
-  const r = await api.storeStatus();
-  if (!r || !r.source) {
+  if (storeUI.buildingLocal) { toast('正在抓取中，请稍候'); return; }
+  // 源站地址以 settings 为准（storeStatus().source 来自索引文件，只在抓取成功后才有）
+  const src = String((settings && settings.storeSource) || '').trim().replace(/\/+$/, '');
+  if (!src) {
     openStoreSource();
     toast('请先配置源站地址');
     return;
   }
-  confirmDialog('更新在线库索引', '从源站重新抓取游戏列表，可能需要几分钟。已抓到的页会缓存，中断后可继续。是否开始？', async () => {
-    await api.storeBuild(r.source, 'resume');
+  confirmDialog('更新在线库索引', '从源站重新抓取游戏列表并覆盖旧索引，可能需要几分钟。是否开始？', () => {
+    storeUI.buildingLocal = true;
     toast('已开始抓取，可继续浏览其它页面');
-    loadStoreStatus();
+    // 抓取在主进程后台进行：不阻塞 UI，用轮询刷新进度，完成后刷新列表
+    api.storeBuild(src, 'full').then(() => {
+      storeUI.buildingLocal = false;
+      clearTimeout(storeUI.buildPoll);
+      loadStoreStatus();
+      loadStoreCats();
+      loadStoreList();
+      toast('索引更新完成');
+    }).catch(e => {
+      storeUI.buildingLocal = false;
+      clearTimeout(storeUI.buildPoll);
+      loadStoreStatus();
+      toast('抓取失败：' + ((e && e.message) || e));
+    });
+    setTimeout(loadStoreStatus, 250);
   });
 }
 
