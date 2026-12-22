@@ -287,31 +287,6 @@ ipcMain.handle('dialog:folder', async () => {
   return result.canceled ? null : result.filePaths[0];
 });
 
-function walk(dir, depth, out) {
-  if (depth > 3 || out.length >= 200) return;
-  let entries = [];
-  try {
-    entries = fs.readdirSync(dir, { withFileTypes: true });
-  } catch (e) {
-    return;
-  }
-  for (const entry of entries) {
-    if (entry.isDirectory()) {
-      walk(path.join(dir, entry.name), depth + 1, out);
-    } else if (entry.isFile() && /\.exe$/i.test(entry.name)) {
-      const full = path.join(dir, entry.name);
-      if (/unins|uninstall|setup|redist/i.test(entry.name)) continue;
-      out.push({ name: entry.name.replace(/\.exe$/i, ''), exePath: full });
-    }
-  }
-}
-
-ipcMain.handle('games:scan', (_, folder) => {
-  const out = [];
-  walk(folder, 0, out);
-  return out;
-});
-
 // 扫描本机 Steam / Epic 已安装游戏（纯本地，不联网、无需凭据）
 ipcMain.handle('games:scan-platforms', () => {
   try { return scanPlatforms.scanAll(); }
