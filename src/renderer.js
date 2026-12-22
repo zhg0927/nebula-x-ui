@@ -1537,6 +1537,7 @@ function setUpdateStatus(text, cls) {
   const el = $('#u-status');
   if (!el) return;
   el.textContent = text;
+  el.title = text;
   el.className = cls || '';
 }
 function showBtn(sel, show) { const el = $(sel); if (el) el.classList.toggle('hidden', !show); }
