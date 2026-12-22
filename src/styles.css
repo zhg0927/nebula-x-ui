@@ -523,3 +523,23 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .store-detail-meta { color: var(--accent2); font-size: 13px; font-weight: 700; margin-bottom: 12px; }
 .store-dl-state { color: var(--muted); font-size: 12px; font-weight: 600; margin: 10px 0; min-height: 18px; }
 .store-detail .hint { line-height: 1.7; }
+
+/* ================= 模拟器内核设置 ================= */
+.cores-toolbar { display: flex; gap: 8px; margin: 6px 0 10px; }
+.cores-toolbar .btn { font-size: 12px; padding: 8px 14px; }
+.cores-progress { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; }
+.cores-progress.hidden { display: none; }
+.cores-bar-slot { flex: 1; height: 5px; background: #2b3040; border-radius: 4px; overflow: hidden; }
+.cores-bar { height: 100%; width: 0; background: var(--accent2); transition: width .3s; }
+.cores-progress #cores-pct { font-size: 12px; font-weight: 700; color: var(--accent2); min-width: 38px; text-align: right; }
+.cores-list { display: flex; flex-direction: column; gap: 6px; }
+.core-row { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+.core-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.core-info b { font-size: 13px; font-weight: 600; color: var(--text); }
+.core-info span { font-size: 11px; font-weight: 600; color: var(--muted); }
+.core-sel { background: #171b24; border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-family: inherit; min-width: 130px; }
+.core-ver { font-size: 11px; font-weight: 700; min-width: 78px; text-align: center; }
+.core-ver.ok { color: #4fd18b; }
+.core-ver.missing { color: #ff8a94; }
+.core-dl { font-size: 11px; padding: 6px 12px; min-width: 56px; }
+.core-dl:disabled { opacity: .5; cursor: default; }

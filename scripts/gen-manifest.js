@@ -30,10 +30,13 @@ if (!runtimeVersion) runtimeVersion = version;
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 const FILES = [
-  'main.js', 'preload.js', 'package.json',
-  'lib/store.js', 'lib/media.js', 'lib/launcher.js', 'lib/autostart.js', 'lib/updater.js', 'lib/scan-platforms.js', 'lib/store-online.js',
-  'src/index.html', 'src/renderer.js', 'src/styles.css', 'src/pad-art.js',
+  'main.js', 'preload.js', 'emu-preload.js', 'package.json',
+  'lib/store.js', 'lib/media.js', 'lib/launcher.js', 'lib/autostart.js', 'lib/updater.js', 'lib/scan-platforms.js', 'lib/store-online.js', 'lib/cores.js',
+  'src/index.html', 'src/renderer.js', 'src/styles.css', 'src/pad-art.js', 'src/emu.html',
   'src/assets/logo.png', 'src/assets/intro.mp4',
+  'ejs/loader.js', 'ejs/emulator.min.js', 'ejs/emulator.min.css', 'ejs/emulator.css',
+  'ejs/compression/extract7z.js', 'ejs/compression/extractzip.js', 'ejs/compression/libunrar.js', 'ejs/compression/libunrar.wasm',
+  'ejs/localization/zh-CN.json',
   'scripts/restore-shell.ps1', 'scripts/restore-shell.vbs'
 ];
 

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>模拟器</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,sans-serif;color:#e8edf5}
+  #game{position:absolute;inset:0;width:100%;height:100%}
+  #loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0d0f14;z-index:5}
+  #loading .spin{width:42px;height:42px;border:3px solid rgba(59,200,245,.25);border-top-color:#3bc8f5;border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #loading .msg{font-size:14px;color:#98a1b0}
+  #loading .sub{font-size:12px;color:#5f6878}
+  #loading.hide{display:none}
+  #bar{position:absolute;top:0;left:0;height:3px;width:0;background:#3bc8f5;transition:width .3s;z-index:6}
+  #err{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0d0f14;z-index:8;padding:40px;text-align:center}
+  #err.show{display:flex}
+  #err b{font-size:18px;color:#ff5f6d}
+  #err p{font-size:13px;color:#98a1b0;max-width:560px;line-height:1.7}
+  #err button{margin-top:10px;padding:10px 26px;background:#1c2130;border:1px solid #3a4356;color:#e8edf5;border-radius:10px;font-size:14px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="game"></div>
+<div id="loading"><div class="spin"></div><div class="msg" id="lmsg">正在加载内核…</div><div class="sub" id="lsub">首次加载可能需要几秒</div></div>
+<div id="err"><b id="etitle">启动失败</b><p id="emsg"></p><button id="ebtn">返回游戏库</button></div>
+<script>
+  const $ = s => document.querySelector(s);
+  function fail(msg){ $('#loading').classList.add('hide'); $('#etitle').textContent='启动失败'; $('#emsg').textContent=msg; $('#err').classList.add('show'); }
+  window.__emuBoot = function(){
+    const cfg = window.__EMU_CONFIG__ || {};
+    if (!cfg.core || !cfg.rom) { fail('缺少内核或游戏文件参数'); return; }
+    // EmulatorJS 全局变量
+    window.EJS_player = '#game';
+    window.EJS_core = cfg.core;
+    window.EJS_gameUrl = cfg.rom;
+    window.EJS_gameName = cfg.name || '游戏';
+    window.EJS_pathtodata = 'emu://data/';
+    window.EJS_startOnLoaded = true;
+    window.EJS_language = 'zh-CN';
+    window.EJS_volume = 0.8;
+    window.EJS_defaultOptions = {};
+    window.addEventListener('message', e => {
+      const d = e.data;
+      if (d && d.type === 'ejs-progress') { $('#bar').style.width = Math.min(100, d.pct||0) + '%'; $('#lmsg').textContent = d.msg || '正在加载…'; }
+    });
+    window.addEventListener('error', e => {
+      const m = String(e.message||'');
+      if (/wasm|core|fetch|loader|emulator/i.test(m)) fail('内核加载失败：' + m + '。请到 设置 → 模拟器内核 检查对应内核是否已下载。');
+    });
+    const s = document.createElement('script');
+    s.src = 'emu://data/loader.js';
+    s.onerror = () => fail('无法加载模拟器运行环境（loader.js）');
+    document.head.appendChild(s);
+    let hides = 0;
+    const t = setInterval(() => {
+      hides++;
+      if (window.EJS_emulator || hides > 120) { $('#loading').classList.add('hide'); $('#bar').style.width='100%'; clearInterval(t); }
+    }, 500);
+  };
+  $('#ebtn').onclick = () => { if (window.emuApi && window.emuApi.close) window.emuApi.close(); else window.close(); };
+</script>
+</body>
+</html>

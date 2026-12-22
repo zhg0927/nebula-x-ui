@@ -34,6 +34,7 @@ if (fs.existsSync(legacyDataDir) && path.resolve(legacyDataDir) !== path.resolve
 const store = require('./lib/store');
 const media = require('./lib/media');
 const storeOnline = require('./lib/store-online');
+const cores = require('./lib/cores');
 const launcher = require('./lib/launcher');
 const autostart = require('./lib/autostart');
 const updater = require('./lib/updater');
@@ -44,10 +45,12 @@ const scanPlatforms = require('./lib/scan-platforms');
 const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/zhg0927/nebula-x-ui/master';
 
 let win = null;
+let emuWin = null; // 模拟器全屏窗口
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'media', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } },
-  { scheme: 'storecover', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } }
+  { scheme: 'storecover', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } },
+  { scheme: 'emu', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true, corsEnabled: true } }
 ]);
 
 if (!app.requestSingleInstanceLock()) {
@@ -160,6 +163,31 @@ app.whenReady().then(() => {
       const file = path.join(store.dataDir(), 'store-covers', name);
       if (fs.existsSync(file)) callback({ path: file });
       else callback({ error: -6 });
+    } catch (e) {
+      callback({ error: -6 });
+    }
+  });
+
+  // 模拟器：emu://data/<file> -> 内嵌 ejs/ 或 userData/core-store/cores/
+  //          emu://rom/<encodedPath> -> 本地 ROM 文件
+  protocol.registerFileProtocol('emu', (request, callback) => {
+    try {
+      const u = new URL(request.url);
+      const host = u.hostname;
+      const rel = decodeURIComponent(u.pathname.replace(/^\//, ''));
+      if (host === 'data') {
+        let file;
+        if (rel.startsWith('cores/')) file = path.join(cores.dirs().cores, rel.slice(6));
+        else file = path.join(cores.dirs().ejs, rel);
+        if (fs.existsSync(file) && fs.statSync(file).isFile()) return callback({ path: file });
+        return callback({ error: -6 });
+      }
+      if (host === 'rom') {
+        const file = decodeURIComponent(rel);
+        if (fs.existsSync(file) && fs.statSync(file).isFile()) return callback({ path: file });
+        return callback({ error: -6 });
+      }
+      callback({ error: -6 });
     } catch (e) {
       callback({ error: -6 });
     }
@@ -336,9 +364,67 @@ ipcMain.handle('games:import:path', (_, source) => {
   }
 });
 
+// 启动模拟器游戏：全屏窗口加载内置 EJS 播放器 + 本地内核 + 本地 ROM
+function launchEmulator(game) {
+  const resolved = cores.resolveForPlatform(game.platformId);
+  if (!resolved) return { ok: false, error: '未知的游戏主机类型: ' + (game.platformId || '') };
+  if (!resolved.status.exists) {
+    return { ok: false, error: '缺少「' + resolved.platformName + '」内核（' + resolved.core + '），请到 设置 → 模拟器内核 下载' };
+  }
+  if (!cores.ejsRuntimeStatus().ok) {
+    return { ok: false, error: '模拟器运行环境不完整（ejs 目录缺少文件），请重新安装应用' };
+  }
+  if (emuWin && !emuWin.isDestroyed()) emuWin.close();
+
+  const startedAt = Date.now();
+  emuWin = new BrowserWindow({
+    width: 1280, height: 720, fullscreen: true, frame: false,
+    backgroundColor: '#000000', show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'emu-preload.js'),
+      contextIsolation: true, nodeIntegration: false
+    }
+  });
+  const cfg = {
+    core: resolved.core,
+    rom: 'emu://rom/' + encodeURIComponent(game.exePath),
+    name: game.name || '游戏'
+  };
+  // 通过 preload 注入配置（避免 URL 长度与编码问题）
+  emuWin.webContents.on('did-finish-load', () => {
+    emuWin.webContents.executeJavaScript('window.__EMU_CONFIG__=' + JSON.stringify(cfg) + ';if(typeof window.__emuBoot==="function")window.__emuBoot()').catch(() => {});
+  });
+  emuWin.loadFile(path.join(__dirname, 'src', 'emu.html'));
+  emuWin.once('ready-to-show', () => emuWin.show());
+
+  const finish = ({ error } = {}) => {
+    emuWin = null;
+    const minutes = Math.max(1, Math.round((Date.now() - startedAt) / 60000));
+    const games = store.getGames();
+    const target = games.find(g => g.id === game.id);
+    if (target) {
+      target.lastPlayed = Date.now();
+      target.playtimeMinutes = (target.playtimeMinutes || 0) + minutes;
+      target.launchCount = (target.launchCount || 0) + 1;
+      store.saveGames(games);
+    }
+    if (win && !win.isDestroyed()) win.webContents.send('game:exited', { id: game.id, minutes, error: error || null });
+    if (!error) notify('游戏已关闭', (game.name || '游戏') + ' 本次游玩约 ' + minutes + ' 分钟');
+  };
+  emuWin.on('closed', () => finish());
+  return { ok: true, pid: 0, emu: true, core: resolved.core };
+}
+
+ipcMain.on('emu:close', () => { if (emuWin && !emuWin.isDestroyed()) emuWin.close(); });
+
 ipcMain.handle('game:launch', (_, game) => {
   if (!game || !game.exePath) return { ok: false, error: '未配置启动路径' };
   if (!fs.existsSync(game.exePath)) return { ok: false, error: '找不到可执行文件: ' + game.exePath };
+
+  // 模拟器游戏（商店下载的 ROM）走内核启动；PC 游戏走原模式
+  if (game.platformId && cores.PLATFORM_CORES[game.platformId]) {
+    return launchEmulator(game);
+  }
 
   const info = launcher.launch(game, ({ minutes, error }) => {
     const games = store.getGames();
@@ -393,6 +479,20 @@ ipcMain.handle('store:download', (_, slug, platform) => {
   catch (e) { return { ok: false, error: e.message }; }
 });
 ipcMain.handle('store:progress', (_, job) => storeOnline.progress(job));
+
+// ---------- 模拟器内核 ----------
+ipcMain.handle('cores:status', () => cores.status());
+ipcMain.handle('cores:set-default', (_, platform, core) => {
+  try { return cores.setDefault(platform, core); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('cores:download', async (_, core, force) => {
+  try { return await cores.downloadCore(core, !!force); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('cores:download-many', (_, list, force) => cores.downloadMany(list, !!force));
+ipcMain.handle('cores:progress', (_, job) => cores.progress(job));
+ipcMain.handle('cores:remove', (_, core) => cores.removeCore(core));
 
 ipcMain.handle('autostart:apply', async (_, mode) => {
   return autostart.runElevated(mode, app.isPackaged ? process.execPath : process.execPath);

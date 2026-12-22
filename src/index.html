@@ -11,7 +11,7 @@
   <div id="bg-shade"></div>
 
   <header id="topbar">
-    <div class="brand"><img src="assets/logo.png" alt="NebulaX UI" class="brand-logo"><span class="brand-ver">v0.14</span></div>
+    <div class="brand"><img src="assets/logo.png" alt="NebulaX UI" class="brand-logo"><span class="brand-ver">v0.15</span></div>
     <div class="gp-hint" id="gp-hint">
       <kbd>方向键</kbd> 移动 · <kbd>A</kbd> 确认 · <kbd>B</kbd> 返回 · <kbd>X</kbd> 收藏 · <kbd>Y</kbd> 素材 · <kbd>LB/RB</kbd> 切换
     </div>
@@ -91,6 +91,7 @@
         <button class="set-tab active" data-tab="boot"><span class="tab-ico">⚙</span>开机启动</button>
         <button class="set-tab" data-tab="input"><span class="tab-ico">◎</span>显示与输入</button>
         <button class="set-tab" data-tab="data"><span class="tab-ico">▤</span>数据管理</button>
+        <button class="set-tab" data-tab="cores"><span class="tab-ico">▣</span>模拟器内核</button>
         <button class="set-tab" data-tab="keys"><span class="tab-ico">⌨</span>按键配置</button>
         <button class="set-tab" data-tab="update"><span class="tab-ico">↑</span>在线更新</button>
         <button class="set-tab" data-tab="power"><span class="tab-ico">⏻</span>系统电源</button>
@@ -132,6 +133,19 @@
             <button id="btn-export2" class="btn"><span class="btn-ico">↗</span>导出游戏库</button>
             <button id="btn-import2" class="btn"><span class="btn-ico">↙</span>导入游戏库</button>
           </div>
+        </div>
+
+        <div class="set-panel hidden" data-panel="cores">
+          <h2>模拟器内核</h2>
+          <p class="hint">游戏商店下载的 ROM 需要对应主机的模拟器内核才能启动。内核来自阿里 npmmirror（与 8 位牛同款 EmulatorJS 4.2.3），下载后保存在本地。PC 游戏不受影响，仍按原方式启动。</p>
+          <div id="cores-env" class="status-box">正在检查运行环境…</div>
+          <div class="cores-toolbar">
+            <button id="cores-download-common" class="btn primary"><span class="btn-ico">↓</span>一键下载常用内核</button>
+            <button id="cores-refresh" class="btn"><span class="btn-ico">↻</span>刷新状态</button>
+          </div>
+          <div id="cores-progress" class="cores-progress hidden"><div class="cores-bar-slot"><div id="cores-bar" class="cores-bar"></div></div><span id="cores-pct">0%</span></div>
+          <div id="cores-list" class="cores-list"></div>
+          <div class="warn">内核约 1–30 MB 不等。首次下载后即可离线游玩；点内核上的「更新」可重新拉取最新版本。运行环境随应用分发，无需单独下载。</div>
         </div>
 
         <div class="set-panel hidden" data-panel="keys">

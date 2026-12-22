@@ -1,19 +1,23 @@
 {
-  "version": "0.14",
+  "version": "0.15",
   "runtimeVersion": "0.1.0",
-  "generatedAt": "2026-12-22T00:57:26.370Z",
+  "generatedAt": "2026-12-22T01:08:16.677Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "main.js": {
-      "sha256": "26cebca7e6e1f61546fddab5a625dacabc6db84f02d6f3e54c2054bb945dd8ed",
-      "size": 21059
+      "sha256": "b6416fe9550bf4e6a8878bd16f1d2a027865d8e23f0d2f19581d90863e7836c2",
+      "size": 25559
     },
     "preload.js": {
-      "sha256": "b0c7aab2e6288cff8c846092c559d6fd256b6d8e690f2e56dccd818cab1c178c",
-      "size": 2935
+      "sha256": "b65a9fda55fac6b99d8aeaa9f4cd2ddc303eb3919ca8676af85b2e229cf18028",
+      "size": 3320
+    },
+    "emu-preload.js": {
+      "sha256": "6bd311993eddb800e677cae02a8b8d61fed03677de06274173cdc053bfab6c52",
+      "size": 202
     },
     "package.json": {
-      "sha256": "8d537ed5805743552db07487b15b732506152da4105d33b21898d27f2d96ec25",
+      "sha256": "d97ce16fe86805a392c4c768ad2cd3030f714dc4c01c10e86c2fa143df7f68b9",
       "size": 1102
     },
     "lib/store.js": {
@@ -41,24 +45,32 @@
       "size": 6604
     },
     "lib/store-online.js": {
-      "sha256": "22f5395ef23604a1623ce072af28bf0320066d2dbb63e6c76433d1a386bea085",
-      "size": 25653
+      "sha256": "b5a371f43ebbcaae3414aa7ad2669c2992308fababb5b7e2b74ff5b1a708ae11",
+      "size": 25696
+    },
+    "lib/cores.js": {
+      "sha256": "8749ec6c1f1ca00319c2af9877e503b66f8daec839547e8c8d12a0994de0faef",
+      "size": 10697
     },
     "src/index.html": {
-      "sha256": "bbcbd713217bb79ddce8bfa582a6dc7f20bd779188442650f9c357eaeaca8707",
-      "size": 13142
+      "sha256": "ab4b8f9810ad7d6e17da921e671505772a98c80b637081e7cf64853c25a9ac60",
+      "size": 14433
     },
     "src/renderer.js": {
-      "sha256": "1859e9e3e13edb2bebb1e68ff877620071198f85a85070045085751c289a1027",
-      "size": 84968
+      "sha256": "e1917087133f2358be6ebbbff6ab5234000bb3edcf3fbc4853ab4f62d8328559",
+      "size": 88730
     },
     "src/styles.css": {
-      "sha256": "a0adc189a012e617d08e00728599417a3b593357e8756fb8f35cc932c1ea44c3",
-      "size": 36509
+      "sha256": "fef57738d26f01bbb38d931cad4308bcf14193d3260b8a7fd740a6282ac1afca",
+      "size": 38144
     },
     "src/pad-art.js": {
       "sha256": "b01b0479e9992f31e3cdabd8ed604a9badb11c477ce3a718869efabf16e4c2b7",
       "size": 6340
+    },
+    "src/emu.html": {
+      "sha256": "d0ff24efbe42aad224ef7b7d61b7febd15de9d64a15c1e555a7f6e652ecb1a96",
+      "size": 3463
     },
     "src/assets/logo.png": {
       "sha256": "fec398db78142bbb7f0cfea51342332df36bd48b81b6d695c1f0b80316123f6c",
@@ -67,6 +79,42 @@
     "src/assets/intro.mp4": {
       "sha256": "6ff8ff51ac40a461e5214b76b0154455eee8ea0aec044e5eb4394c0f714c4627",
       "size": 2130653
+    },
+    "ejs/loader.js": {
+      "sha256": "69e0903bf1e2f62ced78895e7e511fa26e11316f7eb734925c35e919ba1287b2",
+      "size": 7594
+    },
+    "ejs/emulator.min.js": {
+      "sha256": "6fef1276d1ea0b4072ef13f6c2ffc67a8850cf9dbdd08b7e1086cd01c3b27b3e",
+      "size": 425578
+    },
+    "ejs/emulator.min.css": {
+      "sha256": "16406c60b2dc3b04ae9b115e308613e6f567a0cc7068e21d9d0c1e5030fb395e",
+      "size": 25630
+    },
+    "ejs/emulator.css": {
+      "sha256": "0ba5b1ce183b6ecb95c17e54e89fbae77697ebb94ec23caca5fd19f9b569defe",
+      "size": 33532
+    },
+    "ejs/compression/extract7z.js": {
+      "sha256": "4ac9933b995a516cb6b3ca4027db860278372a20c21c405d93ceb1998498853a",
+      "size": 280155
+    },
+    "ejs/compression/extractzip.js": {
+      "sha256": "3cc825428724213acd43d30552a78008e0869b2326de17dee240dbff9ee2f629",
+      "size": 196199
+    },
+    "ejs/compression/libunrar.js": {
+      "sha256": "bc35b98ec95020ec047f4762de3e66629741eee3826022195498d2a1e0fc102c",
+      "size": 66684
+    },
+    "ejs/compression/libunrar.wasm": {
+      "sha256": "e4ea9bd0b13a9767916b424469e30205f47f267ecd9125ed56fb9ff0b9bc1b58",
+      "size": 173799
+    },
+    "ejs/localization/zh-CN.json": {
+      "sha256": "a20b7d3c3395d3cce4d697b45555e4228c076f07caba1c2bcf76bb66bedb79d2",
+      "size": 10521
     },
     "scripts/restore-shell.ps1": {
       "sha256": "54bfdd11beb4a8a81143d069d3035b3846e3574296f7cc6f95bd07b5fa73f83f",

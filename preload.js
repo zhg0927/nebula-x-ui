@@ -31,6 +31,13 @@ contextBridge.exposeInMainWorld('api', {
   storeDownload: (slug, platform) => call('store:download', slug, platform),
   storeProgress: (job) => call('store:progress', job),
 
+  coresStatus: () => call('cores:status'),
+  coresSetDefault: (platform, core) => call('cores:set-default', platform, core),
+  coresDownload: (core, force) => call('cores:download', core, force),
+  coresDownloadMany: (list, force) => call('cores:download-many', list, force),
+  coresProgress: (job) => call('cores:progress', job),
+  coresRemove: (core) => call('cores:remove', core),
+
   autostartApply: (mode) => call('autostart:apply', mode),
   autostartStatus: () => call('autostart:status'),
 

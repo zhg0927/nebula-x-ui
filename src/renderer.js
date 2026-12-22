@@ -609,6 +609,7 @@ function switchSettingsTab(name) {
   $$('.set-tab').forEach(t => t.classList.toggle('active', t === tab));
   $$('.set-panel').forEach(p => p.classList.toggle('hidden', p !== panel));
   if (name === 'update') renderUpdatePanel();
+  if (name === 'cores') loadCoresPanel();
   setFocus(tab);
 }
 
@@ -1065,6 +1066,83 @@ function renderStore() {
   loadStoreStatus();
   loadStoreCats();
   loadStoreList();
+}
+
+/* ---------- 模拟器内核 ---------- */
+let coresPoll = null;
+
+function coresProgressShow(jobId) {
+  const box = $('#cores-progress');
+  if (!box) return;
+  box.classList.remove('hidden');
+  const tick = async () => {
+    try {
+      const p = await api.coresProgress(jobId);
+      if (!p || p.phase === 'unknown') return;
+      const pct = p.total ? Math.round((p.got || 0) / p.total * 100) : 0;
+      const bar = $('#cores-bar'), pctEl = $('#cores-pct');
+      if (bar) bar.style.width = Math.min(100, pct) + '%';
+      if (pctEl) pctEl.textContent = pct + '%';
+      if (p.phase === 'done' || p.phase === 'error') {
+        clearTimeout(coresPoll);
+        setTimeout(() => { if (box) box.classList.add('hidden'); }, 1200);
+        loadCoresPanel();
+        if (p.phase === 'error') toast('内核下载失败：' + (p.error || '未知错误'));
+        else toast('内核下载完成');
+        return;
+      }
+      coresPoll = setTimeout(tick, 400);
+    } catch (e) { /* ignore */ }
+  };
+  clearTimeout(coresPoll);
+  tick();
+}
+
+async function loadCoresPanel() {
+  const env = $('#cores-env'), list = $('#cores-list');
+  if (!env || !list) return;
+  let st;
+  try { st = await api.coresStatus(); }
+  catch (e) { env.textContent = '无法读取内核状态：' + e.message; return; }
+  if (st && st.runtime) {
+    env.textContent = st.runtime.ok
+      ? '运行环境正常 · 内核版本 ' + (st.version || '—') + ' · 来源 ' + (st.registry || 'npmmirror')
+      : '运行环境缺少文件，请重新安装应用';
+    env.classList.toggle('ok', !!(st.runtime.ok));
+  }
+  if (!st || !st.platforms) { list.innerHTML = ''; return; }
+  let html = '';
+  for (const p of st.platforms) {
+    const active = p.cores.find(c => c.id === p.default) || p.cores[0];
+    const ready = active && active.exists;
+    const ver = ready && active.version ? active.version : '未下载';
+    const opts = p.cores.map(c => '<option value="' + escapeAttr(c.id) + '"' + (c.id === p.default ? ' selected' : '') + '>' + escapeAttr(c.id) + (c.exists ? ' ✓' : '') + '</option>').join('');
+    html += '<div class="core-row">'
+      + '<div class="core-info"><b>' + escapeAttr(p.name) + '</b><span>' + escapeAttr(p.id) + '</span></div>'
+      + '<select class="core-sel" data-pid="' + escapeAttr(p.id) + '">' + opts + '</select>'
+      + '<span class="core-ver ' + (ready ? 'ok' : 'missing') + '">' + (ready ? '已装 ' + escapeAttr(ver) : '未下载') + '</span>'
+      + '<button class="btn core-dl" data-core="' + escapeAttr(active ? active.id : '') + '" data-force="' + (ready ? '1' : '0') + '">' + (ready ? '更新' : '下载') + '</button>'
+      + '</div>';
+  }
+  list.innerHTML = html;
+  // 事件
+  $$('#cores-list .core-sel').forEach(sel => {
+    sel.onchange = async () => {
+      const r = await api.coresSetDefault(sel.dataset.pid, sel.value);
+      if (r && r.ok) { toast('默认内核已更新'); loadCoresPanel(); }
+      else toast('设置失败：' + ((r && r.error) || '未知错误'));
+    };
+  });
+  $$('#cores-list .core-dl').forEach(b => {
+    b.onclick = async () => {
+      const core = b.dataset.core;
+      if (!core) return;
+      b.disabled = true;
+      const r = await api.coresDownload(core, b.dataset.force === '1');
+      if (r && r.job) coresProgressShow(r.job);
+      else { b.disabled = false; toast('下载失败：' + ((r && r.error) || '未知错误')); }
+    };
+  });
 }
 
 function openModal(title, html, wide) {
@@ -1953,6 +2031,12 @@ function bind() {
   };
   $('#btn-save-settings').onclick = saveSettings;
   $$('.set-tab').forEach(t => { t.onclick = () => switchSettingsTab(t.dataset.tab); });
+  $('#cores-refresh').onclick = loadCoresPanel;
+  $('#cores-download-common').onclick = async () => {
+    const r = await api.coresDownloadMany([], false);
+    if (r && r.job) { toast('开始下载常用内核'); coresProgressShow(r.job); }
+    else toast('下载失败：' + ((r && r.error) || '未知错误'));
+  };
   $('#u-check').onclick = checkUpdate;
   $('#u-download').onclick = downloadUpdate;
   $('#u-apply').onclick = applyUpdate;
