@@ -31,6 +31,7 @@ if (fs.existsSync(legacyDataDir) && path.resolve(legacyDataDir) !== path.resolve
   console.log('[migrate] legacy data from', legacyDataDir);
 }
 
+const paths = require('./lib/paths');
 const store = require('./lib/store');
 const media = require('./lib/media');
 const storeOnline = require('./lib/store-online');
@@ -155,13 +156,13 @@ app.whenReady().then(() => {
     }
   });
 
-  // 商店封面：storecover://<hash>.jpg -> userData/store-covers/<hash>.jpg
+  // 商店封面：storecover://<hash>.jpg -> 下载目录/StoreCovers/<hash>.jpg（旧目录兜底）
   protocol.registerFileProtocol('storecover', (request, callback) => {
     try {
       const name = decodeURIComponent(new URL(request.url).hostname);
       if (!/^[0-9a-f]{20}\.(webp|png|jpg)$/.test(name)) return callback({ error: -6 });
-      const file = path.join(store.dataDir(), 'store-covers', name);
-      if (fs.existsSync(file)) callback({ path: file });
+      const file = paths.firstExisting('covers', name);
+      if (file) callback({ path: file });
       else callback({ error: -6 });
     } catch (e) {
       callback({ error: -6 });
@@ -266,9 +267,20 @@ ipcMain.handle('games:save', (_, games) => {
 
 ipcMain.handle('settings:get', () => store.getSettings());
 ipcMain.handle('settings:save', (_, settings) => {
+  const prev = store.getSettings().downloadDir || '';
   store.saveSettings(settings);
+  // 下载目录变化：清路径与各模块目录缓存，使新目录立即生效
+  if ((settings.downloadDir || '') !== prev) {
+    paths.reset();
+    storeOnline.resetDirs();
+    cores.resetDirs();
+  }
   return { ok: true };
 });
+
+// 下载目录信息（设置页展示 + 选择后校验）
+ipcMain.handle('paths:info', () => paths.info());
+ipcMain.handle('paths:reset', () => { paths.reset(); storeOnline.resetDirs(); cores.resetDirs(); return { ok: true }; });
 
 ipcMain.handle('dialog:file', async (_, options) => {
   const result = await dialog.showOpenDialog(win, {
@@ -506,6 +518,7 @@ ipcMain.handle('app:info', () => ({
   packaged: app.isPackaged,
   execPath: process.execPath,
   userData: store.dataDir(),
+  downloadDir: paths.root(),
   version: app.getVersion(),
   clientVersion: updater.localClientVersion()
 }));

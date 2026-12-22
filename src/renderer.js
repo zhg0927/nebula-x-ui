@@ -671,6 +671,7 @@ function switchSettingsTab(name) {
   $$('.set-panel').forEach(p => p.classList.toggle('hidden', p !== panel));
   if (name === 'update') renderUpdatePanel();
   if (name === 'cores') loadCoresPanel();
+  if (name === 'data') loadDownloadPanel();
   setFocus(tab);
 }
 
@@ -1092,15 +1093,14 @@ async function startStoreDownload(item, btn) {
 }
 
 async function openStoreSource() {
-  const r = await api.storeStatus();
-  const src = (r && r.source) || '';
+  const src = String((settings && settings.storeSource) || '').trim();
   openModal('在线库源站设置', `
     <div class="form-grid">
-      <label>源站地址<input id="ss-url" type="text" value="${escapeAttr(src)}" placeholder="https://example.com （Next.js 在线库首页）"></label>
+      <label style="grid-column:1/-1">源站地址<input id="ss-url" type="text" value="${escapeAttr(src)}" placeholder="https://retrogamesnexus.com"></label>
     </div>
     <p class="hint">填入在线库源站地址后点「更新索引」抓取游戏列表；页面格式与 8 位牛在线库一致（/zh-TW/games?page=N）。源站封面经本地代理缓存，避免防盗链白图。这里是下载区，游戏下载后会自动加入游戏库。</p>
     <div class="modal-actions"><button class="btn primary" id="ss-save">保存并关闭</button></div>
-  `, true);
+  `, false);
   $('#ss-save').onclick = async () => {
     settings.storeSource = $('#ss-url').value.trim();
     await api.saveSettings(settings);
@@ -1393,6 +1393,35 @@ function importGames() {
   }, () => toast('可在路径框输入 JSON 文件'));
 }
 
+// 数据管理：下载位置
+async function loadDownloadPanel() {
+  const box = $('#download-path-info');
+  const input = $('#s-download-dir');
+  if (input) input.value = settings.downloadDir || '';
+  if (!box) return;
+  try {
+    const info = await api.pathsInfo();
+    if (!info) { box.textContent = '无法读取下载目录'; return; }
+    const reason = info.reason === 'custom' ? '自定义目录'
+      : info.reason === 'exe' ? '默认（APP 所在文件夹）'
+      : '回退（APP 目录不可写，改用应用数据目录）';
+    const subs = (info.subdirs || []).map(s => s.key + ' → ' + s.dir.split(/[\\/]/).pop()).join(' · ');
+    box.innerHTML = '当前下载目录：<b>' + escapeAttr(info.dir) + '</b><br>'
+      + '<span class="dl-sub">来源：' + escapeAttr(reason) + ' · 可写：' + (info.writable ? '是' : '否') + '</span><br>'
+      + '<span class="dl-sub">分类：' + escapeAttr(subs) + '</span>';
+  } catch (e) { box.textContent = '读取下载目录失败：' + e.message; }
+}
+
+async function applyDownloadDir() {
+  const input = $('#s-download-dir');
+  const dir = input ? input.value.trim() : '';
+  settings.downloadDir = dir;
+  await api.saveSettings(settings);
+  await api.pathsReset();
+  toast(dir ? '下载目录已应用，旧文件会自动复制过去' : '已恢复默认下载目录');
+  await loadDownloadPanel();
+}
+
 async function renderSettings() {
   $('#s-clock').checked = !!settings.showClock;
   $('#s-battery').checked = !!settings.showBattery;
@@ -1400,6 +1429,7 @@ async function renderSettings() {
   $('#s-controller').checked = !!settings.controller;
   $('#s-sort').value = settings.sortBy || 'name';
   $('#s-padtype').value = settings.padType || 'xbox';
+  const dlInput = $('#s-download-dir'); if (dlInput) dlInput.value = settings.downloadDir || '';
   document.querySelectorAll('input[name="autostart"]').forEach(r => { r.checked = r.value === settings.autostart; });
   renderKeyBindings();
 
@@ -1971,6 +2001,11 @@ function bind() {
   $('#btn-export').onclick = exportGames;
   $('#btn-export2').onclick = exportGames;
   $('#btn-import2').onclick = importGames;
+  $('#btn-apply-download').onclick = applyDownloadDir;
+  $('#btn-pick-download').onclick = async () => {
+    const pick = await api.openFolder();
+    if (pick) { $('#s-download-dir').value = pick; await applyDownloadDir(); }
+  };
 
   document.querySelectorAll('.nav-item').forEach(b => {
     b.onclick = () => switchView(b.dataset.view);

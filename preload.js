@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('api', {
 
   getSettings: () => call('settings:get'),
   saveSettings: (settings) => call('settings:save', settings),
+  pathsInfo: () => call('paths:info'),
+  pathsReset: () => call('paths:reset'),
 
   openFile: (options) => call('dialog:file', options),
   openFolder: () => call('dialog:folder'),

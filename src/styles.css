@@ -581,3 +581,12 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .core-ver.missing { color: #ff8a94; }
 .core-dl { font-size: 11px; padding: 6px 12px; width: 100%; }
 .core-dl:disabled { opacity: .5; cursor: default; }
+
+/* 数据管理：下载位置设置 */
+.download-settings { background: rgba(0,0,0,.22); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+.download-settings .dl-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+.download-settings .hint { margin: 0 0 10px; }
+.download-settings .input-row input { min-width: 0; }
+.download-settings .status-box { margin-top: 10px; word-break: break-all; line-height: 1.9; }
+.download-settings .status-box b { color: var(--accent2); font-weight: 700; }
+.download-settings .status-box .dl-sub { color: var(--muted); font-size: 11px; }
