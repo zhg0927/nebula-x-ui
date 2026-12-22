@@ -1,6 +1,6 @@
 {
   "name": "nebulax-ui",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "NebulaX UI - fullscreen game frontend for Windows handhelds",
   "main": "main.js",
   "scripts": {
