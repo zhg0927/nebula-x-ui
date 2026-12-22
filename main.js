@@ -453,6 +453,15 @@ ipcMain.handle('media:description', async (_, game) => {
   }
 });
 
+// 游戏名双向翻译：详情页下载素材时「中文名→英文→下载→英文名→简体中文」
+ipcMain.handle('media:translate', async (_, text, from, to) => {
+  try {
+    return { ok: true, text: await media.translateName(text, from, to) };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
 // ---------- 在线游戏商店 ----------
 ipcMain.handle('store:status', () => storeOnline.status());
 ipcMain.handle('store:categories', () => storeOnline.categoryCounts());

@@ -779,11 +779,25 @@ async function downloadMediaFor(g, source) {
   let okCount = 0;
   let anyOk = false;
 
+  // 下载前：把当前显示名译成英文，用英文名搜 IGDB/Steam 命中率更高。
+  // 素材按 game.id 存盘，因此用同 id 的副本去下载，不影响最终入库对象。
+  const displayName = String(g.name || '').trim();
+  let searchName = displayName;
+  let nameChanged = false;
+  if (/[\u3400-\u9fff]/.test(displayName)) {
+    try {
+      toast('正在把游戏名译成英文…');
+      const en = await api.translateName(displayName, 'zh-CN', 'en');
+      if (en && en.ok && en.text) searchName = en.text;
+    } catch (e) { /* 翻译失败沿用当前名称 */ }
+  }
+  const searchGame = Object.assign({}, g, { name: searchName });
+
   for (const s of sources) {
     toast('正在从 ' + names[s] + ' 下载素材…');
     let r;
     try {
-      r = await api.downloadMedia(g, settings, s, ['cover', 'background', 'icon', 'logo']);
+      r = await api.downloadMedia(searchGame, settings, s, ['cover', 'background', 'icon', 'logo']);
     } catch (e) {
       continue;
     }
@@ -793,11 +807,11 @@ async function downloadMediaFor(g, source) {
     }
   }
 
-  // 素材下载后同步获取游戏简介并翻译成中文
+  // 素材下载后同步获取游戏简介并翻译成中文（用英文名查）
   let descOk = false;
   try {
     toast('正在获取游戏简介并翻译…');
-    const d = await api.downloadDescription(g);
+    const d = await api.downloadDescription(searchGame);
     if (d && d.ok && d.text) {
       g.descriptionZh = d.text;
       g.descriptionSource = d.source || '';
@@ -805,8 +819,20 @@ async function downloadMediaFor(g, source) {
     }
   } catch (e) { /* 简介获取失败不影响素材结果 */ }
 
-  if (anyOk || descOk) {
-    g.mediaVersion = (g.mediaVersion || 0) + 1;
+  // 下载后：把英文名译回简体中文，作为游戏库里的显示名称。失败则保留原名称。
+  try {
+    if (searchName && !/[\u3400-\u9fff]/.test(searchName)) {
+      toast('正在把游戏名译回简体中文…');
+      const zh = await api.translateName(searchName, 'en', 'zh-CN');
+      if (zh && zh.ok && zh.text && zh.text !== g.name) {
+        g.name = zh.text;
+        nameChanged = true;
+      }
+    }
+  } catch (e) { /* 翻译失败沿用原名称 */ }
+
+  if (anyOk || descOk) g.mediaVersion = (g.mediaVersion || 0) + 1;
+  if (anyOk || descOk || nameChanged) {
     await api.saveGames(games);
     if (currentGame && currentGame.id === g.id) openDetail(currentGame);
   }
