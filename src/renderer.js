@@ -786,6 +786,11 @@ function openImport() {
     <label>游戏文件夹<span class="input-row"><input id="i-folder" type="text" placeholder="例如 C:\\Games"><button id="i-scan" class="mini-btn">扫描</button><button id="i-folder-native" class="mini-btn">浏览</button></span></label>
     <p class="hint">扫描所选文件夹（最多三层）中的 exe 文件，勾选后批量添加。按 A 在输入框上可用屏幕键盘输入路径。</p>
     <div class="scan-list" id="i-list"></div>
+    <div class="scan-pager hidden" id="i-pager">
+      <button class="mini-btn" id="i-prev-page">上一页</button>
+      <span id="i-page-info">第 1 / 1 页</span>
+      <button class="mini-btn" id="i-next-page">下一页</button>
+    </div>
     <div class="modal-actions"><button class="btn primary" id="i-add-selected">添加选中项</button></div>
 
     <h2 style="font-size:14px;margin:22px 0 10px">扫描游戏平台</h2>
@@ -826,30 +831,68 @@ function openImport() {
     const p = await api.openFolder();
     if (p) { $('#i-folder').value = p; setFocus($('#i-folder')); }
   };
+  // 批量扫描文件夹：每页固定 10 条，勾选状态存在数据项上（跨页不丢失）
+  const SCAN_PAGE_SIZE = 10;
+  function renderScanPage() {
+    const list = $('#i-list');
+    const found = list._found || [];
+    const page = list._page || 0;
+    const pager = $('#i-pager');
+    list.innerHTML = '';
+    if (!found.length) {
+      list.textContent = '未找到 exe 文件';
+      if (pager) pager.classList.add('hidden');
+      return;
+    }
+    const totalPages = Math.ceil(found.length / SCAN_PAGE_SIZE);
+    const start = page * SCAN_PAGE_SIZE;
+    const slice = found.slice(start, start + SCAN_PAGE_SIZE);
+    slice.forEach((item) => {
+      const idx = found.indexOf(item);
+      const row = document.createElement('label');
+      row.className = 'scan-row';
+      row.innerHTML = '<input type="checkbox" data-idx="' + idx + '"' + (item._checked ? ' checked' : '') + '> <span>' + escapeAttr(item.name) + '</span> <span style="color:#98a1b0;margin-left:auto">' + escapeAttr(item.exePath) + '</span>';
+      const box = row.querySelector('input');
+      box.onchange = () => { item._checked = box.checked; };
+      list.appendChild(row);
+    });
+    if (pager) {
+      pager.classList.toggle('hidden', totalPages <= 1);
+      const info = $('#i-page-info');
+      if (info) info.textContent = '第 ' + (page + 1) + ' / ' + totalPages + ' 页';
+      const prev = $('#i-prev-page');
+      const next = $('#i-next-page');
+      if (prev) prev.disabled = page <= 0;
+      if (next) next.disabled = page >= totalPages - 1;
+    }
+  }
+  $('#i-prev-page').onclick = () => {
+    const list = $('#i-list');
+    if ((list._page || 0) > 0) { list._page--; renderScanPage(); setFocus($('#i-prev-page')); }
+  };
+  $('#i-next-page').onclick = () => {
+    const list = $('#i-list');
+    const totalPages = Math.ceil((list._found || []).length / SCAN_PAGE_SIZE);
+    if ((list._page || 0) < totalPages - 1) { list._page++; renderScanPage(); setFocus($('#i-next-page')); }
+  };
   $('#i-scan').onclick = async () => {
     const folder = $('#i-folder').value.trim();
     if (!folder) { toast('请输入文件夹路径'); return; }
     const found = await api.scanFolder(folder);
     const list = $('#i-list');
-    list.innerHTML = '';
-    if (!found.length) { list.textContent = '未找到 exe 文件'; return; }
-    found.forEach((item, idx) => {
-      const row = document.createElement('label');
-      row.className = 'scan-row';
-      row.innerHTML = '<input type="checkbox" data-idx="' + idx + '"> <span>' + escapeAttr(item.name) + '</span> <span style="color:#98a1b0;margin-left:auto">' + escapeAttr(item.exePath) + '</span>';
-      list.appendChild(row);
-    });
+    found.forEach(item => { item._checked = false; });
     list._found = found;
+    list._page = 0;
+    renderScanPage();
     toast('找到 ' + found.length + ' 个可执行文件');
-    setFocus(list.querySelector('.scan-row'));
+    setFocus(list.querySelector('.scan-row') || $('#i-next-page'));
   };
   $('#i-add-selected').onclick = async () => {
     const list = $('#i-list');
     const found = list._found || [];
-    const checked = Array.from(list.querySelectorAll('input:checked'));
+    const checked = found.filter(item => item._checked);
     if (!checked.length) { toast('请先勾选游戏'); return; }
-    for (const box of checked) {
-      const item = found[Number(box.dataset.idx)];
+    for (const item of checked) {
       games.push({
         id: 'g' + Date.now() + Math.floor(Math.random() * 10000),
         name: item.name, exePath: item.exePath, args: '', appId: '', cwd: '',
