@@ -685,7 +685,6 @@ function openDetail(g) {
     desc.textContent = '尚无简介，点击「下载素材」可自动获取并翻译成中文。';
     desc.classList.add('empty');
   }
-  $('#desc-source').textContent = g.descriptionSource ? '（' + g.descriptionSource + '）' : '';
 
   const cover = $('#detail-cover');
   const coverPh = $('#detail-cover-ph');
