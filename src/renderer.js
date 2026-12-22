@@ -12,7 +12,7 @@ let toastTimer = null;
 
 /* 在线商店状态 */
 const storeUI = {
-  platform: '', q: '', page: 1, pageSize: 20, pages: 1, total: 0,
+  platform: '', q: '', page: 1, pageSize: 12, pages: 1, total: 0,
   items: [], cats: [], coverCache: {}, poll: 0, buildPoll: 0, listKey: '',
   status: null, loading: false
 };
@@ -811,11 +811,11 @@ function renderStoreStatus() {
     text = '正在建立索引：' + (r.progress || '请稍候…');
   } else if (r.error) {
     text = '索引更新失败：' + r.error + '（点「更新索引」重试）';
-  } else if (r.sourceCount > 0) {
+  } else if (r.count > 0) {
     const when = r.builtAt ? new Date(r.builtAt * 1000).toLocaleDateString('zh-CN') : '';
-    text = '示例 ' + r.demoCount + ' 款 · 在线库 ' + r.sourceCount + ' 款' + (when ? '（' + when + '更新）' : '');
+    text = '在线库 ' + r.count + ' 款' + (when ? '（' + when + '更新）' : '');
   } else {
-    text = '当前展示内置示例游戏 · 配置源站后可抓取在线库';
+    text = '在线库为空 · 点「源站设置」填入源站地址后更新索引';
   }
   box.textContent = text;
   box.classList.toggle('show', !!text);
@@ -896,10 +896,11 @@ async function loadStoreList() {
   renderStorePager();
 
   if (!storeUI.items.length) {
-    grid.innerHTML = '<div class="store-empty">' + (storeUI.q ? '没有匹配的游戏' : '这个分类还没有游戏') + '</div>';
+    grid.innerHTML = '<div class="store-empty">' + (storeUI.q ? '没有匹配的游戏' : '在线库还没有游戏，请先点「更新索引」') + '</div>';
     return;
   }
 
+  // 8位牛风格紧凑行：小图标 + 游戏名 + 游戏描述（这里只是下载区，不是游戏库海报墙）
   const frag = document.createDocumentFragment();
   storeUI.items.forEach((it, i) => {
     const card = document.createElement('div');
@@ -921,21 +922,30 @@ async function loadStoreList() {
       ph.textContent = (it.title || '?').slice(0, 1);
       thumb.appendChild(ph);
     }
-    if (it.demo) {
-      const tag = document.createElement('span');
-      tag.className = 'store-demo-tag';
-      tag.textContent = '示例';
-      thumb.appendChild(tag);
-    }
+    const body = document.createElement('div');
+    body.className = 'store-card-body';
     const name = document.createElement('div');
     name.className = 'name';
     name.textContent = it.title || '未命名';
-    const meta = document.createElement('div');
-    meta.className = 'store-card-meta';
-    meta.textContent = [plat ? plat.name : (it.platform || ''), it.year || '', it.rating ? '★' + it.rating : ''].filter(Boolean).join(' · ');
+    const desc = document.createElement('div');
+    desc.className = 'store-desc';
+    const bits = [];
+    if (plat) bits.push(plat.name);
+    else if (it.platform) bits.push(it.platform);
+    if (it.year) bits.push(it.year);
+    if (it.rating) bits.push('★' + it.rating);
+    if (it.have) bits.push('已下载');
+    desc.textContent = bits.join(' · ') || '点击查看详情并下载';
+    body.appendChild(name);
+    body.appendChild(desc);
     card.appendChild(thumb);
-    card.appendChild(name);
-    card.appendChild(meta);
+    card.appendChild(body);
+    if (it.have) {
+      const done = document.createElement('span');
+      done.className = 'store-have';
+      done.textContent = '✓';
+      card.appendChild(done);
+    }
     frag.appendChild(card);
   });
   grid.replaceChildren(frag);
@@ -947,15 +957,15 @@ function openStoreDetail(idx) {
   if (!it) return;
   const cover = storeCoverUrl(it);
   const plat = storeUI.cats.find(c => c.id === it.platform);
-  const meta = [plat ? plat.name : (it.platform || ''), it.year || (it.demo ? '经典游戏' : ''), it.rating ? '评分 ' + it.rating : ''].filter(Boolean).join(' · ');
+  const meta = [plat ? plat.name : (it.platform || ''), it.year || '', it.rating ? '评分 ' + it.rating : ''].filter(Boolean).join(' · ');
   openModal(it.title || '游戏详情', `
     <div class="store-detail">
       <div class="store-detail-cover">${cover ? '<img src="' + escapeAttr(cover) + '" alt="">' : '<div class="store-thumb-ph big">' + escapeAttr((it.title || '?').slice(0, 1)) + '</div>'}</div>
       <div class="store-detail-info">
         <div class="store-detail-meta">${escapeAttr(meta)}</div>
-        <p class="hint">${it.demo ? '这是内置示例游戏。点击下载会生成一个占位文件，并自动下载封面、背景、图标、Logo 与中文简介，完整演示「下载 → 入库 → 补资料」流程。配置源站后可下载真实游戏文件。' : '点击下载会把游戏文件保存到本地、加入游戏库，并自动下载封面、背景、图标、Logo 与中文简介。'}</p>
+        <p class="hint">${it.have ? '本地已有这个文件，再点一次会多存一份。' : ''}点击下载会把游戏文件保存到本地、加入游戏库，并自动下载封面、背景、图标、Logo 与中文简介。</p>
         <div class="store-dl-state" id="store-dl-state"></div>
-        <div class="modal-actions"><button class="btn primary" id="store-dl-go">下载游戏并补资料</button></div>
+        <div class="modal-actions"><button class="btn primary" id="store-dl-go">${it.have ? '重新下载并补资料' : '下载游戏并补资料'}</button></div>
       </div>
     </div>
   `, true);
@@ -1019,14 +1029,14 @@ async function openStoreSource() {
     <div class="form-grid">
       <label>源站地址<input id="ss-url" type="text" value="${escapeAttr(src)}" placeholder="https://example.com （Next.js 在线库首页）"></label>
     </div>
-    <p class="hint">留空则只用内置示例游戏。填入源站后点「更新索引」抓取在线库；抓取页面格式与 8 位牛在线库一致（/zh-TW/games?page=N）。源站封面经本地代理缓存，避免防盗链白图。</p>
+    <p class="hint">填入在线库源站地址后点「更新索引」抓取游戏列表；页面格式与 8 位牛在线库一致（/zh-TW/games?page=N）。源站封面经本地代理缓存，避免防盗链白图。这里是下载区，游戏下载后会自动加入游戏库。</p>
     <div class="modal-actions"><button class="btn primary" id="ss-save">保存并关闭</button></div>
   `, true);
   $('#ss-save').onclick = async () => {
     settings.storeSource = $('#ss-url').value.trim();
     await api.saveSettings(settings);
     closeModal();
-    toast(settings.storeSource ? '源站已保存，点「更新索引」开始抓取' : '已清空源站，仅显示示例游戏');
+    toast(settings.storeSource ? '源站已保存，点「更新索引」开始抓取' : '已清空源站，在线库将显示为空');
     loadStoreStatus();
   };
   setFocus($('#ss-url'));
