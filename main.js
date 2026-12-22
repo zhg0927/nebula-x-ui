@@ -520,7 +520,11 @@ ipcMain.handle('app:info', () => ({
   userData: store.dataDir(),
   downloadDir: paths.root(),
   version: app.getVersion(),
-  clientVersion: updater.localClientVersion()
+  clientVersion: updater.localClientVersion(),
+  electron: process.versions.electron || '',
+  chrome: process.versions.chrome || '',
+  node: process.versions.node || '',
+  platform: process.platform + '/' + process.arch
 }));
 
 // ===== 在线增量更新（双渠道）=====
