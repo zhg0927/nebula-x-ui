@@ -1503,22 +1503,15 @@ async function checkUpdate() {
     return;
   }
   updateResult = r;
-  const rows = [];
-  if (r.clientUpdate) {
-    const cu = r.clientUpdate;
-    rows.push('<div class="uc-item"><span class="uc-new">完整包</span> 客户端 ' + escapeAttr(cu.localVersion || '旧版') + ' → ' + escapeAttr(cu.version) + '（含程序本体，' + fmtSize(cu.size) + '）</div>');
-  }
-  for (const c of r.changes) {
-    rows.push('<div class="uc-item">' + (c.missing ? '<span class="uc-new">新增</span> ' : '') + escapeAttr(c.path) + '</div>');
-  }
-  $('#u-changes').innerHTML = rows.join('');
+  // 检查到有更新时不再逐条显示更新文件列表，仅在状态栏给出概要
+  $('#u-changes').innerHTML = '';
   if (r.clientUpdate) {
     setUpdateStatus('发现客户端新版本 ' + r.clientUpdate.version, 'ok');
     toast('发现客户端新版本，将下载完整包');
   } else {
-    const ver = r.versionChanged ? (r.currentVersion + ' → ' + r.remoteVersion) : ('文件差异 ' + r.changes.length + ' 项');
+    const ver = r.versionChanged ? (r.currentVersion + ' → ' + r.remoteVersion) : '内容有更新';
     setUpdateStatus('发现更新：' + ver, 'ok');
-    toast('发现 ' + r.changes.length + ' 个文件需要更新');
+    toast('发现新版本，点击下载更新');
   }
   showBtn('#u-download', true);
 }
@@ -1550,7 +1543,7 @@ async function downloadUpdate() {
   } catch (e) { setUpdateStatus('下载失败：' + e.message, 'err'); if (btn) btn.disabled = false; return; }
   if (btn) btn.disabled = false;
   if (!r || !r.ok) { setUpdateStatus('下载失败：' + ((r && r.error) || '未知错误'), 'err'); toast('下载失败：' + ((r && r.error) || '未知错误')); return; }
-  setUpdateStatus(isFull ? '完整包已下载，点击「安装并重启」生效' : ('已下载 ' + r.downloaded.length + ' 个文件，点击「安装并重启」生效'), 'ok');
+  setUpdateStatus(isFull ? '完整包已下载，点击「安装并重启」生效' : '更新已下载，点击「安装并重启」生效', 'ok');
   showBtn('#u-download', false);
   showBtn('#u-apply', true);
   toast(isFull ? '完整包已下载，点击安装并重启' : '更新文件已下载，点击安装并重启');
