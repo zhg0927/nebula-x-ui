@@ -11,7 +11,7 @@
   <div id="bg-shade"></div>
 
   <header id="topbar">
-    <div class="brand"><img src="assets/logo.png" alt="NebulaX UI" class="brand-logo"><span class="brand-ver">v0.2.5</span></div>
+    <div class="brand"><img src="assets/logo.png" alt="NebulaX UI" class="brand-logo"><span class="brand-ver">v0.2.6</span></div>
     <div class="gp-hint" id="gp-hint">
       <kbd>方向键</kbd> 移动 · <kbd>A</kbd> 确认 · <kbd>B</kbd> 返回 · <kbd>X</kbd> 收藏 · <kbd>Y</kbd> 素材 · <kbd>LB/RB</kbd> 切换
     </div>
@@ -115,12 +115,16 @@
 
         <div class="set-panel hidden" data-panel="input">
           <h2>显示与输入</h2>
-          <label class="check"><input type="checkbox" id="s-clock"> 显示时钟</label>
-          <label class="check"><input type="checkbox" id="s-battery"> 显示电量</label>
-          <label class="check"><input type="checkbox" id="s-intro"> 启动时播放片头动画</label>
-          <label class="check"><input type="checkbox" id="s-controller"> 启用手柄导航</label>
-          <label>默认排序<select id="s-sort"><option value="name">名称</option><option value="recent">最近游玩</option><option value="added">添加时间</option><option value="playtime">游玩时长</option></select></label>
-          <label>手柄类型<select id="s-padtype"><option value="xbox">Xbox 手柄</option><option value="playstation">PlayStation 手柄</option><option value="switch">Switch Pro 手柄</option></select></label>
+          <div class="check-row">
+            <label class="check"><input type="checkbox" id="s-clock"> 显示时钟</label>
+            <label class="check"><input type="checkbox" id="s-battery"> 显示电量</label>
+            <label class="check"><input type="checkbox" id="s-intro"> 启动时播放片头动画</label>
+            <label class="check"><input type="checkbox" id="s-controller"> 启用手柄导航</label>
+          </div>
+          <div class="select-row">
+            <label>游戏展示排序<select id="s-sort"><option value="name">名称</option><option value="recent">最近游玩</option><option value="added">添加时间</option><option value="playtime">游玩时长</option></select></label>
+            <label>手柄类型<select id="s-padtype"><option value="xbox">Xbox 手柄</option><option value="playstation">PlayStation 手柄</option><option value="switch">Switch Pro 手柄</option></select></label>
+          </div>
           <p class="hint">手柄：方向键 / 左摇杆移动焦点，确认键启动，返回键退出；文本框按确认键呼出屏幕键盘，下拉框按确认键选择。按键提示会随手柄类型更新。</p>
           <div class="settings-actions"><button id="btn-pad-test" class="btn"><span class="btn-ico">◎</span>手柄按键检测</button></div>
           <div id="pad-connected" class="status-box">未检测到手柄</div>
