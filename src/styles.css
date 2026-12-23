@@ -696,3 +696,114 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .data-card .status-box { margin-top: auto; padding-top: 10px; word-break: break-all; line-height: 1.9; }
 .data-card .status-box b { color: var(--accent2); font-weight: 700; }
 .data-card .status-box .dl-sub { color: var(--muted); font-size: 11px; }
+
+/* ===== SteamOS 设置页样式：左侧图标菜单 + 右侧分组细分隔行，统一所有设置分区 ===== */
+#view-settings { padding: 0; background: #10131a; }
+#view-settings .settings-head {
+  height: 48px; margin: 0; padding: 0 28px;
+  background: #171b23; border-bottom: 1px solid rgba(255,255,255,.07);
+}
+#view-settings .settings-head h1 { font-size: 17px; font-weight: 700; color: #e8eaed; letter-spacing: .3px; }
+#view-settings .settings-layout { grid-template-columns: 214px 1fr; gap: 0; }
+#view-settings .settings-nav {
+  gap: 0; background: #1c2028; border-right: 1px solid rgba(255,255,255,.06);
+  padding-top: 6px; overflow-y: auto; scrollbar-width: none;
+}
+#view-settings .set-tab {
+  border: none; border-bottom: 1px solid rgba(255,255,255,.05); border-radius: 0;
+  background: transparent; color: #9aa2ad; padding: 12px 16px;
+  font-size: 14px; font-weight: 600; box-shadow: none;
+}
+#view-settings .set-tab:hover { background: rgba(255,255,255,.05); color: #e8eaed; border-color: rgba(255,255,255,.05); }
+#view-settings .set-tab.active { background: #343a45; color: #fff; border-color: rgba(255,255,255,.06); box-shadow: none; }
+#view-settings .set-tab .tab-ico { font-size: 16px; color: #b6bec9; }
+#view-settings .set-tab.active .tab-ico { color: #fff; }
+#view-settings .settings-content {
+  background: #11151d; border: none; border-radius: 0;
+  padding: 24px 34px 28px; box-shadow: none;
+}
+#view-settings .set-panel h2 { font-size: 22px; font-weight: 700; margin: 0 0 18px; color: #fff; letter-spacing: .2px; }
+#view-settings .set-group { margin-bottom: 22px; }
+#view-settings .set-group-title {
+  font-size: 12px; font-weight: 700; color: #8b939f; letter-spacing: .6px;
+  padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.10); margin-bottom: 2px;
+}
+#view-settings .set-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 22px;
+  min-height: 56px; padding: 12px 2px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+#view-settings .set-row.stack { display: block; }
+#view-settings .set-row-info { min-width: 0; flex: 1 1 auto; }
+#view-settings .set-row.stack .set-row-info { margin-bottom: 12px; }
+#view-settings .row-label { font-size: 15px; font-weight: 600; color: #eaedf1; line-height: 1.4; }
+#view-settings .set-row-desc { font-size: 12px; font-weight: 400; color: #8b939f; line-height: 1.6; margin-top: 3px; }
+#view-settings .set-row-ctrl { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; }
+#view-settings select, #view-settings input[type="text"], #view-settings input[type="date"] {
+  background: #2b303a; border: 1px solid rgba(255,255,255,.06); border-radius: 4px;
+  color: #eaedf1; font-family: inherit; font-size: 14px; font-weight: 600;
+  min-height: 38px; padding: 7px 12px; outline: none;
+}
+#view-settings select { min-width: 220px; max-width: 320px; cursor: pointer; }
+#view-settings .time-inputs select, #view-settings .time-inputs input[type="date"] { min-width: 0; }
+#view-settings .btn {
+  background: #2b303a; border: 1px solid rgba(255,255,255,.06); border-radius: 4px;
+  box-shadow: none; color: #eaedf1; font-size: 13px; font-weight: 600;
+  min-height: 38px; padding: 8px 16px;
+}
+#view-settings .btn:hover { background: #363c47; border-color: rgba(255,255,255,.14); }
+#view-settings .btn.primary { background: #1a9fff; border-color: #1a9fff; color: #fff; box-shadow: none; }
+#view-settings .btn.primary:hover { background: #33aaff; }
+#view-settings .btn.danger { background: #2b303a; border-color: rgba(255,90,90,.35); color: #ff8a8a; box-shadow: none; }
+#view-settings .btn.danger:hover { background: #3a3035; }
+#view-settings .settings-actions { margin-top: 10px; gap: 8px; }
+/* SteamOS 蓝色胶囊开关 */
+#view-settings .set-row .check { display: inline-flex; align-items: center; margin: 0; cursor: pointer; }
+#view-settings .set-row input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; width: 44px; height: 24px; border-radius: 12px;
+  background: #3b414c; border: none; position: relative; cursor: pointer;
+  transition: background .15s; margin: 0; flex: 0 0 auto;
+}
+#view-settings .set-row input[type="checkbox"]::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+  border-radius: 50%; background: #fff; transition: transform .15s;
+  box-shadow: 0 1px 3px rgba(0,0,0,.4);
+}
+#view-settings .set-row input[type="checkbox"]:checked { background: #1a9fff; }
+#view-settings .set-row input[type="checkbox"]:checked::after { transform: translateX(20px); }
+/* SteamOS 平直单选列表 */
+#view-settings .radio-cards { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+#view-settings .radio-card {
+  flex-direction: row !important; align-items: center !important; gap: 14px !important;
+  background: #232831; border: 1px solid rgba(255,255,255,.06); border-radius: 4px;
+  padding: 11px 14px; min-height: 48px; margin: 0 !important;
+}
+#view-settings .radio-card:hover { background: #2b303a; border-color: rgba(255,255,255,.14); }
+#view-settings .radio-card:has(input:checked) { background: #2d3948; border-color: rgba(26,159,255,.55); box-shadow: inset 0 0 0 1px rgba(26,159,255,.25); }
+#view-settings .radio-card input { accent-color: #1a9fff; flex: 0 0 auto; }
+#view-settings .radio-card b { font-size: 14px; font-weight: 600; color: #eaedf1; min-width: 190px; }
+#view-settings .radio-card span { font-size: 12px; color: #8b939f; }
+/* 状态与说明：扁平细框 */
+#view-settings .status-box {
+  background: #191d25; border: 1px solid rgba(255,255,255,.06); border-radius: 4px;
+  color: #9aa2ad; font-size: 12px; padding: 9px 12px; margin-top: 10px;
+}
+#view-settings .hint, #view-settings .warn { font-size: 12px; line-height: 1.6; margin: 8px 0; }
+#view-settings .input-row input[type="text"] { flex: 1 1 auto; min-width: 0; }
+#view-settings .time-inputs label { color: #8b939f; font-size: 12px; }
+#view-settings .power-btn {
+  background: #232831; border: 1px solid rgba(255,255,255,.06); border-radius: 4px;
+  padding: 14px 16px; box-shadow: none;
+}
+#view-settings .power-btn:hover { background: #2b303a; border-color: rgba(255,255,255,.14); }
+#view-settings .power-btn.danger { border-color: rgba(255,90,90,.3); }
+#view-settings .cores-toolbar { margin-top: 10px; }
+/* 焦点：SteamOS 单圈浅蓝描边，避免双层边线 */
+#view-settings .gp-focus {
+  outline: 2px solid #66c2ff !important;
+  outline-offset: -2px;
+  box-shadow: none !important;
+  filter: none !important;
+}
+#view-settings .set-tab.gp-focus { outline-offset: -2px; }
+#view-settings input[type="checkbox"].gp-focus { outline-offset: 2px; }

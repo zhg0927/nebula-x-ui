@@ -13,7 +13,7 @@
   <header id="topbar">
     <div class="brand">
       <div class="avatar-ring"><img src="assets/logo.png" alt="NebulaX UI" class="brand-logo"></div>
-      <span class="brand-ver">v0.3.18</span>
+      <span class="brand-ver">v0.3.19</span>
     </div>
     <div class="top-right">
       <span id="status-battery" class="status-chip status-battery" title="电池电量">
@@ -117,140 +117,194 @@
       <div class="settings-content">
         <div class="set-panel" data-panel="general">
           <h2>通用</h2>
-          <div class="select-row">
-            <label>语言<select id="s-language"><option value="zh-CN">简体中文</option></select></label>
-            <label>时区<select id="s-timezone">
-              <option value="auto">跟随系统</option>
-              <option value="Asia/Shanghai">中国标准时间 (UTC+8)</option>
-              <option value="Asia/Tokyo">日本 / 韩国 (UTC+9)</option>
-              <option value="UTC">协调世界时 (UTC)</option>
-              <option value="Europe/London">伦敦 (UTC+0/+1)</option>
-              <option value="Europe/Berlin">中欧 (UTC+1/+2)</option>
-              <option value="America/New_York">美东 (UTC-5/-4)</option>
-              <option value="America/Los_Angeles">美西 (UTC-8/-7)</option>
-              <option value="Australia/Sydney">悉尼 (UTC+10/+11)</option>
-            </select></label>
-            <label>时间制式<select id="s-clock24"><option value="24">24 小时制</option><option value="12">12 小时制（AM/PM）</option></select></label>
+          <div class="set-group">
+            <div class="set-group-title">常规</div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label">语言</div><div class="set-row-desc">选择界面显示语言（目前仅支持简体中文）</div></div>
+              <div class="set-row-ctrl"><select id="s-language"><option value="zh-CN">简体中文</option></select></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label">电池百分比</div><div class="set-row-desc">在右上角电量图标中显示百分比</div></div>
+              <div class="set-row-ctrl"><select id="s-battery-pct">
+                <option value="outside">图标外</option>
+                <option value="inside">图标内</option>
+                <option value="none">不显示</option>
+              </select></div>
+            </div>
           </div>
 
-          <div class="time-card">
-            <div class="time-card-head">
-              <span class="dl-title">Windows 系统时间</span>
-              <span id="sys-time-now" class="time-now">—</span>
+          <div class="set-group">
+            <div class="set-group-title">日期与时间</div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label">时区</div><div class="set-row-desc">按所选时区显示界面时间</div></div>
+              <div class="set-row-ctrl"><select id="s-timezone">
+                <option value="auto">跟随系统</option>
+                <option value="Asia/Shanghai">中国标准时间 (UTC+8)</option>
+                <option value="Asia/Tokyo">日本 / 韩国 (UTC+9)</option>
+                <option value="UTC">协调世界时 (UTC)</option>
+                <option value="Europe/London">伦敦 (UTC+0/+1)</option>
+                <option value="Europe/Berlin">中欧 (UTC+1/+2)</option>
+                <option value="America/New_York">美东 (UTC-5/-4)</option>
+                <option value="America/Los_Angeles">美西 (UTC-8/-7)</option>
+                <option value="Australia/Sydney">悉尼 (UTC+10/+11)</option>
+              </select></div>
             </div>
-            <div class="time-inputs">
-              <label class="time-date">日期<input id="t-date" type="date"></label>
-              <label>时<select id="t-hour"></select></label>
-              <label>分<select id="t-minute"></select></label>
-              <label>秒<select id="t-second"></select></label>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label">24 小时制</div><div class="set-row-desc">始终以 24 小时格式显示时间</div></div>
+              <div class="set-row-ctrl"><select id="s-clock24"><option value="24">开启（24 小时制）</option><option value="12">关闭（12 小时制 AM/PM）</option></select></div>
             </div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">Windows 系统时间</div><div id="sys-time-now" class="set-row-desc">—</div></div>
+              <div class="time-inputs">
+                <label class="time-date">日期<input id="t-date" type="date"></label>
+                <label>时<select id="t-hour"></select></label>
+                <label>分<select id="t-minute"></select></label>
+                <label>秒<select id="t-second"></select></label>
+              </div>
+              <div class="settings-actions">
+                <button id="btn-apply-time" class="btn primary">应用系统时间</button>
+                <button id="btn-sync-ntp" class="btn">使用网络时间对时</button>
+                <button id="btn-refresh-time" class="btn">读取当前时间</button>
+              </div>
+              <div id="time-status" class="status-box">修改系统时钟需管理员权限，点击后会弹出 UAC 确认窗口。</div>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <div class="set-group-title">开机启动</div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">启动方式</div><div class="set-row-desc">替换 Shell 会在登录时先启动 explorer.exe 与桌面，再用全屏前端覆盖；修改后需注销并重新登录才能生效</div></div>
+              <div class="radio-cards">
+                <label class="radio-card"><input type="radio" name="autostart" value="none"><b>不自动启动</b><span>恢复常规 Windows 桌面</span></label>
+                <label class="radio-card"><input type="radio" name="autostart" value="run"><b>登录后自动启动</b><span>安全，桌面会短暂闪现</span></label>
+                <label class="radio-card"><input type="radio" name="autostart" value="shell"><b>替换 Shell（掌机模式）</b><span>开机直入前端，无任务栏</span></label>
+              </div>
+            </div>
+            <div id="autostart-status" class="status-box"></div>
             <div class="settings-actions">
-              <button id="btn-apply-time" class="btn primary">应用系统时间</button>
-              <button id="btn-sync-ntp" class="btn">使用网络时间对时</button>
-              <button id="btn-refresh-time" class="btn">读取当前时间</button>
+              <button id="btn-restore-shell" class="btn danger">紧急恢复桌面 Shell</button>
+              <button id="btn-apply-autostart" class="btn primary">应用启动设置</button>
             </div>
-            <div id="time-status" class="status-box">修改系统时钟需管理员权限，点击后会弹出 UAC 确认窗口。</div>
+            <div class="warn">应急快捷键：Ctrl+Alt+D 回桌面 · Ctrl+Alt+F 回前端 · Ctrl+Alt+E 启动 explorer · Ctrl+Alt+X 退出前端。若无法进入系统，可在安全模式运行 userData/scripts/restore-shell.vbs。</div>
           </div>
-
-          <div class="select-row" style="margin-top:12px">
-            <label>电池百分比<select id="s-battery-pct">
-              <option value="outside">图标外</option>
-              <option value="inside">图标内</option>
-              <option value="none">不显示</option>
-            </select></label>
-          </div>
-          <p class="hint">语言目前仅支持简体中文。时区与 12/24 小时制、电池百分比位置在点击「保存设置」后立即反映到右上角；修改系统时间会直接写入 Windows 时钟。</p>
-
-          <div class="general-divider"></div>
-          <div class="general-sub">开机启动</div>
-          <p class="hint">替换 Shell 会在登录时先启动 explorer.exe 与桌面，再用全屏前端覆盖，视觉上开机即进游戏库，且前端崩溃不会丢失桌面。修改后需注销并重新登录才能生效。</p>
-          <div class="radio-cards">
-            <label class="radio-card"><input type="radio" name="autostart" value="none"><b>不自动启动</b><span>恢复常规 Windows 桌面</span></label>
-            <label class="radio-card"><input type="radio" name="autostart" value="run"><b>登录后自动启动</b><span>安全，桌面会短暂闪现</span></label>
-            <label class="radio-card"><input type="radio" name="autostart" value="shell"><b>替换 Shell（掌机模式）</b><span>开机直入前端，无任务栏</span></label>
-          </div>
-          <div id="autostart-status" class="status-box"></div>
-          <div class="settings-actions">
-            <button id="btn-restore-shell" class="btn danger">紧急恢复桌面 Shell</button>
-            <button id="btn-apply-autostart" class="btn primary">应用启动设置</button>
-          </div>
-          <div class="warn">应急快捷键：Ctrl+Alt+D 回桌面 · Ctrl+Alt+F 回前端 · Ctrl+Alt+E 启动 explorer · Ctrl+Alt+X 退出前端。若无法进入系统，可在安全模式运行 userData/scripts/restore-shell.vbs。</div>
         </div>
 
         <div class="set-panel hidden" data-panel="input">
           <h2>显示与输入</h2>
-          <div class="check-row">
-            <label class="check"><input type="checkbox" id="s-clock"> 显示时钟</label>
-            <label class="check"><input type="checkbox" id="s-battery"> 显示电量</label>
-            <label class="check"><input type="checkbox" id="s-intro"> 启动时播放片头动画</label>
-            <label class="check"><input type="checkbox" id="s-controller"> 启用手柄导航</label>
+          <div class="set-group">
+            <div class="set-group-title">显示</div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label">显示时钟</div><div class="set-row-desc">在屏幕右上角显示当前时间</div></div>
+              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-clock"></label></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label">显示电量</div><div class="set-row-desc">在屏幕右上角显示电池电量</div></div>
+              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-battery"></label></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label">启动时播放片头动画</div><div class="set-row-desc">进入前端时播放开场视频</div></div>
+              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-intro"></label></div>
+            </div>
           </div>
-          <div class="select-row">
-            <label>游戏展示排序<select id="s-sort"><option value="name">名称</option><option value="recent">最近游玩</option><option value="added">添加时间</option><option value="playtime">游玩时长</option></select></label>
-            <label>手柄类型<select id="s-padtype"><option value="xbox">Xbox 手柄</option><option value="playstation">PlayStation 手柄</option><option value="switch">Switch Pro 手柄</option></select></label>
+          <div class="set-group">
+            <div class="set-group-title">游戏库与手柄</div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label">游戏展示排序</div><div class="set-row-desc">游戏库中卡片的默认排列方式</div></div>
+              <div class="set-row-ctrl"><select id="s-sort"><option value="name">名称</option><option value="recent">最近游玩</option><option value="added">添加时间</option><option value="playtime">游玩时长</option></select></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label">启用手柄导航</div><div class="set-row-desc">使用方向键 / 左摇杆移动焦点，A 确认，B 返回</div></div>
+              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-controller"></label></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label">手柄类型</div><div class="set-row-desc">决定屏幕上的按键图标与提示样式</div></div>
+              <div class="set-row-ctrl"><select id="s-padtype"><option value="xbox">Xbox 手柄</option><option value="playstation">PlayStation 手柄</option><option value="switch">Switch Pro 手柄</option></select></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label">手柄按键检测</div><div class="set-row-desc">查看已连接手柄与实时按键输入</div></div>
+              <div class="set-row-ctrl"><button id="btn-pad-test" class="btn"><span class="btn-ico">◎</span>开始检测</button></div>
+            </div>
+            <div id="pad-connected" class="status-box">未检测到手柄</div>
           </div>
-          <p class="hint">手柄：方向键 / 左摇杆移动焦点，确认键启动，返回键退出；文本框按确认键呼出屏幕键盘，下拉框按确认键选择。按键提示会随手柄类型更新。</p>
-          <div class="settings-actions"><button id="btn-pad-test" class="btn"><span class="btn-ico">◎</span>手柄按键检测</button></div>
-          <div id="pad-connected" class="status-box">未检测到手柄</div>
         </div>
 
         <div class="set-panel hidden" data-panel="data">
           <h2>数据管理</h2>
-          <div class="data-grid">
-            <section class="data-card">
-              <div class="dl-title">下载位置</div>
-              <p class="hint">所有下载的内容（游戏、素材、商店封面、模拟器内核）分类保存在此目录下。留空则默认为 APP 所在文件夹的 Downloads 目录；若该目录不可写（如装在 Program Files）会自动改用应用数据目录。切换后旧文件仍可读取，并会自动复制到新目录。</p>
+          <div class="set-group">
+            <div class="set-group-title">存储位置</div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">下载位置</div><div class="set-row-desc">所有下载的内容（游戏、素材、商店封面、模拟器内核）分类保存在此目录下。留空则默认为 APP 所在文件夹的 Downloads 目录；切换后旧文件会自动复制到新目录。</div></div>
               <div class="input-row">
                 <input id="s-download-dir" type="text" placeholder="留空 = APP 所在文件夹/Downloads">
                 <button id="btn-pick-download" class="btn">选择文件夹</button>
                 <button id="btn-apply-download" class="btn primary">应用</button>
               </div>
               <div id="download-path-info" class="status-box">正在读取下载目录…</div>
-            </section>
-            <section class="data-card">
-              <div class="dl-title">游戏库配置管理</div>
-              <p class="hint">游戏库与设置保存在应用数据目录的 games.json 与 settings.json。建议定期导出备份；导入会用备份文件覆盖当前游戏库与设置。</p>
+            </div>
+          </div>
+          <div class="set-group">
+            <div class="set-group-title">游戏库配置</div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">备份与恢复</div><div class="set-row-desc">游戏库与设置保存在应用数据目录的 games.json 与 settings.json。建议定期导出备份；导入会用备份文件覆盖当前游戏库与设置。</div></div>
               <div class="settings-actions">
                 <button id="btn-export2" class="btn"><span class="btn-ico">↗</span>导出游戏库</button>
                 <button id="btn-import2" class="btn"><span class="btn-ico">↙</span>导入游戏库</button>
               </div>
               <div id="library-config-info" class="status-box">正在读取配置目录…</div>
-            </section>
+            </div>
           </div>
         </div>
 
         <div class="set-panel hidden" data-panel="cores">
           <h2>模拟器内核</h2>
-          <p class="hint">游戏商店下载的 ROM 需要对应主机的模拟器内核才能启动。内核来自阿里 npmmirror（与 8 位牛同款 EmulatorJS 4.2.3），下载后保存在本地。PC 游戏不受影响，仍按原方式启动。</p>
-          <div id="cores-env" class="status-box">正在检查运行环境…</div>
-          <div class="cores-toolbar">
-            <button id="cores-download-common" class="btn primary"><span class="btn-ico">↓</span>一键下载常用内核</button>
-            <button id="cores-refresh" class="btn"><span class="btn-ico">↻</span>刷新状态</button>
+          <div class="set-group">
+            <div class="set-group-title">内核管理</div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">运行环境与内核</div><div class="set-row-desc">游戏商店下载的 ROM 需要对应主机的模拟器内核才能启动。内核来自阿里 npmmirror（与 8 位牛同款 EmulatorJS 4.2.3），下载后保存在本地；PC 游戏不受影响。</div></div>
+              <div id="cores-env" class="status-box">正在检查运行环境…</div>
+              <div class="cores-toolbar">
+                <button id="cores-download-common" class="btn primary"><span class="btn-ico">↓</span>一键下载常用内核</button>
+                <button id="cores-refresh" class="btn"><span class="btn-ico">↻</span>刷新状态</button>
+              </div>
+              <div id="cores-progress" class="cores-progress hidden"><div class="cores-bar-slot"><div id="cores-bar" class="cores-bar"></div></div><span id="cores-pct">0%</span></div>
+              <div id="cores-list" class="cores-list"></div>
+              <div class="warn">内核约 1–30 MB 不等。首次下载后即可离线游玩；点内核上的「更新」可重新拉取最新版本。运行环境随应用分发，无需单独下载。</div>
+            </div>
           </div>
-          <div id="cores-progress" class="cores-progress hidden"><div class="cores-bar-slot"><div id="cores-bar" class="cores-bar"></div></div><span id="cores-pct">0%</span></div>
-          <div id="cores-list" class="cores-list"></div>
-          <div class="warn">内核约 1–30 MB 不等。首次下载后即可离线游玩；点内核上的「更新」可重新拉取最新版本。运行环境随应用分发，无需单独下载。</div>
         </div>
 
         <div class="set-panel hidden" data-panel="keys">
           <h2>按键配置</h2>
-          <p class="hint">点击任一功能进入设置，按住手柄按键 2 秒完成捕获；支持组合键（如 LB + A）。设置完成后点击右上角「保存设置」生效。方向键也支持左摇杆推动。</p>
-          <div id="keybind-list" class="keybind-list"></div>
+          <div class="set-group">
+            <div class="set-group-title">手柄映射</div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">功能按键</div><div class="set-row-desc">点击任一功能进入设置，按住手柄按键 2 秒完成捕获；支持组合键（如 LB + A）。设置完成后点击右上角「保存设置」生效。方向键也支持左摇杆推动。</div></div>
+              <div id="keybind-list" class="keybind-list"></div>
+            </div>
+          </div>
         </div>
 
         <div class="set-panel hidden" data-panel="power">
           <h2>系统电源</h2>
-          <p class="hint">退出前端会返回 Windows 桌面；关机将在确认 5 秒后关闭掌机，请先保存好游戏进度。</p>
-          <div class="power-actions">
-            <button id="btn-exit" class="power-btn"><span class="power-ico">↩</span><span class="power-txt"><b>退出前端</b><small>返回 Windows 桌面</small></span></button>
-            <button id="btn-shutdown" class="power-btn danger"><span class="power-ico">⏻</span><span class="power-txt"><b>关机</b><small>5 秒后关闭掌机</small></span></button>
+          <div class="set-group">
+            <div class="set-group-title">电源操作</div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">退出与关机</div><div class="set-row-desc">退出前端会返回 Windows 桌面；关机将在确认 5 秒后关闭掌机，请先保存好游戏进度。</div></div>
+              <div class="power-actions">
+                <button id="btn-exit" class="power-btn"><span class="power-ico">↩</span><span class="power-txt"><b>退出前端</b><small>返回 Windows 桌面</small></span></button>
+                <button id="btn-shutdown" class="power-btn danger"><span class="power-ico">⏻</span><span class="power-txt"><b>关机</b><small>5 秒后关闭掌机</small></span></button>
+              </div>
+              <div class="warn">提示：若已启用「替换 Shell」掌机模式，退出前端后桌面会在底层运行，可用 Ctrl+Alt+F 随时返回前端。</div>
+            </div>
           </div>
-          <div class="warn">提示：若已启用「替换 Shell」掌机模式，退出前端后桌面会在底层运行，可用 Ctrl+Alt+F 随时返回前端。</div>
         </div>
 
         <div class="set-panel hidden" data-panel="about">
           <h2>关于 NebulaX UI</h2>
-          <div class="about-hero">
+          <div class="set-group">
+            <div class="set-group-title">应用信息</div>
+            <div class="set-row stack">
+              <div class="about-hero">
             <div class="about-logo"><img src="assets/logo.png" alt="NebulaX UI"></div>
             <div class="about-intro">
               <h3>NebulaX UI</h3>
@@ -271,18 +325,23 @@
             <div><span>使用许可</span><b>仅限个人研究与非商业使用，详见下方免责协议</b></div>
             <div><span>相关技术</span><b>EmulatorJS 4.2.3 · Steam / IGDB 素材</b></div>
           </div>
-          <div class="about-actions">
-            <button id="about-check-update" class="btn primary"><span class="btn-ico">↑</span>在线更新</button>
+            <div class="about-actions">
+              <button id="about-check-update" class="btn primary"><span class="btn-ico">↑</span>在线更新</button>
+            </div>
+            </div>
           </div>
-          <div class="about-disclaimer">
-            <h3>个人研究使用免责协议</h3>
-            <p>使用本软件即表示你已阅读并同意以下条款。本软件由个人开发者为学习、研究与个人娱乐目的制作并免费提供，请仅在合法拥有相关游戏与素材的前提下使用。</p>
-            <p><b>1. 使用性质：</b>本软件及配套内容仅供个人非商业性的学习、研究、测试与娱乐使用，不得用于商业经营、牟利或任何违反法律法规的场景。</p>
-            <p><b>2. 资源版权：</b>软件界面、图标、内置素材以及模拟器内核等可能涉及第三方权利，其著作权、商标权等归各自权利人所有。本软件不提供第三方游戏的版权内容；你所下载、导入或运行的游戏与素材，应由你自行确认已获得合法授权。</p>
-            <p><b>3. 风险自担：</b>本软件按“现状”提供，不附带任何明示或默示担保，包括但不限于适销性、特定用途适用性与不侵权保证。安装、使用或更新本软件导致的系统故障、数据丢失、账号限制及其他直接或间接损失，由使用者自行承担。</p>
-            <p><b>4. 第三方服务：</b>在线素材、游戏索引、ROM 下载与内核更新依赖第三方网站或服务，其可用性、准确性与合法性由对应服务方负责；使用这些功能即表示你同意遵守相应服务条款。</p>
-            <p><b>5. 更新与备份：</b>在线更新会替换本地程序文件，更新前请自行备份游戏库与重要数据。使用修改版或二次分发版本所产生的风险，不在开发者责任范围内。</p>
-            <p><b>6. 协议变更：</b>本协议可随版本更新调整，继续使用本软件即视为接受最新条款；若不同意上述任意条款，请停止使用并删除本软件及其全部副本。</p>
+          <div class="set-group">
+            <div class="set-group-title">免责协议</div>
+            <div class="about-disclaimer">
+              <h3>个人研究使用免责协议</h3>
+              <p>使用本软件即表示你已阅读并同意以下条款。本软件由个人开发者为学习、研究与个人娱乐目的制作并免费提供，请仅在合法拥有相关游戏与素材的前提下使用。</p>
+              <p><b>1. 使用性质：</b>本软件及配套内容仅供个人非商业性的学习、研究、测试与娱乐使用，不得用于商业经营、牟利或任何违反法律法规的场景。</p>
+              <p><b>2. 资源版权：</b>软件界面、图标、内置素材以及模拟器内核等可能涉及第三方权利，其著作权、商标权等归各自权利人所有。本软件不提供第三方游戏的版权内容；你所下载、导入或运行的游戏与素材，应由你自行确认已获得合法授权。</p>
+              <p><b>3. 风险自担：</b>本软件按“现状”提供，不附带任何明示或默示担保，包括但不限于适销性、特定用途适用性与不侵权保证。安装、使用或更新本软件导致的系统故障、数据丢失、账号限制及其他直接或间接损失，由使用者自行承担。</p>
+              <p><b>4. 第三方服务：</b>在线素材、游戏索引、ROM 下载与内核更新依赖第三方网站或服务，其可用性、准确性与合法性由对应服务方负责；使用这些功能即表示你同意遵守相应服务条款。</p>
+              <p><b>5. 更新与备份：</b>在线更新会替换本地程序文件，更新前请自行备份游戏库与重要数据。使用修改版或二次分发版本所产生的风险，不在开发者责任范围内。</p>
+              <p><b>6. 协议变更：</b>本协议可随版本更新调整，继续使用本软件即视为接受最新条款；若不同意上述任意条款，请停止使用并删除本软件及其全部副本。</p>
+            </div>
           </div>
         </div>
       </div>
