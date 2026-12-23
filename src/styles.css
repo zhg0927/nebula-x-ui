@@ -847,3 +847,95 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 #view-settings .storage-bar > i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
 #view-settings .storage-empty { font-size: 12px; color: var(--muted); }
 
+/* ===== 控制器 / 数据管理 / 内核 / 电源 / 关于：统一为与前几个分区一致的行式扁平风格 ===== */
+#view-settings .input-row { display: flex; align-items: center; gap: 8px; }
+#view-settings .input-row input[type="text"] {
+  background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 6px;
+  color: var(--text); font-size: 14px; font-weight: 400; min-height: 36px; padding: 6px 12px;
+}
+#view-settings .data-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#view-settings .data-card {
+  background: transparent; border: 1px solid rgba(255,255,255,.14); border-radius: 6px;
+  padding: 12px 14px;
+}
+/* 控制器：按键映射 */
+#view-settings .keybind-list { gap: 8px; }
+#view-settings .keybind-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#view-settings .kb-group-title {
+  font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .6px;
+  padding: 0 0 6px; border-bottom: 1px solid rgba(255,255,255,.18); margin-bottom: 2px;
+}
+#view-settings .keybind-row {
+  flex-direction: row; align-items: center; justify-content: space-between; gap: 8px;
+  background: transparent; border: 1px solid rgba(255,255,255,.14); border-radius: 6px;
+  padding: 8px 10px; min-height: 46px;
+}
+#view-settings .keybind-row:hover { background: rgba(255,255,255,.06); border-color: rgba(147,250,247,.5); }
+#view-settings .kb-name { font-size: 13px; font-weight: 400; }
+#view-settings .keybind-row .kb-combo, #view-settings .keybind-row .kb-edit { align-self: center; }
+#view-settings .kb-combo {
+  background: rgba(19,123,193,.18); border: 1px solid rgba(19,123,193,.45);
+  border-radius: 6px; padding: 4px 8px; min-width: 72px; font-weight: 400;
+}
+#view-settings .kb-edit { border: none; border-radius: 0; padding: 0 2px; color: var(--accent2); font-weight: 400; }
+/* 模拟器内核 */
+#view-settings .cores-toolbar { margin: 10px 0; }
+#view-settings .cores-progress {
+  background: rgba(0,0,0,.22); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px;
+}
+#view-settings .cores-bar-slot { background: rgba(0,0,0,.35); }
+#view-settings .cores-progress #cores-pct { color: var(--accent2); font-weight: 400; }
+#view-settings .cores-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#view-settings .core-row {
+  background: transparent; border: 1px solid rgba(255,255,255,.14); border-radius: 6px;
+  padding: 10px 12px; gap: 7px;
+}
+#view-settings .core-info b { font-size: 13px; font-weight: 400; }
+#view-settings .core-info span { font-size: 11px; }
+#view-settings .core-sel {
+  background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 6px;
+  font-size: 12px; font-weight: 400; min-height: 32px; padding: 5px 8px;
+}
+#view-settings .core-ver { font-size: 11px; font-weight: 400; text-align: left; }
+#view-settings .core-ver.ok { color: #6fdc9a; }
+#view-settings .core-ver.missing { color: #ff9ba4; }
+#view-settings .core-dl { min-height: 32px; font-size: 12px; padding: 5px 12px; }
+/* 系统电源 */
+#view-settings .power-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+#view-settings .power-btn {
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  background: transparent; border: 1px solid rgba(255,255,255,.18); border-radius: 6px;
+  padding: 12px 14px; box-shadow: none;
+}
+#view-settings .power-btn:hover { background: rgba(255,255,255,.08); border-color: var(--accent2); }
+#view-settings .power-btn.danger { border-color: rgba(255,80,95,.42); }
+#view-settings .power-btn .power-ico { font-size: 20px; color: var(--accent2); }
+#view-settings .power-btn.danger .power-ico { color: #ff9ba4; }
+#view-settings .power-txt { display: flex; flex-direction: column; gap: 2px; }
+#view-settings .power-txt b { font-size: 14px; font-weight: 400; color: #fff; }
+#view-settings .power-txt small { font-size: 11px; color: var(--muted); }
+/* 关于 */
+#view-settings .about-hero {
+  background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,.18);
+  border-radius: 0; padding: 0 0 12px; margin-bottom: 12px;
+}
+#view-settings .about-logo {
+  background: rgba(0,0,0,.22); border: 1px solid var(--line); border-radius: 8px;
+  width: 68px; height: 68px; flex-basis: 68px;
+}
+#view-settings .about-intro h3 { font-size: 18px; font-weight: 400; }
+#view-settings .about-tags span { font-weight: 400; }
+#view-settings .about-info, #view-settings .about-meta { gap: 0 20px; margin-bottom: 12px; }
+#view-settings .about-row, #view-settings .about-meta > div {
+  background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,.14);
+  border-radius: 0; padding: 9px 2px; font-size: 13px; min-height: 40px;
+}
+#view-settings .about-row span, #view-settings .about-meta span,
+#view-settings .about-row b, #view-settings .about-meta b { font-weight: 400; }
+#view-settings .about-actions { margin-bottom: 12px; }
+#view-settings .about-disclaimer {
+  background: rgba(0,0,0,.22); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+  border-radius: 6px; padding: 12px 14px;
+}
+#view-settings .about-disclaimer h3 { font-size: 13px; font-weight: 400; color: var(--accent2); }
+
