@@ -1560,6 +1560,11 @@ async function renderSettings() {
   $('#s-controller').checked = !!settings.controller;
   $('#s-sort').value = settings.sortBy || 'name';
   $('#s-padtype').value = settings.padType || 'xbox';
+  $('#s-language').value = settings.language || 'zh-CN';
+  $('#s-timezone').value = settings.timeZone || 'auto';
+  $('#s-clock24').value = settings.clock24 === false ? '12' : '24';
+  $('#s-time-offset').value = Number(settings.timeOffset) || 0;
+  $('#s-battery-pct').value = settings.batteryPercent || 'outside';
   const dlInput = $('#s-download-dir'); if (dlInput) dlInput.value = settings.downloadDir || '';
   document.querySelectorAll('input[name="autostart"]').forEach(r => { r.checked = r.value === settings.autostart; });
   renderKeyBindings();
@@ -1589,6 +1594,11 @@ async function saveSettings() {
   settings.controller = $('#s-controller').checked;
   settings.padType = $('#s-padtype').value;
   settings.sortBy = $('#s-sort').value;
+  settings.language = $('#s-language').value || 'zh-CN';
+  settings.timeZone = $('#s-timezone').value || 'auto';
+  settings.clock24 = $('#s-clock24').value !== '12';
+  settings.timeOffset = Math.max(-720, Math.min(720, parseInt($('#s-time-offset').value, 10) || 0));
+  settings.batteryPercent = $('#s-battery-pct').value || 'outside';
   const autostartRadio = document.querySelector('input[name="autostart"]:checked');
   if (autostartRadio) settings.autostart = autostartRadio.value;
   await api.saveSettings(settings);
@@ -1813,26 +1823,55 @@ async function restoreShell() {
   });
 }
 
+// 按通用设置计算显示时间：系统时间 + 手动偏移，再换算到所选时区
+function displayNow() {
+  const base = new Date(Date.now() + (Number(settings.timeOffset) || 0) * 60000);
+  const tz = settings.timeZone || 'auto';
+  if (tz === 'auto') return base;
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    }).formatToParts(base);
+    const o = Object.fromEntries(parts.map(p => [p.type, p.value]));
+    return new Date(+o.year, +o.month - 1, +o.day, +o.hour, +o.minute, +o.second);
+  } catch (e) {
+    return base;
+  }
+}
+
 function tick() {
-  const d = new Date();
+  const d = displayNow();
   const clock = $('#status-clock');
-  clock.querySelector('.chip-text').textContent = d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+  let hh = d.getHours();
+  let label = hh.toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+  if (settings.clock24 === false) {
+    const ampm = hh >= 12 ? 'PM' : 'AM';
+    hh = hh % 12 || 12;
+    label = hh.toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0') + ' ' + ampm;
+  }
+  clock.querySelector('.chip-text').textContent = label;
   clock.style.display = settings.showClock ? '' : 'none';
   const battery = $('#status-battery');
   battery.style.display = settings.showBattery ? '' : 'none';
+  const pctMode = settings.batteryPercent || 'outside';
+  battery.classList.toggle('pct-inside', pctMode === 'inside');
+  battery.classList.toggle('pct-none', pctMode === 'none');
 }
 
 function setBatteryStatus(level, charging, unknown) {
   const el = $('#status-battery');
   if (!el) return;
   const fill = el.querySelector('.battery-level');
+  const txt = unknown ? '--%' : Math.round(level * 100) + '%';
+  const outer = el.querySelector('.chip-text');
+  const inner = el.querySelector('.battery-in-text');
+  if (outer) outer.textContent = txt;
+  if (inner) inner.textContent = txt;
   if (unknown) {
-    el.querySelector('.chip-text').textContent = '--%';
     if (fill) fill.setAttribute('width', '0');
     return;
   }
-  const pct = Math.round(level * 100);
-  el.querySelector('.chip-text').textContent = pct + '%';
   if (fill) fill.setAttribute('width', Math.max(0.01, 17.5 * Math.min(1, Math.max(0, level))).toFixed(1));
   el.classList.toggle('is-charging', !!charging);
   el.classList.toggle('is-low', !charging && level <= 0.2);
@@ -2270,6 +2309,16 @@ function bind() {
   };
   $('#btn-save-settings').onclick = saveSettings;
   $$('.set-tab').forEach(t => { t.onclick = () => switchSettingsTab(t.dataset.tab); });
+  const nudgeTime = delta => {
+    const input = $('#s-time-offset');
+    const v = Math.max(-720, Math.min(720, (parseInt(input.value, 10) || 0) + delta));
+    input.value = String(v);
+    saveSettings();
+    setFocus(input);
+  };
+  $('#btn-time-dec').onclick = () => nudgeTime(-15);
+  $('#btn-time-inc').onclick = () => nudgeTime(15);
+  $('#btn-time-reset').onclick = () => { $('#s-time-offset').value = '0'; saveSettings(); setFocus($('#s-time-offset')); };
   $('#cores-refresh').onclick = loadCoresPanel;
   $('#cores-download-common').onclick = async () => {
     const r = await api.coresDownloadMany([], false);

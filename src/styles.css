@@ -68,6 +68,11 @@ body {
 .battery-ico .battery-cap { fill: rgba(255,255,255,.92); }
 .battery-ico .battery-level { fill: #fff; transition: width .35s ease, fill .35s ease; }
 .battery-ico .battery-bolt { fill: #fff; opacity: 0; transition: opacity .25s ease; }
+.battery-ico .battery-in-text { display: none; font-family: "Nintendo Switch UI", "Microsoft YaHei UI", sans-serif; font-size: 8px; font-weight: 700; letter-spacing: -.3px; fill: #141414; }
+.status-battery.pct-inside .battery-in-text { display: block; }
+.status-battery.pct-inside .chip-text,
+.status-battery.pct-none .chip-text { display: none; }
+.status-battery.is-low .battery-in-text { fill: #fff; }
 .status-battery.is-charging .battery-bolt { opacity: 1; }
 .status-battery.is-charging .battery-level { fill: #4ade80; }
 .status-battery.is-low .battery-level { fill: #ff5252; }
@@ -332,12 +337,13 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .settings-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex: 0 0 auto; }
 .settings-head h1 { font-size: 26px; font-weight: 700; letter-spacing: -.3px; }
 .settings-layout { display: grid; grid-template-columns: 196px 1fr; gap: 18px; flex: 1; min-height: 0; }
-.settings-nav { display: flex; flex-direction: column; gap: 8px; }
+.settings-nav { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; scrollbar-width: none; }
+.settings-nav::-webkit-scrollbar { display: none; }
 .set-tab {
-  display: flex; align-items: center; gap: 12px; width: 100%;
+  display: flex; align-items: center; gap: 12px; width: 100%; flex: 0 0 auto;
   text-align: left; background: rgba(255,255,255,.045);
   border: 1px solid var(--line); border-radius: 12px;
-  padding: 12px 14px; color: var(--muted);
+  padding: 9px 14px; color: var(--muted);
   font-size: 13px; font-weight: 700; cursor: pointer;
   transition: background .15s, border-color .15s, transform .08s;
 }
