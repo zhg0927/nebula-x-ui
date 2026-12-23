@@ -939,21 +939,52 @@ async function downloadMediaSilent(g, onStep) {
 /* ---------- 在线游戏商店 ---------- */
 
 function storeCoverUrl(item) {
-  if (!item.cover) return '';
+  if (typeof item.cover !== 'string' || !item.cover) return '';
   return storeUI.coverCache[item.cover] || '';
 }
 
+// 商店缩略图兜底图标：按平台画掌机/摇杆/软盘/手柄，避免封面缺失时只显示一个汉字
+function storeThumbIcon(platform) {
+  const p = String(platform || '');
+  const cat = storeUI.cats.find(c => c.id === p);
+  const accent = (cat && cat.accent) || '#137bc1';
+  let shape;
+  if (['gb', 'gba', 'nds', 'psp'].includes(p)) {
+    shape = '<rect x="11" y="5" width="26" height="38" rx="3"/>' +
+      '<rect x="14" y="9" width="20" height="15" rx="1.5" class="ph-cut"/>' +
+      '<path d="M15 31h7M18.5 27.5v7" class="ph-line"/>' +
+      '<circle cx="31" cy="30" r="2" class="ph-dot"/><circle cx="31" cy="35.5" r="2" class="ph-dot"/>';
+  } else if (p === 'arcade') {
+    shape = '<rect x="8" y="7" width="32" height="21" rx="2"/>' +
+      '<path d="M7 28h34l3 13H4z"/>' +
+      '<circle cx="16" cy="34.5" r="2" class="ph-dot"/><circle cx="23" cy="34.5" r="2" class="ph-dot"/>' +
+      '<path d="M33 34v-6M30 28h6" class="ph-line"/>';
+  } else if (p === 'dos') {
+    shape = '<path d="M9 7h23l7 7v27H9z"/>' +
+      '<path d="M15 7v14h16V7" class="ph-cut"/>' +
+      '<rect x="15" y="27" width="18" height="14" rx="1" class="ph-cut"/>';
+  } else {
+    shape = '<path d="M13 14h22c5 0 8 3.5 9 9l1.5 10c.4 2.6-1.8 4.6-4.2 3.3L35 33H13l-6.3 3.3c-2.4 1.3-4.6-.7-4.2-3.3L4 23c1-5.5 4-9 9-9z"/>' +
+      '<path d="M14 22h7M17.5 18.5v7" class="ph-line"/>' +
+      '<circle cx="31" cy="21" r="2" class="ph-dot"/><circle cx="36" cy="25" r="2" class="ph-dot"/>';
+  }
+  return '<svg class="store-thumb-icon" viewBox="0 0 48 48" aria-hidden="true" style="color:' + escapeAttr(accent) + '">' + shape + '</svg>';
+}
+
 async function resolveStoreCovers(items) {
-  const need = items.filter(it => it.cover && !storeUI.coverCache[it.cover]);
-  if (!need.length) return;
-  await Promise.all(need.map(async it => {
-    try {
-      const r = await api.storeCover(it.cover);
-      storeUI.coverCache[it.cover] = (r && r.ok && r.url) ? r.url : '';
-    } catch (e) {
-      storeUI.coverCache[it.cover] = '';
-    }
-  }));
+  const urls = [...new Set(items.map(it => it.cover).filter(c => typeof c === 'string' && c && !(c in storeUI.coverCache)))];
+  if (!urls.length) return;
+  // 分批代理下载，避免整页并发过多导致掌机网络超时
+  for (let i = 0; i < urls.length; i += 6) {
+    await Promise.all(urls.slice(i, i + 6).map(async url => {
+      try {
+        const r = await api.storeCover(url);
+        storeUI.coverCache[url] = (r && r.ok && r.url) ? r.url : '';
+      } catch (e) {
+        storeUI.coverCache[url] = '';
+      }
+    }));
+  }
 }
 
 async function loadStoreStatus() {
@@ -1084,13 +1115,10 @@ async function loadStoreList() {
       const img = document.createElement('img');
       img.src = cover;
       img.alt = '';
-      img.onerror = () => img.remove();
+      img.onerror = () => { img.remove(); thumb.innerHTML = storeThumbIcon(it.platform); };
       thumb.appendChild(img);
     } else {
-      const ph = document.createElement('div');
-      ph.className = 'store-thumb-ph';
-      ph.textContent = (it.title || '?').slice(0, 1);
-      thumb.appendChild(ph);
+      thumb.innerHTML = storeThumbIcon(it.platform);
     }
     const body = document.createElement('div');
     body.className = 'store-card-body';
@@ -1130,7 +1158,7 @@ function openStoreDetail(idx) {
   const meta = [plat ? plat.name : (it.platform || ''), it.year || '', it.rating ? '评分 ' + it.rating : ''].filter(Boolean).join(' · ');
   openModal(it.title || '游戏详情', `
     <div class="store-detail">
-      <div class="store-detail-cover">${cover ? '<img src="' + escapeAttr(cover) + '" alt="">' : '<div class="store-thumb-ph big">' + escapeAttr((it.title || '?').slice(0, 1)) + '</div>'}</div>
+      <div class="store-detail-cover">${cover ? '<img src="' + escapeAttr(cover) + '" alt="">' : '<div class="store-thumb-ph big">' + storeThumbIcon(it.platform) + '</div>'}</div>
       <div class="store-detail-info">
         <div class="store-detail-meta">${escapeAttr(meta)}</div>
         <p class="hint">${it.have ? '本地已有这个文件，点击后不会重复下载，只更新封面、背景、图标、Logo 与中文简介。' : '点击下载会把游戏文件保存到本地、加入游戏库，并自动下载封面、背景、图标、Logo 与中文简介。'}</p>
