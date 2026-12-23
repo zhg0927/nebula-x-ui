@@ -165,12 +165,21 @@ function bindingMatches(action, pressedSet) {
   return combo.every(id => pressedSet.has(id));
 }
 
+function updateGpHint() {
+  const L = padLabels();
+  const hint = $('#gp-hint');
+  if (!hint) return;
+  hint.innerHTML = currentView === 'settings'
+    ? '<kbd>' + L.up + '/' + L.down + '</kbd> 选分类 · <kbd>' + L.a + '</kbd> 进入内容 · <kbd>' + L.b + '</kbd> 返回分类/退出'
+    : '<kbd>' + L.dpad + '</kbd> 移动 · <kbd>' + L.a + '</kbd> 确认 · <kbd>' + L.b + '</kbd> 返回 · <kbd>' + L.x + '</kbd> 收藏 · <kbd>' + L.y + '</kbd> 素材 · <kbd>' + L.lb + '/' + L.rb + '</kbd> 切换';
+}
+
 function applyPadLabels() {
   const L = padLabels();
   $$('[data-pad]').forEach(el => {
     if (L[el.dataset.pad]) el.textContent = L[el.dataset.pad];
   });
-  $('#gp-hint').innerHTML = '<kbd>' + L.dpad + '</kbd> 移动 · <kbd>' + L.a + '</kbd> 确认 · <kbd>' + L.b + '</kbd> 返回 · <kbd>' + L.x + '</kbd> 收藏 · <kbd>' + L.y + '</kbd> 素材 · <kbd>' + L.lb + '/' + L.rb + '</kbd> 切换';
+  updateGpHint();
   $('#osk-tip').textContent = L.dpad + '移动 · ' + L.a + ' 输入 · ' + L.x + ' 退格 · ' + L.y + ' 空格 · ' + L.b + ' 完成';
   renderKeyBindings();
 }
@@ -219,6 +228,20 @@ function focusables() {
   return list;
 }
 
+// 设置页两段式焦点分区：左侧分类菜单与右侧内容互不串跳
+function settingsZoneOf(el) {
+  if (!el || currentView !== 'settings' || overlayOpen()) return null;
+  if (el.closest('.settings-nav')) return 'nav';
+  if (el.closest('.settings-content') || el.id === 'btn-save-settings') return 'content';
+  return null;
+}
+
+function settingsContentFocusables() {
+  const scope = $('#view-settings .settings-content');
+  if (!scope) return [];
+  return focusables().filter(el => scope.contains(el));
+}
+
 function clearFocus() {
   if (focusEl) focusEl.classList.remove('gp-focus');
   focusEl = null;
@@ -251,9 +274,24 @@ function center(el, axis) {
 }
 
 function navigate(dir) {
-  const list = focusables();
+  let list = focusables();
   if (!list.length) return;
   if (!focusEl || !list.includes(focusEl)) { setFocus(list[0]); return; }
+
+  // 设置页：左侧菜单只上下切换，按 A 确认后才进右侧；右侧内容左右不跨回左侧菜单
+  const zone = settingsZoneOf(focusEl);
+  if (zone === 'nav') {
+    if (dir === 'left' || dir === 'right') return;
+    list = list.filter(el => settingsZoneOf(el) === 'nav');
+  } else if (zone === 'content') {
+    if (dir === 'left' || dir === 'right') {
+      const scope = $('#view-settings .settings-content');
+      list = list.filter(el => scope && scope.contains(el));
+    } else {
+      list = list.filter(el => settingsZoneOf(el) === 'content');
+    }
+  }
+  if (!list.length) return;
 
   const cur = focusEl.getBoundingClientRect();
   const cx = cur.left + cur.width / 2;
@@ -297,6 +335,12 @@ function activate() {
   }
   if (focusEl.classList.contains('store-card')) {
     openStoreDetail(Number(focusEl.dataset.idx));
+    return;
+  }
+  if (focusEl.classList.contains('set-tab')) {
+    switchSettingsTab(focusEl.dataset.tab, true);
+    const first = settingsContentFocusables()[0];
+    if (first) setFocus(first);
     return;
   }
   if (focusEl.matches('input[type="text"], input[type="password"]')) { openKeyboard(focusEl); return; }
@@ -667,10 +711,11 @@ function switchView(view) {
   }
   if (view === 'settings') renderSettings();
   if (view === 'store') renderStore();
+  updateGpHint();
   if (changed && !overlayOpen()) { clearFocus(); setFocus(defaultFocus()); }
 }
 
-function switchSettingsTab(name) {
+function switchSettingsTab(name, enterContent = false) {
   const tab = document.querySelector('.set-tab[data-tab="' + name + '"]');
   const panel = document.querySelector('.set-panel[data-panel="' + name + '"]');
   if (!tab || !panel) return;
@@ -679,7 +724,7 @@ function switchSettingsTab(name) {
   if (name === 'about') renderAboutPanel();
   if (name === 'cores') loadCoresPanel();
   if (name === 'data') loadDownloadPanel();
-  setFocus(tab);
+  if (!enterContent) setFocus(tab);
 }
 
 function openDetail(g) {
@@ -1757,6 +1802,10 @@ function setBatteryStatus(level, charging, unknown) {
 function back() {
   if (oskOpen()) { closeKeyboard(); return; }
   if (modalOpen()) { closeModal(); return; }
+  if (currentView === 'settings' && settingsZoneOf(focusEl) === 'content') {
+    setFocus($('.set-tab.active'));
+    return;
+  }
   if (currentView === 'detail' || currentView === 'settings' || currentView === 'store') switchView('home');
 }
 
