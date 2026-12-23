@@ -2904,6 +2904,9 @@ async function init() {
   settings = await api.getSettings();
   games = await api.getGames();
   appInfo = await api.appInfo();
+  // 左上角版本号跟随实际 package.json 版本（与「关于」页应用版本一致）
+  const brandVer = $('#brand-ver');
+  if (brandVer) brandVer.textContent = appInfo.version ? 'v' + appInfo.version : '';
   applyPadLabels();
   bind();
   switchView('home');
