@@ -39,6 +39,7 @@ const cores = require('./lib/cores');
 const launcher = require('./lib/launcher');
 const autostart = require('./lib/autostart');
 const systemtime = require('./lib/systemtime');
+const systempanel = require('./lib/systempanel');
 const updater = require('./lib/updater');
 const scanPlatforms = require('./lib/scan-platforms');
 
@@ -516,6 +517,17 @@ ipcMain.handle('systemtime:apply-ntp', async () => {
   try { return await systemtime.applyNetworkTime(); }
   catch (e) { return { ok: false, error: e.message }; }
 });
+
+// ---------- 显示 / 音频 / 网络 / 存储 ----------
+ipcMain.handle('display:info', () => systempanel.displayInfo());
+ipcMain.handle('display:set-brightness', (_, value) => systempanel.displaySetBrightness(value));
+ipcMain.handle('audio:info', () => systempanel.audioInfo());
+ipcMain.handle('audio:set-volume', (_, value) => systempanel.audioSetVolume(value));
+ipcMain.handle('audio:set-device', (_, id) => systempanel.audioSetDevice(id));
+ipcMain.handle('network:info', () => systempanel.networkInfo());
+ipcMain.handle('network:scan', () => systempanel.networkScan());
+ipcMain.handle('network:connect', (_, ssid, password) => systempanel.networkConnect(ssid, password));
+ipcMain.handle('storage:info', () => systempanel.storageInfo());
 
 ipcMain.handle('app:exit', () => app.quit());
 ipcMain.handle('app:taskmgr', () => {

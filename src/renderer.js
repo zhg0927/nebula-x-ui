@@ -276,6 +276,16 @@ function center(el, axis) {
 }
 
 function navigate(dir) {
+  // 手柄左右键直接调节亮度/音量滑块，上下键仍可移出
+  if (focusEl && focusEl.matches('input[type="range"]') && (dir === 'left' || dir === 'right')) {
+    const step = Number(focusEl.step) || 1;
+    const delta = (dir === 'right' ? 1 : -1) * (step === 1 ? 5 : step);
+    const nv = Math.max(Number(focusEl.min), Math.min(Number(focusEl.max), Number(focusEl.value) + delta));
+    focusEl.value = String(nv);
+    focusEl.dispatchEvent(new Event('input', { bubbles: true }));
+    focusEl.dispatchEvent(new Event('change', { bubbles: true }));
+    return;
+  }
   let list = focusables();
   if (!list.length) return;
   if (!focusEl || !list.includes(focusEl)) { setFocus(list[0]); return; }
@@ -729,6 +739,11 @@ function switchSettingsTab(name, enterContent = false) {
   if (name === 'about') renderAboutPanel();
   if (name === 'cores') loadCoresPanel();
   if (name === 'data') loadDownloadPanel();
+  if (name === 'display') refreshDisplayInfo();
+  if (name === 'audio') refreshAudioInfo();
+  if (name === 'controller') renderKeyBindings();
+  if (name === 'network') { refreshNetworkInfo(); if (!$('#net-list').children.length) scanNetworks(); }
+  if (name === 'storage') refreshStorageInfo();
   if (!enterContent) setFocus(tab);
 }
 
@@ -1566,25 +1581,8 @@ async function renderSettings() {
   $('#s-battery-pct').value = settings.batteryPercent || 'outside';
   refreshSystemTimeInputs();
   const dlInput = $('#s-download-dir'); if (dlInput) dlInput.value = settings.downloadDir || '';
-  document.querySelectorAll('input[name="autostart"]').forEach(r => { r.checked = r.value === settings.autostart; });
+  $('#s-autostart').value = settings.autostart || 'none';
   renderKeyBindings();
-
-  try {
-    const st = await api.autostartStatus();
-    let html = '当前 Shell：' + (st.shell || '未读取到') + '<br>' +
-      'Shell 替换：' + (st.shellReplaced ? '<span class="ok">已启用</span>' : '<span class="err">未启用</span>') + ' · ' +
-      '登录自启：' + (st.runEnabled ? '<span class="ok">已启用</span>' : '<span class="err">未启用</span>') +
-      '<br>数据目录：' + (appInfo.userData || '');
-    if (st.lastResult) {
-      const lr = st.lastResult;
-      if (lr.ok) html += '<br>上次操作：<span class="ok">成功</span>' + (lr.shell ? ' · Shell：' + lr.shell : '');
-      else html += '<br>上次操作：<span class="err">失败</span> · ' + (lr.error || '未知原因');
-    }
-    if (st.launchLog) html += '<br>启动日志：<br><span class="hint">' + st.launchLog.replace(/</g, '&lt;') + '</span>';
-    $('#autostart-status').innerHTML = html;
-  } catch (e) {
-    $('#autostart-status').textContent = '无法读取启动状态';
-  }
 }
 
 async function saveSettings() {
@@ -1598,13 +1596,18 @@ async function saveSettings() {
   settings.timeZone = $('#s-timezone').value || 'auto';
   settings.clock24 = $('#s-clock24').value !== '12';
   settings.batteryPercent = $('#s-battery-pct').value || 'outside';
-  const autostartRadio = document.querySelector('input[name="autostart"]:checked');
-  if (autostartRadio) settings.autostart = autostartRadio.value;
+  settings.autostart = $('#s-autostart').value || 'none';
   await api.saveSettings(settings);
   applyPadLabels();
   render();
   tick();
-  toast('设置已保存');
+  const generalTab = document.querySelector('.set-tab.active');
+  if (generalTab && generalTab.dataset.tab === 'general') {
+    const ok = await applyAutostart(settings.autostart);
+    toast(ok ? '设置已保存，启动方式已提交（注销并重新登录后生效）' : '设置已保存，但启动方式应用失败');
+  } else {
+    toast('设置已保存');
+  }
 }
 
 // ===== 关于与在线增量更新 =====
@@ -1786,30 +1789,24 @@ async function saveUpdateUrl() {
   if (r && r.ok) { updateResult = null; updateDownloaded = false; await renderUpdatePanel(); }
 }
 
-async function applyAutostart() {
-  const picked = document.querySelector('input[name="autostart"]:checked');
-  if (!picked) return;
-  const mode = picked.value;
-  await saveSettings();
-  toast('请在弹出的 UAC 窗口点击“是”，等待设置完成…');
-  const btn = $('#btn-apply-autostart');
-  if (btn) { btn.disabled = true; btn.textContent = '正在等待 UAC 确认…'; }
+// 由「保存设置」触发：把当前下拉框所选启动方式写入系统
+async function applyAutostart(mode) {
+  toast('请在弹出的 UAC 窗口点击“是”，等待启动设置完成…');
+  setBtnLoading($('#btn-save-settings'), true);
   let r;
   try {
     r = await api.autostartApply(mode);
   } catch (e) {
     r = { ok: false, error: (e && e.message) || '调用失败' };
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '应用启动设置'; }
+    setBtnLoading($('#btn-save-settings'), false);
   }
   if (!r || r.ok === false) {
     const why = (r && r.error) ? ('：' + r.error) : '';
-    toast('设置失败' + why + '（可手动运行恢复脚本）');
-    renderSettings();
-    return;
+    toast('启动设置失败' + why + '（可点击「紧急恢复桌面 Shell」）');
+    return false;
   }
-  toast('启动设置已生效，注销并重新登录后生效');
-  renderSettings();
+  return true;
 }
 
 async function restoreShell() {
@@ -1817,6 +1814,7 @@ async function restoreShell() {
     await api.autostartApply('none');
     settings.autostart = 'none';
     await api.saveSettings(settings);
+    $('#s-autostart').value = 'none';
     toast('已提交恢复桌面 Shell，注销后生效');
     setTimeout(renderSettings, 1500);
   });
@@ -1947,6 +1945,222 @@ async function syncNetworkTime() {
   }
   await refreshSystemTimeInputs();
   tick();
+}
+
+// ===== 显示 / 音频 / 网络 / 存储 =====
+function fmtBytes(n) {
+  n = Number(n) || 0;
+  if (n >= 1099511627776) return (n / 1099511627776).toFixed(2) + ' TB';
+  if (n >= 1073741824) return (n / 1073741824).toFixed(1) + ' GB';
+  if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+  return Math.round(n / 1024) + ' KB';
+}
+
+async function refreshDisplayInfo() {
+  const status = $('#display-status');
+  const slider = $('#s-brightness');
+  if (!status || !slider) return;
+  try {
+    const r = await api.displayInfo();
+    if (r && r.ok && r.supported) {
+      slider.disabled = false;
+      slider.value = r.brightness;
+      $('#s-brightness-val').textContent = r.brightness + '%';
+      status.textContent = '当前亮度：' + r.brightness + '%（范围 ' + r.min + '–' + r.max + '）';
+    } else {
+      slider.disabled = true;
+      $('#s-brightness-val').textContent = '—';
+      const err = r && r.error && !/不支持\s*$/.test(r.error) ? '（' + r.error + '）' : '';
+      status.textContent = '当前设备不支持 WMI 亮度调节' + err;
+    }
+  } catch (e) {
+    slider.disabled = true;
+    status.textContent = '读取亮度失败：' + e.message;
+  }
+}
+
+async function setBrightness(value) {
+  const v = Math.max(0, Math.min(100, Number(value) || 0));
+  $('#s-brightness-val').textContent = v + '%';
+  try {
+    const r = await api.displaySetBrightness(v);
+    if (r && r.ok) $('#display-status').textContent = '当前亮度：' + r.brightness + '%';
+    else {
+      $('#display-status').textContent = '亮度调节失败：' + ((r && r.error) || '设备不支持');
+      toast('亮度调节失败');
+    }
+  } catch (e) { toast('亮度调节失败：' + e.message); }
+}
+
+async function refreshAudioInfo() {
+  const status = $('#audio-status');
+  const sel = $('#a-device');
+  const slider = $('#a-volume');
+  if (!status || !sel || !slider) return;
+  try {
+    const r = await api.audioInfo();
+    if (!r || !r.ok) {
+      status.textContent = '读取音频设备失败：' + ((r && r.error) || '未知错误');
+      return;
+    }
+    const devices = Array.isArray(r.devices) ? r.devices : [];
+    sel.innerHTML = devices.length
+      ? devices.map(d => '<option value="' + escapeAttr(d.id) + '">' + escapeAttr(d.name || ('输出设备 ' + String(d.id || '').slice(0, 8))) + '</option>').join('')
+      : '<option value="">未检测到声音输出设备</option>';
+    if (r.defaultId) sel.value = r.defaultId;
+    sel.disabled = devices.length === 0;
+    slider.disabled = devices.length === 0;
+    slider.value = r.volume || 0;
+    $('#a-volume-val').textContent = (r.volume || 0) + '%';
+    const cur = devices.find(d => d.isDefault) || {};
+    status.textContent = devices.length
+      ? '当前输出：' + (cur.name || '默认设备') + ' · 音量 ' + (r.volume || 0) + '%'
+      : '未检测到可用声音输出设备';
+  } catch (e) { status.textContent = '读取音频设备失败：' + e.message; }
+}
+
+async function setAudioVolume(value) {
+  const v = Math.max(0, Math.min(100, Number(value) || 0));
+  $('#a-volume-val').textContent = v + '%';
+  try {
+    const r = await api.audioSetVolume(v);
+    if (r && r.ok) $('#audio-status').textContent = '音量已设为 ' + r.volume + '%';
+    else { toast('音量设置失败：' + ((r && r.error) || '未知错误')); await refreshAudioInfo(); }
+  } catch (e) { toast('音量设置失败：' + e.message); }
+}
+
+async function setAudioDevice(id) {
+  if (!id) return;
+  try {
+    const r = await api.audioSetDevice(id);
+    if (r && r.ok) { toast('已切换声音输出设备'); await refreshAudioInfo(); }
+    else toast('切换输出设备失败：' + ((r && r.error) || '未知错误'));
+  } catch (e) { toast('切换输出设备失败：' + e.message); }
+}
+
+async function refreshNetworkInfo() {
+  const box = $('#net-info');
+  if (!box) return;
+  try {
+    const r = await api.networkInfo();
+    if (!r || !r.ok) { box.textContent = '读取网络信息失败：' + ((r && r.error) || '未知错误'); return; }
+    const rows = [];
+    rows.push('连接状态：<b>' + (r.connected ? '<span class="ok">已连接</span>' : '<span class="err">未连接</span>') +
+      (r.status ? '（' + escapeAttr(r.status) + '）' : '') + '</b>');
+    if (r.ssid) rows.push('Wi-Fi 名称：<b>' + escapeAttr(r.ssid) + '</b>');
+    if (r.signal) rows.push('信号强度：<b>' + r.signal + '%</b>');
+    if (r.auth) rows.push('加密方式：<b>' + escapeAttr(r.auth) + '</b>');
+    if (r.band || r.channel) rows.push('频段 / 信道：<b>' + escapeAttr([r.band, r.channel].filter(Boolean).join(' · ')) + '</b>');
+    if (r.ip) rows.push('IPv4 地址：<b>' + escapeAttr(r.ip) + '</b>');
+    if (r.gateway) rows.push('默认网关：<b>' + escapeAttr(r.gateway) + '</b>');
+    if (Array.isArray(r.dns) && r.dns.length) rows.push('DNS：<b>' + escapeAttr(r.dns.join(' / ')) + '</b>');
+    if (r.mac) rows.push('网卡 MAC：<b>' + escapeAttr(r.mac) + '</b>');
+    if (r.adapter) rows.push('网络适配器：<b>' + escapeAttr(r.adapter) + '</b>');
+    box.innerHTML = rows.join('<br>');
+  } catch (e) { box.textContent = '读取网络信息失败：' + e.message; }
+}
+
+async function scanNetworks() {
+  const btn = $('#btn-net-scan');
+  const list = $('#net-list');
+  if (!btn || !list) return;
+  setBtnLoading(btn, true);
+  list.innerHTML = '<div class="status-box">正在扫描附近 Wi-Fi…</div>';
+  try {
+    const r = await api.networkScan();
+    const nets = (r && r.networks) || [];
+    const curSsid = (r && r.ssid) || '';
+    if (!nets.length) list.innerHTML = '<div class="status-box">未扫描到可用 Wi-Fi</div>';
+    else {
+      list.innerHTML = nets.map(n => {
+        const connected = n.ssid === curSsid && !!r.connected;
+        return '<div class="net-row' + (connected ? ' connected' : '') + '">' +
+          '<span class="net-name">' + escapeAttr(n.ssid) + '</span>' +
+          '<span class="net-meta">' + escapeAttr([n.auth, n.band, n.channel].filter(Boolean).join(' · ')) + '</span>' +
+          '<span class="net-sig">' + (n.signal || 0) + '%</span>' +
+          (connected ? '<button class="btn" disabled>已连接</button>' :
+            '<button class="btn" data-connect="' + escapeAttr(n.ssid) + '">连接</button>') +
+          '</div>';
+      }).join('');
+      $$('#net-list [data-connect]').forEach(b => { b.onclick = () => connectNetwork(b.dataset.connect); });
+    }
+    await refreshNetworkInfo();
+  } catch (e) { list.innerHTML = '<div class="status-box">扫描失败：' + escapeAttr(e.message) + '</div>'; }
+  finally { setBtnLoading(btn, false); }
+}
+
+function connectNetwork(ssid) {
+  openModal('连接 Wi-Fi', `
+    <p class="hint">正在连接「${escapeAttr(ssid)}」。若该网络尚未保存，请输入密码；开放网络可留空直接连接。</p>
+    <label class="u-url-label">Wi-Fi 密码<input id="wifi-pass" type="password" placeholder="输入密码（开放网络留空）"></label>
+    <div class="settings-actions">
+      <button class="btn" id="wifi-osk">屏幕键盘</button>
+      <button class="btn" id="wifi-cancel">取消</button>
+      <button class="btn primary" id="wifi-go">连接</button>
+    </div>
+  `);
+  const pass = $('#wifi-pass');
+  if (pass) pass.onkeydown = (e) => { if (e.key === 'Enter') $('#wifi-go').click(); };
+  $('#wifi-osk').onclick = () => api.openOSK();
+  $('#wifi-cancel').onclick = closeModal;
+  $('#wifi-go').onclick = async () => {
+    const btn = $('#wifi-go');
+    setBtnLoading(btn, true);
+    let r;
+    try { r = await api.networkConnect(ssid, pass ? pass.value : ''); }
+    catch (e) { r = { ok: false, error: e.message }; }
+    setBtnLoading(btn, false);
+    if (r && r.ok) {
+      closeModal();
+      toast('已提交 Wi-Fi 连接：' + ssid);
+      await refreshNetworkInfo();
+      await scanNetworks();
+    } else toast('连接失败：' + ((r && r.error) || '未知错误'));
+  };
+}
+
+async function refreshStorageInfo() {
+  const box = $('#storage-groups');
+  if (!box) return;
+  box.innerHTML = '<div class="status-box">正在读取存储信息…</div>';
+  try {
+    const r = await api.storageInfo();
+    if (!r || !r.ok) {
+      box.innerHTML = '<div class="status-box">读取存储失败：' + escapeAttr((r && r.error) || '未知错误') + '</div>';
+      return;
+    }
+    const groups = [
+      { key: 'internal', title: '内部存储' },
+      { key: 'sd', title: 'SD 卡' },
+      { key: 'external', title: '外置存储' }
+    ];
+    box.innerHTML = groups.map(g => {
+      const disks = (r.disks || []).filter(d => d.category === g.key);
+      const body = disks.length ? disks.map(d =>
+        '<div class="storage-disk"><div class="storage-disk-top"><span>' +
+        escapeAttr(d.letter + (d.label ? ' ' + d.label : '')) + '</span><b>' +
+        fmtBytes(d.used) + ' / ' + fmtBytes(d.size) + '（' + d.percent + '%）</b></div>' +
+        '<div class="storage-bar"><i style="width:' + Math.min(100, Math.max(0, d.percent)) + '%"></i></div>' +
+        '<div class="storage-disk-top"><span>剩余 ' + fmtBytes(d.free) + '</span><span>' +
+        escapeAttr(d.fileSystem || '') + '</span></div></div>'
+      ).join('') : '<div class="storage-empty">未检测到</div>';
+      return '<div class="storage-card"><h3>' + g.title + '<small>' + disks.length + ' 个卷</small></h3>' + body + '</div>';
+    }).join('');
+  } catch (e) { box.innerHTML = '<div class="status-box">读取存储失败：' + escapeAttr(e.message) + '</div>'; }
+}
+
+function openVibrateTest() {
+  openModal('震动检测', `
+    <p class="hint">点击下列按钮测试已连接手柄的震动马达。需手柄支持震动功能。</p>
+    <div class="pad-vibe">
+      <button class="btn" data-vibe="light">轻震</button>
+      <button class="btn" data-vibe="heavy">重震</button>
+      <button class="btn" data-vibe="pulse">脉冲</button>
+    </div>
+    <div class="modal-actions"><button class="btn primary" id="vibe-test-close">关闭</button></div>
+  `);
+  $$('#modal-body [data-vibe]').forEach(b => { b.onclick = () => vibrate(b.dataset.vibe); });
+  $('#vibe-test-close').onclick = closeModal;
 }
 
 function tick() {
@@ -2435,7 +2649,15 @@ function bind() {
   };
   $('#about-check-update').onclick = openUpdateModal;
   $('#btn-pad-test').onclick = openPadTest;
-  $('#btn-apply-autostart').onclick = applyAutostart;
+  $('#btn-vibe-test').onclick = openVibrateTest;
+  $('#s-brightness').addEventListener('input', (e) => { $('#s-brightness-val').textContent = e.target.value + '%'; });
+  $('#s-brightness').addEventListener('change', (e) => setBrightness(e.target.value));
+  $('#a-volume').addEventListener('input', (e) => { $('#a-volume-val').textContent = e.target.value + '%'; });
+  $('#a-volume').addEventListener('change', (e) => setAudioVolume(e.target.value));
+  $('#a-device').onchange = (e) => setAudioDevice(e.target.value);
+  $('#btn-net-refresh').onclick = refreshNetworkInfo;
+  $('#btn-net-scan').onclick = scanNetworks;
+  $('#btn-storage-refresh').onclick = refreshStorageInfo;
   $('#btn-restore-shell').onclick = restoreShell;
   $('#btn-exit').onclick = () => api.exitApp();
   $('#btn-shutdown').onclick = () => {

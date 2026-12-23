@@ -48,6 +48,16 @@ contextBridge.exposeInMainWorld('api', {
   systemTimeSet: (parts, timeZone) => call('systemtime:set', parts, timeZone),
   systemTimeApplyNtp: () => call('systemtime:apply-ntp'),
 
+  displayInfo: () => call('display:info'),
+  displaySetBrightness: (value) => call('display:set-brightness', value),
+  audioInfo: () => call('audio:info'),
+  audioSetVolume: (value) => call('audio:set-volume', value),
+  audioSetDevice: (id) => call('audio:set-device', id),
+  networkInfo: () => call('network:info'),
+  networkScan: () => call('network:scan'),
+  networkConnect: (ssid, password) => call('network:connect', ssid, password),
+  storageInfo: () => call('storage:info'),
+
   exitApp: () => call('app:exit'),
   shutdown: () => call('app:shutdown'),
   openTaskManager: () => call('app:taskmgr'),

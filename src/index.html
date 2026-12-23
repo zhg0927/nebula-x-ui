@@ -107,10 +107,13 @@
     <div class="settings-layout">
       <aside class="settings-nav">
         <button class="set-tab active" data-tab="general"><span class="tab-ico">◉</span>通用</button>
-        <button class="set-tab" data-tab="input"><span class="tab-ico">◎</span>显示与输入</button>
+        <button class="set-tab" data-tab="display"><span class="tab-ico">▣</span>显示</button>
+        <button class="set-tab" data-tab="audio"><span class="tab-ico">♪</span>音频</button>
+        <button class="set-tab" data-tab="controller"><span class="tab-ico">◎</span>控制器</button>
+        <button class="set-tab" data-tab="network"><span class="tab-ico">⌁</span>网络</button>
+        <button class="set-tab" data-tab="storage"><span class="tab-ico">▦</span>存储</button>
         <button class="set-tab" data-tab="data"><span class="tab-ico">▤</span>数据管理</button>
-        <button class="set-tab" data-tab="cores"><span class="tab-ico">▣</span>模拟器内核</button>
-        <button class="set-tab" data-tab="keys"><span class="tab-ico">⌨</span>按键配置</button>
+        <button class="set-tab" data-tab="cores"><span class="tab-ico">⊞</span>模拟器内核</button>
         <button class="set-tab" data-tab="power"><span class="tab-ico">⏻</span>系统电源</button>
         <button class="set-tab" data-tab="about"><span class="tab-ico">ⓘ</span>关于</button>
       </aside>
@@ -172,27 +175,33 @@
 
           <div class="set-group">
             <div class="set-group-title">开机启动</div>
-            <div class="set-row stack">
+            <div class="set-row">
               <div class="set-row-info"><div class="row-label">启动方式</div><div class="set-row-desc">替换 Shell 会在登录时先启动 explorer.exe 与桌面，再用全屏前端覆盖；修改后需注销并重新登录才能生效</div></div>
-              <div class="radio-cards">
-                <label class="radio-card"><input type="radio" name="autostart" value="none"><b>不自动启动</b><span>恢复常规 Windows 桌面</span></label>
-                <label class="radio-card"><input type="radio" name="autostart" value="run"><b>登录后自动启动</b><span>安全，桌面会短暂闪现</span></label>
-                <label class="radio-card"><input type="radio" name="autostart" value="shell"><b>替换 Shell（掌机模式）</b><span>开机直入前端，无任务栏</span></label>
-              </div>
+              <div class="set-row-ctrl"><select id="s-autostart">
+                <option value="none">不自动启动</option>
+                <option value="run">登录后自动启动</option>
+                <option value="shell">替换 Shell（掌机模式）</option>
+              </select></div>
             </div>
-            <div id="autostart-status" class="status-box"></div>
             <div class="settings-actions">
               <button id="btn-restore-shell" class="btn danger">紧急恢复桌面 Shell</button>
-              <button id="btn-apply-autostart" class="btn primary">应用启动设置</button>
             </div>
             <div class="warn">应急快捷键：Ctrl+Alt+D 回桌面 · Ctrl+Alt+F 回前端 · Ctrl+Alt+E 启动 explorer · Ctrl+Alt+X 退出前端。若无法进入系统，可在安全模式运行 userData/scripts/restore-shell.vbs。</div>
           </div>
         </div>
 
-        <div class="set-panel hidden" data-panel="input">
-          <h2>显示与输入</h2>
+        <div class="set-panel hidden" data-panel="display">
+          <h2>显示</h2>
           <div class="set-group">
-            <div class="set-group-title">显示</div>
+            <div class="set-group-title">画面</div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">屏幕亮度</div><div class="set-row-desc">调节掌机屏幕亮度，拖动即时生效</div></div>
+              <div class="slider-row">
+                <input id="s-brightness" type="range" min="0" max="100" step="1" value="80">
+                <b id="s-brightness-val">80%</b>
+              </div>
+              <div id="display-status" class="status-box">正在读取屏幕亮度…</div>
+            </div>
             <div class="set-row">
               <div class="set-row-info"><div class="row-label">显示时钟</div><div class="set-row-desc">在屏幕右上角显示当前时间</div></div>
               <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-clock"></label></div>
@@ -207,11 +216,37 @@
             </div>
           </div>
           <div class="set-group">
-            <div class="set-group-title">游戏库与手柄</div>
+            <div class="set-group-title">游戏库</div>
             <div class="set-row">
               <div class="set-row-info"><div class="row-label">游戏展示排序</div><div class="set-row-desc">游戏库中卡片的默认排列方式</div></div>
               <div class="set-row-ctrl"><select id="s-sort"><option value="name">名称</option><option value="recent">最近游玩</option><option value="added">添加时间</option><option value="playtime">游玩时长</option></select></div>
             </div>
+          </div>
+        </div>
+
+        <div class="set-panel hidden" data-panel="audio">
+          <h2>音频</h2>
+          <div class="set-group">
+            <div class="set-group-title">声音输出</div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label">声音输出设备</div><div class="set-row-desc">选择扬声器、耳机或 HDMI 等输出设备</div></div>
+              <div class="set-row-ctrl"><select id="a-device"></select></div>
+            </div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">音量大小</div><div class="set-row-desc">调节系统主音量，拖动即时生效</div></div>
+              <div class="slider-row">
+                <input id="a-volume" type="range" min="0" max="100" step="1" value="50">
+                <b id="a-volume-val">50%</b>
+              </div>
+              <div id="audio-status" class="status-box">正在读取音频设备…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-panel hidden" data-panel="controller">
+          <h2>控制器</h2>
+          <div class="set-group">
+            <div class="set-group-title">手柄设置</div>
             <div class="set-row">
               <div class="set-row-info"><div class="row-label">启用手柄导航</div><div class="set-row-desc">使用方向键 / 左摇杆移动焦点，A 确认，B 返回</div></div>
               <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-controller"></label></div>
@@ -220,11 +255,57 @@
               <div class="set-row-info"><div class="row-label">手柄类型</div><div class="set-row-desc">决定屏幕上的按键图标与提示样式</div></div>
               <div class="set-row-ctrl"><select id="s-padtype"><option value="xbox">Xbox 手柄</option><option value="playstation">PlayStation 手柄</option><option value="switch">Switch Pro 手柄</option></select></div>
             </div>
+          </div>
+          <div class="set-group">
+            <div class="set-group-title">手柄检测</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">手柄按键检测</div><div class="set-row-desc">查看已连接手柄与实时按键输入</div></div>
+              <div class="set-row-info"><div class="row-label">按键检测</div><div class="set-row-desc">查看已连接手柄与实时按键输入、摇杆与扳机状态</div></div>
               <div class="set-row-ctrl"><button id="btn-pad-test" class="btn"><span class="btn-ico">◎</span>开始检测</button></div>
             </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label">震动检测</div><div class="set-row-desc">测试手柄的轻震、重震与脉冲震动效果</div></div>
+              <div class="set-row-ctrl"><button id="btn-vibe-test" class="btn"><span class="btn-ico">≋</span>开始检测</button></div>
+            </div>
             <div id="pad-connected" class="status-box">未检测到手柄</div>
+          </div>
+          <div class="set-group">
+            <div class="set-group-title">手柄映射</div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">功能按键</div><div class="set-row-desc">点击任一功能进入设置，按住手柄按键 2 秒完成捕获；支持组合键（如 LB + A）。设置完成后点击右上角「保存设置」生效。方向键也支持左摇杆推动。</div></div>
+              <div id="keybind-list" class="keybind-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-panel hidden" data-panel="network">
+          <h2>网络</h2>
+          <div class="set-group">
+            <div class="set-group-title">当前网络</div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">网络详情</div><div class="set-row-desc">当前 Wi-Fi 连接状态与本机 IP 信息</div></div>
+              <div id="net-info" class="status-box">正在读取网络信息…</div>
+              <div class="settings-actions"><button id="btn-net-refresh" class="btn">刷新</button></div>
+            </div>
+          </div>
+          <div class="set-group">
+            <div class="set-group-title">Wi-Fi 连接</div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">可用网络</div><div class="set-row-desc">选择热点并输入密码连接；已保存的网络可直接连接</div></div>
+              <div class="settings-actions"><button id="btn-net-scan" class="btn primary">扫描 Wi-Fi</button></div>
+              <div id="net-list" class="net-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-panel hidden" data-panel="storage">
+          <h2>存储</h2>
+          <div class="set-group">
+            <div class="set-group-title">存储使用情况</div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">存储空间</div><div class="set-row-desc">展示内部存储、SD 卡与外置存储的容量与使用率</div></div>
+              <div id="storage-groups" class="storage-groups">正在读取存储信息…</div>
+              <div class="settings-actions"><button id="btn-storage-refresh" class="btn">刷新</button></div>
+            </div>
           </div>
         </div>
 
@@ -269,17 +350,6 @@
               <div id="cores-progress" class="cores-progress hidden"><div class="cores-bar-slot"><div id="cores-bar" class="cores-bar"></div></div><span id="cores-pct">0%</span></div>
               <div id="cores-list" class="cores-list"></div>
               <div class="warn">内核约 1–30 MB 不等。首次下载后即可离线游玩；点内核上的「更新」可重新拉取最新版本。运行环境随应用分发，无需单独下载。</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="set-panel hidden" data-panel="keys">
-          <h2>按键配置</h2>
-          <div class="set-group">
-            <div class="set-group-title">手柄映射</div>
-            <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">功能按键</div><div class="set-row-desc">点击任一功能进入设置，按住手柄按键 2 秒完成捕获；支持组合键（如 LB + A）。设置完成后点击右上角「保存设置」生效。方向键也支持左摇杆推动。</div></div>
-              <div id="keybind-list" class="keybind-list"></div>
             </div>
           </div>
         </div>
