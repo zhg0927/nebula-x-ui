@@ -393,6 +393,23 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .radio-card span { color: var(--muted); font-size: 11px; font-weight: 500; }
 .status-box { margin-top: 12px; font-size: 12px; font-weight: 500; color: var(--muted); background: rgba(0,0,0,.32); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; line-height: 1.7; }
 .settings-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+/* 通用：Windows 系统时钟设置卡片 */
+.time-card { background: rgba(0,0,0,.24); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 4px; }
+.time-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.time-card .dl-title { font-size: 14px; font-weight: 700; color: #fff; }
+.time-now { font-size: 12px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.time-inputs { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+.time-inputs label { display: flex; flex-direction: column; gap: 5px; margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); flex: 1 1 100px; }
+.time-inputs label.time-date { flex: 2 1 190px; }
+.time-inputs select, .time-inputs input[type="date"] {
+  width: 100%; min-height: 40px; padding: 6px 10px;
+  background: rgba(0,0,0,.36); border: 1px solid var(--line); border-radius: 9px;
+  color: var(--text); font-family: inherit; font-size: 15px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.time-inputs select:focus, .time-inputs input[type="date"]:focus { border-color: var(--accent); outline: none; }
+.general-divider { height: 1px; background: var(--line); margin: 18px 0 14px; }
+.general-sub { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
 .power-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
 .power-btn {
   display: flex; align-items: center; gap: 14px;

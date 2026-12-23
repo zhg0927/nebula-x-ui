@@ -43,6 +43,11 @@ contextBridge.exposeInMainWorld('api', {
   autostartApply: (mode) => call('autostart:apply', mode),
   autostartStatus: () => call('autostart:status'),
 
+  systemTimeInfo: () => call('systemtime:info'),
+  systemTimeNtp: () => call('systemtime:ntp'),
+  systemTimeSet: (parts, timeZone) => call('systemtime:set', parts, timeZone),
+  systemTimeApplyNtp: () => call('systemtime:apply-ntp'),
+
   exitApp: () => call('app:exit'),
   shutdown: () => call('app:shutdown'),
   openTaskManager: () => call('app:taskmgr'),

@@ -13,7 +13,7 @@
   <header id="topbar">
     <div class="brand">
       <div class="avatar-ring"><img src="assets/logo.png" alt="NebulaX UI" class="brand-logo"></div>
-      <span class="brand-ver">v0.3.17</span>
+      <span class="brand-ver">v0.3.18</span>
     </div>
     <div class="top-right">
       <span id="status-battery" class="status-chip status-battery" title="电池电量">
@@ -107,7 +107,6 @@
     <div class="settings-layout">
       <aside class="settings-nav">
         <button class="set-tab active" data-tab="general"><span class="tab-ico">◉</span>通用</button>
-        <button class="set-tab" data-tab="boot"><span class="tab-ico">⚙</span>开机启动</button>
         <button class="set-tab" data-tab="input"><span class="tab-ico">◎</span>显示与输入</button>
         <button class="set-tab" data-tab="data"><span class="tab-ico">▤</span>数据管理</button>
         <button class="set-tab" data-tab="cores"><span class="tab-ico">▣</span>模拟器内核</button>
@@ -133,24 +132,37 @@
             </select></label>
             <label>时间制式<select id="s-clock24"><option value="24">24 小时制</option><option value="12">12 小时制（AM/PM）</option></select></label>
           </div>
-          <div class="select-row">
-            <label>时间调整（分钟）<input id="s-time-offset" type="number" min="-720" max="720" step="1" value="0"></label>
+
+          <div class="time-card">
+            <div class="time-card-head">
+              <span class="dl-title">Windows 系统时间</span>
+              <span id="sys-time-now" class="time-now">—</span>
+            </div>
+            <div class="time-inputs">
+              <label class="time-date">日期<input id="t-date" type="date"></label>
+              <label>时<select id="t-hour"></select></label>
+              <label>分<select id="t-minute"></select></label>
+              <label>秒<select id="t-second"></select></label>
+            </div>
+            <div class="settings-actions">
+              <button id="btn-apply-time" class="btn primary">应用系统时间</button>
+              <button id="btn-sync-ntp" class="btn">使用网络时间对时</button>
+              <button id="btn-refresh-time" class="btn">读取当前时间</button>
+            </div>
+            <div id="time-status" class="status-box">修改系统时钟需管理员权限，点击后会弹出 UAC 确认窗口。</div>
+          </div>
+
+          <div class="select-row" style="margin-top:12px">
             <label>电池百分比<select id="s-battery-pct">
               <option value="outside">图标外</option>
               <option value="inside">图标内</option>
               <option value="none">不显示</option>
             </select></label>
           </div>
-          <div class="settings-actions">
-            <button id="btn-time-dec" class="btn sm">−15 分钟</button>
-            <button id="btn-time-reset" class="btn sm">归零（跟随系统）</button>
-            <button id="btn-time-inc" class="btn sm">＋15 分钟</button>
-          </div>
-          <p class="hint">语言目前仅支持简体中文。时间调整以系统时间为基准做偏移显示（−720 ~ +720 分钟），时区与 12/24 小时制、电池百分比位置在点击「保存设置」后立即反映到右上角。</p>
-        </div>
+          <p class="hint">语言目前仅支持简体中文。时区与 12/24 小时制、电池百分比位置在点击「保存设置」后立即反映到右上角；修改系统时间会直接写入 Windows 时钟。</p>
 
-        <div class="set-panel hidden" data-panel="boot">
-          <h2>开机启动</h2>
+          <div class="general-divider"></div>
+          <div class="general-sub">开机启动</div>
           <p class="hint">替换 Shell 会在登录时先启动 explorer.exe 与桌面，再用全屏前端覆盖，视觉上开机即进游戏库，且前端崩溃不会丢失桌面。修改后需注销并重新登录才能生效。</p>
           <div class="radio-cards">
             <label class="radio-card"><input type="radio" name="autostart" value="none"><b>不自动启动</b><span>恢复常规 Windows 桌面</span></label>

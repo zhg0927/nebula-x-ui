@@ -38,6 +38,7 @@ const storeOnline = require('./lib/store-online');
 const cores = require('./lib/cores');
 const launcher = require('./lib/launcher');
 const autostart = require('./lib/autostart');
+const systemtime = require('./lib/systemtime');
 const updater = require('./lib/updater');
 const scanPlatforms = require('./lib/scan-platforms');
 
@@ -500,6 +501,22 @@ ipcMain.handle('autostart:apply', async (_, mode) => {
 });
 
 ipcMain.handle('autostart:status', () => autostart.getStatus());
+
+// ---------- Windows 系统时钟与网络对时 ----------
+ipcMain.handle('systemtime:info', () => systemtime.info());
+ipcMain.handle('systemtime:ntp', async () => {
+  try { return await systemtime.fetchNetworkTime(); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('systemtime:set', async (_, parts, timeZone) => {
+  try { return await systemtime.setManual(parts, timeZone); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('systemtime:apply-ntp', async () => {
+  try { return await systemtime.applyNetworkTime(); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+
 ipcMain.handle('app:exit', () => app.quit());
 ipcMain.handle('app:taskmgr', () => {
   try {

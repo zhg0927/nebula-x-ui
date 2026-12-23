@@ -31,7 +31,7 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 const FILES = [
   'main.js', 'preload.js', 'emu-preload.js', 'package.json',
-  'lib/store.js', 'lib/media.js', 'lib/launcher.js', 'lib/autostart.js', 'lib/updater.js', 'lib/scan-platforms.js', 'lib/store-online.js', 'lib/cores.js', 'lib/paths.js',
+  'lib/store.js', 'lib/media.js', 'lib/launcher.js', 'lib/autostart.js', 'lib/systemtime.js', 'lib/updater.js', 'lib/scan-platforms.js', 'lib/store-online.js', 'lib/cores.js', 'lib/paths.js',
   'src/index.html', 'src/renderer.js', 'src/styles.css', 'src/pad-art.js', 'src/emu.html',
   'src/assets/logo.png', 'src/assets/controller.png', 'src/assets/intro.mp4', 'src/assets/fonts/SwichFont.ttf',
   'ejs/loader.js', 'ejs/emulator.min.js', 'ejs/emulator.min.css', 'ejs/emulator.css',

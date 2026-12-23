@@ -1563,8 +1563,8 @@ async function renderSettings() {
   $('#s-language').value = settings.language || 'zh-CN';
   $('#s-timezone').value = settings.timeZone || 'auto';
   $('#s-clock24').value = settings.clock24 === false ? '12' : '24';
-  $('#s-time-offset').value = Number(settings.timeOffset) || 0;
   $('#s-battery-pct').value = settings.batteryPercent || 'outside';
+  refreshSystemTimeInputs();
   const dlInput = $('#s-download-dir'); if (dlInput) dlInput.value = settings.downloadDir || '';
   document.querySelectorAll('input[name="autostart"]').forEach(r => { r.checked = r.value === settings.autostart; });
   renderKeyBindings();
@@ -1597,7 +1597,6 @@ async function saveSettings() {
   settings.language = $('#s-language').value || 'zh-CN';
   settings.timeZone = $('#s-timezone').value || 'auto';
   settings.clock24 = $('#s-clock24').value !== '12';
-  settings.timeOffset = Math.max(-720, Math.min(720, parseInt($('#s-time-offset').value, 10) || 0));
   settings.batteryPercent = $('#s-battery-pct').value || 'outside';
   const autostartRadio = document.querySelector('input[name="autostart"]:checked');
   if (autostartRadio) settings.autostart = autostartRadio.value;
@@ -1823,9 +1822,9 @@ async function restoreShell() {
   });
 }
 
-// 按通用设置计算显示时间：系统时间 + 手动偏移，再换算到所选时区
+// 按通用设置计算显示时间：直接读取 Windows 系统时钟，再换算到所选显示时区
 function displayNow() {
-  const base = new Date(Date.now() + (Number(settings.timeOffset) || 0) * 60000);
+  const base = new Date();
   const tz = settings.timeZone || 'auto';
   if (tz === 'auto') return base;
   try {
@@ -1840,6 +1839,116 @@ function displayNow() {
   }
 }
 
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function setTimeStatus(text, busy) {
+  const el = $('#time-status');
+  if (!el) return;
+  el.textContent = text;
+  el.dataset.busy = busy ? '1' : '';
+}
+
+function fillTimeSelects() {
+  const hour = $('#t-hour'), minute = $('#t-minute'), second = $('#t-second');
+  if (!hour || !minute || !second) return;
+  if (hour.dataset.ready) return;
+  for (let i = 0; i < 24; i++) hour.add(new Option(pad2(i), String(i)));
+  for (let i = 0; i < 60; i++) {
+    minute.add(new Option(pad2(i), String(i)));
+    second.add(new Option(pad2(i), String(i)));
+  }
+  hour.dataset.ready = '1';
+}
+
+async function refreshSystemTimeInputs() {
+  fillTimeSelects();
+  const dateEl = $('#t-date');
+  if (!dateEl) return;
+  try {
+    const info = await api.systemTimeInfo();
+    dateEl.value = info.year + '-' + pad2(info.month) + '-' + pad2(info.day);
+    $('#t-hour').value = String(info.hour);
+    $('#t-minute').value = String(info.minute);
+    $('#t-second').value = String(info.second);
+    if (!($('#time-status').dataset.busy)) {
+      const off = (info.utcOffsetMinutes || 0) / 60;
+      setTimeStatus('当前系统时间：' + info.local + ' · 系统时区 ' + (info.timeZone || '未知') + '（UTC' + (off >= 0 ? '+' : '') + off + '）', false);
+    }
+  } catch (e) {
+    if (!($('#time-status').dataset.busy)) setTimeStatus('无法读取系统时间：' + (e && e.message ? e.message : '未知错误'), false);
+  }
+}
+
+async function applyManualTime() {
+  const rawDate = $('#t-date').value || '';
+  const m = rawDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) { toast('请选择有效日期'); return; }
+  const parts = {
+    year: +m[1], month: +m[2], day: +m[3],
+    hour: parseInt($('#t-hour').value, 10),
+    minute: parseInt($('#t-minute').value, 10),
+    second: parseInt($('#t-second').value, 10)
+  };
+  if (!Number.isFinite(parts.hour) || !Number.isFinite(parts.minute) || !Number.isFinite(parts.second)) {
+    toast('请选择有效的时分秒'); return;
+  }
+  const btn = $('#btn-apply-time');
+  if (btn) { btn.disabled = true; btn.textContent = '正在等待 UAC 确认…'; }
+  setTimeStatus('请在弹出的 UAC 窗口点击“是”，正在写入 Windows 系统时钟…', true);
+  toast('请在弹出的 UAC 窗口点击“是”，等待设置完成…');
+  let r;
+  try {
+    r = await api.systemTimeSet(parts, settings.timeZone || 'auto');
+  } catch (e) {
+    r = { ok: false, error: (e && e.message) || '调用失败' };
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '应用系统时间'; }
+  }
+  if (r && r.ok) {
+    setTimeStatus('系统时间已修改为：' + (r.local || (parts.year + '-' + pad2(parts.month) + '-' + pad2(parts.day) + ' ' + pad2(parts.hour) + ':' + pad2(parts.minute) + ':' + pad2(parts.second))), false);
+    toast('Windows 系统时间已更新');
+  } else {
+    setTimeStatus('修改系统时间失败' + (r && r.error ? '：' + r.error : ''), false);
+    toast('修改系统时间失败，请确认已批准 UAC 提权');
+  }
+  await refreshSystemTimeInputs();
+  tick();
+}
+
+async function syncNetworkTime() {
+  const btn = $('#btn-sync-ntp');
+  if (btn) { btn.disabled = true; btn.textContent = '正在获取网络时间…'; }
+  setTimeStatus('正在连接网络授时服务器…', true);
+  let ntp;
+  try { ntp = await api.systemTimeNtp(); }
+  catch (e) { ntp = { ok: false, error: (e && e.message) || '获取失败' }; }
+  if (!ntp || !ntp.ok) {
+    if (btn) { btn.disabled = false; btn.textContent = '使用网络时间对时'; }
+    setTimeStatus('获取网络时间失败：' + ((ntp && ntp.error) || '无法连接授时服务器'), false);
+    toast('网络时间获取失败，请检查网络连接');
+    return;
+  }
+  const preview = ntp.date ? new Date(ntp.date) : new Date();
+  setTimeStatus('已获取 ' + ntp.server + ' 授时（偏差 ' + (ntp.offsetMs >= 0 ? '+' : '') + ntp.offsetMs + ' ms），请在 UAC 窗口点击“是”完成校时…', true);
+  if (btn) { btn.textContent = '正在等待 UAC 确认…'; }
+  toast('请在弹出的 UAC 窗口点击“是”，等待校时完成…');
+  let r;
+  try { r = await api.systemTimeApplyNtp(); }
+  catch (e) { r = { ok: false, error: (e && e.message) || '调用失败' }; }
+  finally {
+    if (btn) { btn.disabled = false; btn.textContent = '使用网络时间对时'; }
+  }
+  if (r && r.ok) {
+    setTimeStatus('网络对时成功：' + (r.server || ntp.server) + ' · 系统时间 ' + (r.local || preview.toLocaleString('zh-CN')) + ' · 偏差 ' + (ntp.offsetMs >= 0 ? '+' : '') + ntp.offsetMs + ' ms', false);
+    toast('已使用网络时间校准 Windows 系统时钟');
+  } else {
+    setTimeStatus('网络校时失败' + (r && r.error ? '：' + r.error : ''), false);
+    toast('网络校时失败，请确认已批准 UAC 提权');
+  }
+  await refreshSystemTimeInputs();
+  tick();
+}
+
 function tick() {
   const d = displayNow();
   const clock = $('#status-clock');
@@ -1852,6 +1961,12 @@ function tick() {
   }
   clock.querySelector('.chip-text').textContent = label;
   clock.style.display = settings.showClock ? '' : 'none';
+  const nowEl = $('#sys-time-now');
+  if (nowEl) {
+    const now = new Date();
+    nowEl.textContent = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + ' ' +
+      pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
+  }
   const battery = $('#status-battery');
   battery.style.display = settings.showBattery ? '' : 'none';
   const pctMode = settings.batteryPercent || 'outside';
@@ -2309,16 +2424,9 @@ function bind() {
   };
   $('#btn-save-settings').onclick = saveSettings;
   $$('.set-tab').forEach(t => { t.onclick = () => switchSettingsTab(t.dataset.tab); });
-  const nudgeTime = delta => {
-    const input = $('#s-time-offset');
-    const v = Math.max(-720, Math.min(720, (parseInt(input.value, 10) || 0) + delta));
-    input.value = String(v);
-    saveSettings();
-    setFocus(input);
-  };
-  $('#btn-time-dec').onclick = () => nudgeTime(-15);
-  $('#btn-time-inc').onclick = () => nudgeTime(15);
-  $('#btn-time-reset').onclick = () => { $('#s-time-offset').value = '0'; saveSettings(); setFocus($('#s-time-offset')); };
+  $('#btn-apply-time').onclick = applyManualTime;
+  $('#btn-sync-ntp').onclick = syncNetworkTime;
+  $('#btn-refresh-time').onclick = () => refreshSystemTimeInputs();
   $('#cores-refresh').onclick = loadCoresPanel;
   $('#cores-download-common').onclick = async () => {
     const r = await api.coresDownloadMany([], false);
