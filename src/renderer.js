@@ -592,7 +592,7 @@ function renderHero() {
     logo.style.display = 'none';
     title.textContent = '没有游戏';
     meta.innerHTML = '';
-    desc.textContent = '按方向键移动到「导入游戏」，按 A 添加你的第一款游戏。';
+    desc.textContent = '按方向键移动到「手动导入游戏」或「扫描平台游戏」，按 A 添加你的第一款游戏。';
     return;
   }
 
@@ -627,7 +627,7 @@ function renderGrid() {
   if (!list.length) {
     const empty = document.createElement('div');
     empty.className = 'empty';
-    empty.textContent = '这里还没有游戏，按方向键移动到「导入游戏」并按 A 开始添加。';
+    empty.textContent = '这里还没有游戏，按方向键移动到「手动导入游戏」或「扫描平台游戏」并按 A 开始添加。';
     grid.appendChild(empty);
     renderHero();
     return;
@@ -755,7 +755,7 @@ function openDetail(g) {
     desc.textContent = g.descriptionZh;
     desc.classList.remove('empty');
   } else {
-    desc.textContent = '尚无简介，点击「下载素材」可自动获取并翻译成中文。';
+    desc.textContent = '尚无简介，点击「下载素材」可自动获取并按所选语言翻译。';
     desc.classList.add('empty');
   }
 
@@ -798,7 +798,7 @@ function openConfig() {
       <label>启动程序<span class="input-row"><input id="f-exe" type="text" value="${escapeAttr(g.exePath || '')}"><button id="f-exe-browse" class="mini-btn">键盘</button><button id="f-exe-native" class="mini-btn">浏览</button></span></label>
       <label>启动参数<input id="f-args" type="text" value="${escapeAttr(g.args || '')}" placeholder="例如 -windowed -nohlt"></label>
       <label>工作目录<input id="f-cwd" type="text" value="${escapeAttr(g.cwd || '')}" placeholder="留空则使用程序所在目录"></label>
-      <label>Steam AppID<input id="f-appid" type="text" value="${escapeAttr(g.appId || '')}" placeholder="用于 Steam 素材与中文简介获取"></label>
+      <label>Steam AppID<input id="f-appid" type="text" value="${escapeAttr(g.appId || '')}" placeholder="用于 Steam 素材与所选语言简介获取"></label>
     </div>
     <p class="hint">修改后点击「保存修改」，窗口会自动关闭。</p>
     <div class="modal-actions"><button class="btn primary" id="f-save">保存修改</button></div>
@@ -850,10 +850,22 @@ async function launchGame(g) {
   setTimeout(() => api.showDesktop(), 500);
 }
 
+const DOWNLOAD_LANG_LABELS = { 'zh-CN': '简体中文', 'en': 'English', 'ja': '日本語', 'zh-TW': '繁體中文' };
+function downloadLang() {
+  return DOWNLOAD_LANG_LABELS[settings.language] ? settings.language : 'zh-CN';
+}
+function downloadLangLabel() {
+  return DOWNLOAD_LANG_LABELS[downloadLang()];
+}
+
 async function _downloadMediaFor(g, source) {
   if (!g) return;
+  const lang = downloadLang();
+  const langLabel = DOWNLOAD_LANG_LABELS[lang];
   const names = { steam: 'Steam CDN', sgdb: 'SteamGridDB', igdb: 'IGDB' };
-  const sources = source === 'all' ? ['steam', 'sgdb', 'igdb'] : [source];
+  const sources = source === 'all'
+    ? (settings && settings.steamGridKey ? ['steam', 'sgdb', 'igdb'] : ['steam', 'igdb'])
+    : [source];
   let okCount = 0;
   let anyOk = false;
 
@@ -862,10 +874,10 @@ async function _downloadMediaFor(g, source) {
   const displayName = String(g.name || '').trim();
   let searchName = displayName;
   let nameChanged = false;
-  if (/[\u3400-\u9fff]/.test(displayName)) {
+  if (/[\u3400-\u9fff\u3040-\u30ff]/.test(displayName)) {
     try {
       toast('正在把游戏名译成英文…');
-      const en = await api.translateName(displayName, 'zh-CN', 'en');
+      const en = await api.translateName(displayName, 'auto', 'en');
       if (en && en.ok && en.text) searchName = en.text;
     } catch (e) { /* 翻译失败沿用当前名称 */ }
   }
@@ -885,11 +897,11 @@ async function _downloadMediaFor(g, source) {
     }
   }
 
-  // 素材下载后同步获取游戏简介并翻译成中文（用英文名查）
+  // 素材下载后同步获取简介，按设置中所选语言请求/翻译（用英文名查）
   let descOk = false;
   try {
-    toast('正在获取游戏简介并翻译…');
-    const d = await api.downloadDescription(searchGame);
+    toast('正在获取 ' + langLabel + ' 简介…');
+    const d = await api.downloadDescription(searchGame, lang);
     if (d && d.ok && d.text) {
       g.descriptionZh = d.text;
       g.descriptionSource = d.source || '';
@@ -897,14 +909,18 @@ async function _downloadMediaFor(g, source) {
     }
   } catch (e) { /* 简介获取失败不影响素材结果 */ }
 
-  // 下载后：把英文名译回简体中文，作为游戏库里的显示名称。失败则保留原名称。
+  // 下载后：把英文名译回设置中所选语言，作为游戏库里的显示名称。失败则保留原名称。
   try {
-    if (searchName && !/[\u3400-\u9fff]/.test(searchName)) {
-      toast('正在把游戏名译回简体中文…');
-      const zh = await api.translateName(searchName, 'en', 'zh-CN');
-      if (zh && zh.ok && zh.text && zh.text !== g.name) {
-        g.name = zh.text;
-        nameChanged = true;
+    if (searchName && !/[\u3400-\u9fff\u3040-\u30ff]/.test(searchName)) {
+      if (lang === 'en') {
+        if (searchName !== g.name) { g.name = searchName; nameChanged = true; }
+      } else {
+        toast('正在把游戏名译为' + langLabel + '…');
+        const localized = await api.translateName(searchName, 'en', lang);
+        if (localized && localized.ok && localized.text && localized.text !== g.name) {
+          g.name = localized.text;
+          nameChanged = true;
+        }
       }
     }
   } catch (e) { /* 翻译失败沿用原名称 */ }
@@ -918,6 +934,7 @@ async function _downloadMediaFor(g, source) {
   if (anyOk) toast('已下载 ' + okCount + ' 项素材' + (descOk ? '，简介已更新' : ''));
   else if (descOk) toast('简介已更新');
   else toast('没有下载到素材，请检查 AppID 或游戏名称');
+  return { okCount, descOk };
 }
 
 // 带按钮加载态的包装：下载期间按钮置灰 + 小圆圈转，结束/异常都恢复
@@ -931,24 +948,10 @@ async function downloadMediaFor(g, source, btn) {
   }
 }
 
-// 批量静默下载资料（供平台扫描导入使用），返回 { okCount, descCount }
+// 批量下载资料（供导入流程使用）：英文名称/简介按所选语言翻译后再存储
 async function downloadMediaSilent(g, onStep) {
-  let okCount = 0;
-  for (const s of ['steam', 'igdb']) {
-    if (onStep) onStep('从 ' + ({ steam: 'Steam', igdb: 'IGDB' }[s]) + ' 下载素材…');
-    try {
-      const r = await api.downloadMedia(g, settings, s, ['cover', 'background', 'icon', 'logo']);
-      if (r && r.ok) for (const item of r.results) if (item.ok) okCount++;
-    } catch (e) { /* 单个来源失败继续下一个 */ }
-  }
-  let descOk = false;
-  if (onStep) onStep('获取中文简介…');
-  try {
-    const d = await api.downloadDescription(g);
-    if (d && d.ok && d.text) { g.descriptionZh = d.text; g.descriptionSource = d.source || ''; descOk = true; }
-  } catch (e) { /* 简介失败不影响素材 */ }
-  if (okCount || descOk) g.mediaVersion = (g.mediaVersion || 0) + 1;
-  return { okCount, descOk };
+  if (onStep) onStep('下载资料并翻译为' + downloadLangLabel() + '…');
+  return await _downloadMediaFor(g, 'all');
 }
 
 /* ---------- 在线游戏商店 ---------- */
@@ -1007,10 +1010,13 @@ async function loadStoreStatus() {
     const r = await api.storeStatus();
     storeUI.status = r || null;
     renderStoreStatus();
-    if ((r && r.building) || storeUI.buildingLocal) {
+    if ((r && (r.building || r.langSync)) || storeUI.buildingLocal) {
       clearTimeout(storeUI.buildPoll);
-      storeUI.buildPoll = setTimeout(() => {
-        if (currentView === 'store') loadStoreStatus();
+      storeUI.buildPoll = setTimeout(async () => {
+        if (currentView !== 'store') return;
+        const wasSyncing = !!(r && r.langSync);
+        await loadStoreStatus();
+        if (wasSyncing && !(storeUI.status && storeUI.status.langSync)) loadStoreList();
       }, 1500);
     }
     return r;
@@ -1025,6 +1031,8 @@ function renderStoreStatus() {
   let text = '';
   if (r.building || storeUI.buildingLocal) {
     text = '正在建立索引：' + (r.progress || '请稍候…');
+  } else if (r.langSync) {
+    text = r.progress || '正在按所选语言更新商店标题…';
   } else if (r.error) {
     text = '索引更新失败：' + r.error + '（点「更新索引」重试）';
   } else if (r.count > 0) {
@@ -1176,7 +1184,7 @@ function openStoreDetail(idx) {
       <div class="store-detail-cover">${cover ? '<img src="' + escapeAttr(cover) + '" alt="">' : '<div class="store-thumb-ph big">' + storeThumbIcon(it.platform) + '</div>'}</div>
       <div class="store-detail-info">
         <div class="store-detail-meta">${escapeAttr(meta)}</div>
-        <p class="hint">${it.have ? '本地已有这个文件，点击后不会重复下载，只更新封面、背景、图标、Logo 与中文简介。' : '点击下载会把游戏文件保存到本地、加入游戏库，并自动下载封面、背景、图标、Logo 与中文简介。'}</p>
+        <p class="hint">${it.have ? '本地已有这个文件，点击后不会重复下载，只更新封面、背景、图标、Logo 与所选语言简介。' : '点击下载会把游戏文件保存到本地、加入游戏库，并自动下载封面、背景、图标、Logo 与所选语言简介。'}</p>
         <div class="store-dl-state" id="store-dl-state"></div>
         <div class="modal-actions"><button class="btn primary" id="store-dl-go">${it.have ? '更新资料' : '下载游戏并补资料'}</button></div>
       </div>
@@ -1391,22 +1399,13 @@ function closeModal() {
 }
 
 function openImport() {
-  openModal('导入游戏', `
+  openModal('手动导入游戏', `
     <h2 style="font-size:14px;margin-bottom:10px">手动添加</h2>
     <div class="form-grid">
       <label>游戏名称<input id="i-name" type="text"></label>
       <label>启动程序<span class="input-row"><input id="i-exe" type="text"><button id="i-browse-native" class="mini-btn">浏览</button></span></label>
     </div>
-    <div class="modal-actions"><button class="btn primary" id="i-save">添加游戏</button></div>
-
-    <h2 style="font-size:14px;margin:22px 0 10px">扫描游戏平台</h2>
-    <p class="hint">自动读取本机已安装的 Steam / Epic 游戏，添加时可自动下载封面、背景、图标、Logo 及中文简介。</p>
-    <div class="modal-actions" style="justify-content:flex-start">
-      <button class="btn" id="i-scan-platforms"><span class="btn-ico">⌕</span>扫描已安装游戏</button>
-      <label class="radio-card" style="display:flex;align-items:center;gap:8px;padding:8px 14px"><input type="checkbox" id="i-auto-media" checked> 添加后自动下载资料</label>
-    </div>
-    <div class="scan-list" id="i-platform-list"></div>
-    <div class="modal-actions"><button class="btn primary" id="i-add-platform">添加选中并下载资料</button></div>
+    <div class="modal-actions"><button class="btn primary" id="i-save">添加游戏并下载资料</button></div>
   `);
 
   $('#i-browse-native').onclick = async () => {
@@ -1414,39 +1413,68 @@ function openImport() {
     if (p) { $('#i-exe').value = p; setFocus($('#i-exe')); }
   };
   $('#i-save').onclick = async () => {
+    const btn = $('#i-save');
     const name = $('#i-name').value.trim();
     const exePath = $('#i-exe').value.trim();
     if (!name || !exePath) { toast('请填写名称和启动程序'); return; }
-    games.push({
+    setBtnLoading(btn, true);
+    const g = {
       id: 'g' + Date.now() + Math.floor(Math.random() * 1000),
       name, exePath,
       args: '', appId: '',
       cwd: '', platform: 'PC', favorite: false,
       lastPlayed: null, playtimeMinutes: 0, launchCount: 0,
       addedAt: Date.now(), description: ''
-    });
+    };
+    games.push(g);
     await api.saveGames(games);
+    setBtnLoading(btn, false);
     closeModal();
     selected = 0;
     render();
-    toast('已添加 ' + name);
+    toast('已添加 ' + name + '，正在下载资料并翻译为' + downloadLangLabel() + '…');
+    await downloadMediaSilent(g);
   };
-  // ---- 扫描已安装平台游戏 ----
-  $('#i-scan-platforms').onclick = async () => {
-    const btn = $('#i-scan-platforms');
-    btn.disabled = true;
-    toast('正在扫描 Steam / Epic…');
+
+  setFocus($('#i-name'));
+}
+
+function openPlatformScan() {
+  openModal('扫描平台游戏', `
+    <h2 style="font-size:14px;margin-bottom:10px">选择扫描平台</h2>
+    <div class="scan-platform-opts">
+      <label class="check"><input type="checkbox" id="sp-steam" checked> Steam</label>
+      <label class="check"><input type="checkbox" id="sp-epic" checked> Epic</label>
+    </div>
+    <p class="hint">按勾选的平台读取本机已安装游戏；添加时自动下载封面、背景、图标、Logo 及所选语言（当前：${downloadLangLabel()}）的简介与名称。</p>
+    <div class="modal-actions" style="justify-content:flex-start">
+      <button class="btn" id="sp-scan"><span class="btn-ico">⌕</span>扫描已安装的游戏</button>
+    </div>
+    <div class="scan-list" id="sp-list"></div>
+    <div class="modal-actions"><button class="btn primary" id="sp-add">添加选中并下载资料</button></div>
+  `);
+
+  $('#sp-scan').onclick = async () => {
+    const platforms = [];
+    if ($('#sp-steam').checked) platforms.push('steam');
+    if ($('#sp-epic').checked) platforms.push('epic');
+    if (!platforms.length) { toast('请至少勾选一个平台'); return; }
+    const btn = $('#sp-scan');
+    const names = platforms.map(p => p === 'steam' ? 'Steam' : 'Epic').join(' / ');
+    setBtnLoading(btn, true);
+    toast('正在扫描 ' + names + '…');
     let r;
-    try { r = await api.scanPlatforms(); } catch (e) { r = null; }
-    btn.disabled = false;
-    const list = $('#i-platform-list');
+    try { r = await api.scanPlatforms({ platforms }); } catch (e) { r = null; }
+    setBtnLoading(btn, false);
+    const list = $('#sp-list');
     list.innerHTML = '';
     list._found = [];
     if (!r || !r.games || !r.games.length) {
       const parts = [];
-      if (r && r.steam && !r.steam.ok) parts.push('Steam：' + r.steam.error);
-      if (r && r.epic && !r.epic.ok) parts.push('Epic：' + r.epic.error);
+      if ($('#sp-steam').checked && r && r.steam && !r.steam.ok && r.steam.error) parts.push('Steam：' + r.steam.error);
+      if ($('#sp-epic').checked && r && r.epic && !r.epic.ok && r.epic.error) parts.push('Epic：' + r.epic.error);
       list.textContent = parts.length ? '未找到游戏（' + parts.join('；') + '）' : '未找到已安装的游戏';
+      setFocus(btn);
       return;
     }
     // 与现有游戏库去重（按 appId 或 exePath）
@@ -1469,12 +1497,11 @@ function openImport() {
     setFocus(list.querySelector('input:not([disabled])') ? list.querySelector('.scan-row') : btn);
   };
 
-  $('#i-add-platform').onclick = async () => {
-    const list = $('#i-platform-list');
+  $('#sp-add').onclick = async () => {
+    const list = $('#sp-list');
     const found = list._found || [];
     const checked = Array.from(list.querySelectorAll('input:checked:not([disabled])'));
     if (!checked.length) { toast('请先勾选游戏'); return; }
-    const autoMedia = !!($('#i-auto-media') && $('#i-auto-media').checked);
     const added = [];
     for (const box of checked) {
       const item = found[Number(box.dataset.idx)];
@@ -1493,21 +1520,17 @@ function openImport() {
     render();
     toast('已添加 ' + added.length + ' 款游戏，开始下载资料…');
 
-    if (autoMedia && added.length) {
-      let totalOk = 0, totalDesc = 0;
-      for (let i = 0; i < added.length; i++) {
-        toast('下载资料 ' + (i + 1) + '/' + added.length + '：' + added[i].name);
-        const res = await downloadMediaSilent(added[i]);
-        totalOk += res.okCount;
-        if (res.descOk) totalDesc++;
-      }
-      await api.saveGames(games);
-      render();
-      toast('资料下载完成：' + totalOk + ' 项素材' + (totalDesc ? '，' + totalDesc + ' 篇简介' : ''));
+    let totalOk = 0, totalDesc = 0;
+    for (let i = 0; i < added.length; i++) {
+      toast('下载资料 ' + (i + 1) + '/' + added.length + '：' + added[i].name);
+      const res = await downloadMediaSilent(added[i]);
+      totalOk += res.okCount;
+      if (res.descOk) totalDesc++;
     }
+    await api.saveGames(games);
+    render();
+    toast('资料下载完成：' + totalOk + ' 项素材' + (totalDesc ? '，' + totalDesc + ' 篇简介' : ''));
   };
-
-  setFocus($('#i-name'));
 }
 
 function exportGames() {
@@ -1586,13 +1609,15 @@ async function renderSettings() {
 }
 
 async function saveSettings() {
+  const prevLang = downloadLang();
   settings.showClock = $('#s-clock').checked;
   settings.showBattery = $('#s-battery').checked;
   settings.showIntro = $('#s-intro').checked;
   settings.controller = $('#s-controller').checked;
   settings.padType = $('#s-padtype').value;
   settings.sortBy = $('#s-sort').value;
-  settings.language = $('#s-language').value || 'zh-CN';
+  const pickedLang = $('#s-language').value || 'zh-CN';
+  settings.language = DOWNLOAD_LANG_LABELS[pickedLang] ? pickedLang : 'zh-CN';
   settings.timeZone = $('#s-timezone').value || 'auto';
   settings.clock24 = $('#s-clock24').value !== '12';
   settings.batteryPercent = $('#s-battery-pct').value || 'outside';
@@ -1601,12 +1626,13 @@ async function saveSettings() {
   applyPadLabels();
   render();
   tick();
+  const langNote = settings.language !== prevLang ? '，下载资料与商店索引将使用' + downloadLangLabel() : '';
   const generalTab = document.querySelector('.set-tab.active');
   if (generalTab && generalTab.dataset.tab === 'general') {
     const ok = await applyAutostart(settings.autostart);
-    toast(ok ? '设置已保存，启动方式已提交（注销并重新登录后生效）' : '设置已保存，但启动方式应用失败');
+    toast((ok ? '设置已保存，启动方式已提交（注销并重新登录后生效）' : '设置已保存，但启动方式应用失败') + langNote);
   } else {
-    toast('设置已保存');
+    toast('设置已保存' + langNote);
   }
 }
 
@@ -2564,6 +2590,7 @@ function bind() {
   window.addEventListener('resize', fitScreen);
 
   $('#btn-import').onclick = openImport;
+  $('#btn-scan-platforms').onclick = openPlatformScan;
   $('#btn-export').onclick = exportGames;
   $('#btn-export2').onclick = exportGames;
   $('#btn-import2').onclick = importGames;

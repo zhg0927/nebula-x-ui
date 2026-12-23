@@ -302,8 +302,8 @@ ipcMain.handle('dialog:folder', async () => {
 });
 
 // 扫描本机 Steam / Epic 已安装游戏（纯本地，不联网、无需凭据）
-ipcMain.handle('games:scan-platforms', () => {
-  try { return scanPlatforms.scanAll(); }
+ipcMain.handle('games:scan-platforms', (_, options) => {
+  try { return scanPlatforms.scanAll(options || {}); }
   catch (e) { return { ok: false, steam: { ok: false, error: e.message, count: 0 }, epic: { ok: false, error: e.message, count: 0 }, games: [] }; }
 });
 
@@ -447,15 +447,15 @@ ipcMain.handle('media:download', async (_, game, settings, source, types) => {
   }
 });
 
-ipcMain.handle('media:description', async (_, game) => {
+ipcMain.handle('media:description', async (_, game, lang) => {
   try {
-    return await media.fetchDescription(game || {});
+    return await media.fetchDescription(game || {}, lang || store.getSettings().language);
   } catch (e) {
     return { ok: false, error: e.message };
   }
 });
 
-// 游戏名双向翻译：详情页下载素材时「中文名→英文→下载→英文名→简体中文」
+// 游戏名双向翻译：详情页下载素材时「显示名→英文→下载→英文名→所选语言」
 ipcMain.handle('media:translate', async (_, text, from, to) => {
   try {
     return { ok: true, text: await media.translateName(text, from, to) };

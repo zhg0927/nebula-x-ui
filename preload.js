@@ -17,11 +17,11 @@ contextBridge.exposeInMainWorld('api', {
   openFolder: () => call('dialog:folder'),
   exportGamesTo: (games, path) => call('games:export:path', games, path),
   importGamesFrom: (path) => call('games:import:path', path),
-  scanPlatforms: () => call('games:scan-platforms'),
+  scanPlatforms: (options) => call('games:scan-platforms', options),
 
   launchGame: (game) => call('game:launch', game),
   downloadMedia: (game, settings, source, types) => call('media:download', game, settings, source, types),
-  downloadDescription: (game) => call('media:description', game),
+  downloadDescription: (game, lang) => call('media:description', game, lang),
   translateName: (text, from, to) => call('media:translate', text, from, to),
 
   storeStatus: () => call('store:status'),
