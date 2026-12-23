@@ -63,6 +63,10 @@
         <h1 id="detail-name"></h1>
         <div class="detail-media">
           <div class="detail-cover-wrap"><img id="detail-cover" alt=""><div id="detail-cover-ph" class="detail-cover-ph"></div></div>
+          <div class="detail-cover-actions">
+            <button id="detail-play" class="btn primary big-play"><span class="btn-ico">▶</span>开始游戏</button>
+            <button id="detail-delete" class="btn primary big-play danger"><span class="btn-ico"><svg class="del-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span>删除游戏</button>
+          </div>
           <div class="detail-side-tools">
             <button id="detail-fav" class="btn round-tool" title="收藏"><span class="btn-ico">☆</span></button>
             <button id="detail-download" class="btn round-tool" title="下载素材"><span class="btn-ico">↓</span></button>
@@ -76,12 +80,8 @@
       <div class="detail-right">
         <img id="detail-logo" alt="">
         <div id="detail-meta" class="meta-row"></div>
-        <div class="detail-actions">
-          <button id="detail-play" class="btn primary big-play"><span class="btn-ico">▶</span>开始游戏</button>
-        </div>
         <div id="detail-facts" class="detail-facts"></div>
         <div id="detail-shots" class="detail-shots"></div>
-        <button id="detail-delete" class="btn primary big-play danger"><span class="btn-ico"><svg class="del-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span>删除游戏</button>
       </div>
     </div>
   </section>
@@ -490,12 +490,6 @@
   </div>
   <div id="shot-lightbox" class="shot-lightbox hidden">
     <img id="shot-lightbox-img" alt="游戏截图">
-    <div class="shot-lightbox-bar">
-      <button class="btn sm" id="lightbox-prev"><span class="btn-ico">‹</span>上一张</button>
-      <span id="lightbox-count" class="shot-lightbox-count"></span>
-      <button class="btn sm" id="lightbox-next">下一张<span class="btn-ico">›</span></button>
-      <button class="btn sm primary" id="lightbox-close"><span class="btn-ico">✕</span>关闭</button>
-    </div>
     <div id="shot-lightbox-hint" class="shot-lightbox-hint"></div>
   </div>
   <div id="toast"></div>

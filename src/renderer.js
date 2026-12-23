@@ -188,13 +188,25 @@ function padComboLabel(action) {
   return (bindings()[action] || []).map(id => L[id] || String(id || '').toUpperCase()).join('+') || '—';
 }
 
+let lightboxShots = [];
+let lightboxIndex = 0;
+let focusBeforeLightbox = null;
+
+function renderLightboxCount() {
+  const el = $('#lightbox-count');
+  if (el) el.textContent = lightboxShots.length ? (lightboxIndex + 1) + ' / ' + lightboxShots.length : '';
+}
+
+// 底部仅显示手柄提示：LB 上一张 · 页码 · RB 下一张 · B 关闭
 function updateLightboxHint() {
   const el = $('#shot-lightbox-hint');
   if (!el) return;
   el.innerHTML =
     '<span><span class="pad-key">' + padComboLabel('prevTab') + '</span>上一张</span>' +
+    '<span id="lightbox-count" class="shot-lightbox-count"></span>' +
     '<span><span class="pad-key">' + padComboLabel('nextTab') + '</span>下一张</span>' +
     '<span><span class="pad-key">' + padComboLabel('cancel') + '</span>关闭</span>';
+  renderLightboxCount();
 }
 
 function applyPadLabels() {
@@ -707,18 +719,11 @@ function switchSettingsTab(name, enterContent = false) {
 }
 
 /* ---------- 截图放大预览 ---------- */
-let lightboxShots = [];
-let lightboxIndex = 0;
-let focusBeforeLightbox = null;
-
 function renderLightboxShot() {
   const img = $('#shot-lightbox-img');
   if (!img || !lightboxShots[lightboxIndex]) { closeShotLightbox(); return; }
   img.src = lightboxShots[lightboxIndex];
-  $('#lightbox-count').textContent = (lightboxIndex + 1) + ' / ' + lightboxShots.length;
-  const multi = lightboxShots.length > 1;
-  $('#lightbox-prev').disabled = !multi;
-  $('#lightbox-next').disabled = !multi;
+  renderLightboxCount();
 }
 
 function openShotLightbox(urls, idx) {
@@ -752,17 +757,18 @@ function renderDetailFacts(g) {
   const box = $('#detail-facts');
   if (box) {
     const facts = [];
-    const add = (k, v) => { if (v) facts.push({ k, v }); };
+    const add = (k, v, wide) => { if (v) facts.push({ k, v, wide }); };
     if (g.releaseDate) add('发行日期', g.releaseDate);
     if (g.rating) add(g.ratingSource || '评分', g.rating + ' / 100');
     if (g.ageRating) add('分级', g.ageRating);
     if (g.developers && g.developers.length) add('开发商', g.developers.join('、'));
     if (g.publishers && g.publishers.length) add('发行商', g.publishers.join('、'));
-    if (g.genres && g.genres.length) add('类型', g.genres.join(' / '));
     if (g.modes && g.modes.length) add('模式', g.modes.join(' / '));
     if (g.criticScore) add('媒体评分', g.criticScore + ' / 100');
+    // 类型数据通常较长，放在最后并跨两列拉长对齐
+    if (g.genres && g.genres.length) add('类型', g.genres.join(' / '), true);
     box.innerHTML = facts.map(f =>
-      '<div class="detail-fact"><div class="fk">' + escapeAttr(f.k) +
+      '<div class="detail-fact' + (f.wide ? ' wide' : '') + '"><div class="fk">' + escapeAttr(f.k) +
       '</div><div class="fv">' + escapeAttr(f.v) + '</div></div>').join('');
   }
   const shots = $('#detail-shots');
@@ -2623,11 +2629,8 @@ function gamepadLoop(ts) {
       gpPrevMatch[action] = cur;
       return isNew;
     };
-    // 截图放大期间：手柄直接切图/关闭，无需把焦点移到「上一张 / 下一张 / 关闭」按钮
+    // 截图放大期间：仅支持页面提示的按键（LB/RB 翻页、B 关闭），方向键不翻页
     if (lightboxOpen()) {
-      const step = dir => { if (ts > gpCool) { lightboxStep(dir === 'left' ? -1 : 1); gpCool = ts + 170; } };
-      if (bindingMatches('left', pressedSet)) step('left');
-      else if (bindingMatches('right', pressedSet)) step('right');
       if (fire('prevTab')) lightboxStep(-1);
       if (fire('nextTab')) lightboxStep(1);
       if (fire('cancel')) back();
@@ -2777,9 +2780,6 @@ function bind() {
       toast('已删除游戏');
     });
   };
-  $('#lightbox-close').onclick = closeShotLightbox;
-  $('#lightbox-prev').onclick = () => lightboxStep(-1);
-  $('#lightbox-next').onclick = () => lightboxStep(1);
   $('#shot-lightbox-img').onclick = closeShotLightbox;
   $('#shot-lightbox').onclick = (e) => { if (e.target.id === 'shot-lightbox') closeShotLightbox(); };
   $('#btn-save-settings').onclick = saveSettings;
@@ -2821,8 +2821,6 @@ function bind() {
   window.addEventListener('keydown', (e) => {
     if (lightboxOpen()) {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { closeShotLightbox(); e.preventDefault(); }
-      else if (e.key === 'ArrowLeft') { lightboxStep(-1); e.preventDefault(); }
-      else if (e.key === 'ArrowRight') { lightboxStep(1); e.preventDefault(); }
       return;
     }
     const tag = e.target.tagName;
