@@ -447,6 +447,16 @@ ipcMain.handle('media:download', async (_, game, settings, source, types) => {
   }
 });
 
+// 统一资料下载：当前游戏名优先 -> 英文名兜底 -> 全部资料翻译为所选语言后返回
+ipcMain.handle('media:bundle', async (_, game, settings, lang, opts) => {
+  try {
+    const cfg = settings || store.getSettings();
+    return await media.fetchGameBundle(game || {}, cfg, lang || cfg.language, null, opts || {});
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
 ipcMain.handle('media:description', async (_, game, lang) => {
   try {
     return await media.fetchDescription(game || {}, lang || store.getSettings().language);

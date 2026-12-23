@@ -912,109 +912,62 @@ function queueMediaDownload(fn) {
   return next;
 }
 
-// 只更新指定游戏的资料：素材、简介、详情元数据；rename=true 时额外把名称译为所选语言
+// 只更新指定游戏的资料：当前游戏名优先搜索，找不到才改用英文名，全部资料翻译为所选语言后保存
 async function _downloadMediaFor(g, source, opts = {}) {
-  if (!g) return { okCount: 0, descOk: false };
+  if (!g) return { okCount: 0, descOk: false, detailsOk: false };
   // 在游戏库中按 id 定位唯一对象，确保只改动当前这一款游戏
   const target = games.find(x => x.id === g.id) || g;
   const lang = downloadLang();
   const langLabel = DOWNLOAD_LANG_LABELS[lang];
-  const names = { steam: 'Steam CDN', sgdb: 'SteamGridDB', igdb: 'IGDB' };
-  const sources = source === 'all'
-    ? (settings && settings.steamGridKey ? ['steam', 'sgdb', 'igdb'] : ['steam', 'igdb'])
-    : [source];
-  let okCount = 0;
-  let anyOk = false;
-  let detailsOk = false;
-
-  // 下载前：把当前显示名译成英文，用英文名搜 IGDB/Steam 命中率更高。
-  // 素材按 game.id 存盘，因此用同 id 的副本去下载，不影响最终入库对象。
-  const displayName = String(target.name || '').trim();
-  let searchName = displayName;
-  let nameChanged = false;
-  if (/[\u3400-\u9fff\u3040-\u30ff]/.test(displayName)) {
-    try {
-      toast('正在把游戏名译成英文…');
-      const en = await api.translateName(displayName, 'auto', 'en');
-      if (en && en.ok && en.text) searchName = en.text;
-    } catch (e) { /* 翻译失败沿用当前名称 */ }
-  }
-  const searchGame = Object.assign({}, target, { name: searchName });
-
-  for (const s of sources) {
-    toast('正在从 ' + names[s] + ' 下载素材…');
-    let r;
-    try {
-      r = await api.downloadMedia(searchGame, settings, s, ['cover', 'background', 'icon', 'logo']);
-    } catch (e) {
-      continue;
-    }
-    if (!r.ok) continue;
-    for (const item of r.results) {
-      if (item.ok) { anyOk = true; okCount++; }
-    }
-  }
-
-  // 素材下载后同步获取简介，按设置中所选语言请求/翻译（用英文名查）
-  let descOk = false;
+  let b;
   try {
-    toast('正在获取 ' + langLabel + ' 简介…');
-    const d = await api.downloadDescription(searchGame, lang);
-    if (d && d.ok && d.text) {
-      target.descriptionZh = d.text;
-      target.descriptionSource = d.source || '';
-      descOk = true;
-    }
-  } catch (e) { /* 简介获取失败不影响素材结果 */ }
+    b = await api.downloadBundle(target, settings, lang, { source, rename: !!opts.rename });
+  } catch (e) {
+    toast('下载资料失败：' + (e.message || '未知错误'));
+    return { okCount: 0, descOk: false, detailsOk: false };
+  }
+  if (!b || b.error) {
+    toast('下载资料失败：' + ((b && b.error) || '未知错误'));
+    return { okCount: 0, descOk: false, detailsOk: false };
+  }
+  if (b.triedEnglish) toast('已按英文名「' + b.englishName + '」找到资料');
 
-  // 获取 Playnite 风格详情资料（发行日期、开发商、发行商、类型、分级、评分、链接、截图）
-  try {
-    toast('正在获取游戏详情资料…');
-    const info = await api.downloadDetails(searchGame, lang);
-    if (info && info.ok) {
-      if (info.releaseDate) target.releaseDate = info.releaseDate;
-      if (info.developers && info.developers.length) target.developers = info.developers;
-      if (info.publishers && info.publishers.length) target.publishers = info.publishers;
-      if (info.genres && info.genres.length) target.genres = info.genres;
-      if (info.modes && info.modes.length) target.modes = info.modes;
-      if (info.ageRating) target.ageRating = info.ageRating;
-      if (info.rating) { target.rating = info.rating; target.ratingSource = info.ratingSource || ''; }
-      if (info.criticScore) target.criticScore = info.criticScore;
-      if (info.links && info.links.length) target.links = info.links;
-      if (info.shots) target.shots = info.shots;
-      detailsOk = true;
-    }
-  } catch (e) { /* 详情元数据失败不影响素材结果 */ }
+  if (b.description) {
+    target.descriptionZh = b.description;
+    target.descriptionSource = b.descriptionSource || '';
+  }
+  if (b.releaseDate) target.releaseDate = b.releaseDate;
+  if (b.developers && b.developers.length) target.developers = b.developers;
+  if (b.publishers && b.publishers.length) target.publishers = b.publishers;
+  if (b.genres && b.genres.length) target.genres = b.genres;
+  if (b.modes && b.modes.length) target.modes = b.modes;
+  if (b.ageRating) target.ageRating = b.ageRating;
+  if (b.rating) { target.rating = b.rating; target.ratingSource = b.ratingSource || ''; }
+  if (b.criticScore) target.criticScore = b.criticScore;
+  if (b.links && b.links.length) target.links = b.links;
+  if (b.shots) target.shots = b.shots;
 
   // 入库流程需要把名称译为所选语言；详情页按钮只更新资料，保留用户设置的显示名称
-  if (opts.rename) {
-    try {
-      if (searchName && !/[\u3400-\u9fff\u3040-\u30ff]/.test(searchName)) {
-        if (lang === 'en') {
-          if (searchName !== target.name) { target.name = searchName; nameChanged = true; }
-        } else {
-          toast('正在把游戏名译为' + langLabel + '…');
-          const localized = await api.translateName(searchName, 'en', lang);
-          if (localized && localized.ok && localized.text && localized.text !== target.name) {
-            target.name = localized.text;
-            nameChanged = true;
-          }
-        }
-      }
-    } catch (e) { /* 翻译失败沿用原名称 */ }
+  let nameChanged = false;
+  if (opts.rename && b.localizedName && b.localizedName !== target.name) {
+    target.name = b.localizedName;
+    nameChanged = true;
   }
 
-  if (anyOk || descOk || detailsOk) target.mediaVersion = (target.mediaVersion || 0) + 1;
-  if (anyOk || descOk || detailsOk || nameChanged) {
+  const okCount = b.okCount || 0;
+  const descOk = !!b.descOk;
+  const detailsOk = !!b.detailsOk;
+  const anyOk = !!(okCount || descOk || detailsOk);
+  if (anyOk) target.mediaVersion = (target.mediaVersion || 0) + 1;
+  if (anyOk || nameChanged) {
     await api.saveGames(games);
     // 仅当仍停留在同一款游戏的详情页时刷新，避免误刷其他游戏
     if (currentGame && currentGame.id === target.id && currentView === 'detail') openDetail(target);
   }
   render();
   if (anyOk) toast('已更新「' + (target.name || '当前游戏') + '」' + okCount + ' 项素材' +
-    (descOk ? '，简介已更新' : '') + (detailsOk ? '，资料已更新' : ''));
-  else if (descOk || detailsOk) toast('「' + (target.name || '当前游戏') + '」的资料已更新');
-  else toast('没有下载到素材，请检查 AppID 或游戏名称');
+    (descOk ? '，简介已更新' : '') + (detailsOk ? '，资料已更新' : '') + '（' + langLabel + '）');
+  else toast('没有找到「' + (target.name || '当前游戏') + '」的资料，请检查名称或网络');
   return { okCount, descOk, detailsOk };
 }
 
@@ -1074,9 +1027,9 @@ function storeThumbIcon(platform) {
 async function resolveStoreCovers(items) {
   const urls = [...new Set(items.map(it => it.cover).filter(c => typeof c === 'string' && c && !(c in storeUI.coverCache)))];
   if (!urls.length) return;
-  // 分批代理下载，避免整页并发过多导致掌机网络超时
-  for (let i = 0; i < urls.length; i += 6) {
-    await Promise.all(urls.slice(i, i + 6).map(async url => {
+  // 分批代理下载，提高并发以加快整页封面加载，同时避免掌机网络超时
+  for (let i = 0; i < urls.length; i += 10) {
+    await Promise.all(urls.slice(i, i + 10).map(async url => {
       try {
         const r = await api.storeCover(url);
         storeUI.coverCache[url] = (r && r.ok && r.url) ? r.url : '';

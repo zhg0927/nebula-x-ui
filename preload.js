@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld('api', {
 
   launchGame: (game) => call('game:launch', game),
   downloadMedia: (game, settings, source, types) => call('media:download', game, settings, source, types),
+  downloadBundle: (game, settings, lang, opts) => call('media:bundle', game, settings, lang, opts),
   downloadDescription: (game, lang) => call('media:description', game, lang),
   downloadDetails: (game, lang) => call('media:details', game, lang),
   translateName: (text, from, to) => call('media:translate', text, from, to),
