@@ -102,6 +102,11 @@ function setBtnLoading(btn, on) {
   if (!btn) return;
   btn.classList.toggle('is-loading', !!on);
   btn.disabled = !!on;
+  // 置灰时把手柄焦点让给同区域其它可操作按钮，避免焦点卡在禁用按钮上
+  if (on && focusEl === btn) {
+    const alt = focusables().find(el => isShown(el) && !el.disabled);
+    if (alt) setFocus(alt);
+  }
 }
 
 function fmtMinutes(m) {
@@ -220,7 +225,7 @@ function focusScope() {
 
 function focusables() {
   const scope = focusScope();
-  let list = $$(FOCUS_SEL).filter(el => scope.contains(el) && isShown(el));
+  let list = $$(FOCUS_SEL).filter(el => scope.contains(el) && isShown(el) && !el.disabled);
   list = list.filter(el => {
     const rc = el.closest('.radio-card');
     const sr = el.closest('.scan-row');
@@ -747,9 +752,55 @@ function switchSettingsTab(name, enterContent = false) {
   if (!enterContent) setFocus(tab);
 }
 
+function renderDetailFacts(g) {
+  const box = $('#detail-facts');
+  if (box) {
+    const facts = [];
+    const add = (k, v, wide) => { if (v) facts.push({ k, v, wide }); };
+    if (g.releaseDate) add('发行日期', g.releaseDate);
+    if (g.rating) add(g.ratingSource || '评分', g.rating + ' / 100');
+    if (g.ageRating) add('分级', g.ageRating);
+    if (g.developers && g.developers.length) add('开发商', g.developers.join('、'));
+    if (g.publishers && g.publishers.length) add('发行商', g.publishers.join('、'));
+    if (g.genres && g.genres.length) add('类型', g.genres.join(' / '));
+    if (g.modes && g.modes.length) add('模式', g.modes.join(' / '));
+    if (g.criticScore) add('媒体评分', g.criticScore + ' / 100');
+    if (g.links && g.links.length) {
+      const html = '<div class="detail-links">' + g.links.map((l, i) =>
+        '<button class="detail-link" data-link="' + i + '">' + escapeAttr(l.label) + '</button>').join('') + '</div>';
+      facts.push({ k: '相关链接', html, wide: true });
+    }
+    box.innerHTML = facts.map(f =>
+      '<div class="detail-fact' + (f.wide ? ' wide' : '') + '"><div class="fk">' + escapeAttr(f.k) +
+      '</div><div class="fv">' + (f.html || escapeAttr(f.v)) + '</div></div>').join('');
+    box.querySelectorAll('.detail-link').forEach(btn => {
+      btn.onclick = () => api.openUrl(g.links[Number(btn.dataset.link)].url);
+    });
+  }
+  const shots = $('#detail-shots');
+  if (shots) {
+    shots.innerHTML = '';
+    const count = Math.min(3, Number(g.shots) || 0);
+    for (let i = 1; i <= count; i++) {
+      const img = document.createElement('img');
+      img.className = 'detail-shot';
+      img.src = 'media://' + g.id + '/shot' + i + '?t=' + (g.mediaVersion || 0);
+      img.alt = '截图 ' + i;
+      img.title = '点击切换详情页背景';
+      img.onerror = () => { img.remove(); };
+      img.onclick = () => {
+        const bg = $('#detail-bg');
+        if (bg) bg.style.backgroundImage = 'url("' + img.src + '")';
+      };
+      shots.appendChild(img);
+    }
+  }
+}
+
 function openDetail(g) {
   if (!g) return;
   currentGame = g;
+  renderDetailFacts(g);
   const desc = $('#detail-desc');
   if (g.descriptionZh) {
     desc.textContent = g.descriptionZh;
@@ -777,7 +828,8 @@ function openDetail(g) {
   $('#detail-meta').innerHTML = [
     '<span class="meta">' + (g.platform || 'PC') + '</span>',
     '<span class="meta">启动 ' + (g.launchCount || 0) + ' 次</span>',
-    '<span class="meta">累计 ' + fmtMinutes(g.playtimeMinutes) + '</span>'
+    '<span class="meta">累计 ' + fmtMinutes(g.playtimeMinutes) + '</span>',
+    '<span class="meta">最近 ' + (g.lastPlayed ? new Date(g.lastPlayed).toLocaleDateString('zh-CN') : '从未') + '</span>'
   ].join('');
   const favBtn = $('#detail-fav');
   if (favBtn) {
@@ -858,8 +910,19 @@ function downloadLangLabel() {
   return DOWNLOAD_LANG_LABELS[downloadLang()];
 }
 
-async function _downloadMediaFor(g, source) {
-  if (!g) return;
+// 资料下载串行执行，避免详情页按钮与批量导入并发时互相覆盖同一份 games.json
+let mediaDownloadChain = Promise.resolve();
+function queueMediaDownload(fn) {
+  const next = mediaDownloadChain.then(fn, fn);
+  mediaDownloadChain = next.catch(() => {});
+  return next;
+}
+
+// 只更新指定游戏的资料：素材、简介、详情元数据；rename=true 时额外把名称译为所选语言
+async function _downloadMediaFor(g, source, opts = {}) {
+  if (!g) return { okCount: 0, descOk: false };
+  // 在游戏库中按 id 定位唯一对象，确保只改动当前这一款游戏
+  const target = games.find(x => x.id === g.id) || g;
   const lang = downloadLang();
   const langLabel = DOWNLOAD_LANG_LABELS[lang];
   const names = { steam: 'Steam CDN', sgdb: 'SteamGridDB', igdb: 'IGDB' };
@@ -868,10 +931,11 @@ async function _downloadMediaFor(g, source) {
     : [source];
   let okCount = 0;
   let anyOk = false;
+  let detailsOk = false;
 
   // 下载前：把当前显示名译成英文，用英文名搜 IGDB/Steam 命中率更高。
   // 素材按 game.id 存盘，因此用同 id 的副本去下载，不影响最终入库对象。
-  const displayName = String(g.name || '').trim();
+  const displayName = String(target.name || '').trim();
   let searchName = displayName;
   let nameChanged = false;
   if (/[\u3400-\u9fff\u3040-\u30ff]/.test(displayName)) {
@@ -881,7 +945,7 @@ async function _downloadMediaFor(g, source) {
       if (en && en.ok && en.text) searchName = en.text;
     } catch (e) { /* 翻译失败沿用当前名称 */ }
   }
-  const searchGame = Object.assign({}, g, { name: searchName });
+  const searchGame = Object.assign({}, target, { name: searchName });
 
   for (const s of sources) {
     toast('正在从 ' + names[s] + ' 下载素材…');
@@ -903,46 +967,70 @@ async function _downloadMediaFor(g, source) {
     toast('正在获取 ' + langLabel + ' 简介…');
     const d = await api.downloadDescription(searchGame, lang);
     if (d && d.ok && d.text) {
-      g.descriptionZh = d.text;
-      g.descriptionSource = d.source || '';
+      target.descriptionZh = d.text;
+      target.descriptionSource = d.source || '';
       descOk = true;
     }
   } catch (e) { /* 简介获取失败不影响素材结果 */ }
 
-  // 下载后：把英文名译回设置中所选语言，作为游戏库里的显示名称。失败则保留原名称。
+  // 获取 Playnite 风格详情资料（发行日期、开发商、发行商、类型、分级、评分、链接、截图）
   try {
-    if (searchName && !/[\u3400-\u9fff\u3040-\u30ff]/.test(searchName)) {
-      if (lang === 'en') {
-        if (searchName !== g.name) { g.name = searchName; nameChanged = true; }
-      } else {
-        toast('正在把游戏名译为' + langLabel + '…');
-        const localized = await api.translateName(searchName, 'en', lang);
-        if (localized && localized.ok && localized.text && localized.text !== g.name) {
-          g.name = localized.text;
-          nameChanged = true;
+    toast('正在获取游戏详情资料…');
+    const info = await api.downloadDetails(searchGame, lang);
+    if (info && info.ok) {
+      if (info.releaseDate) target.releaseDate = info.releaseDate;
+      if (info.developers && info.developers.length) target.developers = info.developers;
+      if (info.publishers && info.publishers.length) target.publishers = info.publishers;
+      if (info.genres && info.genres.length) target.genres = info.genres;
+      if (info.modes && info.modes.length) target.modes = info.modes;
+      if (info.ageRating) target.ageRating = info.ageRating;
+      if (info.rating) { target.rating = info.rating; target.ratingSource = info.ratingSource || ''; }
+      if (info.criticScore) target.criticScore = info.criticScore;
+      if (info.links && info.links.length) target.links = info.links;
+      if (info.shots) target.shots = info.shots;
+      detailsOk = true;
+    }
+  } catch (e) { /* 详情元数据失败不影响素材结果 */ }
+
+  // 入库流程需要把名称译为所选语言；详情页按钮只更新资料，保留用户设置的显示名称
+  if (opts.rename) {
+    try {
+      if (searchName && !/[\u3400-\u9fff\u3040-\u30ff]/.test(searchName)) {
+        if (lang === 'en') {
+          if (searchName !== target.name) { target.name = searchName; nameChanged = true; }
+        } else {
+          toast('正在把游戏名译为' + langLabel + '…');
+          const localized = await api.translateName(searchName, 'en', lang);
+          if (localized && localized.ok && localized.text && localized.text !== target.name) {
+            target.name = localized.text;
+            nameChanged = true;
+          }
         }
       }
-    }
-  } catch (e) { /* 翻译失败沿用原名称 */ }
+    } catch (e) { /* 翻译失败沿用原名称 */ }
+  }
 
-  if (anyOk || descOk) g.mediaVersion = (g.mediaVersion || 0) + 1;
-  if (anyOk || descOk || nameChanged) {
+  if (anyOk || descOk || detailsOk) target.mediaVersion = (target.mediaVersion || 0) + 1;
+  if (anyOk || descOk || detailsOk || nameChanged) {
     await api.saveGames(games);
-    if (currentGame && currentGame.id === g.id) openDetail(currentGame);
+    // 仅当仍停留在同一款游戏的详情页时刷新，避免误刷其他游戏
+    if (currentGame && currentGame.id === target.id && currentView === 'detail') openDetail(target);
   }
   render();
-  if (anyOk) toast('已下载 ' + okCount + ' 项素材' + (descOk ? '，简介已更新' : ''));
-  else if (descOk) toast('简介已更新');
+  if (anyOk) toast('已更新「' + (target.name || '当前游戏') + '」' + okCount + ' 项素材' +
+    (descOk ? '，简介已更新' : '') + (detailsOk ? '，资料已更新' : ''));
+  else if (descOk || detailsOk) toast('「' + (target.name || '当前游戏') + '」的资料已更新');
   else toast('没有下载到素材，请检查 AppID 或游戏名称');
-  return { okCount, descOk };
+  return { okCount, descOk, detailsOk };
 }
 
 // 带按钮加载态的包装：下载期间按钮置灰 + 小圆圈转，结束/异常都恢复
 async function downloadMediaFor(g, source, btn) {
-  const button = btn || $('#detail-download');
+  // 未传 btn 时默认操作详情页下载按钮；传 null 表示无按钮（首页快捷键），不碰详情页按钮
+  const button = btn === undefined ? $('#detail-download') : btn;
   setBtnLoading(button, true);
   try {
-    await _downloadMediaFor(g, source);
+    await queueMediaDownload(() => _downloadMediaFor(g, source, { rename: false }));
   } finally {
     setBtnLoading(button, false);
   }
@@ -951,7 +1039,7 @@ async function downloadMediaFor(g, source, btn) {
 // 批量下载资料（供导入流程使用）：英文名称/简介按所选语言翻译后再存储
 async function downloadMediaSilent(g, onStep) {
   if (onStep) onStep('下载资料并翻译为' + downloadLangLabel() + '…');
-  return await _downloadMediaFor(g, 'all');
+  return await queueMediaDownload(() => _downloadMediaFor(g, 'all', { rename: true }));
 }
 
 /* ---------- 在线游戏商店 ---------- */
@@ -2258,7 +2346,7 @@ function quickFavorite() {
 function quickDownload() {
   if (!isHomeView() || overlayOpen()) return;
   const g = visibleGames()[selected];
-  if (g) downloadMediaFor(g, 'steam');
+  if (g) downloadMediaFor(g, 'steam', null);
 }
 
 function padTypeName() {

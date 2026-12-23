@@ -265,9 +265,21 @@ kbd, .pad-key {
 #detail-name { font-size: 30px; font-weight: 400; letter-spacing: .2px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
 .meta-row { margin: 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
 .meta { background: transparent; border: 0; border-left: 1px solid rgba(255,255,255,.45); border-radius: 0; padding: 3px 0 3px 10px; font-size: 12px; font-weight: 400; color: #ebebeb; box-shadow: none; }
-.detail-desc-panel { margin-top: auto; padding: 12px 0 0; }
-.detail-desc { font-size: 13px; font-weight: 400; line-height: 1.85; color: #ebebeb; text-shadow: 0 1px 4px rgba(0,0,0,.8); white-space: pre-line; max-height: 124px; overflow-y: auto; padding-right: 6px; }
+.detail-desc-panel { margin-top: 14px; padding: 10px 0 0; border-top: 1px solid rgba(255,255,255,.12); }
+.detail-desc { font-size: 13px; font-weight: 400; line-height: 1.75; color: #ebebeb; text-shadow: 0 1px 4px rgba(0,0,0,.8); white-space: pre-line; max-height: clamp(76px, 15vh, 150px); overflow-y: auto; padding-right: 6px; }
 .detail-desc.empty { color: var(--muted); font-style: italic; }
+/* Playnite 风格详情元数据区 */
+.detail-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 18px; margin-top: 12px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.12); overflow-y: auto; max-height: clamp(96px, 20vh, 190px); }
+.detail-fact { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.detail-fact .fk { font-size: 11px; font-weight: 600; color: #9ea6b2; letter-spacing: .3px; }
+.detail-fact .fv { font-size: 12px; font-weight: 400; color: #ededed; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detail-fact.wide { grid-column: span 3; }
+.detail-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.detail-link { font-size: 11px; font-weight: 600; color: #dce6f2; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.20); border-radius: 4px; padding: 3px 9px; cursor: pointer; }
+.detail-link:hover, .detail-link.focus { background: rgba(255,255,255,.20); border-color: var(--accent2); color: #fff; }
+.detail-shots { display: flex; gap: 8px; margin-top: 8px; min-height: 0; }
+.detail-shot { width: 116px; height: 66px; object-fit: cover; border: 1px solid rgba(255,255,255,.22); border-radius: 3px; cursor: pointer; opacity: .82; }
+.detail-shot:hover, .detail-shot.focus { opacity: 1; border-color: var(--accent2); }
 .big-play { width: 100%; min-height: 48px; font-size: 18px; justify-content: flex-start; padding-left: 18px; }
 .detail-actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }

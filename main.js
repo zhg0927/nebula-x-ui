@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { app, BrowserWindow, ipcMain, dialog, protocol, globalShortcut, Notification } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, protocol, globalShortcut, Notification, shell } = require('electron');
 const { exec } = require('child_process');
 
 // 固定数据目录名，避免产品改名导致已有游戏库/素材"消失"；旧目录数据自动迁移
@@ -450,6 +450,26 @@ ipcMain.handle('media:download', async (_, game, settings, source, types) => {
 ipcMain.handle('media:description', async (_, game, lang) => {
   try {
     return await media.fetchDescription(game || {}, lang || store.getSettings().language);
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+// 游戏详情元数据（发行日期/开发商/发行商/类型/分级/评分/链接/截图）
+ipcMain.handle('media:details', async (_, game, lang) => {
+  try {
+    return await media.fetchGameDetails(game || {}, lang || store.getSettings().language);
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
+ipcMain.handle('system:open-url', async (_, url) => {
+  try {
+    const u = String(url || '').trim();
+    if (!/^https?:\/\//i.test(u)) return { ok: false, error: '只允许打开 http/https 链接' };
+    await shell.openExternal(u);
+    return { ok: true };
   } catch (e) {
     return { ok: false, error: e.message };
   }
