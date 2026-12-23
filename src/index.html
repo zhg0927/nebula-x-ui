@@ -58,7 +58,6 @@
 
   <section id="view-detail" class="view hidden">
     <div id="detail-bg"></div>
-    <div class="detail-back">按 <span class="pad-key" data-pad="b">B</span> / <kbd>Esc</kbd> 返回</div>
     <div class="detail-body">
       <div class="detail-main">
         <h1 id="detail-name"></h1>
@@ -82,7 +81,7 @@
         </div>
         <div id="detail-facts" class="detail-facts"></div>
         <div id="detail-shots" class="detail-shots"></div>
-        <button id="detail-delete" class="btn primary big-play danger"><span class="btn-ico">⌫</span>删除游戏</button>
+        <button id="detail-delete" class="btn primary big-play danger"><span class="btn-ico"><svg class="del-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span>删除游戏</button>
       </div>
     </div>
   </section>
@@ -500,6 +499,15 @@
         <button id="osk-enter" class="btn primary sm"><span class="btn-ico">✓</span>完成</button>
       </div>
       <div class="osk-tip" id="osk-tip">方向键移动 · A 输入 · X 退格 · Y 空格 · B 完成</div>
+    </div>
+  </div>
+  <div id="shot-lightbox" class="shot-lightbox hidden">
+    <img id="shot-lightbox-img" alt="游戏截图">
+    <div class="shot-lightbox-bar">
+      <button class="btn sm" id="lightbox-prev"><span class="btn-ico">‹</span>上一张</button>
+      <span id="lightbox-count" class="shot-lightbox-count"></span>
+      <button class="btn sm" id="lightbox-next">下一张<span class="btn-ico">›</span></button>
+      <button class="btn sm primary" id="lightbox-close"><span class="btn-ico">✕</span>关闭</button>
     </div>
   </div>
   <div id="toast"></div>

@@ -207,7 +207,8 @@ function visibleGames() {
 
 function modalOpen() { return !$('#modal').classList.contains('hidden'); }
 function oskOpen() { return !$('#osk').classList.contains('hidden'); }
-function overlayOpen() { return modalOpen() || oskOpen(); }
+function lightboxOpen() { return !$('#shot-lightbox').classList.contains('hidden'); }
+function overlayOpen() { return modalOpen() || oskOpen() || lightboxOpen(); }
 function isHomeView() { return ['home', 'recent', 'favorites'].includes(currentView); }
 
 function isShown(el) {
@@ -218,6 +219,7 @@ function isShown(el) {
 }
 
 function focusScope() {
+  if (lightboxOpen()) return $('#shot-lightbox');
   if (oskOpen()) return $('#osk');
   if (modalOpen()) return $('#modal');
   return document.querySelector('.view:not(.hidden)') || document;
@@ -715,6 +717,7 @@ function render() {
 }
 
 function switchView(view) {
+  if (lightboxOpen()) closeShotLightbox();
   const changed = currentView !== view;
   currentView = view;
   $('#view-home').classList.toggle('hidden', view === 'settings' || view === 'detail' || view === 'store');
@@ -752,11 +755,53 @@ function switchSettingsTab(name, enterContent = false) {
   if (!enterContent) setFocus(tab);
 }
 
+/* ---------- 截图放大预览 ---------- */
+let lightboxShots = [];
+let lightboxIndex = 0;
+let focusBeforeLightbox = null;
+
+function renderLightboxShot() {
+  const img = $('#shot-lightbox-img');
+  if (!img || !lightboxShots[lightboxIndex]) { closeShotLightbox(); return; }
+  img.src = lightboxShots[lightboxIndex];
+  $('#lightbox-count').textContent = (lightboxIndex + 1) + ' / ' + lightboxShots.length;
+  const multi = lightboxShots.length > 1;
+  $('#lightbox-prev').disabled = !multi;
+  $('#lightbox-next').disabled = !multi;
+}
+
+function openShotLightbox(urls, idx) {
+  if (!urls || !urls.length) return;
+  focusBeforeLightbox = focusEl;
+  lightboxShots = urls.slice();
+  lightboxIndex = Math.max(0, Math.min(Number(idx) || 0, lightboxShots.length - 1));
+  $('#shot-lightbox').classList.remove('hidden');
+  renderLightboxShot();
+  clearFocus();
+  setFocus($('#lightbox-close'));
+}
+
+function closeShotLightbox() {
+  if (!lightboxOpen()) return;
+  $('#shot-lightbox').classList.add('hidden');
+  lightboxShots = [];
+  const back = focusBeforeLightbox && isShown(focusBeforeLightbox) ? focusBeforeLightbox : defaultFocus();
+  focusBeforeLightbox = null;
+  clearFocus();
+  setFocus(back);
+}
+
+function lightboxStep(delta) {
+  if (!lightboxOpen() || lightboxShots.length < 2) return;
+  lightboxIndex = (lightboxIndex + delta + lightboxShots.length) % lightboxShots.length;
+  renderLightboxShot();
+}
+
 function renderDetailFacts(g) {
   const box = $('#detail-facts');
   if (box) {
     const facts = [];
-    const add = (k, v, wide) => { if (v) facts.push({ k, v, wide }); };
+    const add = (k, v) => { if (v) facts.push({ k, v }); };
     if (g.releaseDate) add('发行日期', g.releaseDate);
     if (g.rating) add(g.ratingSource || '评分', g.rating + ' / 100');
     if (g.ageRating) add('分级', g.ageRating);
@@ -765,33 +810,25 @@ function renderDetailFacts(g) {
     if (g.genres && g.genres.length) add('类型', g.genres.join(' / '));
     if (g.modes && g.modes.length) add('模式', g.modes.join(' / '));
     if (g.criticScore) add('媒体评分', g.criticScore + ' / 100');
-    if (g.links && g.links.length) {
-      const html = '<div class="detail-links">' + g.links.map((l, i) =>
-        '<button class="detail-link" data-link="' + i + '">' + escapeAttr(l.label) + '</button>').join('') + '</div>';
-      facts.push({ k: '相关链接', html, wide: true });
-    }
     box.innerHTML = facts.map(f =>
-      '<div class="detail-fact' + (f.wide ? ' wide' : '') + '"><div class="fk">' + escapeAttr(f.k) +
-      '</div><div class="fv">' + (f.html || escapeAttr(f.v)) + '</div></div>').join('');
-    box.querySelectorAll('.detail-link').forEach(btn => {
-      btn.onclick = () => api.openUrl(g.links[Number(btn.dataset.link)].url);
-    });
+      '<div class="detail-fact"><div class="fk">' + escapeAttr(f.k) +
+      '</div><div class="fv">' + escapeAttr(f.v) + '</div></div>').join('');
   }
   const shots = $('#detail-shots');
   if (shots) {
     shots.innerHTML = '';
     const count = Math.min(3, Number(g.shots) || 0);
+    const urls = [];
     for (let i = 1; i <= count; i++) {
+      const url = 'media://' + g.id + '/shot' + i + '?t=' + (g.mediaVersion || 0);
+      urls.push(url);
       const img = document.createElement('img');
       img.className = 'detail-shot';
-      img.src = 'media://' + g.id + '/shot' + i + '?t=' + (g.mediaVersion || 0);
+      img.src = url;
       img.alt = '截图 ' + i;
-      img.title = '点击切换详情页背景';
+      img.title = '点击放大查看截图';
       img.onerror = () => { img.remove(); };
-      img.onclick = () => {
-        const bg = $('#detail-bg');
-        if (bg) bg.style.backgroundImage = 'url("' + img.src + '")';
-      };
+      img.onclick = () => openShotLightbox(urls, i - 1);
       shots.appendChild(img);
     }
   }
@@ -2321,6 +2358,7 @@ function setBatteryStatus(level, charging, unknown) {
 }
 
 function back() {
+  if (lightboxOpen()) { closeShotLightbox(); return; }
   if (oskOpen()) { closeKeyboard(); return; }
   if (modalOpen()) { closeModal(); return; }
   if (currentView === 'settings' && settingsZoneOf(focusEl) === 'content') {
@@ -2607,7 +2645,13 @@ function gamepadLoop(ts) {
       gpPrevMatch[action] = cur;
       return isNew;
     };
-    const nav = dir => { if (ts > gpCool) { navigate(dir); gpCool = ts + 170; } };
+    const nav = dir => {
+      if (ts > gpCool) {
+        if (lightboxOpen() && (dir === 'left' || dir === 'right')) lightboxStep(dir === 'left' ? -1 : 1);
+        else navigate(dir);
+        gpCool = ts + 170;
+      }
+    };
 
     // 方向键：持续匹配 + 冷却，推住摇杆可连续导航
     if (bindingMatches('up', pressedSet)) nav('up');
@@ -2624,6 +2668,9 @@ function gamepadLoop(ts) {
     if (oskOpen()) {
       if (fire('favorite')) backspace();
       if (fire('media')) typeChar(' ');
+    } else if (lightboxOpen()) {
+      // 截图放大期间屏蔽收藏/下载快捷键，避免误操作
+      fire('favorite'); fire('media');
     } else {
       if (fire('favorite')) quickFavorite();
       if (fire('media')) quickDownload();
@@ -2751,6 +2798,11 @@ function bind() {
       toast('已删除游戏');
     });
   };
+  $('#lightbox-close').onclick = closeShotLightbox;
+  $('#lightbox-prev').onclick = () => lightboxStep(-1);
+  $('#lightbox-next').onclick = () => lightboxStep(1);
+  $('#shot-lightbox-img').onclick = closeShotLightbox;
+  $('#shot-lightbox').onclick = (e) => { if (e.target.id === 'shot-lightbox') closeShotLightbox(); };
   $('#btn-save-settings').onclick = saveSettings;
   $$('.set-tab').forEach(t => { t.onclick = () => switchSettingsTab(t.dataset.tab); });
   $('#btn-apply-time').onclick = applyManualTime;
@@ -2790,6 +2842,12 @@ function bind() {
   window.addEventListener('keydown', (e) => {
     if (oskOpen()) {
       if (e.key === 'Escape' || e.key === 'Enter') { closeKeyboard(); e.preventDefault(); }
+      return;
+    }
+    if (lightboxOpen()) {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { closeShotLightbox(); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft') { lightboxStep(-1); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { lightboxStep(1); e.preventDefault(); }
       return;
     }
     const tag = e.target.tagName;
