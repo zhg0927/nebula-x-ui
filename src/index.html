@@ -11,9 +11,9 @@
   <div id="bg-shade"></div>
 
   <header id="topbar">
-    <div class="brand"><img src="assets/logo.png" alt="NebulaX UI" class="brand-logo"><span class="brand-ver">v0.3.14</span></div>
-    <div class="gp-hint" id="gp-hint">
-      <kbd>方向键</kbd> 移动 · <kbd>A</kbd> 确认 · <kbd>B</kbd> 返回 · <kbd>X</kbd> 收藏 · <kbd>Y</kbd> 素材 · <kbd>LB/RB</kbd> 切换
+    <div class="brand">
+      <div class="avatar-ring"><img src="assets/logo.png" alt="NebulaX UI" class="brand-logo"></div>
+      <span class="brand-ver">v0.3.15</span>
     </div>
     <div class="top-right">
       <span id="status-battery" class="status-chip status-battery" title="电池电量">
@@ -26,55 +26,58 @@
         <span class="chip-text">--%</span>
       </span>
       <span id="status-clock" class="status-chip status-clock" title="当前时间">
-        <svg class="clock-ico" viewBox="0 0 16 16" aria-hidden="true">
-          <circle cx="8" cy="8" r="6.3"></circle>
-          <path class="clock-hands" d="M8 4.3 V8 L10.9 9.7"></path>
-        </svg>
         <span class="chip-text">--:--</span>
       </span>
+      <svg class="wifi-ico" viewBox="0 0 24 20" aria-hidden="true">
+        <path d="M2 6.6a15.6 15.6 0 0 1 20 0M5.4 10.4a10.6 10.6 0 0 1 13.2 0M8.8 14.2a5.4 5.4 0 0 1 6.4 0"></path>
+        <circle cx="12" cy="17.6" r="1.6"></circle>
+      </svg>
     </div>
   </header>
 
   <section id="view-home" class="view">
     <div id="hero">
-      <div id="hero-logo-wrap"><img id="hero-logo" alt=""></div>
       <div id="hero-text">
         <div id="hero-title"></div>
         <div id="hero-meta"></div>
         <div id="hero-desc"></div>
       </div>
-    </div>
-
-    <div id="library-head">
-      <div class="lib-title" id="lib-title">全部游戏</div>
-      <div class="lib-tools">
-        <button class="icon-btn" id="btn-import"><span class="btn-ico">＋</span>导入游戏</button>
-        <button class="icon-btn" id="btn-export"><span class="btn-ico">↗</span>导出游戏库</button>
+      <div id="hero-logo-wrap"><img id="hero-logo" alt=""></div>
+      <div id="library-head">
+        <div class="lib-title" id="lib-title">全部游戏</div>
+        <div class="lib-tools">
+          <button class="icon-btn" id="btn-import"><span class="btn-ico">＋</span>导入游戏</button>
+          <button class="icon-btn" id="btn-export"><span class="btn-ico">↗</span>导出游戏库</button>
+        </div>
       </div>
     </div>
     <div id="grid"></div>
   </section>
 
   <section id="view-detail" class="view hidden">
+    <div id="detail-bg"></div>
     <div class="detail-back">按 <span class="pad-key" data-pad="b">B</span> / <kbd>Esc</kbd> 返回</div>
     <div class="detail-body">
-      <div class="detail-left">
-        <div class="detail-cover-wrap"><img id="detail-cover" alt=""><div id="detail-cover-ph" class="detail-cover-ph"></div></div>
+      <div class="detail-main">
+        <h1 id="detail-name"></h1>
+        <div class="detail-media">
+          <div class="detail-cover-wrap"><img id="detail-cover" alt=""><div id="detail-cover-ph" class="detail-cover-ph"></div></div>
+          <div class="detail-side-tools">
+            <button id="detail-fav" class="btn round-tool" title="收藏"><span class="btn-ico">☆</span></button>
+            <button id="detail-download" class="btn round-tool" title="下载素材"><span class="btn-ico">↓</span></button>
+            <button id="detail-config" class="btn round-tool" title="启动配置"><span class="btn-ico">⚙</span></button>
+          </div>
+        </div>
+        <div class="detail-desc-panel">
+          <div id="detail-desc" class="detail-desc">尚无简介，点击「下载素材」可自动获取并翻译成中文。</div>
+        </div>
       </div>
       <div class="detail-right">
         <img id="detail-logo" alt="">
-        <h1 id="detail-name"></h1>
         <div id="detail-meta" class="meta-row"></div>
-        <div class="detail-desc-panel">
-          <div class="panel-title">游戏简介</div>
-          <div id="detail-desc" class="detail-desc">尚无简介，点击「下载素材」可自动获取并翻译成中文。</div>
-        </div>
         <div class="detail-actions">
-          <button id="detail-play" class="btn primary"><span class="btn-ico">▶</span>开始游戏</button>
-          <button id="detail-download" class="btn"><span class="btn-ico">↓</span>下载素材</button>
-          <button id="detail-fav" class="btn"><span class="btn-ico">☆</span>收藏</button>
-          <button id="detail-config" class="btn"><span class="btn-ico">⚙</span>启动配置</button>
-          <button id="detail-delete" class="btn danger"><span class="btn-ico">⌫</span>删除</button>
+          <button id="detail-play" class="btn primary big-play"><span class="btn-ico">▶</span>开始游戏</button>
+          <button id="detail-delete" class="btn danger sm"><span class="btn-ico">⌫</span>删除</button>
         </div>
       </div>
     </div>
@@ -269,11 +272,31 @@
   </template>
 
   <nav id="bottombar">
-    <button class="nav-item active" data-view="home">游戏库</button>
-    <button class="nav-item" data-view="recent">最近游玩</button>
-    <button class="nav-item" data-view="favorites">收藏</button>
-    <button class="nav-item" data-view="store">游戏商店</button>
-    <button class="nav-item" data-view="settings">设置</button>
+    <div class="cat-strip">
+      <span class="bump-tag">LB</span>
+      <div class="cat-row">
+        <button class="nav-item active" data-view="home" title="全部游戏" aria-label="全部游戏">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><rect x="13" y="13" width="8" height="8" rx="1"></rect></svg>
+        </button>
+        <button class="nav-item" data-view="recent" title="最近游玩" aria-label="最近游玩">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 6.5V12l4 2.5"></path></svg>
+        </button>
+        <button class="nav-item" data-view="favorites" title="收藏" aria-label="收藏">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.6l6.1-.9z"></path></svg>
+        </button>
+        <button class="nav-item" data-view="store" title="游戏商店" aria-label="游戏商店">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.2 12H5.2z"></path><path d="M8.5 8V6.2a3.5 3.5 0 0 1 7 0V8"></path></svg>
+        </button>
+        <button class="nav-item" data-view="settings" title="设置" aria-label="设置">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 2.8h3.2l.5 2.4a7.2 7.2 0 0 1 1.8.8l2.2-1 2.3 2.3-1 2.2c.3.6.6 1.2.8 1.8l2.4.5v3.2l-2.4.5a7.2 7.2 0 0 1-.8 1.8l1 2.2-2.3 2.3-2.2-1a7.2 7.2 0 0 1-1.8.8l-.5 2.4h-3.2l-.5-2.4a7.2 7.2 0 0 1-1.8-.8l-2.2 1-2.3-2.3 1-2.2a7.2 7.2 0 0 1-.8-1.8L2.4 13.8v-3.2l2.4-.5c.2-.6.5-1.2.8-1.8l-1-2.2 2.3-2.3 2.2 1c.6-.3 1.2-.6 1.8-.8z"></path><circle cx="12" cy="12" r="3.2" class="gear-hole"></circle></svg>
+        </button>
+      </div>
+      <span class="bump-tag">RB</span>
+    </div>
+    <div class="bar-foot">
+      <img class="pad-ico" src="assets/controller.png" alt="" aria-hidden="true">
+      <div class="gp-hint" id="gp-hint"></div>
+    </div>
   </nav>
 
   <div id="modal" class="hidden">

@@ -1,23 +1,23 @@
 {
-  "version": "0.3.14",
+  "version": "0.3.15",
   "runtimeVersion": "0.2.0",
-  "generatedAt": "2026-12-23T08:36:53.349Z",
+  "generatedAt": "2026-12-23T09:29:57.720Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "main.js": {
-      "sha256": "2fbc585d797c62ab234c72bf3263c1cf889a92f5445fd66e1d48f32fb70cc753",
-      "size": 26436
+      "sha256": "cf118a739349ed0c7d9259007fe46a8be4a54be94dc960e29433ae2a6186da29",
+      "size": 27094
     },
     "preload.js": {
-      "sha256": "141361257bcfc1d3993c05f33364bc7f9dc4c38b79f949e81acaae79cc23b195",
-      "size": 3424
+      "sha256": "b996f2ceacbfeb4845e9b293ea0545e0995e777386b9aa3e54087b9fec5a55ea",
+      "size": 3495
     },
     "emu-preload.js": {
       "sha256": "6bd311993eddb800e677cae02a8b8d61fed03677de06274173cdc053bfab6c52",
       "size": 202
     },
     "package.json": {
-      "sha256": "bbecd6eeedea19d649b81357565f67fa32026457cab45ccd0a4b6ba6b02ea563",
+      "sha256": "bd86ddda7dec63258550372c3447d7be55bbee875af10294cffe83b496b19b1f",
       "size": 1104
     },
     "lib/store.js": {
@@ -57,16 +57,16 @@
       "size": 5458
     },
     "src/index.html": {
-      "sha256": "fc97383b5d88b1f5201c5e2da2a98b9e8e3ed5bf5fa9f22848a2e74bb812e4dd",
-      "size": 20279
+      "sha256": "e6b30702268797aeabe1bfbd8ae746412ea2213828461f855027342d8979382b",
+      "size": 22405
     },
     "src/renderer.js": {
-      "sha256": "25f37a8be54664b4db94975094238981d901fa4d8fa82c0b2dcce78ea12f658a",
-      "size": 97543
+      "sha256": "72abc18eec7a02215c9f061d38760a8f0da514f6f36c0d04f4d8dfc5c25b6751",
+      "size": 100505
     },
     "src/styles.css": {
-      "sha256": "e3eb05eb2218311ce4804a5dbdefe033e2571b375b15d8cf1d6bb5a1515e06f2",
-      "size": 45692
+      "sha256": "0923386ab947a6fc5bc0ab09a892c5d841e5951d6d22b666cd3578d6dc451784",
+      "size": 48031
     },
     "src/pad-art.js": {
       "sha256": "b01b0479e9992f31e3cdabd8ed604a9badb11c477ce3a718869efabf16e4c2b7",
@@ -80,9 +80,17 @@
       "sha256": "fec398db78142bbb7f0cfea51342332df36bd48b81b6d695c1f0b80316123f6c",
       "size": 277074
     },
+    "src/assets/controller.png": {
+      "sha256": "720d0bf49676fe3f06f061c3c33241715965a9ef989c55279d00ab24d061787d",
+      "size": 5074
+    },
     "src/assets/intro.mp4": {
       "sha256": "6ff8ff51ac40a461e5214b76b0154455eee8ea0aec044e5eb4394c0f714c4627",
       "size": 2130653
+    },
+    "src/assets/fonts/SwichFont.ttf": {
+      "sha256": "523593418cca31a27d7e4bef81984431de7d473d7804f392056df78b222d1591",
+      "size": 7398196
     },
     "ejs/loader.js": {
       "sha256": "69e0903bf1e2f62ced78895e7e511fa26e11316f7eb734925c35e919ba1287b2",

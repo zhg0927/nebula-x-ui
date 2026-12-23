@@ -169,9 +169,11 @@ function updateGpHint() {
   const L = padLabels();
   const hint = $('#gp-hint');
   if (!hint) return;
+  const key = (txt, label) => '<span class="gp-key">' + txt + '</span><span>' + label + '</span>';
+  const viewName = { home: '全部游戏', recent: '最近游玩', favorites: '收藏', store: '游戏商店', settings: '设置', detail: '游戏详情' }[currentView] || '全部游戏';
   hint.innerHTML = currentView === 'settings'
-    ? '<kbd>' + L.up + '/' + L.down + '</kbd> 选分类 · <kbd>' + L.a + '</kbd> 进入内容 · <kbd>' + L.b + '</kbd> 返回分类/退出'
-    : '<kbd>' + L.dpad + '</kbd> 移动 · <kbd>' + L.a + '</kbd> 确认 · <kbd>' + L.b + '</kbd> 返回 · <kbd>' + L.x + '</kbd> 收藏 · <kbd>' + L.y + '</kbd> 素材 · <kbd>' + L.lb + '/' + L.rb + '</kbd> 切换';
+    ? key(L.up + '/' + L.down, '选分类') + key(L.a, '进入内容') + key(L.b, '返回分类/退出') + '<span class="gp-view">' + viewName + '</span>'
+    : key(L.a, '确认') + key(L.b, '返回') + key(L.x, '收藏') + key(L.y, '素材') + key(L.lb + '/' + L.rb, '切换') + '<span class="gp-view">' + viewName + '</span>';
 }
 
 function applyPadLabels() {
@@ -575,7 +577,8 @@ function renderHero() {
   const logo = $('#hero-logo');
 
   if (!g) {
-    $('#bg').style.backgroundImage = 'none';
+    const dBg = $('#detail-bg');
+    if (dBg) dBg.style.backgroundImage = 'none';
     logo.style.display = 'none';
     title.textContent = '没有游戏';
     meta.innerHTML = '';
@@ -584,7 +587,8 @@ function renderHero() {
   }
 
   const bg = 'media://' + g.id + '/background?t=' + (g.mediaVersion || 0);
-  $('#bg').style.backgroundImage = 'url("' + bg + '")';
+  const dBg = $('#detail-bg');
+  if (dBg) dBg.style.backgroundImage = 'url("' + bg + '")';
   logo.onerror = () => { logo.style.display = 'none'; };
   logo.src = mediaUrl(g, 'logo');
   logo.style.display = '';
@@ -699,6 +703,7 @@ function switchView(view) {
   const changed = currentView !== view;
   currentView = view;
   $('#view-home').classList.toggle('hidden', view === 'settings' || view === 'detail' || view === 'store');
+  $('#app').classList.toggle('detail-mode', view === 'detail');
   $('#view-detail').classList.toggle('hidden', view !== 'detail');
   $('#view-settings').classList.toggle('hidden', view !== 'settings');
   $('#view-store').classList.toggle('hidden', view !== 'store');
@@ -759,7 +764,13 @@ function openDetail(g) {
     '<span class="meta">启动 ' + (g.launchCount || 0) + ' 次</span>',
     '<span class="meta">累计 ' + fmtMinutes(g.playtimeMinutes) + '</span>'
   ].join('');
-  $('#detail-fav').textContent = g.favorite ? '取消收藏' : '收藏';
+  const favBtn = $('#detail-fav');
+  if (favBtn) {
+    favBtn.classList.toggle('is-fav', !!g.favorite);
+    favBtn.title = g.favorite ? '取消收藏' : '收藏';
+    const ico = favBtn.querySelector('.btn-ico');
+    if (ico) ico.textContent = g.favorite ? '★' : '☆';
+  }
   switchView('detail');
 }
 
