@@ -556,9 +556,13 @@ ipcMain.handle('app:taskmgr', () => {
     return { ok: true };
   } catch (e) { return { ok: false, error: e.message }; }
 });
-ipcMain.handle('app:osk', () => {
+// 抬起 Windows 系统键盘：优先系统触摸键盘（支持中文输入法），不存在时回退经典系统屏幕键盘
+ipcMain.handle('app:keyboard', () => {
   try {
-    exec('osk.exe', { windowsHide: false });
+    const tabtip = path.join(process.env.ProgramFiles || 'C:\\Program Files',
+      'Common Files', 'microsoft shared', 'ink', 'TabTip.exe');
+    if (fs.existsSync(tabtip)) exec('"' + tabtip + '"', { windowsHide: false });
+    else exec('osk.exe', { windowsHide: false });
     return { ok: true };
   } catch (e) { return { ok: false, error: e.message }; }
 });

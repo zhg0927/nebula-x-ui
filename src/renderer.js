@@ -57,10 +57,6 @@ function platformBadge(g) {
 /* 全局手柄焦点 */
 let focusEl = null;
 let focusBeforeModal = null;
-let focusBeforeOsk = null;
-let keyboardTarget = null;
-let oskShift = false;
-let oskSymbols = false;
 let gpPrev = {};
 let gpCool = 0;
 let keyCapture = null; // { action, lastKey, holdStart, confirmed }
@@ -156,7 +152,7 @@ const DEFAULT_BINDINGS = {
   up: ['up'], down: ['down'], left: ['left'], right: ['right'],
   confirm: ['a'], cancel: ['b'], favorite: ['x'], media: ['y'],
   prevTab: ['lb'], nextTab: ['rb'], settings: ['start'], home: ['back'],
-  taskmgr: ['start', 'y'], osk: ['start', 'x'], showFrontend: ['back', 'start']
+  taskmgr: ['start', 'y'], showFrontend: ['back', 'start']
 };
 
 function bindings() {
@@ -208,7 +204,6 @@ function applyPadLabels() {
   });
   updateGpHint();
   updateLightboxHint();
-  $('#osk-tip').textContent = L.dpad + '移动 · ' + L.a + ' 输入 · ' + L.x + ' 退格 · ' + L.y + ' 空格 · ' + L.b + ' 完成';
   renderKeyBindings();
 }
 
@@ -227,9 +222,8 @@ function visibleGames() {
 /* ---------- 焦点导航核心 ---------- */
 
 function modalOpen() { return !$('#modal').classList.contains('hidden'); }
-function oskOpen() { return !$('#osk').classList.contains('hidden'); }
 function lightboxOpen() { return !$('#shot-lightbox').classList.contains('hidden'); }
-function overlayOpen() { return modalOpen() || oskOpen() || lightboxOpen(); }
+function overlayOpen() { return modalOpen() || lightboxOpen(); }
 function isHomeView() { return ['home', 'recent', 'favorites'].includes(currentView); }
 
 function isShown(el) {
@@ -241,7 +235,6 @@ function isShown(el) {
 
 function focusScope() {
   if (lightboxOpen()) return $('#shot-lightbox');
-  if (oskOpen()) return $('#osk');
   if (modalOpen()) return $('#modal');
   return document.querySelector('.view:not(.hidden)') || document;
 }
@@ -278,7 +271,6 @@ function clearFocus() {
 }
 
 function defaultFocus() {
-  if (oskOpen()) return $('#osk-keys button');
   if (modalOpen()) return focusables()[0] || null;
   if (currentView === 'detail') return $('#detail-play');
   if (currentView === 'settings') return $('.set-tab.active') || $('#view-settings .radio-card') || $('#btn-save-settings');
@@ -386,84 +378,43 @@ function activate() {
     if (first) setFocus(first);
     return;
   }
-  if (focusEl.matches('input[type="text"], input[type="password"]')) { openKeyboard(focusEl); return; }
+  if (focusEl.matches('input[type="text"], input[type="password"], input[type="url"], input[type="search"], textarea')) {
+    const kind = focusEl.dataset.input || 'text';
+    if (kind === 'file' || kind === 'dir') activatePathInput(focusEl, kind);
+    else activateTextInput(focusEl);
+    return;
+  }
   if (focusEl.tagName === 'SELECT') { openPicker(focusEl); return; }
   focusEl.click();
 }
 
-/* ---------- 屏幕键盘 ---------- */
+/* ---------- 输入域：系统键盘 / Windows 文件与目录选择 ---------- */
 
-function openKeyboard(input) {
-  focusBeforeOsk = focusEl;
-  keyboardTarget = input;
-  oskShift = false;
-  oskSymbols = false;
-  $('#osk').classList.remove('hidden');
-  renderKeyboard();
-  setFocus($('#osk-keys button'));
+// 手柄正停留在文字输入域（Windows 系统键盘已抬起）时，屏蔽前端快捷键，避免误触
+function editingText() {
+  const a = document.activeElement;
+  if (!a) return false;
+  if (a.tagName === 'TEXTAREA') return true;
+  return a.tagName === 'INPUT' && ['text', 'password', 'url', 'search', 'number', 'email'].includes(a.type);
 }
 
-function renderKeyboard() {
-  const box = $('#osk-keys');
-  box.innerHTML = '';
-  const rows = oskSymbols
-    ? ['!@#$%^&*()', '-_=+[]{};:', '.,/?\\|~`<>']
-    : ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-
-  rows.forEach((row, ri) => {
-    const line = document.createElement('div');
-    line.className = 'osk-row';
-    for (const ch of row) {
-      const key = document.createElement('button');
-      key.className = 'osk-key';
-      key.textContent = oskShift ? ch.toUpperCase() : ch;
-      key.onclick = () => typeChar(key.textContent);
-      line.appendChild(key);
-    }
-    if (ri === 0) {
-      const page = document.createElement('button');
-      page.className = 'osk-key osk-toggle';
-      page.textContent = oskSymbols ? 'ABC' : '符号';
-      page.onclick = () => { oskSymbols = !oskSymbols; renderKeyboard(); setFocus($('#osk-keys button')); };
-      line.appendChild(page);
-      if (!oskSymbols) {
-        const shift = document.createElement('button');
-        shift.className = 'osk-key osk-toggle' + (oskShift ? ' on' : '');
-        shift.textContent = oskShift ? '大写' : '小写';
-        shift.onclick = () => { oskShift = !oskShift; renderKeyboard(); setFocus($('#osk-keys button')); };
-        line.appendChild(shift);
-      }
-    }
-    box.appendChild(line);
-  });
-  updateOskValue();
+// 文字输入域：聚焦后直接抬起 Windows 系统键盘
+function activateTextInput(input) {
+  input.focus();
+  if (input.select) input.select();
+  api.openSystemKeyboard();
 }
 
-function updateOskValue() {
-  if (!keyboardTarget) return;
-  const v = keyboardTarget.value || '';
-  $('#osk-value').textContent = keyboardTarget.type === 'password' ? '•'.repeat(v.length) : (v || '（空）');
-}
-
-function typeChar(ch) {
-  if (!keyboardTarget) return;
-  keyboardTarget.value += ch;
-  updateOskValue();
-}
-
-function backspace() {
-  if (!keyboardTarget) return;
-  keyboardTarget.value = keyboardTarget.value.slice(0, -1);
-  updateOskValue();
-}
-
-function closeKeyboard() {
-  $('#osk').classList.add('hidden');
-  keyboardTarget = null;
-  const back = focusBeforeOsk && isShown(focusBeforeOsk) ? focusBeforeOsk : defaultFocus();
-  focusBeforeOsk = null;
-  clearFocus();
-  setFocus(back);
+// 文件路径 / 目录输入域：直接打开 Windows 原生浏览对话框并回填
+async function activatePathInput(input, kind) {
+  try {
+    const p = kind === 'dir' ? await api.openFolder() : await api.openFile();
+    if (!p) return;
+    input.value = p;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    setFocus(input);
+  } catch (e) { toast('打开选择窗口失败：' + (e.message || '未知错误')); }
 }
 
 /* ---------- 按键配置 ---------- */
@@ -482,7 +433,6 @@ const KEY_ACTION_META = [
   { id: 'settings', name: '打开设置', group: '导航' },
   { id: 'home', name: '返回游戏库', group: '导航' },
   { id: 'taskmgr', name: '打开任务管理器', group: '快捷功能' },
-  { id: 'osk', name: '打开屏幕键盘', group: '快捷功能' },
   { id: 'showFrontend', name: '呼出游戏前端', group: '快捷功能' }
 ];
 
@@ -575,36 +525,13 @@ function openPicker(sel) {
   if (cur) setFocus(cur);
 }
 
-/* ---------- 通用确认与路径输入 ---------- */
+/* ---------- 通用确认 ---------- */
 
 function confirmDialog(title, message, onYes) {
   openModal(title, '<p class="hint" style="font-size:13px">' + escapeAttr(message) + '</p>' +
     '<div class="modal-actions"><button class="btn" id="cf-no">取消</button><button class="btn danger" id="cf-yes">确定</button></div>');
   $('#cf-no').onclick = closeModal;
   $('#cf-yes').onclick = () => { closeModal(); onYes(); };
-}
-
-function openPathDialog(title, initial, onConfirm, native) {
-  openModal(title, `
-    <label>路径<input id="pd-path" type="text" value="${escapeAttr(initial || '')}" placeholder="可直接用屏幕键盘输入"></label>
-    <p class="hint">在输入框上按 A 呼出屏幕键盘，输入完整路径后按确定。</p>
-    <div class="modal-actions">
-      <button class="btn" id="pd-native">系统选择器</button>
-      <button class="btn" id="pd-cancel">取消</button>
-      <button class="btn primary" id="pd-ok">确定</button>
-    </div>`);
-  $('#pd-ok').onclick = async () => {
-    const p = $('#pd-path').value.trim();
-    if (!p) { toast('请输入路径'); return; }
-    const ok = await onConfirm(p);
-    if (ok !== false) closeModal();
-  };
-  $('#pd-cancel').onclick = closeModal;
-  $('#pd-native').onclick = async () => {
-    const p = await native();
-    if (p) { $('#pd-path').value = p; setFocus($('#pd-ok')); }
-  };
-  setFocus($('#pd-path'));
 }
 
 /* ---------- 页面渲染 ---------- */
@@ -910,21 +837,18 @@ function openConfig() {
   const g = currentGame;
   openModal('启动配置 - ' + (g.name || '未命名游戏'), `
     <div class="form-grid">
-      <label>显示名称<input id="f-name" type="text" value="${escapeAttr(g.name || '')}"></label>
-      <label>启动程序<span class="input-row"><input id="f-exe" type="text" value="${escapeAttr(g.exePath || '')}"><button id="f-exe-browse" class="mini-btn">键盘</button><button id="f-exe-native" class="mini-btn">浏览</button></span></label>
-      <label>启动参数<input id="f-args" type="text" value="${escapeAttr(g.args || '')}" placeholder="例如 -windowed -nohlt"></label>
-      <label>工作目录<input id="f-cwd" type="text" value="${escapeAttr(g.cwd || '')}" placeholder="留空则使用程序所在目录"></label>
-      <label>Steam AppID<input id="f-appid" type="text" value="${escapeAttr(g.appId || '')}" placeholder="用于 Steam 素材与所选语言简介获取"></label>
+      <label>显示名称<input id="f-name" type="text" data-input="text" value="${escapeAttr(g.name || '')}"></label>
+      <label>启动程序<span class="input-row"><input id="f-exe" type="text" data-input="file" value="${escapeAttr(g.exePath || '')}"><button id="f-exe-native" class="mini-btn">浏览</button></span></label>
+      <label>启动参数<input id="f-args" type="text" data-input="text" value="${escapeAttr(g.args || '')}" placeholder="例如 -windowed -nohlt"></label>
+      <label>工作目录<span class="input-row"><input id="f-cwd" type="text" data-input="dir" value="${escapeAttr(g.cwd || '')}" placeholder="留空则使用程序所在目录"><button id="f-cwd-native" class="mini-btn">浏览</button></span></label>
+      <label>Steam AppID<input id="f-appid" type="text" data-input="text" value="${escapeAttr(g.appId || '')}" placeholder="用于 Steam 素材与所选语言简介获取"></label>
     </div>
     <p class="hint">修改后点击「保存修改」，窗口会自动关闭。</p>
     <div class="modal-actions"><button class="btn primary" id="f-save">保存修改</button></div>
   `);
 
-  $('#f-exe-browse').onclick = () => openKeyboard($('#f-exe'));
-  $('#f-exe-native').onclick = async () => {
-    const p = await api.openFile();
-    if (p) { $('#f-exe').value = p; setFocus($('#f-exe')); }
-  };
+  $('#f-exe-native').onclick = () => activatePathInput($('#f-exe'), 'file');
+  $('#f-cwd-native').onclick = () => activatePathInput($('#f-cwd'), 'dir');
   $('#f-save').onclick = async () => {
     g.name = $('#f-name').value.trim() || g.name;
     g.exePath = $('#f-exe').value.trim();
@@ -1399,7 +1323,7 @@ async function openStoreSource() {
   const src = String((settings && settings.storeSource) || '').trim();
   openModal('在线库源站设置', `
     <div class="form-grid">
-      <label style="grid-column:1/-1">源站地址<input id="ss-url" type="text" value="${escapeAttr(src)}" placeholder="https://retrogamesnexus.com"></label>
+      <label style="grid-column:1/-1">源站地址<input id="ss-url" type="text" data-input="text" value="${escapeAttr(src)}" placeholder="https://retrogamesnexus.com"></label>
     </div>
     <p class="hint">填入在线库源站地址后点「更新索引」抓取游戏列表；页面格式与 8 位牛在线库一致（/zh-TW/games?page=N）。源站封面经本地代理缓存，避免防盗链白图。这里是下载区，游戏下载后会自动加入游戏库。</p>
     <div class="modal-actions"><button class="btn primary" id="ss-save">保存并关闭</button></div>
@@ -1554,16 +1478,13 @@ function openImport() {
   openModal('手动导入游戏', `
     <h2 style="font-size:14px;margin-bottom:10px">手动添加</h2>
     <div class="form-grid">
-      <label>游戏名称<input id="i-name" type="text"></label>
-      <label>启动程序<span class="input-row"><input id="i-exe" type="text"><button id="i-browse-native" class="mini-btn">浏览</button></span></label>
+      <label>游戏名称<input id="i-name" type="text" data-input="text"></label>
+      <label>启动程序<span class="input-row"><input id="i-exe" type="text" data-input="file"><button id="i-browse-native" class="mini-btn">浏览</button></span></label>
     </div>
     <div class="modal-actions"><button class="btn primary" id="i-save">添加游戏并下载资料</button></div>
   `);
 
-  $('#i-browse-native').onclick = async () => {
-    const p = await api.openFile();
-    if (p) { $('#i-exe').value = p; setFocus($('#i-exe')); }
-  };
+  $('#i-browse-native').onclick = () => activatePathInput($('#i-exe'), 'file');
   $('#i-save').onclick = async () => {
     const btn = $('#i-save');
     const name = $('#i-name').value.trim();
@@ -1685,30 +1606,24 @@ function openPlatformScan() {
   };
 }
 
-function exportGames() {
-  openPathDialog('导出游戏库', 'nebulax-games.json', async (path) => {
-    const r = await api.exportGamesTo(games, path);
-    toast(r.ok ? '已导出到 ' + r.path : '导出失败：' + r.error);
-    return r.ok;
-  }, () => toast('可在路径框输入目标文件'));
+async function exportGames() {
+  const r = await api.exportGames(games);
+  toast(r.ok ? '已导出到 ' + r.path : (r.error ? '导出失败：' + r.error : '已取消导出'));
 }
 
-function importGames() {
-  openPathDialog('导入游戏库', '', async (path) => {
-    const r = await api.importGamesFrom(path);
-    if (!r.ok) { toast(r.error || '导入失败'); return false; }
-    const existing = new Set(games.map(g => g.exePath));
-    let added = 0;
-    for (const g of r.games) {
-      if (!g.id || existing.has(g.exePath)) continue;
-      games.push(g);
-      added++;
-    }
-    await api.saveGames(games);
-    render();
-    toast('已导入 ' + added + ' 款游戏');
-    return true;
-  }, () => toast('可在路径框输入 JSON 文件'));
+async function importGames() {
+  const r = await api.importGames();
+  if (!r.ok) { if (r.error) toast(r.error || '导入失败'); return; }
+  const existing = new Set(games.map(g => g.exePath));
+  let added = 0;
+  for (const g of r.games) {
+    if (!g.id || existing.has(g.exePath)) continue;
+    games.push(g);
+    added++;
+  }
+  await api.saveGames(games);
+  render();
+  toast('已导入 ' + added + ' 款游戏');
 }
 
 // 数据管理：下载位置
@@ -2270,16 +2185,14 @@ async function scanNetworks() {
 function connectNetwork(ssid) {
   openModal('连接 Wi-Fi', `
     <p class="hint">正在连接「${escapeAttr(ssid)}」。若该网络尚未保存，请输入密码；开放网络可留空直接连接。</p>
-    <label class="u-url-label">Wi-Fi 密码<input id="wifi-pass" type="password" placeholder="输入密码（开放网络留空）"></label>
+    <label class="u-url-label">Wi-Fi 密码<input id="wifi-pass" type="password" data-input="text" placeholder="输入密码（开放网络留空）"></label>
     <div class="settings-actions">
-      <button class="btn" id="wifi-osk">屏幕键盘</button>
       <button class="btn" id="wifi-cancel">取消</button>
       <button class="btn primary" id="wifi-go">连接</button>
     </div>
   `);
   const pass = $('#wifi-pass');
   if (pass) pass.onkeydown = (e) => { if (e.key === 'Enter') $('#wifi-go').click(); };
-  $('#wifi-osk').onclick = () => api.openOSK();
   $('#wifi-cancel').onclick = closeModal;
   $('#wifi-go').onclick = async () => {
     const btn = $('#wifi-go');
@@ -2385,8 +2298,8 @@ function setBatteryStatus(level, charging, unknown) {
 }
 
 function back() {
+  if (editingText() && document.activeElement && document.activeElement.blur) document.activeElement.blur();
   if (lightboxOpen()) { closeShotLightbox(); return; }
-  if (oskOpen()) { closeKeyboard(); return; }
   if (modalOpen()) { closeModal(); return; }
   if (currentView === 'settings' && settingsZoneOf(focusEl) === 'content') {
     setFocus($('.set-tab.active'));
@@ -2724,6 +2637,16 @@ function gamepadLoop(ts) {
       return;
     }
 
+    // Windows 系统键盘已抬起：仅保留 B/返回，其余按键交给系统键盘，避免误触前端
+    if (editingText()) {
+      if (fire('cancel')) back();
+      fire('confirm'); fire('favorite'); fire('media'); fire('prevTab'); fire('nextTab');
+      fire('settings'); fire('home'); fire('taskmgr'); fire('showFrontend');
+      gpPrevPressed = new Set(pressedSet);
+      requestAnimationFrame(gamepadLoop);
+      return;
+    }
+
     const nav = dir => { if (ts > gpCool) { navigate(dir); gpCool = ts + 170; } };
 
     // 方向键：持续匹配 + 冷却，推住摇杆可连续导航
@@ -2732,19 +2655,11 @@ function gamepadLoop(ts) {
     else if (bindingMatches('left', pressedSet)) nav('left');
     else if (bindingMatches('right', pressedSet)) nav('right');
 
-    if (fire('confirm')) {
-      if (oskOpen()) { const k = $('#osk-keys .gp-focus'); if (k) k.click(); }
-      else activate();
-    }
+    if (fire('confirm')) activate();
     if (fire('cancel')) back();
 
-    if (oskOpen()) {
-      if (fire('favorite')) backspace();
-      if (fire('media')) typeChar(' ');
-    } else {
-      if (fire('favorite')) quickFavorite();
-      if (fire('media')) quickDownload();
-    }
+    if (fire('favorite')) quickFavorite();
+    if (fire('media')) quickDownload();
     if (fire('prevTab')) {
       if (currentView === 'detail') stepDetailGame(-1);
       else cycleTab(-1);
@@ -2756,7 +2671,6 @@ function gamepadLoop(ts) {
     if (fire('settings') && !overlayOpen()) switchView('settings');
     if (fire('home') && !overlayOpen()) switchView('home');
     if (fire('taskmgr')) api.openTaskManager();
-    if (fire('osk')) api.openOSK();
     if (fire('showFrontend')) api.showFrontend();
 
     gpPrevPressed = new Set(pressedSet);
@@ -2848,11 +2762,6 @@ function bind() {
   $('#modal-close').onclick = closeModal;
   $('#modal').onclick = (e) => { if (e.target === $('#modal')) closeModal(); };
 
-  $('#osk-close').onclick = closeKeyboard;
-  $('#osk-backspace').onclick = backspace;
-  $('#osk-space').onclick = () => typeChar(' ');
-  $('#osk-enter').onclick = closeKeyboard;
-
   $('#detail-play').onclick = () => launchGame(currentGame);
   $('#detail-download').onclick = (e) => downloadMediaFor(currentGame, 'all', e.currentTarget);
   $('#detail-config').onclick = openConfig;
@@ -2910,10 +2819,6 @@ function bind() {
   });
 
   window.addEventListener('keydown', (e) => {
-    if (oskOpen()) {
-      if (e.key === 'Escape' || e.key === 'Enter') { closeKeyboard(); e.preventDefault(); }
-      return;
-    }
     if (lightboxOpen()) {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { closeShotLightbox(); e.preventDefault(); }
       else if (e.key === 'ArrowLeft') { lightboxStep(-1); e.preventDefault(); }

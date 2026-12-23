@@ -90,7 +90,7 @@
     <div id="store-head">
       <div class="lib-title" id="store-title">游戏商店</div>
       <div class="store-tools">
-        <input id="store-q" type="text" placeholder="搜索游戏名…" autocomplete="off">
+        <input id="store-q" type="text" data-input="text" placeholder="搜索游戏名…" autocomplete="off">
         <button class="icon-btn" id="store-source"><span class="btn-ico">⚙</span>源站设置</button>
         <button class="icon-btn" id="store-rebuild"><span class="btn-ico">↻</span>更新索引</button>
       </div>
@@ -323,7 +323,7 @@
             <div class="set-row stack">
               <div class="set-row-info"><div class="row-label">下载位置</div><div class="set-row-desc">所有下载的内容（游戏、素材、商店封面、模拟器内核）分类保存在此目录下。留空则默认为 APP 所在文件夹的 Downloads 目录；切换后旧文件会自动复制到新目录。</div></div>
               <div class="input-row">
-                <input id="s-download-dir" type="text" placeholder="留空 = APP 所在文件夹/Downloads">
+                <input id="s-download-dir" type="text" data-input="dir" placeholder="留空 = APP 所在文件夹/Downloads">
                 <button id="btn-pick-download" class="btn">选择文件夹</button>
                 <button id="btn-apply-download" class="btn primary">应用</button>
               </div>
@@ -444,7 +444,7 @@
         <button class="u-channel-btn" data-channel="custom"><b>自定义</b><span>使用下方 raw 地址</span></button>
       </div>
     </div>
-    <label class="u-url-label">自定义更新源（选「自定义」时生效）<input id="u-url" type="text" placeholder="https://raw.githubusercontent.com/用户/仓库/分支"></label>
+    <label class="u-url-label">自定义更新源（选「自定义」时生效）<input id="u-url" type="text" data-input="text" placeholder="https://raw.githubusercontent.com/用户/仓库/分支"></label>
     <div class="settings-actions">
       <button id="u-close" class="btn">关闭</button>
       <button id="u-save-url" class="btn">保存自定义地址</button>
@@ -486,19 +486,6 @@
     <div class="modal-box">
       <div class="modal-head"><span id="modal-title"></span><button id="modal-close">×</button></div>
       <div id="modal-body"></div>
-    </div>
-  </div>
-  <div id="osk" class="hidden">
-    <div class="osk-box">
-      <div class="osk-head"><span>屏幕键盘</span><button id="osk-close">×</button></div>
-      <div id="osk-value" class="osk-value"></div>
-      <div id="osk-keys" class="osk-keys"></div>
-      <div class="osk-actions">
-        <button id="osk-backspace" class="btn sm"><span class="btn-ico">⌫</span>退格</button>
-        <button id="osk-space" class="btn sm"><span class="btn-ico">␣</span>空格</button>
-        <button id="osk-enter" class="btn primary sm"><span class="btn-ico">✓</span>完成</button>
-      </div>
-      <div class="osk-tip" id="osk-tip">方向键移动 · A 输入 · X 退格 · Y 空格 · B 完成</div>
     </div>
   </div>
   <div id="shot-lightbox" class="shot-lightbox hidden">

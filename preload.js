@@ -63,7 +63,7 @@ contextBridge.exposeInMainWorld('api', {
   exitApp: () => call('app:exit'),
   shutdown: () => call('app:shutdown'),
   openTaskManager: () => call('app:taskmgr'),
-  openOSK: () => call('app:osk'),
+  openSystemKeyboard: () => call('app:keyboard'),
   showDesktop: () => call('app:desktop'),
   showFrontend: () => call('app:front'),
   openExplorer: () => call('app:explorer'),
