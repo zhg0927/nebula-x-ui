@@ -67,7 +67,7 @@ let keyCapture = null; // { action, lastKey, holdStart, confirmed }
 let gpPrevMatch = {};  // 各 action 上一帧是否匹配，用于边沿触发
 let gpPrevPressed = new Set(); // 上一帧按下的按键集合，用于判断"新按键按下"
 
-const FOCUS_SEL = 'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), .game-card, .store-card, .store-cat, .radio-card, .scan-row, [tabindex="0"]';
+const FOCUS_SEL = 'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), .game-card, .store-card, .store-cat, .radio-card, .scan-row, .detail-shot, [tabindex="0"]';
 
 const PAD_LABELS = {
   xbox: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', back: '视图', start: '菜单', dpad: '方向键', l3: 'L3', r3: 'R3', up: '↑', down: '↓', left: '←', right: '→' },
@@ -178,7 +178,27 @@ function updateGpHint() {
   const viewName = { home: '全部游戏', recent: '最近游玩', favorites: '收藏', store: '游戏商店', settings: '设置', detail: '游戏详情' }[currentView] || '全部游戏';
   hint.innerHTML = currentView === 'settings'
     ? key(L.up + '/' + L.down, '选分类') + key(L.a, '进入内容') + key(L.b, '返回分类/退出') + '<span class="gp-view">' + viewName + '</span>'
+    : currentView === 'detail'
+    ? key(padComboLabel('confirm'), '确认') + key(padComboLabel('cancel'), '返回') +
+      key(padComboLabel('favorite'), '收藏') + key(padComboLabel('media'), '更新资料') +
+      key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), '上/下个游戏') +
+      '<span class="gp-view">' + viewName + '</span>'
     : key(L.a, '确认') + key(L.b, '返回') + key(L.x, '收藏') + key(L.y, '素材') + key(L.lb + '/' + L.rb, '切换') + '<span class="gp-view">' + viewName + '</span>';
+}
+
+// 把当前手柄类型与自定义按键映射转成提示文字（例如 Xbox 的 LB / B）
+function padComboLabel(action) {
+  const L = padLabels();
+  return (bindings()[action] || []).map(id => L[id] || String(id || '').toUpperCase()).join('+') || '—';
+}
+
+function updateLightboxHint() {
+  const el = $('#shot-lightbox-hint');
+  if (!el) return;
+  el.innerHTML =
+    '<span><span class="pad-key">' + padComboLabel('prevTab') + '</span>上一张</span>' +
+    '<span><span class="pad-key">' + padComboLabel('nextTab') + '</span>下一张</span>' +
+    '<span><span class="pad-key">' + padComboLabel('cancel') + '</span>关闭</span>';
 }
 
 function applyPadLabels() {
@@ -187,6 +207,7 @@ function applyPadLabels() {
     if (L[el.dataset.pad]) el.textContent = L[el.dataset.pad];
   });
   updateGpHint();
+  updateLightboxHint();
   $('#osk-tip').textContent = L.dpad + '移动 · ' + L.a + ' 输入 · ' + L.x + ' 退格 · ' + L.y + ' 空格 · ' + L.b + ' 完成';
   renderKeyBindings();
 }
@@ -283,6 +304,8 @@ function center(el, axis) {
 }
 
 function navigate(dir) {
+  // 截图放大期间手柄不移动焦点，直接用专用按键切图/关闭
+  if (lightboxOpen()) return;
   // 手柄左右键直接调节亮度/音量滑块，上下键仍可移出
   if (focusEl && focusEl.matches('input[type="range"]') && (dir === 'left' || dir === 'right')) {
     const step = Number(focusEl.step) || 1;
@@ -343,6 +366,7 @@ function navigate(dir) {
 }
 
 function activate() {
+  if (lightboxOpen()) return;
   if (!focusEl) { const list = focusables(); if (list[0]) setFocus(list[0]); return; }
   if (focusEl.classList.contains('game-card')) {
     const idx = $$('#grid .game-card').indexOf(focusEl);
@@ -775,10 +799,10 @@ function openShotLightbox(urls, idx) {
   focusBeforeLightbox = focusEl;
   lightboxShots = urls.slice();
   lightboxIndex = Math.max(0, Math.min(Number(idx) || 0, lightboxShots.length - 1));
+  updateLightboxHint();
   $('#shot-lightbox').classList.remove('hidden');
   renderLightboxShot();
   clearFocus();
-  setFocus($('#lightbox-close'));
 }
 
 function closeShotLightbox() {
@@ -824,9 +848,10 @@ function renderDetailFacts(g) {
       urls.push(url);
       const img = document.createElement('img');
       img.className = 'detail-shot';
+      img.tabIndex = 0;
       img.src = url;
       img.alt = '截图 ' + i;
-      img.title = '点击放大查看截图';
+      img.title = '点击或按确认键放大查看截图';
       img.onerror = () => { img.remove(); };
       img.onclick = () => openShotLightbox(urls, i - 1);
       shots.appendChild(img);
@@ -837,6 +862,8 @@ function renderDetailFacts(g) {
 function openDetail(g) {
   if (!g) return;
   currentGame = g;
+  const dBg = $('#detail-bg');
+  if (dBg) dBg.style.backgroundImage = 'url("media://' + g.id + '/background?t=' + (g.mediaVersion || 0) + '")';
   renderDetailFacts(g);
   const desc = $('#detail-desc');
   if (g.descriptionZh) {
@@ -2376,15 +2403,53 @@ function cycleTab(delta) {
   switchView(tabs[(i + delta + tabs.length) % tabs.length]);
 }
 
+// 详情页收藏：按 X 或点星标都走这里，气泡明确提示收藏结果
+async function detailFavorite() {
+  if (currentView !== 'detail' || !currentGame || overlayOpen()) return;
+  const target = games.find(x => x.id === currentGame.id) || currentGame;
+  target.favorite = !target.favorite;
+  currentGame = target;
+  await api.saveGames(games);
+  render();
+  openDetail(target);
+  toast(target.favorite ? '收藏成功' : '取消收藏');
+}
+
 function quickFavorite() {
-  if (!isHomeView() || overlayOpen()) return;
+  if (overlayOpen()) return;
+  if (currentView === 'detail') { detailFavorite(); return; }
+  if (!isHomeView()) return;
   toggleFavorite();
 }
 
 function quickDownload() {
-  if (!isHomeView() || overlayOpen()) return;
+  if (overlayOpen()) return;
+  if (currentView === 'detail') {
+    const btn = $('#detail-download');
+    if (currentGame && !(btn && btn.disabled)) downloadMediaFor(currentGame, 'all', btn);
+    return;
+  }
+  if (!isHomeView()) return;
   const g = visibleGames()[selected];
   if (g) downloadMediaFor(g, 'steam', null);
+}
+
+// 详情页 LB/RB：直接切换上/下一个游戏的详情（沿当前筛选列表循环）
+function stepDetailGame(delta) {
+  if (currentView !== 'detail' || !currentGame || overlayOpen()) return;
+  const list = visibleGames();
+  if (!list.length) return;
+  let i = list.findIndex(g => g.id === currentGame.id);
+  if (i < 0) {
+    const all = games.slice();
+    i = all.findIndex(g => g.id === currentGame.id);
+    if (i < 0) return;
+    openDetail(all[(i + delta + all.length) % all.length]);
+    return;
+  }
+  selected = (i + delta + list.length) % list.length;
+  render();
+  openDetail(list[selected]);
 }
 
 function padTypeName() {
@@ -2645,13 +2710,21 @@ function gamepadLoop(ts) {
       gpPrevMatch[action] = cur;
       return isNew;
     };
-    const nav = dir => {
-      if (ts > gpCool) {
-        if (lightboxOpen() && (dir === 'left' || dir === 'right')) lightboxStep(dir === 'left' ? -1 : 1);
-        else navigate(dir);
-        gpCool = ts + 170;
-      }
-    };
+    // 截图放大期间：手柄直接切图/关闭，无需把焦点移到「上一张 / 下一张 / 关闭」按钮
+    if (lightboxOpen()) {
+      const step = dir => { if (ts > gpCool) { lightboxStep(dir === 'left' ? -1 : 1); gpCool = ts + 170; } };
+      if (bindingMatches('left', pressedSet)) step('left');
+      else if (bindingMatches('right', pressedSet)) step('right');
+      if (fire('prevTab')) lightboxStep(-1);
+      if (fire('nextTab')) lightboxStep(1);
+      if (fire('cancel')) back();
+      gpPrevMatch = {};
+      gpPrevPressed = new Set(pressedSet);
+      requestAnimationFrame(gamepadLoop);
+      return;
+    }
+
+    const nav = dir => { if (ts > gpCool) { navigate(dir); gpCool = ts + 170; } };
 
     // 方向键：持续匹配 + 冷却，推住摇杆可连续导航
     if (bindingMatches('up', pressedSet)) nav('up');
@@ -2668,15 +2741,18 @@ function gamepadLoop(ts) {
     if (oskOpen()) {
       if (fire('favorite')) backspace();
       if (fire('media')) typeChar(' ');
-    } else if (lightboxOpen()) {
-      // 截图放大期间屏蔽收藏/下载快捷键，避免误操作
-      fire('favorite'); fire('media');
     } else {
       if (fire('favorite')) quickFavorite();
       if (fire('media')) quickDownload();
     }
-    if (fire('prevTab')) cycleTab(-1);
-    if (fire('nextTab')) cycleTab(1);
+    if (fire('prevTab')) {
+      if (currentView === 'detail') stepDetailGame(-1);
+      else cycleTab(-1);
+    }
+    if (fire('nextTab')) {
+      if (currentView === 'detail') stepDetailGame(1);
+      else cycleTab(1);
+    }
     if (fire('settings') && !overlayOpen()) switchView('settings');
     if (fire('home') && !overlayOpen()) switchView('home');
     if (fire('taskmgr')) api.openTaskManager();
@@ -2780,13 +2856,7 @@ function bind() {
   $('#detail-play').onclick = () => launchGame(currentGame);
   $('#detail-download').onclick = (e) => downloadMediaFor(currentGame, 'all', e.currentTarget);
   $('#detail-config').onclick = openConfig;
-  $('#detail-fav').onclick = async () => {
-    if (!currentGame) return;
-    currentGame.favorite = !currentGame.favorite;
-    await api.saveGames(games);
-    openDetail(currentGame);
-    render();
-  };
+  $('#detail-fav').onclick = detailFavorite;
   $('#detail-delete').onclick = () => {
     if (!currentGame) return;
     const name = currentGame.name;
@@ -2863,6 +2933,8 @@ function bind() {
     if (isHomeView()) {
       if (e.key.toLowerCase() === 'd') openDetail(visibleGames()[selected]);
       if (e.key.toLowerCase() === 'f') toggleFavorite();
+    } else if (currentView === 'detail') {
+      if (e.key.toLowerCase() === 'f') detailFavorite();
     }
   });
 

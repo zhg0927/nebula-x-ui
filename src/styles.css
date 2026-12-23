@@ -289,6 +289,8 @@ kbd, .pad-key {
 .shot-lightbox > img { max-width: 100%; max-height: calc(100% - 64px); object-fit: contain; border: 1px solid rgba(255,255,255,.20); border-radius: 4px; box-shadow: 0 18px 60px rgba(0,0,0,.8); cursor: zoom-out; }
 .shot-lightbox-bar { display: flex; align-items: center; justify-content: center; gap: 14px; flex: 0 0 auto; }
 .shot-lightbox-count { font-size: 13px; color: #d4d4d4; min-width: 62px; text-align: center; }
+.shot-lightbox-hint { display: flex; align-items: center; justify-content: center; gap: 10px; flex: 0 0 auto; font-size: 12px; color: #c8d0da; }
+.shot-lightbox-hint .pad-key { margin-right: 4px; }
 .shot-lightbox .btn-ico { margin-right: 4px; }
 #lightbox-next .btn-ico { margin-right: 0; margin-left: 4px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
