@@ -21,7 +21,7 @@ contextBridge.exposeInMainWorld('api', {
   appsList: () => call('apps:list'),
   appsImport: () => call('apps:import'),
   appsRestore: () => call('apps:restore'),
-  appsRemove: (id) => call('apps:remove'),
+  appsRemove: (id) => call('apps:remove', id),
   appsLaunch: (id) => call('apps:launch', id),
 
   launchGame: (game) => call('game:launch', game),
