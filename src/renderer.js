@@ -183,21 +183,20 @@ function bindingMatches(action, pressedSet) {
 }
 
 function updateGpHint() {
-  const L = padLabels();
   const hint = $('#gp-hint');
   if (!hint) return;
   const key = (txt, label) => '<span class="gp-key">' + txt + '</span><span>' + label + '</span>';
   const viewName = { home: '全部游戏', recent: '最近游玩', favorites: '游戏收藏', store: '游戏商店', settings: '设置', detail: '游戏详情' }[currentView] || '全部游戏';
   hint.innerHTML = currentView === 'settings'
-    ? key(L.up + '/' + L.down, '选分类') + key(L.a, '进入内容') + key(L.b, '返回分类/退出') + '<span class="gp-view">' + viewName + '</span>'
+    ? key(padComboLabel('up') + '/' + padComboLabel('down'), '选分类') + key(padComboLabel('confirm'), '进入内容') + key(padComboLabel('cancel'), '返回分类/退出') + '<span class="gp-view">' + viewName + '</span>'
     : currentView === 'detail'
     ? key(padComboLabel('confirm'), '确认') + key(padComboLabel('cancel'), '返回') +
       key(padComboLabel('favorite'), '收藏') + key(padComboLabel('media'), '更新资料') +
       key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), '上/下个游戏') +
       '<span class="gp-view">' + viewName + '</span>'
     : currentView === 'store'
-    ? key(L.a, '确认') + key(L.b, '返回') + '<span class="gp-view">' + viewName + '</span>'
-    : key(L.a, '确认') + key(L.b, '返回') + key(L.x, '收藏') + key(L.y, '素材') + key(L.lb + '/' + L.rb, '切换') + '<span class="gp-view">' + viewName + '</span>';
+    ? key(padComboLabel('confirm'), '确认') + key(padComboLabel('cancel'), '返回') + '<span class="gp-view">' + viewName + '</span>'
+    : key(padComboLabel('confirm'), '确认') + key(padComboLabel('cancel'), '返回') + key(padComboLabel('favorite'), '收藏') + key(padComboLabel('media'), '素材') + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), '切换') + '<span class="gp-view">' + viewName + '</span>';
 }
 
 // 把当前手柄类型与自定义按键映射转成提示文字（例如 Xbox 的 LB / B）
@@ -231,6 +230,9 @@ function applyPadLabels() {
   const L = padLabels();
   $$('[data-pad]').forEach(el => {
     if (L[el.dataset.pad]) el.textContent = L[el.dataset.pad];
+  });
+  $$('[data-pad-action]').forEach(el => {
+    el.textContent = padComboLabel(el.dataset.padAction);
   });
   updateGpHint();
   updateLightboxHint();
@@ -480,37 +482,230 @@ const KEY_ACTION_META = [
   { id: 'showFrontend', name: '呼出游戏前端', group: '快捷功能' }
 ];
 
-function renderKeyBindings() {
-  const box = $('#keybind-list');
-  if (!box) return;
-  const b = bindings();
-  const groups = ['导航', '快捷功能'];
-  box.innerHTML = groups.map(g => {
-    const rows = KEY_ACTION_META.filter(m => m.group === g).map(m => {
-      const ids = b[m.id] || [];
-      return '<button class="keybind-row" data-action="' + m.id + '">' +
-        '<span class="kb-name">' + m.name + '</span>' +
-        '<span class="kb-combo">' + comboLabel(ids) + '</span>' +
-        '<span class="kb-edit">设置</span></button>';
-    }).join('');
-    return '<div class="keybind-group"><div class="kb-group-title">' + g + '</div>' + rows + '</div>';
-  }).join('');
-  $$('.keybind-row').forEach(row => { row.onclick = () => openKeyCapture(row.dataset.action); });
+// SteamOS 风格手柄映射：弹窗内暂存草稿，点击「完成配置」后套用
+const SM_KEYS = ['a','b','x','y','lb','rb','lt','rt','back','start','home','l3','r3','up','down','left','right'];
+let smSelectedKey = 'a';
+let mapDraft = null;
+
+function cloneBindings(src) {
+  return Object.keys(src).reduce((o, k) => { o[k] = (src[k] || []).slice(); return o; }, {});
 }
 
-function openKeyCapture(action) {
+function mapBindings() { return mapDraft || bindings(); }
+
+function padKeyText(key) { return key === 'home' ? '主页' : (padLabels()[key] || key); }
+
+function smSingleAction(key) {
+  const b = mapBindings();
+  return KEY_ACTION_META.find(m => {
+    const c = b[m.id] || [];
+    return c.length === 1 && c[0] === key;
+  }) || null;
+}
+
+function smKeyActions(key) {
+  const b = mapBindings();
+  return KEY_ACTION_META.filter(m => (b[m.id] || []).includes(key));
+}
+
+function smKeyLabel(key) {
+  const s = smSingleAction(key);
+  if (s) return s.name;
+  const b = mapBindings();
+  return smKeyActions(key).some(m => (b[m.id] || []).length > 1) ? '组合键' : '未绑定';
+}
+
+function openKeyMapping() {
+  mapDraft = cloneBindings(bindings());
+  smSelectedKey = 'a';
+  openModal('手柄映射配置',
+    '<div id="sm-modal-content"></div>', true);
+  const mb = $('#modal .modal-box');
+  if (mb) mb.classList.add('map-modal');
+  renderMapModal();
+}
+
+function renderMapModal() {
+  const content = $('#sm-modal-content');
+  if (!content) return;
+  const title = $('#modal-title');
+  if (title) title.textContent = '手柄映射配置';
+  keyCapture = null;
+  content.innerHTML =
+    '<p class="hint">点击手柄图或下方按键胶囊选中物理按键，再点击右侧功能完成绑定；组合键通过「自定义组合键」按住 2 秒设置。点击「完成配置」后套用映射，界面手柄提示同步更新。</p>' +
+    '<div id="sm-map-content"></div>';
+  renderKeyBindings();
+  setFocus($('#sm-map-content .sm-key.sel') || $('#sm-apply'));
+}
+
+function renderKeyBindings() {
+  const box = $('#sm-map-content') || $('#keybind-list');
+  if (!box) return;
+  const prevFocus = focusEl && box.contains(focusEl) && focusEl.matches(FOCUS_SEL)
+    ? { k: focusEl.classList.contains('sm-key') ? focusEl.dataset.k : null,
+        act: focusEl.dataset.act, cact: focusEl.dataset.cact, id: focusEl.id } : null;
+  const L = padLabels();
+  const sw = settings.padType === 'switch';
+  if (!SM_KEYS.includes(smSelectedKey)) smSelectedKey = 'a';
+  const svg = PAD_ART_SVG.split('<g class="pzi-call"')[0]
+    .replace(/pzi-clt/g, 'sm-clt').replace(/pzi-crt/g, 'sm-crt') + '</svg>';
+  const cur = smSingleAction(smSelectedKey);
+  const b = mapBindings();
+  const combos = KEY_ACTION_META.filter(m => (b[m.id] || []).length > 1);
+  const keyChips = SM_KEYS.map(k =>
+    '<button type="button" class="sm-key' + (k === smSelectedKey ? ' sel' : '') + '" data-k="' + k + '">' +
+    '<b>' + escapeAttr(padKeyText(k)) + '</b><span>' + escapeAttr(smKeyLabel(k)) + '</span></button>'
+  ).join('');
+  const actBtns = KEY_ACTION_META.map(m =>
+    '<button type="button" class="sm-act' + (cur && cur.id === m.id ? ' active' : '') + '" data-act="' + m.id + '">' +
+    '<span>' + escapeAttr(m.name) + '</span><small>' + escapeAttr(comboLabel(b[m.id] || [])) + '</small></button>'
+  ).join('');
+  const comboRows = combos.map(m =>
+    '<button type="button" class="sm-combo" data-cact="' + m.id + '"><span>' + escapeAttr(m.name) + '</span><b>' + escapeAttr(comboLabel(b[m.id] || [])) + '</b></button>'
+  ).join('');
+  box.innerHTML =
+    '<div class="sm-map">' +
+      '<div class="sm-pad" id="sm-pad">' + svg + '</div>' +
+      '<div class="sm-panel">' +
+        '<div class="sm-head"><b>' + escapeAttr(padKeyText(smSelectedKey)) + '</b><span>' + escapeAttr(smKeyLabel(smSelectedKey)) + '</span></div>' +
+        '<div class="sm-cur">当前绑定：<b>' + escapeAttr(cur ? cur.name : '未绑定') + '</b></div>' +
+        '<div class="sm-label">选择绑定功能</div>' +
+        '<div class="sm-acts">' + actBtns + '</div>' +
+        '<div class="sm-tools"><button type="button" class="btn" id="sm-combo-btn">自定义组合键</button><button type="button" class="btn" id="sm-reset">恢复默认</button></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="sm-keys">' + keyChips + '</div>' +
+    (comboRows ? '<div class="sm-label" style="margin-top:10px">组合键绑定</div><div class="sm-combos">' + comboRows + '</div>' : '') +
+    '<div class="modal-actions">' +
+      '<button type="button" class="btn" id="sm-cancel">取消</button>' +
+      '<button type="button" class="btn primary" id="sm-apply">完成配置</button>' +
+    '</div>';
+  const facePos = sw ? { top: 'x', right: 'a', bottom: 'b', left: 'y' } : { top: 'y', right: 'b', bottom: 'a', left: 'x' };
+  $$('#sm-pad [data-pos]').forEach(g => {
+    const key = facePos[g.dataset.pos];
+    g.setAttribute('data-p', key);
+    g.setAttribute('data-k', key);
+    const t = g.querySelector('text.pzi-l');
+    if (t) t.textContent = L[key] || key;
+  });
+  $$('#sm-pad [data-p]').forEach(g => {
+    if (g.dataset.pos) return;
+    const alias = PAD_ART_ALIAS[g.dataset.p] || g.dataset.p;
+    g.setAttribute('data-k', alias);
+    const t = g.querySelector('text.pzi-l');
+    if (t && L[alias]) t.textContent = L[alias];
+  });
+  $$('#sm-pad [data-k]').forEach(g => { g.classList.toggle('sel', g.dataset.k === smSelectedKey); });
+  if (focusEl && !document.contains(focusEl)) clearFocus();
+  if (prevFocus) {
+    const sel = prevFocus.id ? '#' + prevFocus.id
+      : prevFocus.k ? '.sm-key[data-k="' + prevFocus.k + '"]'
+      : prevFocus.act ? '[data-act="' + prevFocus.act + '"]'
+      : prevFocus.cact ? '[data-cact="' + prevFocus.cact + '"]' : null;
+    const el = sel ? box.querySelector(sel) : null;
+    if (el) setFocus(el);
+  }
+  box.onclick = (e) => {
+    const kEl = e.target.closest('[data-k]');
+    if (kEl) {
+      smSelectedKey = kEl.dataset.k;
+      renderKeyBindings();
+      setFocus(box.querySelector('.sm-key[data-k="' + smSelectedKey + '"]'));
+      return;
+    }
+    const aEl = e.target.closest('[data-act]');
+    if (aEl) { assignPadKey(smSelectedKey, aEl.dataset.act); return; }
+    const cEl = e.target.closest('[data-cact]');
+    if (cEl) { openKeyCapture(cEl.dataset.cact, true); return; }
+    if (e.target.closest('#sm-combo-btn')) { openMapComboPicker(); return; }
+    if (e.target.closest('#sm-reset')) { resetKeyBindings(); return; }
+    if (e.target.closest('#sm-cancel')) { closeModal(); return; }
+    if (e.target.closest('#sm-apply')) { applyKeyMapping(); return; }
+  };
+}
+
+function openMapComboPicker() {
+  const box = $('#sm-map-content');
+  if (!box || !mapDraft) return;
+  const b = mapBindings();
+  box.innerHTML =
+    '<div class="sm-label">选择要设置组合键的功能</div>' +
+    '<div class="sm-acts sm-picker-acts">' + KEY_ACTION_META.map(m =>
+      '<button type="button" class="sm-act" data-cact="' + m.id + '">' +
+      '<span>' + escapeAttr(m.name) + '</span><small>' + escapeAttr(comboLabel(b[m.id] || [])) + '</small></button>'
+    ).join('') + '</div>' +
+    '<div class="modal-actions"><button type="button" class="btn" id="sm-picker-back">返回</button></div>';
+  setFocus($('#sm-map-content [data-cact]'));
+  box.onclick = (e) => {
+    const cEl = e.target.closest('[data-cact]');
+    if (cEl) { openKeyCapture(cEl.dataset.cact, true); return; }
+    if (e.target.closest('#sm-picker-back')) renderMapModal();
+  };
+}
+
+function assignPadKey(key, action) {
+  const b = cloneBindings(mapBindings());
+  Object.keys(b).forEach(a => { if ((b[a] || []).length === 1 && b[a][0] === key) b[a] = []; });
+  b[action] = [key];
+  if (mapDraft) mapDraft = b;
+  else settings.keyBindings = b;
+  renderKeyBindings();
+}
+
+function resetKeyBindings() {
+  if (mapDraft) mapDraft = cloneBindings(DEFAULT_BINDINGS);
+  else settings.keyBindings = {};
+  renderKeyBindings();
+  toast('已恢复默认配置，点击「完成配置」套用');
+}
+
+async function applyKeyMapping() {
+  if (!mapDraft) return;
+  const b = cloneBindings(mapDraft);
+  mapDraft = null;
+  settings.keyBindings = b;
+  closeModal();
+  applyPadLabels();
+  try {
+    await api.saveSettings(settings);
+    toast('手柄映射已套用');
+  } catch (e) {
+    toast('按键保存失败：' + (e && e.message ? e.message : '未知错误'));
+  }
+}
+
+function openKeyCapture(action, inMap) {
   const meta = KEY_ACTION_META.find(m => m.id === action);
   if (!meta) return;
   keyCapture = { action, lastKey: '', holdStart: 0, confirmed: false };
-  const cur = comboLabel((bindings()[action] || []));
-  openModal('设置按键 · ' + meta.name,
+  const src = inMap && mapDraft ? mapDraft : bindings();
+  const cur = comboLabel((src[action] || []));
+  const html =
     '<p class="hint">请按下单独按键或组合按键并保持 2 秒进行设置。</p>' +
     '<div class="capture-box"><div class="capture-title" id="capture-title">等待按键…</div>' +
     '<div class="capture-keys" id="capture-keys">—</div>' +
     '<div class="capture-bar"><div id="capture-progress"></div></div>' +
     '<div class="capture-status" id="capture-status">当前：' + escapeAttr(cur) + '</div></div>' +
     '<div class="modal-actions"><button class="btn" id="cap-cancel">取消</button>' +
-    '<button class="btn primary" id="cap-ok" disabled>确定</button></div>');
+    '<button class="btn primary" id="cap-ok" disabled>确定</button></div>';
+  if (inMap && mapDraft) {
+    const title = $('#modal-title');
+    if (title) title.textContent = '设置按键 · ' + meta.name;
+    const content = $('#sm-modal-content');
+    if (content) content.innerHTML = html;
+    setFocus($('#cap-cancel'));
+    $('#cap-cancel').onclick = () => { keyCapture = null; renderMapModal(); };
+    $('#cap-ok').onclick = () => {
+      if (!keyCapture || !keyCapture.confirmed) return;
+      const ids = keyCapture.lastKey.split('+').filter(Boolean);
+      mapDraft = cloneBindings(mapBindings());
+      mapDraft[action] = ids;
+      keyCapture = null;
+      renderMapModal();
+    };
+    return;
+  }
+  openModal('设置按键 · ' + meta.name, html);
   $('#cap-cancel').onclick = () => { keyCapture = null; closeModal(); };
   $('#cap-ok').onclick = async () => {
     if (!keyCapture || !keyCapture.confirmed) return;
@@ -519,7 +714,7 @@ function openKeyCapture(action) {
     settings.keyBindings[action] = ids;
     keyCapture = null;
     closeModal();
-    renderKeyBindings();
+    applyPadLabels();
     try {
       await api.saveSettings(settings);
       toast('按键已实时应用');
@@ -611,7 +806,7 @@ function renderHero() {
     logo.style.display = 'none';
     title.textContent = '没有游戏';
     meta.innerHTML = '';
-    desc.textContent = '按方向键移动到「手动导入游戏」或「扫描平台游戏」，按 A 添加你的第一款游戏。';
+    desc.innerHTML = '按方向键移动到「手动导入游戏」或「扫描平台游戏」，按 <b data-pad-action="confirm">' + escapeAttr(padComboLabel('confirm')) + '</b> 添加你的第一款游戏。';
     return;
   }
 
@@ -646,7 +841,7 @@ function renderGrid() {
   if (!list.length) {
     const empty = document.createElement('div');
     empty.className = 'empty';
-    empty.textContent = '这里还没有游戏，按方向键移动到「手动导入游戏」或「扫描平台游戏」并按 A 开始添加。';
+    empty.innerHTML = '这里还没有游戏，按方向键移动到「手动导入游戏」或「扫描平台游戏」并按 <b data-pad-action="confirm">' + escapeAttr(padComboLabel('confirm')) + '</b> 开始添加。';
     grid.appendChild(empty);
     renderHero();
     return;
@@ -1511,7 +1706,7 @@ function openModal(title, html, wide) {
   $('#modal-title').textContent = title;
   $('#modal-body').innerHTML = html;
   const box = $('#modal .modal-box');
-  if (box) box.classList.toggle('wide', !!wide);
+  if (box) { box.classList.remove('map-modal'); box.classList.toggle('wide', !!wide); }
   $('#modal').classList.remove('hidden');
   clearFocus();
   setFocus(focusables()[0]);
@@ -1519,6 +1714,8 @@ function openModal(title, html, wide) {
 
 function closeModal() {
   padTestOpen = false;
+  mapDraft = null;
+  keyCapture = null;
   $('#modal').classList.add('hidden');
   $('#modal-body').innerHTML = '';
   const back = focusBeforeModal && isShown(focusBeforeModal) ? focusBeforeModal : defaultFocus();
@@ -2486,7 +2683,7 @@ function padTypeName() {
   return { xbox: 'Xbox', playstation: 'PlayStation', switch: 'Switch Pro' }[settings.padType] || 'Xbox';
 }
 
-// 检测面板状态：已测按键集合、摇杆峰值/回中偏移、震动、多玩家
+// 检测面板状态：已测按键集合、摇杆峰值/回中偏移、多玩家
 let padSeen = new Set();
 let padPlayer = 0;
 let padPeak = { ls: 0, rs: 0 };
@@ -2524,12 +2721,6 @@ function openPadTest() {
         <div class="pad-row"><span>最大 / 静止</span><b id="pad-lt-range">—</b></div>
         <div class="pad-row"><span>${escapeAttr(padLabels().rt)} 右扳机</span><b id="pad-rt">—</b></div>
         <div class="pad-row"><span>最大 / 静止</span><b id="pad-rt-range">—</b></div>
-        <h3 style="margin-top:14px">震动</h3>
-        <div class="pad-vibe">
-          <button class="btn sm" data-vibe="light">轻震</button>
-          <button class="btn sm" data-vibe="heavy">重震</button>
-          <button class="btn sm" data-vibe="pulse">脉冲</button>
-        </div>
       </div>
     </div>
     <div class="pad-raw"><div class="pad-raw-title">原始数据 <span>B0–B16 · A0–A3</span></div><div id="pad-raw-data">等待手柄…</div></div>
@@ -2539,7 +2730,6 @@ function openPadTest() {
   $('#pad-test-close').onclick = closeModal;
   $('#pad-reset').onclick = () => { padSeen = new Set(); padPeak = { ls: 0, rs: 0 }; padDrift = { ls: 0, rs: 0 }; renderPadTest(); toast('检测数据已重置'); };
   $$('#pad-slots button').forEach(b => b.onclick = () => { padPlayer = Number(b.dataset.player); renderPadTest(); });
-  $$('[data-vibe]').forEach(b => b.onclick = () => vibrate(b.dataset.vibe));
   setFocus($('#pad-test-close'));
 }
 
@@ -2911,6 +3101,7 @@ function bind() {
   $('#about-check-update').onclick = openUpdateModal;
   $('#btn-pad-test').onclick = openPadTest;
   $('#btn-vibe-test').onclick = openVibrateTest;
+  $('#btn-key-map').onclick = openKeyMapping;
   $('#s-brightness').addEventListener('input', (e) => {
     updateBrightnessBar(e.target.value);
     clearTimeout(brightnessTimer);
