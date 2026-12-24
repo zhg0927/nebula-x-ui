@@ -337,8 +337,8 @@ function defaultFocus() {
   if (currentView === 'detail') return $('#detail-play');
   if (currentView === 'settings') return $('.set-tab.active') || $('#view-settings .radio-card');
   if (currentView === 'store') {
-    if (storeUI.tab === 'pc') return $('#pc-accounts button') || $('#pc-cats .store-cat') || $('#store-q') || $('#pc-grid .store-card') || $('#store-rebuild');
-    return $('#store-cats .store-cat') || $('#store-q') || $('#store-grid .store-card') || $('#store-rebuild');
+    if (storeUI.tab === 'pc') return $('#pc-cats .store-cat') || $('#store-q') || $('#pc-grid .store-card');
+    return $('#store-cats .store-cat') || $('#store-q') || $('#store-grid .store-card');
   }
   return $$('#grid .game-card')[selected] || $('#btn-import');
 }
@@ -1014,7 +1014,7 @@ function switchSettingsTab(name, enterContent = false) {
   $$('.set-panel').forEach(p => p.classList.toggle('hidden', p !== panel));
   if (name === 'about') renderAboutPanel();
   if (name === 'cores') loadCoresPanel();
-  if (name === 'data') loadDownloadPanel();
+  if (name === 'data') { loadDownloadPanel(); loadPcStatus(); }
   if (name === 'display') refreshDisplayInfo();
   if (name === 'audio') refreshAudioInfo();
   if (name === 'controller') renderKeyBindings();
@@ -1340,6 +1340,14 @@ async function downloadMediaSilent(g, onStep) {
 
 /* ---------- 在线游戏商店 ---------- */
 
+// 商店卡片状态徽章：琥珀「下载到托盘」= 已下载未入库；绿色「实心对勾」= 已下载已入库
+const STORE_MARK_DOWNLOADED = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+  '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/>' +
+  '<path d="M12 6.8v7.2M9.1 11.3l2.9 2.9 2.9-2.9M7.6 17.6h8.8"/></svg>';
+const STORE_MARK_IN_LIBRARY = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+  '<rect class="mark-bg" x="2.5" y="2.5" width="19" height="19" rx="5.5"/>' +
+  '<path class="mark-tick" d="M7.4 12.4l3.1 3.1 6.1-6.5"/></svg>';
+
 function storeCoverUrl(item) {
   if (typeof item.cover !== 'string' || !item.cover) return '';
   return storeUI.coverCache[item.cover] || '';
@@ -1504,7 +1512,7 @@ async function loadStoreList() {
   renderStorePager();
 
   if (!storeUI.items.length) {
-    grid.innerHTML = '<div class="store-empty">' + (storeUI.q ? '没有匹配的游戏' : '在线库还没有游戏，请先点「更新游戏库」') + '</div>';
+    grid.innerHTML = '<div class="store-empty">' + (storeUI.q ? '没有匹配的游戏' : '在线库还没有游戏，请到 设置→数据管理→游戏商店数据管理 点「更新游戏库」') + '</div>';
     return;
   }
 
@@ -1539,16 +1547,18 @@ async function loadStoreList() {
     else if (it.platform) bits.push(it.platform);
     if (it.year) bits.push(it.year);
     if (it.rating) bits.push('★' + it.rating);
-    if (it.have) bits.push('已下载');
+    if (it.inLibrary) bits.push('已在游戏库');
+    else if (it.have) bits.push('已下载 · 点击入库');
     desc.textContent = bits.join(' · ') || '点击查看详情并下载';
     body.appendChild(name);
     body.appendChild(desc);
     card.appendChild(thumb);
     card.appendChild(body);
-    if (it.have) {
+    if (it.inLibrary || it.have) {
       const done = document.createElement('span');
-      done.className = 'store-have';
-      done.textContent = '✓';
+      done.className = 'store-have ' + (it.inLibrary ? 'in-library' : 'downloaded');
+      done.title = it.inLibrary ? '已下载并入库' : '已下载，未入库（点击入库）';
+      done.innerHTML = it.inLibrary ? STORE_MARK_IN_LIBRARY : STORE_MARK_DOWNLOADED;
       card.appendChild(done);
     }
     frag.appendChild(card);
@@ -1563,14 +1573,20 @@ function openStoreDetail(idx) {
   const cover = storeCoverUrl(it);
   const plat = storeUI.cats.find(c => c.id === it.platform);
   const meta = [plat ? plat.name : (it.platform || ''), it.year || '', it.rating ? '评分 ' + it.rating : ''].filter(Boolean).join(' · ');
+  const detailTip = it.inLibrary
+    ? '本地已有这个文件并已加入游戏库，点击后不会重复下载，只更新封面、背景、图标、Logo 与所选语言简介。'
+    : (it.have
+      ? '本地已有游戏文件但尚未加入游戏库，点击后将复用该文件直接入库，并补齐封面、背景、图标、Logo 与所选语言简介。'
+      : '点击下载会把游戏文件保存到本地、加入游戏库，并自动下载封面、背景、图标、Logo 与所选语言简介。');
+  const detailBtn = it.inLibrary ? '更新资料' : (it.have ? '加入游戏库' : '下载游戏并补资料');
   openModal(it.title || '游戏详情', `
     <div class="store-detail">
       <div class="store-detail-cover">${cover ? '<img src="' + escapeAttr(cover) + '" alt="">' : '<div class="store-thumb-ph big">' + storeThumbIcon(it.platform) + '</div>'}</div>
       <div class="store-detail-info">
         <div class="store-detail-meta">${escapeAttr(meta)}</div>
-        <p class="hint">${it.have ? '本地已有这个文件，点击后不会重复下载，只更新封面、背景、图标、Logo 与所选语言简介。' : '点击下载会把游戏文件保存到本地、加入游戏库，并自动下载封面、背景、图标、Logo 与所选语言简介。'}</p>
+        <p class="hint">${detailTip}</p>
         <div class="store-dl-state" id="store-dl-state"></div>
-        <div class="modal-actions"><button class="btn primary" id="store-dl-go">${it.have ? '更新资料' : '下载游戏并补资料'}</button><button class="btn" id="store-del-index">删除当前游戏索引</button></div>
+        <div class="modal-actions"><button class="btn primary" id="store-dl-go">${detailBtn}</button><button class="btn" id="store-del-index">删除当前游戏索引</button></div>
       </div>
     </div>
   `, true);
@@ -1613,12 +1629,13 @@ async function startStoreDownload(item, btn) {
     state.innerHTML = dlBarHtml(job);
     if (job.phase === 'done') {
       state.innerHTML = dlBarHtml(job) + '<p class="hint">' +
-        (job.skipped ? '完成：本地已有文件，已更新 ' : '完成：已入库，下载 ') + (job.okCount || 0) + ' 项素材' +
+        (job.skipped ? '完成：已用本地文件入库，更新 ' : '完成：已入库，下载 ') + (job.okCount || 0) + ' 项素材' +
         (job.descOk ? '，简介已更新' : '') + (job.warn && !job.skipped ? '（' + job.warn + '）' : '') + '</p>';
-      btn.textContent = '已下载';
+      btn.textContent = '更新资料';
       setBtnLoading(btn, false);
       try { games = await api.getGames(); } catch (e) { /* ignore */ }
       item.have = true;
+      item.inLibrary = true;
       return;
     }
     if (job.phase === 'error') {
@@ -1674,18 +1691,18 @@ async function rebuildStoreIndex() {
   });
 }
 
-async function deleteStoreLibrary() {
-  const isPc = storeUI.tab === 'pc';
-  const label = isPc ? 'PC 游戏库' : '怀旧游戏库';
+async function deleteStoreLibrary(isPc) {
+  const pc = typeof isPc === 'boolean' ? isPc : storeUI.tab === 'pc';
+  const label = pc ? 'PC 游戏库' : '怀旧游戏库';
   confirmDialog('删除' + label,
     '仅清空' + label + '索引，不删除已下载的游戏文件与本地游戏库记录。' +
-    (isPc ? 'Steam / Epic 账号登录状态会保留，可随时重新同步。' : '') + '确定删除？',
+    (pc ? 'Steam / Epic 账号登录状态会保留，可随时重新同步。' : '') + '确定删除？',
     async () => {
       try {
-        const r = isPc ? await api.pcClearLibrary() : await api.storeClearIndex();
+        const r = pc ? await api.pcClearLibrary() : await api.storeClearIndex();
         if (!r || !r.ok) { toast((r && r.error) || '删除失败'); return; }
         toast('已删除' + label + '（' + r.removed + ' 条）');
-        if (isPc) {
+        if (pc) {
           await loadPcStatus();
           loadPcList();
         } else {
@@ -1723,7 +1740,6 @@ function switchStoreTab(tab) {
   const q = tab === 'pc' ? storeUI.pc.q : storeUI.q;
   $('#store-q').value = q;
   $('#store-q').placeholder = tab === 'pc' ? '搜索 Steam / Epic 游戏…' : '搜索游戏名…';
-  $('#store-rebuild').innerHTML = '<span class="btn-ico">↻</span>更新游戏库';
   renderStore();
   dlStartPoll();
   clearFocus();
@@ -1865,7 +1881,7 @@ function renderPcStatus() {
   let text = '';
   if (!s) text = '正在读取账号状态…';
   else if (s.syncing) text = s.progress || '正在同步游戏库…';
-  else if (!s.steam.loggedIn && !s.epic.loggedIn) text = '登录 Steam 或 Epic 账号后，可同步账号下的全部游戏并统一显示';
+  else if (!s.steam.loggedIn && !s.epic.loggedIn) text = '请到 设置→数据管理→游戏商店数据管理 登录 Steam 或 Epic 账号，以同步账号下的全部游戏';
   else {
     const when = s.updatedAt ? new Date(s.updatedAt).toLocaleDateString('zh-CN') : '';
     text = '已整合 ' + s.count + ' 款 PC 游戏' + (when ? '（' + when + '同步）' : '') +
@@ -1876,7 +1892,7 @@ function renderPcStatus() {
 }
 
 function renderPcAccounts() {
-  const box = $('#pc-accounts');
+  const box = $('#data-pc-accounts');
   if (!box) return;
   const s = storeUI.pc.status || {};
   const st = s.steam || {}, ep = s.epic || {};
@@ -1958,7 +1974,7 @@ async function loadPcStatus() {
     renderPcAccounts();
     if (s && s.syncing) {
       clearTimeout(storeUI.pc.poll);
-      storeUI.pc.poll = setTimeout(() => { if (currentView === 'store' && storeUI.tab === 'pc') loadPcStatus(); }, 1500);
+      storeUI.pc.poll = setTimeout(() => { if (currentView === 'store' || currentView === 'settings') loadPcStatus(); }, 1500);
     }
   } catch (e) { /* ignore */ }
 }
@@ -1987,8 +2003,8 @@ async function loadPcList() {
   if (!storeUI.pc.items.length) {
     const s = storeUI.pc.status || {};
     const empty = (!s.steam || !s.steam.loggedIn) && (!s.epic || !s.epic.loggedIn)
-      ? '登录 Steam 或 Epic 账号，然后同步游戏库'
-      : (storeUI.pc.q ? '没有匹配的游戏' : '还没有同步到游戏，点右上角「更新游戏库」');
+      ? '请到 设置→数据管理→游戏商店数据管理 登录 Steam 或 Epic 账号，然后同步游戏库'
+      : (storeUI.pc.q ? '没有匹配的游戏' : '还没有同步到游戏，请到 设置→数据管理→游戏商店数据管理 点「更新游戏库」');
     grid.innerHTML = '<div class="store-empty">' + escapeAttr(empty) + '</div>';
     return;
   }
@@ -2019,10 +2035,13 @@ async function loadPcList() {
     body.appendChild(desc);
     card.appendChild(thumb);
     card.appendChild(body);
-    const mark = document.createElement('span');
-    mark.className = 'store-have';
-    mark.textContent = it.inLibrary ? '✓' : (it.installed ? '↓' : '');
-    card.appendChild(mark);
+    if (it.inLibrary || it.installed) {
+      const mark = document.createElement('span');
+      mark.className = 'store-have ' + (it.inLibrary ? 'in-library' : 'downloaded');
+      mark.title = it.inLibrary ? '已下载并入库' : '已下载，未入库（点击入库）';
+      mark.innerHTML = it.inLibrary ? STORE_MARK_IN_LIBRARY : STORE_MARK_DOWNLOADED;
+      card.appendChild(mark);
+    }
     frag.appendChild(card);
   });
   grid.replaceChildren(frag);
@@ -3839,8 +3858,11 @@ function bind() {
 
   // 商店交互（怀旧游戏商店 / PC 游戏商店）
   $$('.store-tab').forEach(b => { b.onclick = () => switchStoreTab(b.dataset.storeTab); });
-  $('#store-rebuild').onclick = () => { if (storeUI.tab === 'pc') pcSyncLibrary(); else rebuildStoreIndex(); };
-  $('#store-delete-library').onclick = deleteStoreLibrary;
+  // 游戏商店数据管理入口（设置 → 数据管理）
+  $('#btn-retro-rebuild').onclick = () => rebuildStoreIndex();
+  $('#btn-retro-delete').onclick = () => deleteStoreLibrary(false);
+  $('#btn-pc-rebuild').onclick = () => pcSyncLibrary();
+  $('#btn-pc-delete').onclick = () => deleteStoreLibrary(true);
   $('#ss-save').onclick = saveStoreSource;
   const ssInput = $('#ss-url');
   if (ssInput) ssInput.onkeydown = (e) => { if (e.key === 'Enter') saveStoreSource(); };
@@ -3881,7 +3903,7 @@ function bind() {
   $('#dl-queue-card').onclick = (e) => {
     if (e.target.closest('[data-dl-manage]')) openDownloads();
   };
-  $('#pc-accounts').onclick = (e) => {
+  $('#data-pc-accounts').onclick = (e) => {
     const login = e.target.closest('[data-pc-login]');
     if (login) { openPcLogin(login.dataset.pcLogin); return; }
     const out = e.target.closest('[data-pc-logout]');

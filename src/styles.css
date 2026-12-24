@@ -683,7 +683,13 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .store-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 .store-card .name { min-height: 18px; font-size: 13px; font-weight: 600; line-height: 18px; color: #dfe4ec; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .store-desc { font-size: 11px; font-weight: 600; color: #8b95a4; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.store-have { flex: 0 0 auto; color: #59d98a; font-size: 15px; font-weight: 700; margin-right: 4px; }
+.store-have { flex: 0 0 auto; width: 24px; height: 24px; margin-right: 4px; display: inline-flex; align-items: center; justify-content: center; }
+.store-have svg { width: 24px; height: 24px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.store-have.downloaded { color: #ffb84d; }
+.store-have.downloaded svg rect { fill: rgba(255,184,77,.14); }
+.store-have.in-library { color: #59d98a; }
+.store-have.in-library svg .mark-bg { fill: currentColor; stroke: none; }
+.store-have.in-library svg .mark-tick { stroke: #1d2e25; stroke-width: 2.6; }
 .store-card.gp-focus { outline: none !important; background: rgba(147,250,247,.09); border-color: var(--accent2); box-shadow: 0 0 0 2px rgba(147,250,247,.24), 0 0 14px rgba(147,250,247,.25); }
 .store-empty { grid-column: 1 / -1; color: var(--muted); font-size: 14px; font-weight: 500; padding: 40px 10px; }
 .store-pager { flex: 0 0 auto; display: none; align-items: center; justify-content: center; gap: 7px; padding: 0 0 16px; }
@@ -814,6 +820,8 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 #view-settings .btn.danger { background: rgba(255,60,75,.10); border-color: rgba(255,80,95,.42); color: #ff9ba4; box-shadow: none; }
 #view-settings .btn.danger:hover { background: rgba(255,60,75,.20); }
 #view-settings .settings-actions { margin-top: 10px; gap: 8px; }
+#view-settings #data-pc-accounts { margin-top: 0; }
+#view-settings .pc-account .btn.sm { min-height: 28px; padding: 5px 10px; font-size: 11px; }
 /* 蓝色胶囊开关 */
 #view-settings .set-row .check { display: inline-flex; align-items: center; margin: 0; cursor: pointer; }
 #view-settings .set-row input[type="checkbox"] {

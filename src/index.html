@@ -100,8 +100,6 @@
       </div>
       <div class="store-tools">
         <input id="store-q" type="text" data-input="text" placeholder="搜索游戏名…" autocomplete="off">
-        <button class="icon-btn" id="store-rebuild"><span class="btn-ico">↻</span>更新游戏库</button>
-        <button class="icon-btn danger" id="store-delete-library"><span class="btn-ico">✕</span>删除游戏库</button>
       </div>
     </div>
     <div id="dl-queue-card" class="pc-accounts"></div>
@@ -112,7 +110,6 @@
       <div id="store-pager" class="store-pager"></div>
     </div>
     <div id="store-pc" class="store-pane hidden">
-      <div id="pc-accounts" class="pc-accounts"></div>
       <div id="pc-status" class="store-status"></div>
       <div id="pc-cats" class="store-cats"></div>
       <div id="pc-grid"></div>
@@ -373,6 +370,24 @@
               <div class="settings-actions">
                 <button id="btn-export2" class="btn"><span class="btn-ico">↗</span>导出游戏库</button>
                 <button id="btn-import2" class="btn"><span class="btn-ico">↙</span>导入游戏库</button>
+              </div>
+            </div>
+          </div>
+          <div class="set-group">
+            <div class="set-group-title">游戏商店数据管理</div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">怀旧游戏商店</div></div>
+              <div class="settings-actions">
+                <button id="btn-retro-rebuild" class="btn"><span class="btn-ico">↻</span>更新游戏库</button>
+                <button id="btn-retro-delete" class="btn danger"><span class="btn-ico">✕</span>删除游戏库</button>
+              </div>
+            </div>
+            <div class="set-row stack">
+              <div class="set-row-info"><div class="row-label">PC 游戏商店</div></div>
+              <div id="data-pc-accounts" class="pc-accounts"></div>
+              <div class="settings-actions">
+                <button id="btn-pc-rebuild" class="btn"><span class="btn-ico">↻</span>更新游戏库</button>
+                <button id="btn-pc-delete" class="btn danger"><span class="btn-ico">✕</span>删除游戏库</button>
               </div>
             </div>
           </div>
