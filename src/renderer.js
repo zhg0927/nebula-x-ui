@@ -373,6 +373,27 @@ function center(el, axis) {
 function navigate(dir) {
   // 截图放大期间手柄不移动焦点，直接用专用按键切图/关闭
   if (lightboxOpen()) return;
+  // 三个游戏页双焦点：封面行只由左右控制，底部六个菜单只由 LB/RB 控制；
+  // 菜单焦点下按左右回到当前选中的游戏封面，上下不串焦
+  if (isHomeView() && !overlayOpen()) {
+    const cards = $$('#grid .game-card').filter(isShown);
+    if (focusEl && focusEl.closest('#bottombar .nav-item')) {
+      if (dir === 'left' || dir === 'right') {
+        const card = cards[Math.min(selected, cards.length - 1)];
+        if (card) setFocus(card);
+      }
+      return;
+    }
+    if (dir === 'up' || dir === 'down') return;
+    if (dir === 'left' || dir === 'right') {
+      if (!cards.length) return;
+      const i = cards.indexOf(focusEl);
+      if (i < 0) { setFocus(cards[Math.min(selected, cards.length - 1)]); return; }
+      const next = (i + (dir === 'right' ? 1 : -1) + cards.length) % cards.length;
+      setFocus(cards[next]);
+      return;
+    }
+  }
   // 手柄左右键直接调节亮度/音量滑块，上下键仍可移出
   if (focusEl && focusEl.matches('input[type="range"]') && (dir === 'left' || dir === 'right')) {
     const step = Number(focusEl.step) || 1;
