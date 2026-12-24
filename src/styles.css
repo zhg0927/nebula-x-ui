@@ -482,14 +482,24 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .modal-box { background: linear-gradient(180deg, #3c3c3c, #2d2d2d); border: 1px solid var(--line); border-radius: 18px; width: 640px; max-height: none; margin: auto; overflow: visible; padding: 24px 28px; box-shadow: 0 24px 60px rgba(0,0,0,.6); flex: 0 0 auto; }
 .modal-head { font-size: 18px; font-weight: 700; margin-bottom: 18px; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
-.scan-platform-opts { display: flex; gap: 10px; flex-wrap: wrap; }
+.scan-platform-opts { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
 .scan-platform-opts label.check {
-  display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 8px;
-  background: rgba(0,0,0,.30); border: 1px solid var(--line); border-radius: 8px;
-  padding: 10px 16px; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;
+  display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 10px;
+  background: none; border: 0; border-radius: 0; padding: 0; margin: 0;
+  font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer;
 }
-.scan-platform-opts label.check:has(input:checked) { border-color: var(--accent); background: rgba(19,123,193,.12); }
-.scan-platform-opts input { accent-color: var(--accent); }
+.scan-platform-opts input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; width: 44px; height: 24px; border-radius: 12px;
+  background: rgba(0,0,0,.35); border: 1px solid var(--line); position: relative; cursor: pointer;
+  transition: background .15s; margin: 0; flex: 0 0 auto;
+}
+.scan-platform-opts input[type="checkbox"]::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+  border-radius: 50%; background: #fff; transition: transform .15s;
+  box-shadow: 0 1px 3px rgba(0,0,0,.4);
+}
+.scan-platform-opts input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+.scan-platform-opts input[type="checkbox"]:checked::after { transform: translateX(20px); }
 .scan-platform-opts input.gp-focus { outline: 2px solid var(--accent2); outline-offset: 2px; }
 .scan-list { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-top: 12px; background: rgba(0,0,0,.25); }
 .scan-row { display: flex; align-items: center; gap: 8px; padding: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border-radius: 7px; }

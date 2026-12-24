@@ -2828,11 +2828,10 @@ function openPlatformScan() {
       <label class="check"><input type="checkbox" id="sp-steam" checked> Steam</label>
       <label class="check"><input type="checkbox" id="sp-epic" checked> Epic</label>
     </div>
-    <p class="hint">按勾选的平台读取本机已安装游戏；添加时自动下载封面、背景、图标、Logo 及所选语言（当前：${downloadLangLabel()}）的简介与名称。</p>
     <div class="modal-actions" style="justify-content:flex-start">
       <button class="btn" id="sp-scan"><span class="btn-ico">⌕</span>扫描已安装的游戏</button>
     </div>
-    <div class="scan-list" id="sp-list"></div>
+    <div class="scan-list hidden" id="sp-list"></div>
     <div class="modal-actions"><button class="btn primary" id="sp-add">添加选中并下载资料</button></div>
   `);
 
@@ -2851,14 +2850,16 @@ function openPlatformScan() {
     const list = $('#sp-list');
     list.innerHTML = '';
     list._found = [];
+    list.classList.add('hidden');
     if (!r || !r.games || !r.games.length) {
       const parts = [];
       if ($('#sp-steam').checked && r && r.steam && !r.steam.ok && r.steam.error) parts.push('Steam：' + r.steam.error);
       if ($('#sp-epic').checked && r && r.epic && !r.epic.ok && r.epic.error) parts.push('Epic：' + r.epic.error);
-      list.textContent = parts.length ? t('未找到游戏（') + parts.join('；') + '）' : t('未找到已安装的游戏');
+      toast(parts.length ? t('未找到游戏（') + parts.join('；') + '）' : t('未找到已安装的游戏'));
       setFocus(btn);
       return;
     }
+    list.classList.remove('hidden');
     // 与现有游戏库去重（按 appId 或 exePath）
     const existingIds = new Set(games.map(g => g.appId).filter(Boolean));
     const existingPaths = new Set(games.map(g => g.exePath).filter(Boolean));
