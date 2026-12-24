@@ -4226,7 +4226,6 @@ function bind() {
     if (card) openPcDetail(Number(card.dataset.idx));
   };
 
-  $('#modal-close').onclick = closeModal;
   $('#modal').onclick = (e) => {
     if (e.target === $('#modal')) { closeModal(); return; }
     const c = e.target.closest('[data-dl-cancel]');

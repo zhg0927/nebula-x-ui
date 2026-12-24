@@ -481,9 +481,7 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 /* 弹窗 */
 #modal { position: absolute; inset: 0; z-index: 10; background: rgba(0,0,0,.72); display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 24px 0; box-sizing: border-box; }
 .modal-box { background: linear-gradient(180deg, #3c3c3c, #2d2d2d); border: 1px solid var(--line); border-radius: 18px; width: 640px; max-height: none; margin: auto; overflow: visible; padding: 24px 28px; box-shadow: 0 24px 60px rgba(0,0,0,.6); flex: 0 0 auto; }
-.modal-head { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 700; margin-bottom: 18px; }
-#modal-close { background: rgba(255,255,255,.10); border: 1px solid var(--line); color: var(--muted); font-size: 22px; font-weight: 700; cursor: pointer; line-height: 1; border-radius: 9px; width: 34px; height: 34px; }
-#modal-close:hover { color: #fff; background: rgba(255,255,255,.18); }
+.modal-head { font-size: 18px; font-weight: 700; margin-bottom: 18px; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
 .scan-platform-opts { display: flex; gap: 10px; flex-wrap: wrap; }
 .scan-platform-opts label.check {
