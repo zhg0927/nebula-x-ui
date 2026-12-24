@@ -645,19 +645,15 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .dl-ticker-screen.idle { display: flex; align-items: center; justify-content: center; font-size: 12px; color: #6ba7b8; }
 .dl-ticker-viewport { height: 32px; overflow: hidden; }
 .dl-ticker-track { transition: transform .45s cubic-bezier(.4,0,.2,1); }
-.dl-ticker-row { position: relative; height: 32px; display: flex; align-items: center; gap: 12px; }
-.dl-ticker-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 12px; font-weight: 600; color: #b8edf5; text-shadow: 0 0 6px rgba(93,236,240,.28); }
-.dl-ticker-text span { display: inline-flex; white-space: nowrap; }
-.dl-ticker-copy { display: inline-block; font-style: normal; padding-right: 48px; }
-.dl-ticker-text.scroll span { animation: dl-ticker-marquee 18s linear infinite; }
-.dl-ticker-status { flex: 0 0 auto; font-size: 11px; color: #7fc6d4; }
-.dl-ticker-pct { flex: 0 0 auto; min-width: 38px; text-align: right; font-size: 12px; font-weight: 700; color: #4ef3d8; }
+.dl-ticker-row { position: relative; height: 32px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.dl-ticker-name { flex: 0 1 auto; max-width: 56%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; color: #b8edf5; text-shadow: 0 0 6px rgba(93,236,240,.28); }
+.dl-ticker-dash { flex: 0 0 auto; font-size: 11px; color: #416c7c; }
+.dl-ticker-status { flex: 0 0 auto; font-size: 11px; color: #7fc6d4; white-space: nowrap; }
+.dl-ticker-pct { flex: 0 0 auto; min-width: 34px; text-align: left; font-size: 12px; font-weight: 700; color: #4ef3d8; white-space: nowrap; }
 .dl-ticker-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(93,236,240,.12); }
 .dl-ticker-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #17a2d8, #4ef3d8); transition: width .35s ease; }
-.dl-ticker-row.is-error .dl-ticker-text, .dl-ticker-row.is-error .dl-ticker-status, .dl-ticker-row.is-error .dl-ticker-pct { color: #ff9494; }
+.dl-ticker-row.is-error .dl-ticker-name, .dl-ticker-row.is-error .dl-ticker-status, .dl-ticker-row.is-error .dl-ticker-pct { color: #ff9494; }
 .dl-ticker-row.is-error .dl-ticker-bar i { background: #ff6b6b; }
-@keyframes dl-ticker-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .dl-ticker-text.scroll span { animation: none; } }
 .pc-dl-progress { margin: 10px 0 12px; padding: 12px 14px; border-radius: 10px; background: rgba(0,0,0,.32); border: 1px solid var(--line); }
 .pc-dl-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
 .pc-dl-top span:last-child { color: var(--accent2); }
@@ -1083,9 +1079,6 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 #view-settings .about-row span, #view-settings .about-meta span,
 #view-settings .about-row b, #view-settings .about-meta b { font-weight: 400; }
 #view-settings .about-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-#view-settings .about-update-note { margin-right: auto; font-size: 12px; color: var(--muted); }
-#view-settings .about-update-note.ok { color: #6fdc9a; }
-#view-settings .about-update-note.err { color: #ff9ba4; }
 #view-settings .about-btn-ico { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; }
 #view-settings .about-btn-ico svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .about-disclaimer {

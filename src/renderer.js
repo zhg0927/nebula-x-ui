@@ -847,10 +847,10 @@ function openPicker(sel) {
 
 /* ---------- 通用确认 ---------- */
 
-function confirmDialog(title, message, onYes) {
+function confirmDialog(title, message, onYes, onNo) {
   openModal(title, '<p class="hint" style="font-size:13px">' + escapeAttr(message) + '</p>' +
     '<div class="modal-actions"><button class="btn" id="cf-no">取消</button><button class="btn danger" id="cf-yes">确定</button></div>');
-  $('#cf-no').onclick = closeModal;
+  $('#cf-no').onclick = () => { closeModal(); if (onNo) onNo(); };
   $('#cf-yes').onclick = () => { closeModal(); onYes(); };
 }
 
@@ -1930,9 +1930,12 @@ function renderDlQueueCard() {
     }
     box.innerHTML = '<div class="dl-ticker-screen">' +
       '<div class="dl-ticker-viewport"><div class="dl-ticker-track">' +
-      active.map(() => '<div class="dl-ticker-row"><div class="dl-ticker-text">' +
-        '<span><i class="dl-ticker-copy"></i><i class="dl-ticker-copy"></i></span></div>' +
-        '<span class="dl-ticker-status"></span><span class="dl-ticker-pct"></span>' +
+      active.map(() => '<div class="dl-ticker-row">' +
+        '<span class="dl-ticker-name"></span>' +
+        '<span class="dl-ticker-dash">—</span>' +
+        '<span class="dl-ticker-status"></span>' +
+        '<span class="dl-ticker-dash">—</span>' +
+        '<span class="dl-ticker-pct"></span>' +
         '<div class="dl-ticker-bar"><i></i></div></div>').join('') +
       '</div></div></div>';
   }
@@ -1942,19 +1945,16 @@ function renderDlQueueCard() {
   active.forEach((j, i) => {
     const row = rows[i];
     if (!row) return;
-    const holder = row.querySelector('.dl-ticker-text');
-    const copies = row.querySelectorAll('.dl-ticker-copy');
+    const nameEl = row.querySelector('.dl-ticker-name');
     const statusEl = row.querySelector('.dl-ticker-status');
     const pctEl = row.querySelector('.dl-ticker-pct');
     const bar = row.querySelector('.dl-ticker-bar i');
     const pct = Math.max(0, Math.min(100, Number(j.progress) || 0));
-    const name = j.name || '未知游戏';
-    copies.forEach(c => { c.textContent = name; });
+    nameEl.textContent = j.name || '未知游戏';
     statusEl.textContent = dlTickerStatus(j);
     pctEl.textContent = Math.round(pct) + '%';
     bar.style.width = pct + '%';
     row.classList.toggle('is-error', j.phase === 'error');
-    holder.classList.toggle('scroll', copies[0].scrollWidth > holder.clientWidth + 6);
   });
   track.style.transform = 'translateY(-' + (idx * 32) + 'px)';
 }
@@ -2865,33 +2865,25 @@ let updateResult = null;       // 最近一次检查结果（有值时按钮变�
 let updateDownloading = false;
 
 function setUText(sel, text) { const el = $(sel); if (el) el.textContent = text; }
-function setAboutUpdateNote(text, cls) {
-  const el = $('#about-update-note');
-  if (!el) return;
-  el.textContent = text || '';
-  el.className = 'about-update-note' + (cls ? ' ' + cls : '');
-}
-function setAboutUpdateButton(label) {
-  const el = $('#about-update-label');
-  if (el) el.textContent = label;
+function setAboutUpdateButton(label, disabled) {
+  const el = $('#about-check-update');
+  if (el) {
+    el.disabled = !!disabled;
+    el.classList.toggle('is-loading', !!disabled);
+  }
+  const lbl = $('#about-update-label');
+  if (lbl) lbl.textContent = label;
 }
 function resetAboutUpdate() {
   updateResult = null;
   updateDownloading = false;
-  setAboutUpdateButton('在线更新');
-  setAboutUpdateNote('');
+  setAboutUpdateButton('检查更新', false);
 }
 
 function renderAboutPanel() {
   resetAboutUpdate();
   setUText('#a-version', appInfo.version ? 'v' + appInfo.version : '—');
   setUText('#a-client', appInfo.clientVersion ? 'v' + appInfo.clientVersion : '—');
-  const rt = [];
-  if (appInfo.electron) rt.push('Electron ' + appInfo.electron);
-  if (appInfo.chrome) rt.push('Chromium ' + appInfo.chrome);
-  if (appInfo.node) rt.push('Node ' + appInfo.node);
-  if (appInfo.platform) rt.push(appInfo.platform);
-  setUText('#a-runtime', rt.join(' · ') || '—');
   (async () => {
     try {
       const info = await api.updateGetConfig ? await api.updateGetConfig() : await api.updateGetUrl();
@@ -2952,32 +2944,27 @@ async function setUpdateChannel(channel) {
 async function aboutCheckUpdate() {
   if (updateResult) { await aboutDownloadUpdate(); return; }
   if (updateDownloading) return;
-  const btn = $('#about-check-update');
-  if (btn) btn.disabled = true;
-  setAboutUpdateNote('正在检查…');
+  setAboutUpdateButton('正在检查', true);
   let r;
   try { r = await api.updateCheck(); }
   catch (e) {
-    setAboutUpdateNote('检查失败：' + e.message, 'err');
+    setAboutUpdateButton('检查更新', false);
     toast('检查更新失败：' + e.message);
-    if (btn) btn.disabled = false;
     return;
   }
-  if (btn) btn.disabled = false;
   if (!r || !r.ok) {
     const msg = (r && r.error) || '检查失败';
-    setAboutUpdateNote('检查失败：' + msg, 'err');
+    setAboutUpdateButton('检查更新', false);
     toast('检查更新失败：' + msg);
     return;
   }
   if (!r.hasUpdate) {
-    setAboutUpdateButton('在线更新');
-    setAboutUpdateNote('目前已经是最新版', 'ok');
+    setAboutUpdateButton('检查更新', false);
+    toast('目前已经是最新版');
     return;
   }
   updateResult = r;
-  setAboutUpdateButton('下载更新并重启生效');
-  setAboutUpdateNote(r.versionChanged ? (r.currentVersion + ' → ' + r.remoteVersion) : '发现新版本', 'ok');
+  setAboutUpdateButton('下载更新并重启生效', false);
 }
 
 async function aboutDownloadUpdate() {
@@ -2985,35 +2972,22 @@ async function aboutDownloadUpdate() {
   const isFull = !!updateResult.clientUpdate;
   if (!isFull && !updateResult.changes.length) { resetAboutUpdate(); return; }
   updateDownloading = true;
-  const btn = $('#about-check-update');
-  if (btn) btn.disabled = true;
-  setAboutUpdateNote('正在下载…');
+  setAboutUpdateButton('正在下载更新', true);
   let r;
   try {
-    if (isFull) {
-      if (api.onPackageProgress) {
-        api.onPackageProgress((p) => setAboutUpdateNote('正在下载完整包 ' + (p.pct || 0) + '%'));
-      }
-      r = await api.updateDownloadPackage(updateResult.clientUpdate);
-    } else {
-      r = await api.updateDownload(updateResult.changes);
-    }
+    r = isFull ? await api.updateDownloadPackage(updateResult.clientUpdate) : await api.updateDownload(updateResult.changes);
   } catch (e) {
-    setAboutUpdateNote('下载失败：' + e.message, 'err');
-    toast('下载失败：' + e.message);
     updateDownloading = false;
-    if (btn) btn.disabled = false;
+    setAboutUpdateButton('下载更新并重启生效', false);
+    toast('下载失败：' + e.message);
     return;
   }
-  updateDownloading = false;
-  if (btn) btn.disabled = false;
   if (!r || !r.ok) {
-    const msg = (r && r.error) || '未知错误';
-    setAboutUpdateNote('下载失败：' + msg, 'err');
-    toast('下载失败：' + msg);
+    updateDownloading = false;
+    setAboutUpdateButton('下载更新并重启生效', false);
+    toast('下载失败：' + ((r && r.error) || '未知错误'));
     return;
   }
-  setAboutUpdateNote('更新已下载', 'ok');
   await applyUpdate();
 }
 
@@ -3024,7 +2998,14 @@ async function applyUpdate() {
   confirmDialog('安装更新', '将安装' + (isFull ? '完整客户端包' : '更新') + '并重启应用，请确保已保存当前工作。确定继续？', async () => {
     toast('正在安装更新并重启…');
     const r = isFull ? await api.updateApplyFull(version) : await api.updateApply(version, updateResult.changes.map(c => c.path));
-    if (!r || !r.ok) toast('安装失败：' + ((r && r.error) || '未知错误'));
+    if (!r || !r.ok) {
+      updateDownloading = false;
+      setAboutUpdateButton('下载更新并重启生效', false);
+      toast('安装失败：' + ((r && r.error) || '未知错误'));
+    }
+  }, () => {
+    updateDownloading = false;
+    setAboutUpdateButton('下载更新并重启生效', false);
   });
 }
 
