@@ -1,7 +1,7 @@
 {
   "version": "0.5.7",
-  "runtimeVersion": "0.3.0",
-  "generatedAt": "2026-12-24T07:04:20.015Z",
+  "runtimeVersion": "0.4.0",
+  "generatedAt": "2026-12-24T07:13:40.742Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "main.js": {
@@ -158,10 +158,10 @@
     }
   },
   "pkg": {
-    "version": "0.3.0",
-    "url": "https://github.com/zhg0927/nebula-x-ui/releases/download/v0.3.0/NebulaX-UI-0.3.0-portable.zip",
-    "sha256": "8a102b5be06de454605ad06d04eac89ded96c1102c57fdc25ff306e526862546",
-    "size": 166489549,
+    "version": "0.4.0",
+    "url": "https://github.com/zhg0927/nebula-x-ui/releases/download/v0.4.0/NebulaX-UI-0.4.0-portable.zip",
+    "sha256": "34eec5e0ba0305aa9d0180c453614adef7c6c94b80fdd63ecb538b03c9bb4675",
+    "size": 183836692,
     "note": "完整客户端包（含 Electron 运行时），仅运行时版本变化时更新"
   }
 }
