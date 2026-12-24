@@ -960,6 +960,7 @@ function switchSettingsTab(name, enterContent = false) {
   if (name === 'controller') renderKeyBindings();
   if (name === 'network') { refreshNetworkInfo(); if (!netScannedAt || Date.now() - netScannedAt > 15000) scanNetworks(); }
   if (name === 'storage') refreshStorageInfo();
+  if (name === 'power') refreshPowerPanel();
   if (!enterContent) setFocus(tab);
 }
 
@@ -1711,7 +1712,7 @@ function openModal(title, html, wide) {
   $('#modal-title').textContent = title;
   $('#modal-body').innerHTML = html;
   const box = $('#modal .modal-box');
-  if (box) { box.classList.remove('map-modal'); box.classList.toggle('wide', !!wide); }
+  if (box) { box.classList.remove('map-modal', 'disclaimer-modal'); box.classList.toggle('wide', !!wide); }
   $('#modal').classList.remove('hidden');
   clearFocus();
   setFocus(focusables()[0]);
@@ -1960,33 +1961,31 @@ async function applyGeneralChange(id) {
 }
 
 // ===== 关于与在线增量更新 =====
-let updateResult = null;       // 最近一次检查结果
-let updateDownloaded = false;  // 最近一次结果是否已下载完成
+let updateResult = null;       // 最近一次检查结果（有值时按钮变为下载更新并重启生效）
+let updateDownloading = false;
 
 function setUText(sel, text) { const el = $(sel); if (el) el.textContent = text; }
-function setUpdateStatus(text, cls) {
-  const el = $('#u-status');
+function setAboutUpdateNote(text, cls) {
+  const el = $('#about-update-note');
   if (!el) return;
-  el.textContent = text;
-  el.title = text;
-  el.className = cls || '';
+  el.textContent = text || '';
+  el.className = 'about-update-note' + (cls ? ' ' + cls : '');
 }
-function showBtn(sel, show) { const el = $(sel); if (el) el.classList.toggle('hidden', !show); }
-function syncUpdateButtons() {
-  if (!updateResult) { showBtn('#u-download', false); showBtn('#u-apply', false); return; }
-  showBtn('#u-download', !updateDownloaded);
-  showBtn('#u-apply', updateDownloaded);
+function setAboutUpdateButton(label) {
+  const el = $('#about-update-label');
+  if (el) el.textContent = label;
 }
-
-function fmtSize(n) {
-  if (!n) return '—';
-  return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
+function resetAboutUpdate() {
+  updateResult = null;
+  updateDownloading = false;
+  setAboutUpdateButton('在线更新');
+  setAboutUpdateNote('');
 }
 
 function renderAboutPanel() {
+  resetAboutUpdate();
   setUText('#a-version', appInfo.version ? 'v' + appInfo.version : '—');
   setUText('#a-client', appInfo.clientVersion ? 'v' + appInfo.clientVersion : '—');
-  setUText('#a-data', appInfo.userData || '—');
   const rt = [];
   if (appInfo.electron) rt.push('Electron ' + appInfo.electron);
   if (appInfo.chrome) rt.push('Chromium ' + appInfo.chrome);
@@ -2003,40 +2002,39 @@ function renderAboutPanel() {
   })();
 }
 
-function openUpdateModal() {
-  const tpl = $('#update-tpl');
+function openDisclaimerModal() {
+  const tpl = $('#disclaimer-tpl');
   if (!tpl) return;
-  openModal('在线更新', tpl.innerHTML, true);
-  bindUpdateModal();
-  renderUpdatePanel();
+  openModal('免责协议', tpl.innerHTML);
+  const box = $('#modal .modal-box');
+  if (box) box.classList.add('disclaimer-modal');
+  const btn = $('#disclaimer-close');
+  if (btn) btn.onclick = closeModal;
 }
 
-function bindUpdateModal() {
-  const bind = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
-  bind('#u-check', checkUpdate);
-  bind('#u-download', downloadUpdate);
-  bind('#u-apply', applyUpdate);
-  bind('#u-save-url', saveUpdateUrl);
-  bind('#u-close', closeModal);
+function openUpdateSettingsModal() {
+  const tpl = $('#update-settings-tpl');
+  if (!tpl) return;
+  openModal('更新设置', tpl.innerHTML);
+  const close = $('#us-close');
+  if (close) close.onclick = closeModal;
+  const save = $('#us-save-url');
+  if (save) save.onclick = saveUpdateUrl;
   $$('#modal .u-channel-btn').forEach(b => { b.onclick = () => setUpdateChannel(b.dataset.channel); });
+  renderUpdateSettings();
 }
 
-async function renderUpdatePanel() {
+async function renderUpdateSettings() {
   try {
     const info = await api.updateGetConfig ? await api.updateGetConfig() : await api.updateGetUrl();
-    const urlInput = $('#u-url');
+    const urlInput = $('#us-url');
     if (urlInput) urlInput.value = info.url || '';
     const channel = info.channel || 'gitee';
     $$('#modal .u-channel-btn').forEach(b => b.classList.toggle('on', b.dataset.channel === channel));
-    const note = $('#u-channel-note');
+    const note = $('#us-channel-note');
     const ch = (info.channels || {})[channel];
     if (note) note.textContent = ch ? ('当前：' + ch.label + (ch.note ? ' · ' + ch.note : '')) : '';
-    const applied = await api.updateApplied();
-    if (applied && applied.version) setUpdateStatus('已更新到 ' + applied.version + '，可检查是否还有新版本');
   } catch (e) { /* ignore */ }
-  setUText('#u-current', appInfo.version || '—');
-  setUText('#u-client', appInfo.clientVersion || '—');
-  syncUpdateButtons();
 }
 
 async function setUpdateChannel(channel) {
@@ -2044,79 +2042,79 @@ async function setUpdateChannel(channel) {
     const r = await api.updateSetChannel(channel);
     if (!r || !r.ok) { toast('切换渠道失败'); return; }
     const label = channel === 'gitee' ? 'Gitee' : channel === 'custom' ? '自定义' : 'GitHub';
-    toast('已切换更新渠道：' + label + '，请重新检查更新');
-    updateResult = null;
-    updateDownloaded = false;
-    syncUpdateButtons();
-    setUpdateStatus('渠道已切换，请重新检查');
-    await renderUpdatePanel();
+    toast('已切换更新渠道：' + label);
+    resetAboutUpdate();
+    setUText('#a-channel', label + (channel === 'gitee' ? '（默认）' : ''));
+    await renderUpdateSettings();
   } catch (e) { toast('切换渠道失败：' + e.message); }
 }
 
-async function checkUpdate() {
-  setUpdateStatus('正在检查…');
-  const changesEl = $('#u-changes'); if (changesEl) changesEl.innerHTML = '';
-  updateDownloaded = false;
-  syncUpdateButtons();
-  const prog = $('#u-pkg-progress'); if (prog) prog.classList.add('hidden');
+async function aboutCheckUpdate() {
+  if (updateResult) { await aboutDownloadUpdate(); return; }
+  if (updateDownloading) return;
+  const btn = $('#about-check-update');
+  if (btn) btn.disabled = true;
+  setAboutUpdateNote('正在检查…');
   let r;
   try { r = await api.updateCheck(); }
-  catch (e) { setUpdateStatus('检查失败：' + e.message, 'err'); return; }
-  if (!r || !r.ok) { setUpdateStatus((r && r.error) || '检查失败', 'err'); toast('检查更新失败：' + ((r && r.error) || '未知错误')); return; }
-  setUText('#u-latest', r.remoteVersion || '—');
-  if (r.clientUpdate && r.clientUpdate.localVersion) setUText('#u-client', r.clientUpdate.localVersion);
+  catch (e) {
+    setAboutUpdateNote('检查失败：' + e.message, 'err');
+    toast('检查更新失败：' + e.message);
+    if (btn) btn.disabled = false;
+    return;
+  }
+  if (btn) btn.disabled = false;
+  if (!r || !r.ok) {
+    const msg = (r && r.error) || '检查失败';
+    setAboutUpdateNote('检查失败：' + msg, 'err');
+    toast('检查更新失败：' + msg);
+    return;
+  }
   if (!r.hasUpdate) {
-    setUpdateStatus('已是最新版本', 'ok');
-    if (changesEl) changesEl.innerHTML = '<div class="uc-item">所有文件均为最新，无需更新。</div>';
-    updateResult = null;
-    syncUpdateButtons();
+    setAboutUpdateButton('在线更新');
+    setAboutUpdateNote('目前已经是最新版', 'ok');
     return;
   }
   updateResult = r;
-  // 检查到有更新时不再逐条显示更新文件列表，仅在状态栏给出概要
-  if (changesEl) changesEl.innerHTML = '';
-  if (r.clientUpdate) {
-    setUpdateStatus('发现客户端新版本 ' + r.clientUpdate.version, 'ok');
-    toast('发现客户端新版本，将下载完整包');
-  } else {
-    const ver = r.versionChanged ? (r.currentVersion + ' → ' + r.remoteVersion) : '内容有更新';
-    setUpdateStatus('发现更新：' + ver, 'ok');
-    toast('发现新版本，点击下载更新');
-  }
-  syncUpdateButtons();
+  setAboutUpdateButton('下载更新并重启生效');
+  setAboutUpdateNote(r.versionChanged ? (r.currentVersion + ' → ' + r.remoteVersion) : '发现新版本', 'ok');
 }
 
-async function downloadUpdate() {
-  if (!updateResult) { toast('请先检查更新'); return; }
+async function aboutDownloadUpdate() {
+  if (!updateResult || updateDownloading) return;
   const isFull = !!updateResult.clientUpdate;
-  if (!isFull && !updateResult.changes.length) { toast('请先检查更新'); return; }
-  const btn = $('#u-download');
+  if (!isFull && !updateResult.changes.length) { resetAboutUpdate(); return; }
+  updateDownloading = true;
+  const btn = $('#about-check-update');
   if (btn) btn.disabled = true;
-  setUpdateStatus('正在下载…');
+  setAboutUpdateNote('正在下载…');
   let r;
   try {
     if (isFull) {
-      showBtn('#u-download', false);
-      const prog = $('#u-pkg-progress'); if (prog) prog.classList.remove('hidden');
       if (api.onPackageProgress) {
-        api.onPackageProgress((p) => {
-          const bar = $('#u-pkg-bar'); const pct = $('#u-pkg-pct');
-          if (bar) bar.style.width = (p.pct || 0) + '%';
-          if (pct) pct.textContent = (p.pct || 0) + '%';
-          setUpdateStatus('正在下载完整包 ' + fmtSize(p.received) + ' / ' + fmtSize(p.total));
-        });
+        api.onPackageProgress((p) => setAboutUpdateNote('正在下载完整包 ' + (p.pct || 0) + '%'));
       }
       r = await api.updateDownloadPackage(updateResult.clientUpdate);
     } else {
       r = await api.updateDownload(updateResult.changes);
     }
-  } catch (e) { setUpdateStatus('下载失败：' + e.message, 'err'); if (btn) btn.disabled = false; return; }
+  } catch (e) {
+    setAboutUpdateNote('下载失败：' + e.message, 'err');
+    toast('下载失败：' + e.message);
+    updateDownloading = false;
+    if (btn) btn.disabled = false;
+    return;
+  }
+  updateDownloading = false;
   if (btn) btn.disabled = false;
-  if (!r || !r.ok) { setUpdateStatus('下载失败：' + ((r && r.error) || '未知错误'), 'err'); toast('下载失败：' + ((r && r.error) || '未知错误')); return; }
-  setUpdateStatus(isFull ? '完整包已下载，点击「安装并重启」生效' : '更新已下载，点击「安装并重启」生效', 'ok');
-  updateDownloaded = true;
-  syncUpdateButtons();
-  toast(isFull ? '完整包已下载，点击安装并重启' : '更新文件已下载，点击安装并重启');
+  if (!r || !r.ok) {
+    const msg = (r && r.error) || '未知错误';
+    setAboutUpdateNote('下载失败：' + msg, 'err');
+    toast('下载失败：' + msg);
+    return;
+  }
+  setAboutUpdateNote('更新已下载', 'ok');
+  await applyUpdate();
 }
 
 async function applyUpdate() {
@@ -2131,11 +2129,16 @@ async function applyUpdate() {
 }
 
 async function saveUpdateUrl() {
-  const url = $('#u-url').value.trim();
+  const el = $('#us-url');
+  const url = el ? el.value.trim() : '';
   const r = await api.updateSetUrl(url);
   if (r && r.ok) await api.updateSetChannel('custom');
   toast(r && r.ok ? '自定义地址已保存并启用' : '保存失败');
-  if (r && r.ok) { updateResult = null; updateDownloaded = false; await renderUpdatePanel(); }
+  if (r && r.ok) {
+    resetAboutUpdate();
+    setUText('#a-channel', '自定义');
+    await renderUpdateSettings();
+  }
 }
 
 // 把当前下拉框所选启动方式写入系统
@@ -2609,6 +2612,17 @@ async function refreshStorageInfo() {
       return '<div class="storage-card"><h3>' + g.title + '<small>' + disks.length + ' 个卷</small></h3>' + body + '</div>';
     }).join('');
   } catch (e) { box.innerHTML = '<div class="status-box">读取存储失败：' + escapeAttr(e.message) + '</div>'; }
+}
+
+async function refreshPowerPanel() {
+  const btn = $('#btn-exit');
+  if (!btn) return;
+  try {
+    const st = await api.autostartStatus();
+    const hide = !!(st && st.shellReplaced);
+    btn.classList.toggle('hidden', hide);
+    if (hide && focusEl === btn) { clearFocus(); setFocus(defaultFocus()); }
+  } catch (e) { btn.classList.remove('hidden'); }
 }
 
 function openVibrateTest() {
@@ -3146,7 +3160,9 @@ function bind() {
     if (r && r.job) { toast('开始下载常用内核'); coresProgressShow(r.job); }
     else toast('下载失败：' + ((r && r.error) || '未知错误'));
   };
-  $('#about-check-update').onclick = openUpdateModal;
+  $('#about-check-update').onclick = aboutCheckUpdate;
+  $('#about-disclaimer-btn').onclick = openDisclaimerModal;
+  $('#about-update-settings').onclick = openUpdateSettingsModal;
   $('#btn-pad-test').onclick = openPadTest;
   $('#btn-vibe-test').onclick = openVibrateTest;
   $('#btn-key-map').onclick = openKeyMapping;
@@ -3181,6 +3197,18 @@ function bind() {
   $('#btn-net-scan').onclick = scanNetworks;
   $('#btn-storage-refresh').onclick = refreshStorageInfo;
   $('#btn-exit').onclick = () => api.exitApp();
+  $('#btn-logoff').onclick = () => {
+    confirmDialog('注销', '确定注销当前 Windows 会话吗？请先保存好游戏进度。', async () => {
+      const r = await api.logoff();
+      if (!(r && r.ok)) toast('注销指令发送失败：' + ((r && r.error) || '未知错误'));
+    });
+  };
+  $('#btn-restart').onclick = () => {
+    confirmDialog('重启', '确定重启掌机吗？系统将在 5 秒后重启，请先保存游戏进度。', async () => {
+      const r = await api.restart();
+      toast(r && r.ok ? '系统将在 5 秒后重启，请保存游戏进度' : '重启指令发送失败：' + ((r && r.error) || '未知错误'));
+    });
+  };
   $('#btn-shutdown').onclick = () => {
     confirmDialog('关机', '确定关闭掌机吗？系统将在 5 秒后关机，请先保存游戏进度。', async () => {
       const r = await api.shutdown();

@@ -581,6 +581,16 @@ ipcMain.handle('app:shutdown', () => new Promise(resolve => {
     resolve({ ok: !err, error: err ? err.message : null });
   });
 }));
+ipcMain.handle('app:restart', () => new Promise(resolve => {
+  exec('shutdown.exe /r /t 5 /c "NebulaX UI 即将重启"', { windowsHide: true }, (err) => {
+    resolve({ ok: !err, error: err ? err.message : null });
+  });
+}));
+ipcMain.handle('app:logoff', () => new Promise(resolve => {
+  exec('shutdown.exe /l', { windowsHide: true }, (err) => {
+    resolve({ ok: !err, error: err ? err.message : null });
+  });
+}));
 ipcMain.handle('app:desktop', () => { if (win) win.hide(); return { ok: true }; });
 ipcMain.handle('app:front', () => { if (win) { win.show(); win.focus(); } return { ok: true }; });
 ipcMain.handle('app:explorer', () => ({ ok: launcher.openExplorer() }));

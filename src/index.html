@@ -384,14 +384,12 @@
         <div class="set-panel hidden" data-panel="power">
           <h2>系统电源</h2>
           <div class="set-group">
-            <div class="set-group-title">电源操作</div>
-            <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">退出与关机</div><div class="set-row-desc">退出前端会返回 Windows 桌面；关机将在确认 5 秒后关闭掌机，请先保存好游戏进度。</div></div>
-              <div class="power-actions">
-                <button id="btn-exit" class="power-btn"><span class="power-ico">↩</span><span class="power-txt"><b>退出前端</b><small>返回 Windows 桌面</small></span></button>
-                <button id="btn-shutdown" class="power-btn danger"><span class="power-ico">⏻</span><span class="power-txt"><b>关机</b><small>5 秒后关闭掌机</small></span></button>
-              </div>
-              <div class="warn">提示：若已启用「掌机模式（实验性）」，退出前端后桌面会在底层运行，可用 Ctrl+Alt+F 随时返回前端。</div>
+            <div class="net-group-head"><div class="set-group-title">电源操作</div></div>
+            <div class="power-actions">
+              <button id="btn-logoff" class="power-btn danger"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M4 19a5 5 0 0 1 10 0"/><path d="M15 11h5M17 8l3 3-3 3"/></svg></span><span class="power-txt"><b>注销</b></span></button>
+              <button id="btn-restart" class="power-btn danger"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-1.8 6"/><path d="M20 4v7h-7"/></svg></span><span class="power-txt"><b>重启</b></span></button>
+              <button id="btn-shutdown" class="power-btn danger"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M7.5 5.5a8 8 0 1 0 9 0"/></svg></span><span class="power-txt"><b>关机</b></span></button>
+              <button id="btn-exit" class="power-btn"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M9 12h10M16 9l3 3-3 3"/></svg></span><span class="power-txt"><b>退出前端</b></span></button>
             </div>
           </div>
         </div>
@@ -399,45 +397,29 @@
         <div class="set-panel hidden" data-panel="about">
           <h2>关于 NebulaX UI</h2>
           <div class="set-group">
-            <div class="set-group-title">应用信息</div>
-            <div class="set-row stack">
-              <div class="about-hero">
-            <div class="about-logo"><img src="assets/logo.png" alt="NebulaX UI"></div>
-            <div class="about-intro">
-              <h3>NebulaX UI</h3>
-              <p>面向 Windows 掌机的全屏游戏前端，聚合 Steam / Epic / 本地游戏与模拟器 ROM，支持全手柄操作与在线增量更新。</p>
-              <div class="about-tags"><span>全手柄操控</span><span>便携版</span><span>ROG Ally 适配</span></div>
+            <div class="net-group-head"><div class="set-group-title">应用信息</div></div>
+            <div class="about-hero">
+              <div class="about-logo"><img src="assets/logo.png" alt="NebulaX UI"></div>
+              <div class="about-intro">
+                <h3>NebulaX UI</h3>
+                <p>面向 Windows 掌机的全屏游戏前端，聚合 Steam / Epic / 本地游戏与模拟器 ROM，支持全手柄操作与在线增量更新。</p>
+                <div class="about-tags"><span>全手柄操控</span><span>便携版</span><span>ROG Ally 适配</span></div>
+              </div>
             </div>
-          </div>
-          <div class="about-info">
-            <div class="about-row"><span>应用版本</span><b id="a-version">—</b></div>
-            <div class="about-row"><span>客户端版本</span><b id="a-client">—</b></div>
-            <div class="about-row"><span>更新渠道</span><b id="a-channel">—</b></div>
-            <div class="about-row"><span>运行环境</span><b id="a-runtime">—</b></div>
-            <div class="about-row wide"><span>数据目录</span><b id="a-data">—</b></div>
-          </div>
-          <div class="about-meta">
-            <div><span>开发者</span><b>个人开发者（Gitee / GitHub 同名项目）</b></div>
-            <div><span>项目主页</span><b>github.com/zhg0927/nebula-x-ui</b></div>
-            <div><span>使用许可</span><b>仅限个人研究与非商业使用，详见下方免责协议</b></div>
-            <div><span>相关技术</span><b>EmulatorJS 4.2.3 · Steam / IGDB 素材</b></div>
-          </div>
+            <div class="about-info">
+              <div class="about-row"><span>应用版本</span><b id="a-version">—</b></div>
+              <div class="about-row"><span>客户端版本</span><b id="a-client">—</b></div>
+              <div class="about-row"><span>更新渠道</span><b id="a-channel">—</b></div>
+              <div class="about-row"><span>运行环境</span><b id="a-runtime">—</b></div>
+            </div>
+            <div class="about-meta">
+              <div><span>使用许可</span><b>仅限个人研究与非商业使用</b></div>
+            </div>
             <div class="about-actions">
-              <button id="about-check-update" class="btn primary"><span class="btn-ico">↑</span>在线更新</button>
-            </div>
-            </div>
-          </div>
-          <div class="set-group">
-            <div class="set-group-title">免责协议</div>
-            <div class="about-disclaimer">
-              <h3>个人研究使用免责协议</h3>
-              <p>使用本软件即表示你已阅读并同意以下条款。本软件由个人开发者为学习、研究与个人娱乐目的制作并免费提供，请仅在合法拥有相关游戏与素材的前提下使用。</p>
-              <p><b>1. 使用性质：</b>本软件及配套内容仅供个人非商业性的学习、研究、测试与娱乐使用，不得用于商业经营、牟利或任何违反法律法规的场景。</p>
-              <p><b>2. 资源版权：</b>软件界面、图标、内置素材以及模拟器内核等可能涉及第三方权利，其著作权、商标权等归各自权利人所有。本软件不提供第三方游戏的版权内容；你所下载、导入或运行的游戏与素材，应由你自行确认已获得合法授权。</p>
-              <p><b>3. 风险自担：</b>本软件按“现状”提供，不附带任何明示或默示担保，包括但不限于适销性、特定用途适用性与不侵权保证。安装、使用或更新本软件导致的系统故障、数据丢失、账号限制及其他直接或间接损失，由使用者自行承担。</p>
-              <p><b>4. 第三方服务：</b>在线素材、游戏索引、ROM 下载与内核更新依赖第三方网站或服务，其可用性、准确性与合法性由对应服务方负责；使用这些功能即表示你同意遵守相应服务条款。</p>
-              <p><b>5. 更新与备份：</b>在线更新会替换本地程序文件，更新前请自行备份游戏库与重要数据。使用修改版或二次分发版本所产生的风险，不在开发者责任范围内。</p>
-              <p><b>6. 协议变更：</b>本协议可随版本更新调整，继续使用本软件即视为接受最新条款；若不同意上述任意条款，请停止使用并删除本软件及其全部副本。</p>
+              <span id="about-update-note" class="about-update-note"></span>
+              <button id="about-disclaimer-btn" class="btn"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg></span>免责协议</button>
+              <button id="about-update-settings" class="btn"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/><rect x="5" y="8" width="6" height="4" rx="1"/><rect x="13" y="13" width="6" height="4" rx="1"/></svg></span>更新设置</button>
+              <button id="about-check-update" class="btn primary"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-1.8 6"/><path d="M20 4v7h-7"/></svg></span><span id="about-update-label">在线更新</span></button>
             </div>
           </div>
         </div>
@@ -445,32 +427,35 @@
     </div>
   </section>
 
-  <!-- 在线更新弹窗模板：由「关于」页的在线更新按钮打开，保留原有全部更新能力 -->
-  <template id="update-tpl">
-    <p class="hint">从更新源检查新版本。应用代码只下载变化的文件；若客户端本体（含运行时）有新版本，会下载完整包更新。下载完成后重启生效，启动时也会自动检查。</p>
-    <div class="update-info">
-      <div class="update-row"><span>当前版本</span><b id="u-current">—</b></div>
-      <div class="update-row"><span>客户端版本</span><b id="u-client">—</b></div>
-      <div class="update-row"><span>最新版本</span><b id="u-latest">—</b></div>
-      <div class="update-row"><span>更新状态</span><b id="u-status">尚未检查</b></div>
+  <!-- 免责协议弹窗模板 -->
+  <template id="disclaimer-tpl">
+    <div class="about-disclaimer">
+      <h3>个人研究使用免责协议</h3>
+      <p>使用本软件即表示你已阅读并同意以下条款。本软件由个人开发者为学习、研究与个人娱乐目的制作并免费提供，请仅在合法拥有相关游戏与素材的前提下使用。</p>
+      <p><b>1. 使用性质：</b>本软件及配套内容仅供个人非商业性的学习、研究、测试与娱乐使用，不得用于商业经营、牟利或任何违反法律法规的场景。</p>
+      <p><b>2. 资源版权：</b>软件界面、图标、内置素材以及模拟器内核等可能涉及第三方权利，其著作权、商标权等归各自权利人所有。本软件不提供第三方游戏的版权内容；你所下载、导入或运行的游戏与素材，应由你自行确认已获得合法授权。</p>
+      <p><b>3. 风险自担：</b>本软件按“现状”提供，不附带任何明示或默示担保，包括但不限于适销性、特定用途适用性与不侵权保证。安装、使用或更新本软件导致的系统故障、数据丢失、账号限制及其他直接或间接损失，由使用者自行承担。</p>
+      <p><b>4. 第三方服务：</b>在线素材、游戏索引、ROM 下载与内核更新依赖第三方网站或服务，其可用性、准确性与合法性由对应服务方负责；使用这些功能即表示你同意遵守相应服务条款。</p>
+      <p><b>5. 更新与备份：</b>在线更新会替换本地程序文件，更新前请自行备份游戏库与重要数据。使用修改版或二次分发版本所产生的风险，不在开发者责任范围内。</p>
+      <p><b>6. 协议变更：</b>本协议可随版本更新调整，继续使用本软件即视为接受最新条款；若不同意上述任意条款，请停止使用并删除本软件及其全部副本。</p>
     </div>
-    <div id="u-pkg-progress" class="u-pkg-progress hidden"><div id="u-pkg-bar" class="u-pkg-bar"></div><span id="u-pkg-pct">0%</span></div>
-    <div id="u-changes" class="update-changes"></div>
+    <div class="settings-actions"><button id="disclaimer-close" class="btn primary">我已阅读</button></div>
+  </template>
+
+  <!-- 更新设置弹窗模板 -->
+  <template id="update-settings-tpl">
     <div class="u-channel-wrap">
-      <div class="u-channel-label">更新渠道 <span class="u-channel-note" id="u-channel-note"></span></div>
+      <div class="u-channel-label">更新渠道 <span class="u-channel-note" id="us-channel-note"></span></div>
       <div class="u-channel-list">
         <button class="u-channel-btn" data-channel="github"><b>GitHub</b><span>完整包也在此</span></button>
         <button class="u-channel-btn" data-channel="gitee"><b>Gitee</b><span>默认 · 国内快</span></button>
         <button class="u-channel-btn" data-channel="custom"><b>自定义</b><span>使用下方 raw 地址</span></button>
       </div>
     </div>
-    <label class="u-url-label">自定义更新源（选「自定义」时生效）<input id="u-url" type="text" data-input="text" placeholder="https://raw.githubusercontent.com/用户/仓库/分支"></label>
+    <label class="u-url-label">自定义更新源（选「自定义」时生效）<input id="us-url" type="text" data-input="text" placeholder="https://raw.githubusercontent.com/用户/仓库/分支"></label>
     <div class="settings-actions">
-      <button id="u-close" class="btn">关闭</button>
-      <button id="u-save-url" class="btn">保存自定义地址</button>
-      <button id="u-check" class="btn primary"><span class="btn-ico">↻</span>检查更新</button>
-      <button id="u-download" class="btn hidden"><span class="btn-ico">↓</span>下载更新</button>
-      <button id="u-apply" class="btn primary hidden"><span class="btn-ico">⟳</span>安装并重启</button>
+      <button id="us-close" class="btn">关闭</button>
+      <button id="us-save-url" class="btn primary">保存自定义地址</button>
     </div>
   </template>
 

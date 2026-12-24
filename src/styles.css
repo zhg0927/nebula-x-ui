@@ -581,21 +581,8 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .about-disclaimer p:last-child { margin-bottom: 0; }
 .about-disclaimer b { color: var(--text); }
 
-/* 在线更新（关于页弹窗） */
-.modal-box.wide .update-info { margin-bottom: 10px; }
-.modal-box.wide .settings-actions { justify-content: flex-end; }
-.update-info { display: flex; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 11px 6px; margin-bottom: 14px; }
-.update-row { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 7px; padding: 0 12px; border-right: 1px solid var(--line); font-size: 13px; }
-.update-row:last-child { border-right: none; flex: 1.7; }
-.update-row span { color: var(--muted); font-weight: 600; white-space: nowrap; }
-.update-row b { color: var(--text); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.update-changes { font-size: 12px; color: var(--muted); line-height: 1.7; margin-bottom: 14px; scrollbar-width: none; -ms-overflow-style: none; }
-.update-changes::-webkit-scrollbar { display: none; }
-.update-changes .uc-item { padding: 2px 0; }
-.update-changes .uc-new { color: #ff9ba4; font-weight: 600; }
-.u-pkg-progress { position: relative; height: 20px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin-bottom: 12px; }
-.u-pkg-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .2s; }
-.u-pkg-progress span { position: absolute; right: 8px; top: 0; line-height: 20px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+/* 更新设置弹窗 */
+.modal-box.disclaimer-modal { max-height: calc(100vh - 80px); overflow-y: auto; }
 .u-url-label { margin-bottom: 12px; }
 .u-url-label input { font-size: 12px; }
 .settings-actions .btn.hidden { display: none; }
@@ -810,12 +797,6 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 #view-settings .hint, #view-settings .warn { font-size: 12px; line-height: 1.6; margin: 8px 0; }
 #view-settings .input-row input[type="text"] { flex: 1 1 auto; min-width: 0; }
 #view-settings .time-inputs label { color: var(--muted); font-size: 12px; }
-#view-settings .power-btn {
-  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-  padding: 14px 16px; box-shadow: none;
-}
-#view-settings .power-btn:hover { background: rgba(255,255,255,.10); border-color: rgba(147,250,247,.5); }
-#view-settings .power-btn.danger { border-color: rgba(19,123,193,.45); }
 /* 焦点：与首页一致的浅青蓝描边 */
 #view-settings .gp-focus {
   outline: 3px solid var(--accent2) !important;
@@ -969,19 +950,25 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 #modal .modal-box.wide.map-modal { width: 960px; max-width: calc(100vw - 48px); }
 .sm-picker-acts { margin-top: 10px; }
 /* 系统电源 */
-#view-settings .power-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+#view-settings .power-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
 #view-settings .power-btn {
   display: flex; align-items: center; gap: 12px; text-align: left;
-  background: transparent; border: 1px solid rgba(255,255,255,.18); border-radius: 6px;
-  padding: 12px 14px; box-shadow: none;
+  background: rgba(0,0,0,.24); border: 1px solid rgba(255,255,255,.14); border-radius: 10px;
+  padding: 14px 16px; box-shadow: none;
 }
 #view-settings .power-btn:hover { background: rgba(255,255,255,.08); border-color: var(--accent2); }
-#view-settings .power-btn.danger { border-color: rgba(255,80,95,.42); }
-#view-settings .power-btn .power-ico { font-size: 20px; color: var(--accent2); }
+#view-settings .power-btn.danger { border-color: rgba(255,80,95,.32); }
+#view-settings .power-btn.danger:hover { border-color: #ff9ba4; background: rgba(255,80,95,.10); }
+#view-settings .power-btn .power-ico {
+  width: 24px; height: 24px; flex: 0 0 24px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--accent2);
+}
 #view-settings .power-btn.danger .power-ico { color: #ff9ba4; }
-#view-settings .power-txt { display: flex; flex-direction: column; gap: 2px; }
+#view-settings .power-btn .power-ico svg {
+  width: 22px; height: 22px; display: block; fill: none;
+  stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
 #view-settings .power-txt b { font-size: 14px; font-weight: 400; color: #fff; }
-#view-settings .power-txt small { font-size: 11px; color: var(--muted); }
 /* 关于 */
 #view-settings .about-hero {
   background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,.18);
@@ -1000,12 +987,17 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 }
 #view-settings .about-row span, #view-settings .about-meta span,
 #view-settings .about-row b, #view-settings .about-meta b { font-weight: 400; }
-#view-settings .about-actions { margin-bottom: 12px; }
-#view-settings .about-disclaimer {
+#view-settings .about-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+#view-settings .about-update-note { margin-right: auto; font-size: 12px; color: var(--muted); }
+#view-settings .about-update-note.ok { color: #6fdc9a; }
+#view-settings .about-update-note.err { color: #ff9ba4; }
+#view-settings .about-btn-ico { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; }
+#view-settings .about-btn-ico svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.about-disclaimer {
   background: rgba(0,0,0,.22); border: 1px solid var(--line); border-left: 3px solid var(--accent);
-  border-radius: 6px; padding: 12px 14px;
+  border-radius: 8px; padding: 12px 14px;
 }
-#view-settings .about-disclaimer h3 { font-size: 13px; font-weight: 400; color: var(--accent2); }
+.about-disclaimer h3 { font-size: 14px; font-weight: 400; color: var(--accent2); margin-bottom: 10px; }
 
 /* 所有下拉框选项：黑底白字 */
 select { color-scheme: dark; }
