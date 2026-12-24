@@ -94,20 +94,15 @@
         <button class="store-tab" data-store-tab="pc" data-i18n="PC 游戏商店">PC 游戏商店</button>
         <button class="store-tab" data-store-tab="study" data-i18n="学习园地">学习园地</button>
       </div>
-      <div class="store-tools">
-        <input id="store-q" type="text" data-input="text" data-i18n-placeholder="搜索游戏名…" placeholder="搜索游戏名…" autocomplete="off">
-      </div>
     </div>
     <div id="dl-queue-card" class="idle"><div class="dl-ticker-screen idle" data-i18n="暂无下载任务">暂无下载任务</div></div>
     <div id="store-retro" class="store-pane">
       <div id="store-status" class="store-status"></div>
-      <div id="store-cats" class="store-cats"></div>
       <div id="store-grid"></div>
       <div id="store-pager" class="store-pager"></div>
     </div>
     <div id="store-pc" class="store-pane hidden">
       <div id="pc-status" class="store-status"></div>
-      <div id="pc-cats" class="store-cats"></div>
       <div id="pc-grid"></div>
       <div id="pc-pager" class="store-pager"></div>
     </div>
@@ -565,6 +560,10 @@
   <div id="shot-lightbox" class="shot-lightbox hidden">
     <img id="shot-lightbox-img" alt="游戏截图">
     <div id="shot-lightbox-hint" class="shot-lightbox-hint"></div>
+  </div>
+  <div id="search-busy" class="search-busy hidden">
+    <div class="search-spinner"></div>
+    <div class="search-busy-text" data-i18n="正在搜索游戏…">正在搜索游戏…</div>
   </div>
   <div id="toast"></div>
 </div>

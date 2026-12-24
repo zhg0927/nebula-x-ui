@@ -33,6 +33,8 @@ const storeUI = {
   },
   dl: { jobs: [], pollTimer: 0, rotateTimer: 0, showIndex: 0 }
 };
+let storeSearching = false; // 电视式搜索进行中：全屏转圈并屏蔽所有操作
+let tvSearchQuery = '';
 
 /* 主机类型徽标：识别游戏平台，在封面左上角显示彩色标签 */
 const PLATFORM_BADGES = {
@@ -80,7 +82,7 @@ let keyCapture = null; // { action, lastKey, holdStart, confirmed }
 let gpPrevMatch = {};  // 各 action 上一帧是否匹配，用于边沿触发
 let gpPrevPressed = new Set(); // 上一帧按下的按键集合，用于判断"新按键按下"
 
-const FOCUS_SEL = 'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), .game-card, .store-card, .app-card, .store-cat, .radio-card, .scan-row, .detail-shot, [tabindex="0"]';
+const FOCUS_SEL = 'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), .game-card, .store-card, .app-card, .radio-card, .scan-row, .detail-shot, [tabindex="0"]';
 
 const PAD_LABELS = {
   xbox: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', back: t('视图'), start: t('菜单'), dpad: t('方向键'), l3: 'L3', r3: 'R3', up: '↑', down: '↓', left: '←', right: '→' },
@@ -184,7 +186,7 @@ function comboLabel(ids) {
 const DEFAULT_BINDINGS = {
   up: ['up'], down: ['down'], left: ['left'], right: ['right'],
   confirm: ['a'], cancel: ['b'], favorite: ['x'], media: ['y'],
-  prevTab: ['lb'], nextTab: ['rb'], settings: ['start'], home: ['back'],
+  prevTab: ['lb'], nextTab: ['rb'], prevStoreTab: ['lt'], nextStoreTab: ['rt'], settings: ['start'], home: ['back'],
   taskmgr: ['start', 'y'], showFrontend: ['back', 'start']
 };
 
@@ -240,7 +242,11 @@ function updateGpHint() {
       key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) +
       '<span class="gp-view">' + viewName + '</span>'
     : currentView === 'store'
-    ? key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + '<span class="gp-view">' + viewName + '</span>'
+    ? key(padComboLabel('prevStoreTab') + '/' + padComboLabel('nextStoreTab'), t('切换商店')) +
+      (storeUI.tab === 'study'
+        ? key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回'))
+        : key(padComboLabel('favorite'), t('搜索游戏')) + key(padComboLabel('media'), t('更新游戏库'))) +
+      '<span class="gp-view">' + viewName + '</span>'
     : currentView === 'recent'
     ? key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + key(padComboLabel('media'), t('删除游戏')) + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) + '<span class="gp-view">' + viewName + '</span>'
     : currentView === 'favorites'
@@ -357,8 +363,8 @@ function defaultFocus() {
   if (currentView === 'settings') return $('.set-tab.active') || $('#view-settings .radio-card');
   if (currentView === 'store') {
     if (storeUI.tab === 'study') return $('#study-back');
-    if (storeUI.tab === 'pc') return $('#pc-cats .store-cat') || $('#store-q') || $('#pc-grid .store-card');
-    return $('#store-cats .store-cat') || $('#store-q') || $('#store-grid .store-card');
+    if (storeUI.tab === 'pc') return $('#pc-grid .store-card');
+    return $('#store-grid .store-card');
   }
   if (currentView === 'apps') return $('#apps-grid .app-card') || null;
   return $$('#grid .game-card')[selected] || null;
@@ -1581,27 +1587,6 @@ async function loadStoreCats() {
   } catch (e) {
     storeUI.cats = [];
   }
-  renderStoreCats();
-}
-
-function renderStoreCats() {
-  const box = $('#store-cats');
-  if (!box) return;
-  if (!storeUI.cats.length) { box.innerHTML = ''; return; }
-  const frag = document.createDocumentFragment();
-  const all = document.createElement('button');
-  all.className = 'store-cat' + (storeUI.platform ? '' : ' on');
-  all.dataset.plat = '';
-  all.textContent = t('全部');
-  frag.appendChild(all);
-  for (const c of storeUI.cats) {
-    const b = document.createElement('button');
-    b.className = 'store-cat' + (storeUI.platform === c.id ? ' on' : '');
-    b.dataset.plat = c.id;
-    b.textContent = c.name + ' ' + c.count;
-    frag.appendChild(b);
-  }
-  box.replaceChildren(frag);
 }
 
 function renderStorePager() {
@@ -1623,10 +1608,10 @@ function renderStorePager() {
     '<span class="pg-info">第 ' + page + ' / ' + pages + t(' 页 · 共 ') + total + ' 款</span>';
 }
 
-async function loadStoreList() {
+async function loadStoreList(force = false) {
   const grid = $('#store-grid');
   if (!grid) return;
-  if (storeUI.loading) return;
+  if (!force && storeUI.loading) return;
   storeUI.loading = true;
   grid.classList.add('loading');
   let r;
@@ -1895,7 +1880,6 @@ function renderStore() {
   if (storeUI.tab === 'pc') {
     renderPcStatus();
     renderPcAccounts();
-    renderPcCats();
     loadPcStatus();
     loadPcList();
   } else {
@@ -1908,21 +1892,89 @@ function renderStore() {
 function switchStoreTab(tab) {
   if (tab !== 'retro' && tab !== 'pc' && tab !== 'study') return;
   storeUI.tab = tab;
+  // 切标签时清除上次的搜索与筛选，回到完整列表
+  storeUI.q = ''; storeUI.platform = ''; storeUI.page = 1;
+  storeUI.pc.q = ''; storeUI.pc.platform = ''; storeUI.pc.installedOnly = false; storeUI.pc.page = 1;
   $('#store-retro').classList.toggle('hidden', tab !== 'retro');
   $('#store-pc').classList.toggle('hidden', tab !== 'pc');
   $('#store-study').classList.toggle('hidden', tab !== 'study');
-  const tools = $('.store-tools');
-  if (tools) tools.classList.toggle('hidden', tab === 'study');
   $$('.store-tab').forEach(b => b.classList.toggle('on', b.dataset.storeTab === tab));
-  if (tab !== 'study') {
-    const q = tab === 'pc' ? storeUI.pc.q : storeUI.q;
-    $('#store-q').value = q;
-    $('#store-q').placeholder = tab === 'pc' ? t('搜索 Steam / Epic 游戏…') : t('搜索游戏名…');
-  }
   renderStore();
   dlStartPoll();
+  updateGpHint();
   clearFocus();
   setFocus(defaultFocus());
+}
+
+function cycleStoreTab(delta) {
+  const tabs = ['retro', 'pc', 'study'];
+  const i = tabs.indexOf(storeUI.tab);
+  switchStoreTab(tabs[((i < 0 ? 0 : i) + delta + tabs.length) % tabs.length]);
+}
+
+/* ---------- 电视式首字母搜索（X 键） ---------- */
+
+function updateTvSearchDisplay() {
+  const el = $('#tv-search-text');
+  if (!el) return;
+  el.innerHTML = tvSearchQuery
+    ? escapeAttr(tvSearchQuery.toUpperCase())
+    : '<span class="tv-ph">' + escapeAttr(t('输入游戏名每个字的首字母，如超级马里奥输入 CJMLA')) + '</span>';
+}
+
+function openTvSearch() {
+  if (overlayOpen() || storeUI.tab === 'study' || storeSearching) return;
+  tvSearchQuery = '';
+  const keys = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
+    .map(ch => '<button class="tv-key" data-tv="' + ch + '">' + ch + '</button>').join('') +
+    '<button class="tv-key fn" data-tv="BACK">⌫ ' + escapeAttr(t('退格')) + '</button>' +
+    '<button class="tv-key fn go" data-tv="SEARCH">' + escapeAttr(t('搜索')) + '</button>';
+  openModal(t('搜索游戏'),
+    '<div class="tv-search-box">' +
+      '<div class="tv-search-display" id="tv-search-text"></div>' +
+      '<div class="tv-search-keys">' + keys + '</div>' +
+    '</div>');
+  updateTvSearchDisplay();
+}
+
+function tvSearchKey(k) {
+  if (k === 'BACK') tvSearchQuery = tvSearchQuery.slice(0, -1);
+  else if (k === 'SEARCH') { runTvSearch(); return; }
+  else if (/^[A-Z]$/.test(k) && tvSearchQuery.length < 40) tvSearchQuery += k;
+  updateTvSearchDisplay();
+}
+
+async function runTvSearch() {
+  const q = tvSearchQuery.trim().toLowerCase();
+  if (!q) { toast(t('请先输入字母')); return; }
+  const tab = storeUI.tab;
+  storeSearching = true;
+  const busy = $('#search-busy');
+  if (busy) busy.classList.remove('hidden');
+  closeModal();
+  try {
+    if (tab === 'pc') {
+      storeUI.pc.q = q;
+      storeUI.pc.platform = '';
+      storeUI.pc.installedOnly = false;
+      storeUI.pc.page = 1;
+      await loadPcList(true);
+      toast(t('搜索完成，找到 ') + storeUI.pc.total + t(' 款游戏'));
+    } else {
+      storeUI.q = q;
+      storeUI.platform = '';
+      storeUI.page = 1;
+      await loadStoreList(true);
+      toast(t('搜索完成，找到 ') + storeUI.total + t(' 款游戏'));
+    }
+  } catch (e) {
+    toast(t('搜索失败：') + e.message);
+  } finally {
+    storeSearching = false;
+    if (busy) busy.classList.add('hidden');
+    clearFocus();
+    setFocus(defaultFocus());
+  }
 }
 
 /* ---------- 通用下载进度查询（怀旧商店 + PC 商店共用一套） ---------- */
@@ -2152,27 +2204,6 @@ function renderPcAccounts() {
   box.replaceChildren(card('steam', 'Steam', st, !!st.loggedIn), card('epic', 'Epic', ep, !!ep.loggedIn));
 }
 
-function renderPcCats() {
-  const box = $('#pc-cats');
-  if (!box) return;
-  const defs = [
-    { id: '', name: t('全部') },
-    { id: 'steam', name: 'Steam' },
-    { id: 'epic', name: 'Epic' },
-    { id: 'installed', name: t('已安装') }
-  ];
-  const frag = document.createDocumentFragment();
-  for (const c of defs) {
-    const b = document.createElement('button');
-    const on = c.id === 'installed' ? storeUI.pc.installedOnly : (!storeUI.pc.installedOnly && storeUI.pc.platform === c.id);
-    b.className = 'store-cat' + (on ? ' on' : '');
-    b.dataset.pcCat = c.id;
-    b.textContent = c.name;
-    frag.appendChild(b);
-  }
-  box.replaceChildren(frag);
-}
-
 function renderPcPager() {
   const nav = $('#pc-pager');
   if (!nav) return;
@@ -2217,9 +2248,9 @@ async function loadPcStatus() {
   } catch (e) { /* ignore */ }
 }
 
-async function loadPcList() {
+async function loadPcList(force = false) {
   const grid = $('#pc-grid');
-  if (!grid || storeUI.pc.loading) return;
+  if (!grid || (!force && storeUI.pc.loading)) return;
   storeUI.pc.loading = true;
   grid.classList.add('loading');
   let r;
@@ -3843,16 +3874,17 @@ function unfavoriteGame() {
   });
 }
 
-// X 键：仅全部游戏页手动导入游戏，我的应用导入应用；最近游玩/收藏页无 X 功能；详情页仍为收藏
+// X 键：全部游戏手动导入、我的应用导入应用、商店打开电视式首字母搜索；最近游玩/收藏页无 X 功能；详情页仍为收藏
 function quickFavorite() {
   if (overlayOpen()) return;
   if (currentView === 'detail') { detailFavorite(); return; }
   if (currentView === 'apps') { importApps(); return; }
+  if (currentView === 'store') { openTvSearch(); return; }
   if (currentView !== 'home') return;
   openImport();
 }
 
-// Y 键：全部游戏扫描平台游戏、最近游玩移除记录、游戏收藏取消收藏、我的应用删除应用；详情页仍为更新素材
+// Y 键：全部游戏扫描平台游戏、最近游玩移除记录、游戏收藏取消收藏、我的应用删除应用、商店更新游戏库；详情页仍为更新素材
 function quickDownload() {
   if (overlayOpen()) return;
   if (currentView === 'detail') {
@@ -3863,6 +3895,11 @@ function quickDownload() {
   if (currentView === 'apps') { deleteFocusedApp(); return; }
   if (currentView === 'recent') { removeRecentGame(); return; }
   if (currentView === 'favorites') { unfavoriteGame(); return; }
+  if (currentView === 'store') {
+    if (storeUI.tab === 'retro') rebuildStoreIndex();
+    else if (storeUI.tab === 'pc') pcSyncLibrary();
+    return;
+  }
   if (currentView !== 'home') return;
   openPlatformScan();
 }
@@ -4078,8 +4115,8 @@ function gamepadLoop(ts) {
   const p = pads.find(x => x && x.connected);
   const pressedSet = pressedPadSet(p);
   const pressedKey = Array.from(pressedSet).sort().join('+');
-  // 启动动画期间屏蔽全部手柄操作，播完前不能操作任何页面
-  if (introActive) {
+  // 启动动画或商店搜索进行中屏蔽全部手柄操作，转圈期间无法点击任何页面
+  if (introActive || storeSearching) {
     gpPrevMatch = {};
     gpPrevPressed = new Set(pressedSet);
     requestAnimationFrame(gamepadLoop);
@@ -4180,6 +4217,8 @@ function gamepadLoop(ts) {
       if (currentView === 'detail') stepDetailGame(1);
       else cycleTab(1);
     }
+    if (fire('prevStoreTab') && currentView === 'store' && !overlayOpen()) cycleStoreTab(-1);
+    if (fire('nextStoreTab') && currentView === 'store' && !overlayOpen()) cycleStoreTab(1);
     if (fire('settings') && !overlayOpen()) switchView('settings');
     if (fire('home') && !overlayOpen()) switchView('home');
     if (fire('taskmgr')) api.openTaskManager();
@@ -4253,14 +4292,6 @@ function bind() {
   $('#ss-save').onclick = saveStoreSource;
   const ssInput = $('#ss-url');
   if (ssInput) ssInput.onkeydown = (e) => { if (e.key === 'Enter') saveStoreSource(); };
-  $('#store-cats').onclick = (e) => {
-    const b = e.target.closest('.store-cat');
-    if (!b) return;
-    storeUI.platform = b.dataset.plat || '';
-    storeUI.page = 1;
-    renderStoreCats();
-    loadStoreList();
-  };
   $('#store-pager').onclick = (e) => {
     const b = e.target.closest('[data-pg]');
     if (!b || b.disabled) return;
@@ -4268,20 +4299,6 @@ function bind() {
     if (!n || n < 1 || n > storeUI.pages || n === storeUI.page) return;
     storeUI.page = n;
     loadStoreList();
-  };
-  $('#store-q').oninput = (e) => {
-    const v = e.target.value.trim();
-    if (storeUI.tab === 'pc') {
-      storeUI.pc.q = v;
-      storeUI.pc.page = 1;
-      clearTimeout(storeUI.qTimer);
-      storeUI.qTimer = setTimeout(() => { if (currentView === 'store' && storeUI.tab === 'pc') loadPcList(); }, 350);
-    } else {
-      storeUI.q = v;
-      storeUI.page = 1;
-      clearTimeout(storeUI.qTimer);
-      storeUI.qTimer = setTimeout(() => { if (currentView === 'store' && storeUI.tab === 'retro') loadStoreList(); }, 350);
-    }
   };
   $('#store-grid').onclick = (e) => {
     const card = e.target.closest('.store-card');
@@ -4304,16 +4321,6 @@ function bind() {
       });
     }
   };
-  $('#pc-cats').onclick = (e) => {
-    const b = e.target.closest('.store-cat');
-    if (!b) return;
-    const cat = b.dataset.pcCat || '';
-    storeUI.pc.installedOnly = cat === 'installed';
-    storeUI.pc.platform = storeUI.pc.installedOnly ? '' : cat;
-    storeUI.pc.page = 1;
-    renderPcCats();
-    loadPcList();
-  };
   $('#pc-pager').onclick = (e) => {
     const b = e.target.closest('[data-pg]');
     if (!b || b.disabled) return;
@@ -4329,6 +4336,8 @@ function bind() {
 
   $('#modal').onclick = (e) => {
     if (e.target === $('#modal')) { closeModal(); return; }
+    const tv = e.target.closest('[data-tv]');
+    if (tv) { tvSearchKey(tv.dataset.tv); return; }
     const c = e.target.closest('[data-dl-cancel]');
     if (c) pcCancelJob(c.dataset.dlCancel);
   };
@@ -4432,13 +4441,16 @@ function bind() {
     });
   };
 
-  // 启动动画期间屏蔽所有键盘操作，播完前不能操作任何页面
+  // 启动动画或商店搜索期间屏蔽所有键盘/鼠标操作
   window.addEventListener('keydown', (e) => {
-    if (introActive) { e.preventDefault(); e.stopPropagation(); }
+    if (introActive || storeSearching) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener('click', (e) => {
+    if (storeSearching) { e.preventDefault(); e.stopPropagation(); }
   }, true);
 
   document.addEventListener('click', (e) => {
-    if (introActive) return;
+    if (introActive || storeSearching) return;
     const el = e.target.closest(FOCUS_SEL);
     if (el && !el.classList.contains('nav-item') && isShown(el) && el !== focusEl) setFocus(el);
   });

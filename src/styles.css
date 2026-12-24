@@ -614,6 +614,33 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .intro.hidden { display: none !important; }
 .intro video { width: 100%; height: 100%; object-fit: cover; }
 
+/* 电视式搜索进行中：全屏转圈遮罩，屏蔽所有点击与按键 */
+.search-busy { position: absolute; inset: 0; z-index: 50; background: rgba(0,0,0,.78); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.search-spinner { width: 58px; height: 58px; border-radius: 50%; border: 5px solid rgba(255,255,255,.18); border-top-color: var(--accent2); animation: search-spin .8s linear infinite; }
+.search-busy-text { font-size: 17px; font-weight: 700; color: #fff; letter-spacing: 1px; }
+@keyframes search-spin { to { transform: rotate(360deg); } }
+
+/* 电视式首字母搜索弹框 */
+.tv-search-box { width: 100%; }
+.tv-search-display {
+  min-height: 68px; display: flex; align-items: center; gap: 4px; padding: 10px 18px;
+  background: rgba(0,0,0,.36); border: 1px solid var(--line); border-radius: 12px;
+  font-size: 30px; font-weight: 800; letter-spacing: 6px; color: var(--accent2);
+  font-family: ui-monospace, Consolas, monospace; text-transform: uppercase; overflow: hidden;
+}
+.tv-search-display .tv-ph { font-size: 16px; font-weight: 600; letter-spacing: 1px; color: var(--muted); text-transform: none; font-family: inherit; }
+.tv-search-keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 18px; }
+.tv-key {
+  height: 56px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.06);
+  color: var(--text); font-size: 20px; font-weight: 700; font-family: inherit; cursor: pointer;
+  transition: background .12s, border-color .12s, transform .12s;
+}
+.tv-key:hover { background: rgba(255,255,255,.12); }
+.tv-key.gp-focus { outline: none; background: rgba(147,250,247,.14); border-color: var(--accent2); box-shadow: 0 0 0 2px rgba(147,250,247,.28), 0 0 14px rgba(147,250,247,.22); transform: translateY(-1px); }
+.tv-key.fn { font-size: 15px; }
+.tv-key.go { background: rgba(19,123,193,.24); border-color: var(--accent); color: #fff; }
+.tv-key.go.gp-focus { background: rgba(19,123,193,.42); }
+
 /* ================= 在线游戏商店 ================= */
 #view-store { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 24px 34px 0; }
 #store-head { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; gap: 16px; }
@@ -621,8 +648,6 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .store-tab { background: rgba(255,255,255,.04); border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: background .15s, color .15s, border-color .15s; }
 .store-tab:hover { color: var(--text); border-color: rgba(147,250,247,.6); }
 .store-tab.on { background: rgba(19,123,193,.22); border-color: var(--accent2); color: #fff; }
-.store-tools { display: flex; gap: 8px; align-items: center; }
-.store-tools input[type="text"] { width: 210px; padding: 9px 14px; font-size: 13px; }
 .store-pane { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .store-status { flex: 0 0 auto; color: #98a1b0; font-size: 12px; font-weight: 600; margin-top: 6px; min-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .store-status.show::before { content: '● '; color: var(--accent2); }
@@ -673,11 +698,6 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .pc-login-form .row { display: flex; gap: 8px; }
 .pc-login-form .row .btn { flex: 1; }
 .pc-login-form a { color: var(--accent2); text-decoration: none; }
-.store-cats { flex: 0 0 auto; display: flex; gap: 8px; margin: 6px 0 2px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-.store-cats::-webkit-scrollbar { display: none; }
-.store-cat { background: var(--panel); border: 1px solid var(--line); color: var(--muted); border-radius: 20px; padding: 7px 15px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: inherit; transition: background .15s, color .15s, border-color .15s; }
-.store-cat:hover { color: var(--text); border-color: rgba(147,250,247,.6); }
-.store-cat.on { background: rgba(19,123,193,.18); border-color: var(--accent); color: #fff; }
 /* 商店 3×5 紧凑行：每页 15 款，固定网格无滚动，留足焦点光晕安全边距 */
 #store-grid, #pc-grid { flex: 1; min-height: 0; overflow: hidden; padding: 12px 12px 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 5px 12px; align-content: stretch; }
 #store-grid::-webkit-scrollbar, #pc-grid::-webkit-scrollbar { display: none; }
