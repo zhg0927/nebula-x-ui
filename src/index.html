@@ -223,30 +223,34 @@
           <div class="set-group">
             <div class="set-group-title">画面</div>
             <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">屏幕亮度</div><div class="set-row-desc">调节掌机屏幕亮度，拖动即时生效</div></div>
-              <div class="slider-row">
-                <input id="s-brightness" type="range" min="0" max="100" step="1" value="80">
+              <div class="set-row-info"><div class="row-label">屏幕亮度</div></div>
+              <div class="brightness-bar">
+                <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+                <div class="bb-track">
+                  <div class="bb-fill" id="s-brightness-fill"></div>
+                  <div class="bb-ticks"></div>
+                  <input id="s-brightness" type="range" min="0" max="100" step="1" value="80" aria-label="屏幕亮度">
+                </div>
                 <b id="s-brightness-val">80%</b>
               </div>
-              <div id="display-status" class="status-box">正在读取屏幕亮度…</div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">显示时钟</div><div class="set-row-desc">在屏幕右上角显示当前时间</div></div>
+              <div class="set-row-info"><div class="row-label">显示时钟</div></div>
               <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-clock"></label></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">显示电量</div><div class="set-row-desc">在屏幕右上角显示电池电量</div></div>
+              <div class="set-row-info"><div class="row-label">显示电量</div></div>
               <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-battery"></label></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">启动时播放片头动画</div><div class="set-row-desc">进入前端时播放开场视频</div></div>
+              <div class="set-row-info"><div class="row-label">启动时播放片头动画</div></div>
               <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-intro"></label></div>
             </div>
           </div>
           <div class="set-group">
             <div class="set-group-title">游戏库</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">游戏展示排序</div><div class="set-row-desc">游戏库中卡片的默认排列方式</div></div>
+              <div class="set-row-info"><div class="row-label">游戏展示排序</div></div>
               <div class="set-row-ctrl"><select id="s-sort"><option value="name">名称</option><option value="recent">最近游玩</option><option value="added">添加时间</option><option value="playtime">游玩时长</option></select></div>
             </div>
           </div>

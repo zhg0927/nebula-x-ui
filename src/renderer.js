@@ -2123,40 +2123,62 @@ function fmtBytes(n) {
   return Math.round(n / 1024) + ' KB';
 }
 
-async function refreshDisplayInfo() {
-  const status = $('#display-status');
+let brightnessTimer = null;
+function updateBrightnessBar(value) {
+  const v = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  const fill = $('#s-brightness-fill');
+  if (fill) fill.style.width = v + '%';
+  const label = $('#s-brightness-val');
+  if (label) label.textContent = v + '%';
   const slider = $('#s-brightness');
-  if (!status || !slider) return;
+  if (slider && String(slider.value) !== String(v)) slider.value = String(v);
+}
+
+async function refreshDisplayInfo() {
+  const slider = $('#s-brightness');
+  if (!slider) return;
   try {
     const r = await api.displayInfo();
     if (r && r.ok && r.supported) {
       slider.disabled = false;
-      slider.value = r.brightness;
-      $('#s-brightness-val').textContent = r.brightness + '%';
-      status.textContent = '当前亮度：' + r.brightness + '%（范围 ' + r.min + '–' + r.max + '）';
+      updateBrightnessBar(r.brightness);
     } else {
       slider.disabled = true;
-      $('#s-brightness-val').textContent = '—';
-      const err = r && r.error && !/不支持\s*$/.test(r.error) ? '（' + r.error + '）' : '';
-      status.textContent = '当前设备不支持 WMI 亮度调节' + err;
+      toast('当前设备不支持亮度调节：' + ((r && r.error) || '未找到可用背光接口'));
     }
   } catch (e) {
     slider.disabled = true;
-    status.textContent = '读取亮度失败：' + e.message;
+    toast('读取亮度失败：' + e.message);
   }
 }
 
 async function setBrightness(value) {
   const v = Math.max(0, Math.min(100, Number(value) || 0));
-  $('#s-brightness-val').textContent = v + '%';
+  updateBrightnessBar(v);
   try {
     const r = await api.displaySetBrightness(v);
-    if (r && r.ok) $('#display-status').textContent = '当前亮度：' + r.brightness + '%';
-    else {
-      $('#display-status').textContent = '亮度调节失败：' + ((r && r.error) || '设备不支持');
-      toast('亮度调节失败');
+    if (!r || !r.ok) {
+      toast('亮度调节失败：' + ((r && r.error) || '设备不支持'));
+      await refreshDisplayInfo();
     }
   } catch (e) { toast('亮度调节失败：' + e.message); }
+}
+
+async function applyDisplayChange(id) {
+  if (id === 's-clock') settings.showClock = $('#s-clock').checked;
+  else if (id === 's-battery') settings.showBattery = $('#s-battery').checked;
+  else if (id === 's-intro') settings.showIntro = $('#s-intro').checked;
+  else if (id === 's-sort') settings.sortBy = $('#s-sort').value || 'name';
+  else return;
+  try {
+    await api.saveSettings(settings);
+  } catch (e) {
+    toast('设置保存失败：' + (e && e.message ? e.message : '未知错误'));
+    return;
+  }
+  tick();
+  if (id === 's-sort') render();
+  toast('设置已实时应用');
 }
 
 async function refreshAudioInfo() {
@@ -2861,8 +2883,19 @@ function bind() {
   $('#about-check-update').onclick = openUpdateModal;
   $('#btn-pad-test').onclick = openPadTest;
   $('#btn-vibe-test').onclick = openVibrateTest;
-  $('#s-brightness').addEventListener('input', (e) => { $('#s-brightness-val').textContent = e.target.value + '%'; });
-  $('#s-brightness').addEventListener('change', (e) => setBrightness(e.target.value));
+  $('#s-brightness').addEventListener('input', (e) => {
+    updateBrightnessBar(e.target.value);
+    clearTimeout(brightnessTimer);
+    brightnessTimer = setTimeout(() => setBrightness(e.target.value), 120);
+  });
+  $('#s-brightness').addEventListener('change', (e) => {
+    clearTimeout(brightnessTimer);
+    setBrightness(e.target.value);
+  });
+  ['s-clock', 's-battery', 's-intro', 's-sort'].forEach(id => {
+    const el = $('#' + id);
+    if (el) el.onchange = () => applyDisplayChange(id);
+  });
   $('#a-volume').addEventListener('input', (e) => { $('#a-volume-val').textContent = e.target.value + '%'; });
   $('#a-volume').addEventListener('change', (e) => setAudioVolume(e.target.value));
   $('#a-device').onchange = (e) => setAudioDevice(e.target.value);
