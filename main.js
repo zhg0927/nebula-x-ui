@@ -725,6 +725,43 @@ ipcMain.handle('app:front', () => { if (win) { if (win.isMinimized()) win.restor
 ipcMain.handle('app:explorer', () => ({ ok: launcher.openExplorer() }));
 ipcMain.handle('app:notify', (_, title, body) => { notify(title, body); return { ok: true }; });
 
+// 恢复初始设置：删除所有下载内容，清空游戏库、我的应用、设置、Steam/Epic 登录状态与两商店数据
+ipcMain.handle('app:reset-all', () => {
+  try {
+    storeOnline.cancelAll();
+    pcStore.cancelAll();
+    const ud = store.dataDir();
+    const rm = (p) => {
+      try { fs.rmSync(p, { recursive: true, force: true }); }
+      catch (e) { console.error('[reset]', p, e.message); }
+    };
+
+    // 1. 下载根目录（默认 EXE 旁 Downloads，或用户自定义目录）下所有分类内容
+    const root = paths.info().dir;
+    for (const sub of Object.values(paths.SUB)) rm(path.join(root, sub));
+    // 2. 旧版下载目录（userData 下的历史位置）
+    for (const key of Object.keys(paths.SUB)) rm(paths.legacySub(key));
+    rm(path.join(ud, 'core-store'));
+
+    // 3. 游戏库、我的应用、设置、商店索引与账号登录状态
+    for (const name of [
+      'games.json', 'apps.json', 'settings.json',
+      'store-index.json', 'store-titles.json',
+      'pc-accounts.json', 'pc-library.json', 'epic-meta.json', 'pc-login.log'
+    ]) rm(path.join(ud, name));
+    rm(path.join(ud, 'app-icons'));
+
+    // 4. 重置目录缓存，下次读取按默认设置重建干净状态
+    paths.reset();
+    storeOnline.resetDirs();
+    cores.resetDirs();
+    return { ok: true };
+  } catch (e) {
+    console.error('[reset] failed', e);
+    return { ok: false, error: e.message };
+  }
+});
+
 ipcMain.handle('app:info', () => ({
   packaged: app.isPackaged,
   execPath: process.execPath,

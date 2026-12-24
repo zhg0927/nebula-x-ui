@@ -474,6 +474,7 @@
               <div class="about-row"><span data-i18n="使用许可">使用许可</span><b data-i18n="仅限个人研究与非商业使用">仅限个人研究与非商业使用</b></div>
             </div>
             <div class="about-actions">
+              <button id="about-reset-btn" class="btn danger"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span><span data-i18n="恢复初始设置">恢复初始设置</span></button>
               <button id="about-disclaimer-btn" class="btn"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span data-i18n="免责协议">免责协议</span></button>
               <button id="about-update-settings" class="btn"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/><rect x="5" y="8" width="6" height="4" rx="1"/><rect x="13" y="13" width="6" height="4" rx="1"/></svg></span><span data-i18n="更新设置">更新设置</span></button>
               <button id="about-check-update" class="btn primary"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-1.8 6"/><path d="M20 4v7h-7"/></svg></span><span id="about-update-label" data-i18n="检查更新">检查更新</span></button>
@@ -484,6 +485,23 @@
       </div>
     </div>
   </section>
+
+  <!-- 恢复初始设置确认弹窗模板 -->
+  <template id="reset-confirm-tpl">
+    <div class="reset-confirm">
+      <p class="reset-warn" data-i18n="确定要恢复初始设置吗？此操作不可撤销，将清空以下全部数据：">确定要恢复初始设置吗？此操作不可撤销，将清空以下全部数据：</p>
+      <ul class="reset-list">
+        <li data-i18n="所有已下载的游戏、ROM、封面、素材与模拟器内核">所有已下载的游戏、ROM、封面、素材与模拟器内核</li>
+        <li data-i18n="本地游戏库与「我的应用」列表">本地游戏库与「我的应用」列表</li>
+        <li data-i18n="Steam / Epic 登录状态与对应账号数据">Steam / Epic 登录状态与对应账号数据</li>
+        <li data-i18n="怀旧游戏商店、PC 游戏商店索引与全部个性化设置">怀旧游戏商店、PC 游戏商店索引与全部个性化设置</li>
+      </ul>
+    </div>
+    <div class="settings-actions">
+      <button id="reset-cancel" class="btn" data-i18n="取消">取消</button>
+      <button id="reset-confirm" class="btn danger" data-i18n="确定恢复">确定恢复</button>
+    </div>
+  </template>
 
   <!-- 免责协议弹窗模板 -->
   <template id="disclaimer-tpl">

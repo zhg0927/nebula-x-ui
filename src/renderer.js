@@ -2977,6 +2977,30 @@ function openDisclaimerModal() {
   if (btn) btn.onclick = closeModal;
 }
 
+function openResetConfirmModal() {
+  const tpl = $('#reset-confirm-tpl');
+  if (!tpl) return;
+  openModal(t('恢复初始设置'), tpl.innerHTML);
+  const cancel = $('#reset-cancel');
+  if (cancel) cancel.onclick = closeModal;
+  const confirm = $('#reset-confirm');
+  if (confirm) confirm.onclick = async () => {
+    confirm.disabled = true;
+    confirm.textContent = t('正在恢复…');
+    let r;
+    try { r = await api.resetAll(); } catch (e) { r = { ok: false, error: e.message }; }
+    if (!r || !r.ok) {
+      confirm.disabled = false;
+      confirm.textContent = t('确定恢复');
+      toast(t('恢复初始设置失败：') + ((r && r.error) || t('未知错误')));
+      return;
+    }
+    closeModal();
+    try { sessionStorage.setItem('nx_after_reset', '1'); } catch (e) {}
+    location.reload();
+  };
+}
+
 function openUpdateSettingsModal() {
   const tpl = $('#update-settings-tpl');
   if (!tpl) return;
@@ -4200,6 +4224,7 @@ function bind() {
     else toast(t('下载失败：') + ((r && r.error) || t('未知错误')));
   };
   $('#about-check-update').onclick = aboutCheckUpdate;
+  $('#about-reset-btn').onclick = openResetConfirmModal;
   $('#about-disclaimer-btn').onclick = openDisclaimerModal;
   $('#about-update-settings').onclick = openUpdateSettingsModal;
   $('#btn-pad-test').onclick = openPadTest;
@@ -4364,9 +4389,12 @@ async function init() {
   bind();
   switchView('home');
   let restore = null;
+  let afterReset = false;
   try {
     restore = JSON.parse(sessionStorage.getItem('nx_locale_restore') || 'null');
     sessionStorage.removeItem('nx_locale_restore');
+    afterReset = sessionStorage.getItem('nx_after_reset') === '1';
+    sessionStorage.removeItem('nx_after_reset');
   } catch (e) { /* ignore */ }
   if (restore && restore.view) {
     await switchView(restore.view);
@@ -4378,12 +4406,13 @@ async function init() {
   }
   clearFocus();
   setFocus(defaultFocus());
-  // 语言切换重载时不重播片头，明确保持启动遮罩隐藏，避免黑屏卡死
-  if (!restore) playIntro();
+  // 语言切换或恢复初始设置重载时不重播片头，明确保持启动遮罩隐藏，避免黑屏卡死
+  if (!restore && !afterReset) playIntro();
   else {
     const intro = $('#intro');
     if (intro) intro.classList.add('hidden');
   }
+  if (afterReset) toast(t('已恢复初始设置'));
   tick();
   setInterval(tick, 1000);
   api.onToast(p => toast(p.message));

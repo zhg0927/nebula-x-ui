@@ -101,6 +101,7 @@ contextBridge.exposeInMainWorld('api', {
   openExplorer: () => call('app:explorer'),
   appInfo: () => call('app:info'),
   notify: (title, body) => call('app:notify', title, body),
+  resetAll: () => call('app:reset-all'),
 
   updateCheck: () => call('update:check'),
   updateDownload: (changes) => call('update:download', changes),
