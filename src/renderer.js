@@ -2968,7 +2968,8 @@ async function aboutCheckUpdate() {
   }
   if (!r.hasUpdate) {
     setAboutUpdateButton('检查更新', false);
-    toast('目前已经是最新版');
+    setAboutUpdateNote('当前已是最新版本！');
+    toast('当前已是最新版本！');
     return;
   }
   updateResult = r;
