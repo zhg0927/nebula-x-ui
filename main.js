@@ -530,12 +530,20 @@ ipcMain.handle('pcstore:steam-login', async () => {
   try { return await pcStore.startSteamLogin(); }
   catch (e) { return { ok: false, error: e.message }; }
 });
+ipcMain.handle('pcstore:steam-callback', (_, url) => {
+  try { return pcStore.submitSteamCallbackUrl(url); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
 ipcMain.handle('pcstore:steam-save', (_, steamid, apiKey) => {
   try { return pcStore.saveSteamAccount(steamid, apiKey); }
   catch (e) { return { ok: false, error: e.message }; }
 });
 ipcMain.handle('pcstore:epic-login', async () => {
   try { return await pcStore.startEpicLogin(); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:epic-callback', async (_, url) => {
+  try { return await pcStore.submitEpicCallbackUrl(url); }
   catch (e) { return { ok: false, error: e.message }; }
 });
 ipcMain.handle('pcstore:epic-code', async (_, code) => {

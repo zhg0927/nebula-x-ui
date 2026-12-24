@@ -2016,22 +2016,28 @@ function openPcLogin(platform) {
         <button class="btn primary" id="pc-steam-browser">打开 Steam 登录页面</button>
         <button class="btn" id="pc-steam-local" style="display:none">使用本机 Steam 账号</button>
       </div>
-      <p class="hint" style="margin-top:6px">或手动填写 SteamID64 与 Web API Key：</p>
+      <p class="hint" style="margin-top:6px">若浏览器未自动跳回，可复制回调页地址栏链接粘贴到下方；或手动填写 SteamID64 与 Web API Key：</p>
+      <label>浏览器回调链接（选填）<input id="pc-steam-callback" type="text" data-input="text" placeholder="http://127.0.0.1:.../steam-callback?openid...."></label>
       <label>SteamID64<input id="pc-steam-id" type="text" data-input="text" placeholder="7656119xxxxxxxxxx"></label>
       <label>Web API Key（选填）<input id="pc-steam-key" type="text" data-input="text" placeholder="填写后可读取私密游戏库"></label>
-      <div class="modal-actions"><button class="btn primary" id="pc-steam-save">保存账号并同步</button></div>
+      <div class="modal-actions"><button class="btn" id="pc-steam-callback-go">用回调链接登录</button><button class="btn primary" id="pc-steam-save">保存账号并同步</button></div>
     </div>
   ` : `
     <div class="pc-login-form">
-      <p class="hint">通过 Epic 官方页面授权登录，无需输入密码。若浏览器授权跳转被拦截，可在 Epic 授权页复制 authorizationCode 粘贴到下方。</p>
+      <p class="hint">通过系统浏览器打开 Epic 官方页面授权登录，无需输入密码，完成后自动返回。若浏览器未自动跳回，可复制回调页地址栏链接或授权码粘贴到下方。</p>
       <div class="row"><button class="btn primary" id="pc-epic-browser">打开 Epic 登录页面</button></div>
-      <label>授权码（选填）<input id="pc-epic-code" type="text" data-input="text" placeholder="粘贴 authorizationCode"></label>
-      <div class="modal-actions"><button class="btn primary" id="pc-epic-code-go">使用授权码登录并同步</button></div>
+      <label>浏览器回调链接（选填）<input id="pc-epic-callback" type="text" data-input="text" placeholder="http://127.0.0.1:.../epic-callback?code=...."></label>
+      <label>授权码（选填）<input id="pc-epic-code" type="text" data-input="text" placeholder="粘贴授权码 code"></label>
+      <div class="modal-actions"><button class="btn" id="pc-epic-callback-go">用回调链接登录</button><button class="btn primary" id="pc-epic-code-go">使用授权码登录并同步</button></div>
     </div>
   `;
   openModal('登录 ' + label + ' 账号', html, true);
   const afterLogin = async (r) => {
-    if (!r || !r.ok) { toast(r && r.error ? r.error : '登录未完成'); return; }
+    if (!r || !r.ok) {
+      toast((r && r.error ? r.error : '登录未完成') +
+        '（若浏览器已显示登录成功，请复制地址栏链接或授权码粘贴到弹窗中）');
+      return;
+    }
     closeModal();
     toast('已登录 ' + label + '：' + (r.name || r.accountId || r.steamid || ''));
     await loadPcStatus();
@@ -2065,6 +2071,14 @@ function openPcLogin(platform) {
         toast('Steam 登录失败：' + (e && e.message || e));
       });
     };
+    $('#pc-steam-callback-go').onclick = async () => {
+      const link = $('#pc-steam-callback').value.trim();
+      if (!link) { toast('请先粘贴浏览器回调链接'); return; }
+      let r;
+      try { r = await api.pcSteamCallback(link); }
+      catch (e) { toast('回调解析失败：' + (e && e.message || e)); return; }
+      await afterLogin(r);
+    };
     $('#pc-steam-save').onclick = async () => {
       const id = $('#pc-steam-id').value.trim();
       const key = $('#pc-steam-key').value.trim();
@@ -2073,11 +2087,28 @@ function openPcLogin(platform) {
       await afterLogin({ ok: true, steamid: r.steamid, name: 'Steam ' + r.steamid.slice(-4) });
     };
   } else {
-    $('#pc-epic-browser').onclick = async () => {
+    $('#pc-epic-browser').onclick = () => {
       const b = $('#pc-epic-browser');
-      setBtnLoading(b, true);
-      try { await afterLogin(await api.pcEpicLogin()); }
-      finally { if (b && b.isConnected) setBtnLoading(b, false); }
+      if (!b || b.disabled) return;
+      const old = b.textContent;
+      b.disabled = true;
+      b.textContent = '等待浏览器登录…';
+      toast('已在系统浏览器打开 Epic 登录页，完成后将自动返回');
+      api.pcEpicLogin().then(r => {
+        if (b && b.isConnected) { b.disabled = false; b.textContent = old; }
+        afterLogin(r);
+      }).catch(e => {
+        if (b && b.isConnected) { b.disabled = false; b.textContent = old; }
+        toast('Epic 登录失败：' + (e && e.message || e));
+      });
+    };
+    $('#pc-epic-callback-go').onclick = async () => {
+      const link = $('#pc-epic-callback').value.trim();
+      if (!link) { toast('请先粘贴浏览器回调链接'); return; }
+      let r;
+      try { r = await api.pcEpicCallback(link); }
+      catch (e) { toast('回调解析失败：' + (e && e.message || e)); return; }
+      await afterLogin(r);
     };
     $('#pc-epic-code-go').onclick = async () => {
       const code = $('#pc-epic-code').value.trim();
