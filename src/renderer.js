@@ -535,14 +535,11 @@ function editingText() {
   return a.tagName === 'INPUT' && ['text', 'password', 'url', 'search', 'number', 'email'].includes(a.type);
 }
 
-// 文字输入域：聚焦后直接抬起 Windows 系统键盘
+// 文字输入域：A 键进入时聚焦并抬起 Windows 触摸键盘
 function activateTextInput(input) {
   input.focus();
-  api.openSystemKeyboard();
-  // 重新触发一次焦点变化，让 Windows 触摸键盘在已驻留后台时也能弹出
-  input.blur();
-  input.focus();
   if (input.select) input.select();
+  api.openSystemKeyboard();
 }
 
 // 文件路径 / 目录输入域：直接打开 Windows 原生浏览对话框并回填
@@ -4031,6 +4028,13 @@ function gamepadLoop(ts) {
   const p = pads.find(x => x && x.connected);
   const pressedSet = pressedPadSet(p);
   const pressedKey = Array.from(pressedSet).sort().join('+');
+  // 启动动画期间屏蔽全部手柄操作，播完前不能操作任何页面
+  if (introActive) {
+    gpPrevMatch = {};
+    gpPrevPressed = new Set(pressedSet);
+    requestAnimationFrame(gamepadLoop);
+    return;
+  }
   // 检测面板打开时独占手柄：按键只用于检测图点亮与原始数据展示，
   // 不驱动主界面导航/确认/返回，也不触发收藏/素材/切标签/系统快捷键等任何动作。
   // 同步按键状态，避免关闭检测后残留按键被当作"新按下"误触发；关闭后自动恢复正常。
@@ -4378,18 +4382,15 @@ function bind() {
     });
   };
 
+  // 启动动画期间屏蔽所有键盘操作，播完前不能操作任何页面
+  window.addEventListener('keydown', (e) => {
+    if (introActive) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+
   document.addEventListener('click', (e) => {
+    if (introActive) return;
     const el = e.target.closest(FOCUS_SEL);
     if (el && !el.classList.contains('nav-item') && isShown(el) && el !== focusEl) setFocus(el);
-  });
-
-  // 字符输入域获得焦点（含鼠标/触屏点击）时抬起 Windows 系统键盘
-  document.addEventListener('focusin', (e) => {
-    const el = e.target;
-    if (el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' &&
-      ['text', 'password', 'url', 'search', 'number', 'email'].includes(el.type)))) {
-      api.openSystemKeyboard();
-    }
   });
 
   window.addEventListener('keydown', (e) => {

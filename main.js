@@ -154,6 +154,25 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  // 开启桌面模式无硬件键盘时自动显示触摸键盘，保证触摸点击文本输入域可原生唤起
+  try {
+    execFileSync('reg.exe', ['add', 'HKCU\\Software\\Microsoft\\TabletTip\\1.7',
+      '/v', 'EnableDesktopModeAutoInvoke', '/t', 'REG_DWORD', '/d', '1', '/f'],
+    { windowsHide: true, timeout: 3000 });
+  } catch (e) { /* 忽略系统策略限制 */ }
+  // 确保 TabTip 后台服务常驻（仅启动进程，不主动弹面板）
+  try {
+    const tabtip = path.join(process.env.ProgramFiles || 'C:\\Program Files',
+      'Common Files', 'microsoft shared', 'ink', 'TabTip.exe');
+    if (fs.existsSync(tabtip)) {
+      exec('tasklist.exe /FI "IMAGENAME eq TabTip.exe" /NH', { windowsHide: true }, (err, stdout) => {
+        if (err || !/tabtip\.exe/i.test(stdout || '')) {
+          try { exec('"' + tabtip + '"', { windowsHide: false }); } catch (e) {}
+        }
+      });
+    }
+  } catch (e) { /* 忽略 */ }
+
   protocol.registerFileProtocol('media', (request, callback) => {
     try {
       const u = new URL(request.url);
@@ -698,9 +717,8 @@ ipcMain.handle('app:taskmgr', () => {
     return { ok: true };
   } catch (e) { return { ok: false, error: e.message }; }
 });
-// 抬起 Windows 系统键盘：优先系统触摸键盘（支持中文输入法），
-// 通过 explorer 同款 ITipInvocation COM 切换接口显示面板（先检测可见性，避免误收起），
-// 触摸键盘不可用时回退经典屏幕键盘 osk.exe。
+// 抬起 Windows 触摸键盘：通过 explorer 同款 ITipInvocation COM 切换接口显示面板。
+// 先检测可见性，已显示时不做任何操作，避免与系统触摸点击自动唤起冲突。
 const KBD_SCRIPT = `
 $ErrorActionPreference = 'Stop'
 try {
@@ -771,7 +789,7 @@ ipcMain.handle('app:keyboard', () => {
     execFile('powershell.exe',
       ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', KBD_SCRIPT],
       { windowsHide: true, timeout: 15000 }, (err) => {
-        if (err) { try { exec('osk.exe', { windowsHide: false }); } catch (e) {} }
+        if (err) console.error('[keyboard]', err.message);
       });
     return { ok: true };
   } catch (e) { return { ok: false, error: e.message }; }
