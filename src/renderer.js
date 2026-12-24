@@ -1918,21 +1918,10 @@ async function applyAutostart(mode) {
   }
   if (!r || r.ok === false) {
     const why = (r && r.error) ? ('：' + r.error) : '';
-    toast('启动设置失败' + why + '（可点击「紧急恢复桌面 Shell」）');
+    toast('启动设置失败' + why);
     return false;
   }
   return true;
-}
-
-async function restoreShell() {
-  confirmDialog('恢复桌面 Shell', '将取消开机直入前端，注销并重新登录后恢复常规桌面。确定继续？', async () => {
-    await api.autostartApply('none');
-    settings.autostart = 'none';
-    await api.saveSettings(settings);
-    $('#s-autostart').value = 'none';
-    toast('已提交恢复桌面 Shell，注销后生效');
-    setTimeout(renderSettings, 1500);
-  });
 }
 
 // 按通用设置计算显示时间：直接读取 Windows 系统时钟，再换算到所选显示时区
@@ -2778,7 +2767,6 @@ function bind() {
   $('#btn-net-refresh').onclick = refreshNetworkInfo;
   $('#btn-net-scan').onclick = scanNetworks;
   $('#btn-storage-refresh').onclick = refreshStorageInfo;
-  $('#btn-restore-shell').onclick = restoreShell;
   $('#btn-exit').onclick = () => api.exitApp();
   $('#btn-shutdown').onclick = () => {
     confirmDialog('关机', '确定关闭掌机吗？系统将在 5 秒后关机，请先保存游戏进度。', async () => {
