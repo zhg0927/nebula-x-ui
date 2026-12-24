@@ -1418,12 +1418,12 @@ function renderStoreStatus() {
   } else if (r.langSync) {
     text = r.progress || '正在按所选语言更新商店标题…';
   } else if (r.error) {
-    text = '索引更新失败：' + r.error + '（点「更新索引」重试）';
+    text = '索引更新失败：' + r.error + '（点「更新游戏库」重试）';
   } else if (r.count > 0) {
     const when = r.builtAt ? new Date(r.builtAt * 1000).toLocaleDateString('zh-CN') : '';
     text = '在线库 ' + r.count + ' 款' + (when ? '（' + when + '更新）' : '');
   } else {
-    text = '在线库为空 · 请在设置→模拟器配置填入源站地址后更新索引';
+    text = '在线库为空 · 请在设置→模拟器配置填入源站地址后更新游戏库';
   }
   box.textContent = text;
   box.classList.toggle('show', !!text);
@@ -1504,7 +1504,7 @@ async function loadStoreList() {
   renderStorePager();
 
   if (!storeUI.items.length) {
-    grid.innerHTML = '<div class="store-empty">' + (storeUI.q ? '没有匹配的游戏' : '在线库还没有游戏，请先点「更新索引」') + '</div>';
+    grid.innerHTML = '<div class="store-empty">' + (storeUI.q ? '没有匹配的游戏' : '在线库还没有游戏，请先点「更新游戏库」') + '</div>';
     return;
   }
 
@@ -1638,7 +1638,7 @@ async function saveStoreSource() {
   settings.storeSource = input.value.trim();
   try {
     await api.saveSettings(settings);
-    toast(settings.storeSource ? '源站已保存，可在商店点「更新索引」开始抓取' : '已清空源站，在线库将显示为空');
+    toast(settings.storeSource ? '源站已保存，可在商店点「更新游戏库」开始抓取' : '已清空源站，在线库将显示为空');
     loadStoreStatus();
   } catch (e) {
     toast('源站保存失败：' + (e && e.message ? e.message : '未知错误'));
@@ -1653,7 +1653,7 @@ async function rebuildStoreIndex() {
     toast('请先在设置→模拟器配置中配置源站地址');
     return;
   }
-  confirmDialog('更新在线库索引', '从源站重新抓取游戏列表并覆盖旧索引，可能需要几分钟。是否开始？', () => {
+  confirmDialog('更新怀旧游戏库', '从源站重新抓取游戏列表并覆盖旧游戏库，可能需要几分钟。是否开始？', () => {
     storeUI.buildingLocal = true;
     toast('已开始抓取，可继续浏览其它页面');
     // 抓取在主进程后台进行：不阻塞 UI，用轮询刷新进度，完成后刷新列表
@@ -1663,7 +1663,7 @@ async function rebuildStoreIndex() {
       loadStoreStatus();
       loadStoreCats();
       loadStoreList();
-      toast('索引更新完成');
+      toast('游戏库更新完成');
     }).catch(e => {
       storeUI.buildingLocal = false;
       clearTimeout(storeUI.buildPoll);
@@ -1672,6 +1672,31 @@ async function rebuildStoreIndex() {
     });
     setTimeout(loadStoreStatus, 250);
   });
+}
+
+async function deleteStoreLibrary() {
+  const isPc = storeUI.tab === 'pc';
+  const label = isPc ? 'PC 游戏库' : '怀旧游戏库';
+  confirmDialog('删除' + label,
+    '仅清空' + label + '索引，不删除已下载的游戏文件与本地游戏库记录。' +
+    (isPc ? 'Steam / Epic 账号登录状态会保留，可随时重新同步。' : '') + '确定删除？',
+    async () => {
+      try {
+        const r = isPc ? await api.pcClearLibrary() : await api.storeClearIndex();
+        if (!r || !r.ok) { toast((r && r.error) || '删除失败'); return; }
+        toast('已删除' + label + '（' + r.removed + ' 条）');
+        if (isPc) {
+          await loadPcStatus();
+          loadPcList();
+        } else {
+          storeUI.page = 1;
+          storeUI.platform = '';
+          await loadStoreStatus();
+          loadStoreCats();
+          loadStoreList();
+        }
+      } catch (e) { toast('删除失败：' + ((e && e.message) || e)); }
+    });
 }
 
 function renderStore() {
@@ -1698,9 +1723,7 @@ function switchStoreTab(tab) {
   const q = tab === 'pc' ? storeUI.pc.q : storeUI.q;
   $('#store-q').value = q;
   $('#store-q').placeholder = tab === 'pc' ? '搜索 Steam / Epic 游戏…' : '搜索游戏名…';
-  $('#store-rebuild').innerHTML = tab === 'pc'
-    ? '<span class="btn-ico">↻</span>同步游戏库'
-    : '<span class="btn-ico">↻</span>更新索引';
+  $('#store-rebuild').innerHTML = '<span class="btn-ico">↻</span>更新游戏库';
   renderStore();
   dlStartPoll();
   clearFocus();
@@ -1965,7 +1988,7 @@ async function loadPcList() {
     const s = storeUI.pc.status || {};
     const empty = (!s.steam || !s.steam.loggedIn) && (!s.epic || !s.epic.loggedIn)
       ? '登录 Steam 或 Epic 账号，然后同步游戏库'
-      : (storeUI.pc.q ? '没有匹配的游戏' : '还没有同步到游戏，点右上角「同步游戏库」');
+      : (storeUI.pc.q ? '没有匹配的游戏' : '还没有同步到游戏，点右上角「更新游戏库」');
     grid.innerHTML = '<div class="store-empty">' + escapeAttr(empty) + '</div>';
     return;
   }
@@ -2011,9 +2034,10 @@ function openPcLogin(platform) {
   const label = isSteam ? 'Steam' : 'Epic';
   const html = isSteam ? `
     <div class="pc-login-form">
-      <p class="hint">通过系统浏览器打开 Steam 官方页面授权登录，无需输入密码，完成后自动返回。获取完整游戏库可在 steamcommunity.com/dev/apikey 免费申请 Web API Key（不填时尝试读取公开游戏库）。</p>
+      <p class="hint">通过系统浏览器打开 Steam 官方页面授权登录，无需输入密码，完成后自动返回。登录前可点「获取 Web API Key」申请并粘贴到下方，登录成功后自动保存并同步；换账号或登出时自动清除该 Key。</p>
       <div class="row">
         <button class="btn primary" id="pc-steam-browser">打开 Steam 登录页面</button>
+        <button class="btn" id="pc-steam-apikey">获取 Web API Key</button>
         <button class="btn" id="pc-steam-local" style="display:none">使用本机 Steam 账号</button>
       </div>
       <p class="hint" style="margin-top:6px">若浏览器未自动跳回，可复制回调页地址栏链接粘贴到下方；或手动填写 SteamID64 与 Web API Key：</p>
@@ -2024,33 +2048,40 @@ function openPcLogin(platform) {
     </div>
   ` : `
     <div class="pc-login-form">
-      <p class="hint">通过系统浏览器打开 Epic 官方页面授权登录，无需输入密码，完成后自动返回。若浏览器未自动跳回，可复制回调页地址栏链接或授权码粘贴到下方。</p>
+      <p class="hint">通过系统浏览器打开 Epic 官方页面授权登录，无需输入密码。授权成功后浏览器会显示包含 authorizationCode 的页面，请全选复制并粘贴到下方（整段 JSON 或仅授权码均可）。</p>
       <div class="row"><button class="btn primary" id="pc-epic-browser">打开 Epic 登录页面</button></div>
-      <label>浏览器回调链接（选填）<input id="pc-epic-callback" type="text" data-input="text" placeholder="http://127.0.0.1:.../epic-callback?code=...."></label>
-      <label>授权码（选填）<input id="pc-epic-code" type="text" data-input="text" placeholder="粘贴授权码 code"></label>
-      <div class="modal-actions"><button class="btn" id="pc-epic-callback-go">用回调链接登录</button><button class="btn primary" id="pc-epic-code-go">使用授权码登录并同步</button></div>
+      <label>授权码 / 页面内容<input id="pc-epic-code" type="text" data-input="text" placeholder="粘贴 authorizationCode 或整段 JSON"></label>
+      <div class="modal-actions"><button class="btn primary" id="pc-epic-code-go">使用授权码登录并同步</button></div>
     </div>
   `;
   openModal('登录 ' + label + ' 账号', html, true);
   const afterLogin = async (r) => {
     if (!r || !r.ok) {
       toast((r && r.error ? r.error : '登录未完成') +
-        '（若浏览器已显示登录成功，请复制地址栏链接或授权码粘贴到弹窗中）');
+        (isSteam
+          ? '（若浏览器已显示登录成功，请复制地址栏链接粘贴到弹窗中）'
+          : '（请复制授权码或包含 authorizationCode 的页面内容粘贴到弹窗中）'));
       return;
     }
     closeModal();
-    toast('已登录 ' + label + '：' + (r.name || r.accountId || r.steamid || ''));
+    toast('已登录 ' + label + '：' + (r.name || r.accountId || r.steamid || '') +
+      (r.hasApiKey ? ' · 已保存 Web API Key' : ''));
     await loadPcStatus();
     pcSyncLibrary();
   };
   if (isSteam) {
+    const steamKey = () => { const el = $('#pc-steam-key'); return el ? el.value.trim() : ''; };
+    $('#pc-steam-apikey').onclick = () => {
+      api.openUrl('https://steamcommunity.com/dev/apikey');
+      toast('已在系统浏览器打开 Steam Web API Key 页面，登录后复制 Key 粘贴到下方输入框');
+    };
     api.pcLocalSteam().then(local => {
       const b = $('#pc-steam-local');
       if (local && b) {
         b.style.display = '';
         b.textContent = '使用本机账号（' + (local.name || local.steamid.slice(-4)) + '）';
         b.onclick = async () => {
-          const sr = await api.pcSteamSave(local.steamid, '');
+          const sr = await api.pcSteamSave(local.steamid, steamKey());
           if (!sr || !sr.ok) { toast((sr && sr.error) || '保存本机 Steam 账号失败'); return; }
           await afterLogin({ ok: true, steamid: local.steamid, name: local.name });
         };
@@ -2063,7 +2094,7 @@ function openPcLogin(platform) {
       b.disabled = true;
       b.textContent = '等待浏览器登录…';
       toast('已在系统浏览器打开 Steam 登录页，完成后将自动返回');
-      api.pcSteamLogin().then(r => {
+      api.pcSteamLogin(steamKey()).then(r => {
         if (b && b.isConnected) { b.disabled = false; b.textContent = old; }
         afterLogin(r);
       }).catch(e => {
@@ -2075,7 +2106,7 @@ function openPcLogin(platform) {
       const link = $('#pc-steam-callback').value.trim();
       if (!link) { toast('请先粘贴浏览器回调链接'); return; }
       let r;
-      try { r = await api.pcSteamCallback(link); }
+      try { r = await api.pcSteamCallback(link, steamKey()); }
       catch (e) { toast('回调解析失败：' + (e && e.message || e)); return; }
       await afterLogin(r);
     };
@@ -2087,28 +2118,21 @@ function openPcLogin(platform) {
       await afterLogin({ ok: true, steamid: r.steamid, name: 'Steam ' + r.steamid.slice(-4) });
     };
   } else {
-    $('#pc-epic-browser').onclick = () => {
+    $('#pc-epic-browser').onclick = async () => {
       const b = $('#pc-epic-browser');
       if (!b || b.disabled) return;
       const old = b.textContent;
       b.disabled = true;
-      b.textContent = '等待浏览器登录…';
-      toast('已在系统浏览器打开 Epic 登录页，完成后将自动返回');
-      api.pcEpicLogin().then(r => {
-        if (b && b.isConnected) { b.disabled = false; b.textContent = old; }
-        afterLogin(r);
-      }).catch(e => {
-        if (b && b.isConnected) { b.disabled = false; b.textContent = old; }
-        toast('Epic 登录失败：' + (e && e.message || e));
-      });
-    };
-    $('#pc-epic-callback-go').onclick = async () => {
-      const link = $('#pc-epic-callback').value.trim();
-      if (!link) { toast('请先粘贴浏览器回调链接'); return; }
-      let r;
-      try { r = await api.pcEpicCallback(link); }
-      catch (e) { toast('回调解析失败：' + (e && e.message || e)); return; }
-      await afterLogin(r);
+      b.textContent = '等待浏览器授权…';
+      try {
+        const r = await api.pcEpicLogin();
+        if (r && r.ok && r.manual) {
+          toast('已在系统浏览器打开 Epic 登录页；授权后请复制页面中的授权码或整段 JSON 粘贴到下方');
+        } else {
+          await afterLogin(r);
+        }
+      } catch (e) { toast('Epic 登录失败：' + (e && e.message || e)); }
+      finally { if (b && b.isConnected) { b.disabled = false; b.textContent = old; } }
     };
     $('#pc-epic-code-go').onclick = async () => {
       const code = $('#pc-epic-code').value.trim();
@@ -3812,6 +3836,7 @@ function bind() {
   // 商店交互（怀旧游戏商店 / PC 游戏商店）
   $$('.store-tab').forEach(b => { b.onclick = () => switchStoreTab(b.dataset.storeTab); });
   $('#store-rebuild').onclick = () => { if (storeUI.tab === 'pc') pcSyncLibrary(); else rebuildStoreIndex(); };
+  $('#store-delete-library').onclick = deleteStoreLibrary;
   $('#ss-save').onclick = saveStoreSource;
   const ssInput = $('#ss-url');
   if (ssInput) ssInput.onkeydown = (e) => { if (e.key === 'Enter') saveStoreSource(); };
@@ -3858,7 +3883,8 @@ function bind() {
     const out = e.target.closest('[data-pc-logout]');
     if (out) {
       const label = out.dataset.pcLogout === 'steam' ? 'Steam' : 'Epic';
-      confirmDialog('退出 ' + label + ' 账号', '退出后将清除本机保存的 ' + label + ' 登录状态，已同步的游戏列表仍会保留，是否继续？', async () => {
+      confirmDialog('退出 ' + label + ' 账号', '退出后将清除本机保存的 ' + label + ' 登录状态' +
+        (out.dataset.pcLogout === 'steam' ? '与 Web API Key' : '') + '，已同步的游戏列表仍会保留，是否继续？', async () => {
         await api.pcLogout(out.dataset.pcLogout);
         toast('已退出 ' + label + ' 账号');
         await loadPcStatus();
@@ -3970,6 +3996,10 @@ function bind() {
   $('#btn-net-refresh').onclick = refreshNetworkInfo;
   $('#btn-net-scan').onclick = scanNetworks;
   $('#btn-storage-refresh').onclick = refreshStorageInfo;
+  $('#btn-minimize').onclick = () => {
+    api.minimizeApp();
+    toast('已最小化，点击任务栏图标或按 Ctrl+Alt+F 回到前端');
+  };
   $('#btn-exit').onclick = () => api.exitApp();
   $('#btn-logoff').onclick = () => {
     confirmDialog('注销', '确定注销当前 Windows 会话吗？请先保存好游戏进度。', async () => {

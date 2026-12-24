@@ -248,7 +248,7 @@ app.whenReady().then(() => {
     toast('已返回桌面，按 Ctrl+Alt+F 回到前端');
   });
   globalShortcut.register('Ctrl+Alt+F', () => {
-    if (win) { win.show(); win.focus(); }
+    if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
   });
   globalShortcut.register('Ctrl+Alt+E', () => {
     launcher.openExplorer();
@@ -522,16 +522,20 @@ ipcMain.handle('store:remove-index', (_, slug, platform) => {
   try { return storeOnline.removeIndexItem(slug, platform); }
   catch (e) { return { ok: false, error: e.message }; }
 });
+ipcMain.handle('store:clear-index', () => {
+  try { return storeOnline.clearIndex(); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
 
 // ---------- PC 游戏商店（Steam / Epic 账号登录与游戏库）
 ipcMain.handle('pcstore:status', () => pcStore.status());
 ipcMain.handle('pcstore:local-steam', () => pcStore.localSteamAccount());
-ipcMain.handle('pcstore:steam-login', async () => {
-  try { return await pcStore.startSteamLogin(); }
+ipcMain.handle('pcstore:steam-login', async (_, apiKey) => {
+  try { return await pcStore.startSteamLogin(apiKey); }
   catch (e) { return { ok: false, error: e.message }; }
 });
-ipcMain.handle('pcstore:steam-callback', (_, url) => {
-  try { return pcStore.submitSteamCallbackUrl(url); }
+ipcMain.handle('pcstore:steam-callback', (_, url, apiKey) => {
+  try { return pcStore.submitSteamCallbackUrl(url, apiKey); }
   catch (e) { return { ok: false, error: e.message }; }
 });
 ipcMain.handle('pcstore:steam-save', (_, steamid, apiKey) => {
@@ -580,6 +584,10 @@ ipcMain.handle('pcstore:import-installed', async (_, id) => {
 ipcMain.handle('pcstore:progress', (_, job) => pcStore.progress(job));
 ipcMain.handle('pcstore:remove-index', (_, id) => {
   try { return pcStore.removeLibraryItem(id); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:clear-library', () => {
+  try { return pcStore.clearLibrary(); }
   catch (e) { return { ok: false, error: e.message }; }
 });
 
@@ -661,8 +669,9 @@ ipcMain.handle('app:logoff', () => new Promise(resolve => {
     resolve({ ok: !err, error: err ? err.message : null });
   });
 }));
+ipcMain.handle('app:minimize', () => { if (win) win.minimize(); return { ok: true }; });
 ipcMain.handle('app:desktop', () => { if (win) win.hide(); return { ok: true }; });
-ipcMain.handle('app:front', () => { if (win) { win.show(); win.focus(); } return { ok: true }; });
+ipcMain.handle('app:front', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } return { ok: true }; });
 ipcMain.handle('app:explorer', () => ({ ok: launcher.openExplorer() }));
 ipcMain.handle('app:notify', (_, title, body) => { notify(title, body); return { ok: true }; });
 

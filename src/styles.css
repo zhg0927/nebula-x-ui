@@ -199,6 +199,8 @@ kbd, .pad-key {
   gap: 4px;
 }
 .icon-btn:hover { color: var(--text); border-color: var(--accent2); }
+.icon-btn.danger { color: #ff9ba4; border-color: rgba(255,80,95,.32); }
+.icon-btn.danger:hover { color: #ffc0c6; border-color: #ff9ba4; background: rgba(255,80,95,.10); }
 .icon-btn:active { transform: translateY(1px); }
 
 /* 游戏库：单行封面，选中 4px 浅青蓝描边（对齐主题 ListGameItemStyle） */
