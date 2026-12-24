@@ -1821,7 +1821,7 @@ function dlRotateEnsure() {
   const active = storeUI.dl.jobs.filter(dlActive);
   if (active.length <= 1) { dlRotateStop(); storeUI.dl.showIndex = 0; return; }
   if (storeUI.dl.rotateTimer) return;
-  // 多个任务时每 5 秒轮询切换到下一个，同时只展示一条进度
+  // 多个任务时每 5 秒滚动播放到下一个，屏幕内固定只显示一条
   storeUI.dl.rotateTimer = setInterval(() => {
     const list = storeUI.dl.jobs.filter(dlActive);
     if (list.length <= 1) { dlRotateStop(); storeUI.dl.showIndex = 0; }
@@ -1829,29 +1829,71 @@ function dlRotateEnsure() {
     renderDlQueueCard();
   }, 5000);
 }
+function dlTickerText(j) {
+  const tag = j.source === 'retro' ? '怀旧' : 'PC';
+  const pct = Math.max(0, Math.min(100, Number(j.progress) || 0));
+  const showPct = !['media', 'done', 'error', 'canceled', 'need_steam_auth', 'need_guard'].includes(j.phase);
+  const parts = ['[' + tag + ']', j.name || '未知游戏', dlPhaseName(j) + (showPct ? ' ' + pct.toFixed(1) + '%' : '')];
+  if (j.downloaded) parts.push('已下载 ' + j.downloaded);
+  else if (j.source === 'retro' && j.total) parts.push(dlSizeText(j.got, j.total));
+  if (j.speed) parts.push(j.speed);
+  if (j.eta) parts.push('剩余 ' + j.eta);
+  const step = j.phase === 'error' ? (j.error || j.step || '未知错误') : (j.step || '');
+  if (step) parts.push(step);
+  return parts.filter(Boolean).join('  ·  ');
+}
 function renderDlQueueCard() {
   const box = $('#dl-queue-card');
   if (!box) return;
   const active = storeUI.dl.jobs.filter(dlActive);
-  if (!active.length) {
-    dlRotateStop();
-    storeUI.dl.showIndex = 0;
-    box.innerHTML = '';
-    box.classList.add('hidden');
-    return;
-  }
-  box.classList.remove('hidden');
-  dlRotateEnsure();
-  const idx = Math.min(storeUI.dl.showIndex, active.length - 1);
+  const idx = active.length ? Math.min(storeUI.dl.showIndex, active.length - 1) : 0;
   storeUI.dl.showIndex = idx;
-  const j = active[idx];
-  const tag = j.source === 'retro' ? '怀旧' : 'PC';
-  const badge = j.source === 'retro' ? 'dl' : 'steam';
-  const count = active.length > 1 ? '<span class="dl-rot-count">' + (idx + 1) + ' / ' + active.length + '</span>' : '';
-  box.innerHTML = '<div class="dl-rot-card">' +
-    '<div class="dl-rot-head"><span class="pc-badge ' + badge + '">' + tag + '</span>' +
-    '<span class="dl-rot-name">' + escapeAttr(j.name || '') + '</span>' + count + '</div>' +
-    dlBarHtml(j) + '</div>';
+  if (active.length) dlRotateEnsure(); else dlRotateStop();
+  const list = active.length ? active : [null];
+  const sig = active.length ? active.map(j => j.source + ':' + j.id).join('|') : 'idle';
+  let track = box.querySelector('.dl-ticker-track');
+  let rows = track ? track.children : null;
+  if (box.dataset.sig !== sig || rows.length !== list.length) {
+    box.dataset.sig = sig;
+    box.classList.toggle('idle', !active.length);
+    box.innerHTML = '<div class="dl-ticker-screen">' +
+      '<span class="dl-ticker-led"></span>' +
+      '<div class="dl-ticker-viewport"><div class="dl-ticker-track">' +
+      list.map(() => '<div class="dl-ticker-row"><div class="dl-ticker-text">' +
+        '<span><i class="dl-ticker-copy"></i><i class="dl-ticker-copy"></i></span></div>' +
+        '<span class="dl-ticker-pct"></span><div class="dl-ticker-bar"><i></i></div></div>').join('') +
+      '</div></div><span class="dl-ticker-count"></span></div>';
+    track = box.querySelector('.dl-ticker-track');
+    rows = track.children;
+  }
+  list.forEach((j, i) => {
+    const row = rows[i];
+    if (!row) return;
+    const holder = row.querySelector('.dl-ticker-text');
+    const copies = row.querySelectorAll('.dl-ticker-copy');
+    const pctEl = row.querySelector('.dl-ticker-pct');
+    const bar = row.querySelector('.dl-ticker-bar i');
+    if (!j) {
+      copies.forEach(c => { c.textContent = 'NEBULAX 下载频道 · 待机中 · 暂无下载任务'; });
+      pctEl.textContent = 'IDLE';
+      bar.style.width = '0%';
+      holder.classList.remove('scroll');
+      row.classList.remove('is-error', 'is-done');
+      return;
+    }
+    const pct = Math.max(0, Math.min(100, Number(j.progress) || 0));
+    const showPct = !['media', 'done', 'error', 'canceled', 'need_steam_auth', 'need_guard'].includes(j.phase);
+    const text = dlTickerText(j);
+    copies.forEach(c => { c.textContent = text; });
+    pctEl.textContent = showPct ? pct.toFixed(1) + '%' : dlPhaseName(j);
+    bar.style.width = (j.phase === 'done' ? 100 : pct) + '%';
+    row.classList.toggle('is-error', j.phase === 'error');
+    row.classList.toggle('is-done', j.phase === 'done');
+    holder.classList.toggle('scroll', copies[0].scrollWidth > holder.clientWidth + 6);
+  });
+  track.style.transform = 'translateY(-' + (idx * 38) + 'px)';
+  const countEl = box.querySelector('.dl-ticker-count');
+  if (countEl) countEl.textContent = active.length > 1 ? (idx + 1) + ' / ' + active.length : (active.length ? 'LIVE' : 'IDLE');
 }
 function dlStartPoll() {
   if (storeUI.dl.pollTimer) return;
