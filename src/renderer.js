@@ -400,17 +400,33 @@ function navigate(dir) {
   if (!list.length) return;
   if (!focusEl || !list.includes(focusEl)) { setFocus(list[0]); return; }
 
-  // 设置页：左侧菜单只上下切换，按 A 确认后才进右侧；右侧内容左右不跨回左侧菜单
-  const zone = settingsZoneOf(focusEl);
-  if (zone === 'nav') {
-    if (dir === 'left' || dir === 'right') return;
-    list = list.filter(el => settingsZoneOf(el) === 'nav');
-  } else if (zone === 'content') {
+  const inBottomBar = !!focusEl.closest('#bottombar .nav-item');
+  if (inBottomBar) {
+    // 底部六个菜单按钮：左右在菜单间切换，上键返回当前页面内容，下键保持在菜单
     if (dir === 'left' || dir === 'right') {
-      const scope = $('#view-settings .settings-content');
-      list = list.filter(el => scope && scope.contains(el));
-    } else {
-      list = list.filter(el => settingsZoneOf(el) === 'content');
+      const items = $$('#bottombar .nav-item').filter(isShown);
+      const i = items.indexOf(focusEl);
+      const ni = i + (dir === 'right' ? 1 : -1);
+      if (ni >= 0 && ni < items.length) setFocus(items[ni]);
+      return;
+    }
+    if (dir === 'down') return;
+    list = list.filter(el => !el.closest('#bottombar'));
+    if (!list.length) return;
+  } else {
+    // 设置页：左侧菜单只上下切换，按 A 确认后才进右侧；右侧内容左右不跨回左侧菜单。
+    // 上下方向保留底部菜单按钮，保证任意页面都能用方向键到达六个菜单。
+    const zone = settingsZoneOf(focusEl);
+    if (zone === 'nav') {
+      if (dir === 'left' || dir === 'right') return;
+      list = list.filter(el => settingsZoneOf(el) === 'nav' || el.closest('#bottombar'));
+    } else if (zone === 'content') {
+      if (dir === 'left' || dir === 'right') {
+        const scope = $('#view-settings .settings-content');
+        list = list.filter(el => scope && scope.contains(el));
+      } else {
+        list = list.filter(el => settingsZoneOf(el) === 'content' || el.closest('#bottombar'));
+      }
     }
   }
   if (!list.length) return;
