@@ -59,6 +59,7 @@ let emuWin = null; // 模拟器全屏窗口
 protocol.registerSchemesAsPrivileged([
   { scheme: 'media', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } },
   { scheme: 'storecover', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } },
+  { scheme: 'appicon', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } },
   { scheme: 'emu', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true, corsEnabled: true } }
 ]);
 
@@ -171,6 +172,19 @@ app.whenReady().then(() => {
       if (!/^[0-9a-f]{20}\.(webp|png|jpg)$/.test(name)) return callback({ error: -6 });
       const file = paths.firstExisting('covers', name);
       if (file) callback({ path: file });
+      else callback({ error: -6 });
+    } catch (e) {
+      callback({ error: -6 });
+    }
+  });
+
+  // 我的应用图标：appicon://<id>.png -> userData/app-icons/<id>.png
+  protocol.registerFileProtocol('appicon', (request, callback) => {
+    try {
+      const name = decodeURIComponent(new URL(request.url).hostname);
+      if (!/^[a-z0-9_-]+\.png$/i.test(name)) return callback({ error: -6 });
+      const file = path.join(apps.iconDir(), name);
+      if (fs.existsSync(file)) callback({ path: file });
       else callback({ error: -6 });
     } catch (e) {
       callback({ error: -6 });

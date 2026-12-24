@@ -1372,7 +1372,8 @@ function renderApps() {
     card.dataset.appId = a.id;
     const sub = a.args ? ('启动参数：' + a.args) : (a.exePath || '');
     card.innerHTML = '<div class="app-icon">' +
-      (a.iconData ? '<img src="' + escapeAttr(a.iconData) + '" alt="">' : '<span class="app-ph">' + escapeAttr((a.name || 'A').charAt(0)) + '</span>') +
+      (a.iconUrl ? '<img src="' + escapeAttr(a.iconUrl) + '" alt="">' :
+        '<svg class="app-ph-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>') +
       '</div><div class="app-info"><div class="app-name">' + escapeAttr(a.name || '未命名应用') +
       (a.tag ? '<span class="app-tag">' + escapeAttr(a.tag) + '</span>' : '') +
       '</div><div class="app-sub" title="' + escapeAttr(a.exePath || '') + '">' + escapeAttr(sub) + '</div></div>' +
