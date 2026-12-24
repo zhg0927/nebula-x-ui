@@ -316,20 +316,18 @@
         <div class="set-panel hidden" data-panel="network">
           <h2>网络</h2>
           <div class="set-group">
-            <div class="set-group-title">当前网络</div>
-            <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">网络详情</div><div class="set-row-desc">当前 Wi-Fi 连接状态与本机 IP 信息</div></div>
-              <div id="net-info" class="status-box">正在读取网络信息…</div>
-              <div class="settings-actions"><button id="btn-net-refresh" class="btn">刷新</button></div>
+            <div class="net-group-head">
+              <div class="set-group-title">Wi-Fi 连接</div>
+              <button id="btn-net-scan" class="btn">扫描</button>
             </div>
+            <div id="net-list" class="net-list"><div class="status-box">正在扫描附近 Wi-Fi…</div></div>
           </div>
           <div class="set-group">
-            <div class="set-group-title">Wi-Fi 连接</div>
-            <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">可用网络</div><div class="set-row-desc">选择热点并输入密码连接；已保存的网络可直接连接</div></div>
-              <div class="settings-actions"><button id="btn-net-scan" class="btn primary">扫描 Wi-Fi</button></div>
-              <div id="net-list" class="net-list"></div>
+            <div class="net-group-head">
+              <div class="set-group-title">当前网络详情</div>
+              <button id="btn-net-refresh" class="btn">刷新</button>
             </div>
+            <div id="net-info" class="net-details"><div class="status-box">正在读取网络信息…</div></div>
           </div>
         </div>
 

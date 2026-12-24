@@ -957,7 +957,7 @@ function switchSettingsTab(name, enterContent = false) {
   if (name === 'display') refreshDisplayInfo();
   if (name === 'audio') refreshAudioInfo();
   if (name === 'controller') renderKeyBindings();
-  if (name === 'network') { refreshNetworkInfo(); if (!$('#net-list').children.length) scanNetworks(); }
+  if (name === 'network') { refreshNetworkInfo(); if (!netScannedAt || Date.now() - netScannedAt > 15000) scanNetworks(); }
   if (name === 'storage') refreshStorageInfo();
   if (!enterContent) setFocus(tab);
 }
@@ -2450,26 +2450,77 @@ async function setAudioDevice(id) {
   } catch (e) { toast('切换输出设备失败：' + e.message); }
 }
 
+const NET_LOCK_SVG = '<svg class="net-lock" viewBox="0 0 16 16" aria-hidden="true">' +
+  '<path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' +
+  '<rect x="3" y="7" width="10" height="7" rx="1.5"/></svg>';
+
+let netScannedAt = 0;
+
+function isOpenWifi(n) {
+  const a = String((n && n.auth) || '').toLowerCase();
+  return !a || /open|none|开放|无加密|未加密/.test(a);
+}
+
+function netSignalSvg(signal) {
+  const s = Math.max(0, Math.min(100, Number(signal) || 0));
+  const levels = s >= 75 ? 4 : s >= 50 ? 3 : s >= 25 ? 2 : s > 0 ? 1 : 0;
+  return '<svg class="net-sig-ico" viewBox="0 0 22 18" aria-hidden="true">' +
+    [0, 1, 2, 3].map(i =>
+      '<rect class="' + (i < levels ? 'on' : 'off') + '" x="' + (2 + i * 5) + '" y="' + (14 - (i + 1) * 3) +
+      '" width="3" height="' + ((i + 1) * 3) + '" rx="1"/>'
+    ).join('') + '</svg>';
+}
+
+function netDetailRows(pairs) {
+  return pairs.filter(([, v]) => v !== '' && v != null)
+    .map(([k, v]) => '<div class="nd-row"><span>' + escapeAttr(k) + '</span><b>' + escapeAttr(String(v)) + '</b></div>')
+    .join('');
+}
+
+function netCard(title, state, rowsHtml, emptyText) {
+  return '<div class="net-card">' +
+    '<div class="net-card-head"><b>' + escapeAttr(title) + '</b>' +
+    '<span class="net-state ' + (state ? 'on' : 'off') + '">' + (state ? '已连接' : '未连接') + '</span></div>' +
+    (state ? rowsHtml : '<div class="net-empty">' + escapeAttr(emptyText) + '</div>') +
+    '</div>';
+}
+
 async function refreshNetworkInfo() {
   const box = $('#net-info');
   if (!box) return;
   try {
     const r = await api.networkInfo();
-    if (!r || !r.ok) { box.textContent = '读取网络信息失败：' + ((r && r.error) || '未知错误'); return; }
-    const rows = [];
-    rows.push('连接状态：<b>' + (r.connected ? '<span class="ok">已连接</span>' : '<span class="err">未连接</span>') +
-      (r.status ? '（' + escapeAttr(r.status) + '）' : '') + '</b>');
-    if (r.ssid) rows.push('Wi-Fi 名称：<b>' + escapeAttr(r.ssid) + '</b>');
-    if (r.signal) rows.push('信号强度：<b>' + r.signal + '%</b>');
-    if (r.auth) rows.push('加密方式：<b>' + escapeAttr(r.auth) + '</b>');
-    if (r.band || r.channel) rows.push('频段 / 信道：<b>' + escapeAttr([r.band, r.channel].filter(Boolean).join(' · ')) + '</b>');
-    if (r.ip) rows.push('IPv4 地址：<b>' + escapeAttr(r.ip) + '</b>');
-    if (r.gateway) rows.push('默认网关：<b>' + escapeAttr(r.gateway) + '</b>');
-    if (Array.isArray(r.dns) && r.dns.length) rows.push('DNS：<b>' + escapeAttr(r.dns.join(' / ')) + '</b>');
-    if (r.mac) rows.push('网卡 MAC：<b>' + escapeAttr(r.mac) + '</b>');
-    if (r.adapter) rows.push('网络适配器：<b>' + escapeAttr(r.adapter) + '</b>');
-    box.innerHTML = rows.join('<br>');
-  } catch (e) { box.textContent = '读取网络信息失败：' + e.message; }
+    if (!r || !r.ok) {
+      box.innerHTML = '<div class="status-box">读取网络信息失败：' + escapeAttr((r && r.error) || '未知错误') + '</div>';
+      return;
+    }
+    const w = r.wifi || {};
+    const e = r.ethernet || {};
+    const wRows = netDetailRows([
+      ['Wi-Fi 名称', w.ssid],
+      ['信号强度', w.signal ? w.signal + '%' : ''],
+      ['加密方式', w.auth],
+      ['频段 / 信道', [w.band, w.channel].filter(Boolean).join(' · ')],
+      ['IPv4 地址', w.ip],
+      ['IPv6 地址', w.ipv6],
+      ['默认网关', w.gateway],
+      ['DNS', Array.isArray(w.dns) && w.dns.length ? w.dns.join(' / ') : ''],
+      ['网卡 MAC', w.mac],
+      ['网络适配器', w.adapter]
+    ]);
+    const eRows = netDetailRows([
+      ['网络适配器', e.adapter],
+      ['连接速度', e.speed],
+      ['IPv4 地址', e.ip],
+      ['IPv6 地址', e.ipv6],
+      ['默认网关', e.gateway],
+      ['DNS', Array.isArray(e.dns) && e.dns.length ? e.dns.join(' / ') : ''],
+      ['网卡 MAC', e.mac]
+    ]);
+    box.innerHTML =
+      netCard('Wi-Fi', !!w.connected, wRows, w.present ? '未连接任何 Wi-Fi 网络，可在上方选择热点连接' : '未检测到无线网卡') +
+      netCard('有线网络', !!e.connected, eRows, e.present ? '未连接网线' : '未检测到有线网卡');
+  } catch (err) { box.innerHTML = '<div class="status-box">读取网络信息失败：' + escapeAttr(err.message) + '</div>'; }
 }
 
 async function scanNetworks() {
@@ -2480,31 +2531,65 @@ async function scanNetworks() {
   list.innerHTML = '<div class="status-box">正在扫描附近 Wi-Fi…</div>';
   try {
     const r = await api.networkScan();
-    const nets = (r && r.networks) || [];
+    const raw = (r && r.networks) || [];
     const curSsid = (r && r.ssid) || '';
+    // 同一 SSID 可能有多个 BSSID，只保留信号最强的一个
+    const bySsid = new Map();
+    raw.forEach(n => {
+      const key = String(n.ssid || '').trim();
+      if (!key) return;
+      const prev = bySsid.get(key);
+      if (!prev || (Number(n.signal) || 0) > (Number(prev.signal) || 0)) bySsid.set(key, n);
+    });
+    const nets = Array.from(bySsid.values()).sort((a, b) => {
+      const ca = a.ssid === curSsid && r.connected ? 1 : 0;
+      const cb = b.ssid === curSsid && r.connected ? 1 : 0;
+      if (ca !== cb) return cb - ca;
+      return (Number(b.signal) || 0) - (Number(a.signal) || 0);
+    });
+    netScannedAt = Date.now();
     if (!nets.length) list.innerHTML = '<div class="status-box">未扫描到可用 Wi-Fi</div>';
     else {
       list.innerHTML = nets.map(n => {
         const connected = n.ssid === curSsid && !!r.connected;
-        return '<div class="net-row' + (connected ? ' connected' : '') + '">' +
-          '<span class="net-name">' + escapeAttr(n.ssid) + '</span>' +
-          '<span class="net-meta">' + escapeAttr([n.auth, n.band, n.channel].filter(Boolean).join(' · ')) + '</span>' +
-          '<span class="net-sig">' + (n.signal || 0) + '%</span>' +
-          (connected ? '<button class="btn" disabled>已连接</button>' :
-            '<button class="btn" data-connect="' + escapeAttr(n.ssid) + '">连接</button>') +
-          '</div>';
+        const meta = [n.auth, n.band, n.channel].filter(Boolean).join(' · ');
+        return '<button type="button" class="net-row' + (connected ? ' connected' : '') +
+          '" data-ssid="' + escapeAttr(n.ssid) + '" data-auth="' + escapeAttr(n.auth || '') + '">' +
+          netSignalSvg(n.signal) +
+          '<span class="net-row-main"><span class="net-row-name"><span>' + escapeAttr(n.ssid) + '</span>' +
+          (isOpenWifi(n) ? '' : NET_LOCK_SVG) + '</span>' +
+          (meta ? '<span class="net-row-meta">' + escapeAttr(meta) + '</span>' : '') + '</span>' +
+          '<span class="net-badge">' + (connected ? '已连接' : '连接') + '</span>' +
+          '</button>';
       }).join('');
-      $$('#net-list [data-connect]').forEach(b => { b.onclick = () => connectNetwork(b.dataset.connect); });
+      $$('#net-list [data-ssid]').forEach(b => {
+        b.onclick = () => {
+          if (b.classList.contains('connected')) { toast('已连接到 ' + b.dataset.ssid); return; }
+          connectNetwork(b.dataset.ssid, b.dataset.auth);
+        };
+      });
     }
     await refreshNetworkInfo();
   } catch (e) { list.innerHTML = '<div class="status-box">扫描失败：' + escapeAttr(e.message) + '</div>'; }
   finally { setBtnLoading(btn, false); }
 }
 
-function connectNetwork(ssid) {
-  openModal('连接 Wi-Fi', `
-    <p class="hint">正在连接「${escapeAttr(ssid)}」。若该网络尚未保存，请输入密码；开放网络可留空直接连接。</p>
-    <label class="u-url-label">Wi-Fi 密码<input id="wifi-pass" type="password" data-input="text" placeholder="输入密码（开放网络留空）"></label>
+async function connectNetwork(ssid, auth) {
+  if (!ssid) return;
+  if (isOpenWifi({ auth })) {
+    let r;
+    try { r = await api.networkConnect(ssid, ''); }
+    catch (e) { r = { ok: false, error: e.message }; }
+    if (r && r.ok) {
+      toast('已连接 Wi-Fi：' + ssid);
+      await refreshNetworkInfo();
+      await scanNetworks();
+    } else toast('连接失败：' + ((r && r.error) || '未知错误'));
+    return;
+  }
+  openModal('连接 Wi-Fi · ' + ssid, `
+    <p class="hint">请输入「${escapeAttr(ssid)}」的 Wi-Fi 密码。</p>
+    <label class="u-url-label">Wi-Fi 密码<input id="wifi-pass" type="password" data-input="text" placeholder="输入密码"></label>
     <div class="settings-actions">
       <button class="btn" id="wifi-cancel">取消</button>
       <button class="btn primary" id="wifi-go">连接</button>
@@ -2522,7 +2607,7 @@ function connectNetwork(ssid) {
     setBtnLoading(btn, false);
     if (r && r.ok) {
       closeModal();
-      toast('已提交 Wi-Fi 连接：' + ssid);
+      toast('已连接 Wi-Fi：' + ssid);
       await refreshNetworkInfo();
       await scanNetworks();
     } else toast('连接失败：' + ((r && r.error) || '未知错误'));
