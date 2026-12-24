@@ -118,16 +118,29 @@ body {
 .btn.danger { color: #ff9ba4; border-color: rgba(255,80,95,.42); background: rgba(255,60,75,.10); }
 .btn.danger:hover { background: rgba(255,60,75,.20); }
 .btn.sm { padding: 7px 13px; min-height: 34px; font-size: 13px; border-radius: 5px; }
-.btn.round-tool {
-  width: 42px; height: 42px; min-height: 42px; padding: 0; border-radius: 50%;
-  background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.30);
-  font-size: 18px;
+/* 详情页侧边工具按钮：纯线性图标 */
+.btn.tool-btn {
+  position: relative;
+  width: 50px; height: 50px; min-height: 50px; padding: 0;
+  border-radius: 12px;
+  background: rgba(26,28,32,.72);
+  border: 1px solid rgba(255,255,255,.24);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 4px 14px rgba(0,0,0,.30);
+  color: #e6ebf2;
 }
-.btn.round-tool .btn-ico { margin-right: 0; }
-.btn.round-tool.is-fav { border-color: var(--fav-star); color: var(--fav-star); background: rgba(255,212,59,.14); text-shadow: 0 0 8px rgba(255,212,59,.45); }
-.btn.round-tool.is-loading::after {
-  position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px;
-  background: var(--panel-solid); border-radius: 50%; padding: 2px;
+.btn.tool-btn:hover { background: rgba(46,50,56,.88); border-color: rgba(147,250,247,.62); }
+.btn.tool-btn .btn-ico { margin-right: 0; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; }
+.tool-svg { width: 24px; height: 24px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn.tool-btn.is-fav {
+  border-color: var(--fav-star); color: var(--fav-star);
+  background: rgba(255,212,59,.16);
+  box-shadow: inset 0 1px 0 rgba(255,212,59,.24), 0 0 0 1px rgba(255,212,59,.18), 0 4px 14px rgba(0,0,0,.30);
+}
+.btn.tool-btn.is-fav .star-svg path { fill: currentColor; }
+.btn.tool-btn.is-loading { opacity: .82; }
+.btn.tool-btn.is-loading::after {
+  position: absolute; right: -5px; top: -5px; margin: 0; width: 16px; height: 16px;
+  border-width: 2px; border-color: rgba(255,255,255,.38); border-top-color: var(--accent2);
 }
 .btn-ico { font-size: 15px; line-height: 1; margin-right: 4px; opacity: .95; }
 /* 下载/加载态：按钮置灰 + 边上小圆圈转 */
@@ -230,11 +243,9 @@ kbd, .pad-key {
   transition: background .15s, border-color .15s, transform .08s;
 }
 .nav-item svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.nav-item svg .gear-hole { fill: #4a4a4a; }
 .nav-item:hover { background: #5a5a5a; }
 .nav-item:active { transform: scale(.96); }
 .nav-item.active { border-color: var(--accent); background: #505050; }
-.nav-item.active svg .gear-hole { fill: #505050; }
 .nav-item.gp-focus { outline: none !important; box-shadow: 0 0 0 5px rgba(147,250,247,.25) !important; border-color: var(--accent2) !important; }
 
 .bar-foot { height: 36px; margin: 0 33px; border-top: 1px solid rgba(255,255,255,.28); display: flex; align-items: center; justify-content: space-between; }
@@ -257,8 +268,7 @@ kbd, .pad-key {
 .detail-cover-ph { display: none; width: 224px; height: 316px; border-radius: 2px; border: 2px solid rgba(255,255,255,.22); background: linear-gradient(150deg, #4a4a4a, #333); align-items: center; justify-content: center; font-size: 64px; font-weight: 400; color: #8a8a8a; box-shadow: 0 14px 36px rgba(0,0,0,.65); }
 /* 开始游戏 / 删除游戏位于封面右侧，底边与封面下沿齐平 */
 .detail-cover-actions { flex: 1 1 auto; min-width: 0; height: 316px; display: flex; align-items: flex-end; gap: 12px; }
-.detail-side-tools { display: flex; flex-direction: column; gap: 10px; }
-.detail-side-tools .round-tool { position: relative; background: rgba(74,74,74,.85); border-color: rgba(255,255,255,.35); }
+.detail-side-tools { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; flex: 0 0 auto; height: 316px; }
 .detail-right { flex: 0 0 31%; min-width: 0; display: flex; flex-direction: column; padding: 14px 18px 14px; background: rgba(0,0,0,.45); border-left: 1px solid rgba(255,255,255,.10); overflow-y: auto; scrollbar-width: thin; }
 .detail-right > * { flex: 0 0 auto; }
 #detail-logo { max-width: 100%; max-height: 120px; object-fit: contain; display: none; align-self: flex-end; margin-bottom: 18px; }
@@ -418,16 +428,16 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .time-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .time-card .dl-title { font-size: 14px; font-weight: 700; color: #fff; }
 .time-now { font-size: 12px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
-.time-inputs { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
-.time-inputs label { display: flex; flex-direction: column; gap: 5px; margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); flex: 1 1 100px; }
-.time-inputs label.time-date { flex: 2 1 190px; }
-.time-inputs select, .time-inputs input[type="date"] {
+.time-inputs { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; }
+.time-inputs label { display: flex; flex-direction: column; gap: 5px; margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); flex: 0 0 88px; }
+.time-inputs label:has(#t-ampm) { flex: 0 0 104px; }
+.time-inputs select {
   width: 100%; min-height: 40px; padding: 6px 10px;
   background: rgba(0,0,0,.36); border: 1px solid var(--line); border-radius: 9px;
   color: var(--text); font-family: inherit; font-size: 15px; font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.time-inputs select:focus, .time-inputs input[type="date"]:focus { border-color: var(--accent); outline: none; }
+.time-inputs select:focus { border-color: var(--accent); outline: none; }
 .general-divider { height: 1px; background: var(--line); margin: 18px 0 14px; }
 .general-sub { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
 .power-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
@@ -754,7 +764,7 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
   min-height: 36px; padding: 6px 12px; outline: none;
 }
 #view-settings select { min-width: 220px; max-width: 320px; cursor: pointer; }
-#view-settings .time-inputs select, #view-settings .time-inputs input[type="date"] { min-width: 0; }
+#view-settings .time-inputs select { min-width: 0; }
 #view-settings .btn {
   background: rgba(255,255,255,.10); border: 1px solid var(--line); border-radius: 6px;
   box-shadow: none; color: var(--text); font-size: 13px; font-weight: 400;
