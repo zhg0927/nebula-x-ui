@@ -699,12 +699,19 @@ ipcMain.handle('app:taskmgr', () => {
   } catch (e) { return { ok: false, error: e.message }; }
 });
 // 抬起 Windows 系统键盘：优先系统触摸键盘（支持中文输入法），不存在时回退经典系统屏幕键盘
+// TabTip 常驻后台时直接再执行不会重新弹面板，需先重启进程再拉起
 ipcMain.handle('app:keyboard', () => {
   try {
     const tabtip = path.join(process.env.ProgramFiles || 'C:\\Program Files',
       'Common Files', 'microsoft shared', 'ink', 'TabTip.exe');
-    if (fs.existsSync(tabtip)) exec('"' + tabtip + '"', { windowsHide: false });
-    else exec('osk.exe', { windowsHide: false });
+    if (fs.existsSync(tabtip)) {
+      const start = () => { try { exec('"' + tabtip + '"', { windowsHide: false }); } catch (e) { console.error('[keyboard]', e.message); } };
+      exec('tasklist.exe /FI "IMAGENAME eq TabTip.exe" /NH', { windowsHide: true }, (err, stdout) => {
+        if (!err && /tabtip\.exe/i.test(stdout || '')) {
+          exec('taskkill.exe /IM TabTip.exe /F', { windowsHide: true }, () => setTimeout(start, 120));
+        } else start();
+      });
+    } else exec('osk.exe', { windowsHide: false });
     return { ok: true };
   } catch (e) { return { ok: false, error: e.message }; }
 });

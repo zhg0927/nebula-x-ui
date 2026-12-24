@@ -538,8 +538,11 @@ function editingText() {
 // 文字输入域：聚焦后直接抬起 Windows 系统键盘
 function activateTextInput(input) {
   input.focus();
-  if (input.select) input.select();
   api.openSystemKeyboard();
+  // 重新触发一次焦点变化，让 Windows 触摸键盘在已驻留后台时也能弹出
+  input.blur();
+  input.focus();
+  if (input.select) input.select();
 }
 
 // 文件路径 / 目录输入域：直接打开 Windows 原生浏览对话框并回填
@@ -4097,10 +4100,11 @@ function gamepadLoop(ts) {
       return;
     }
 
-    // Windows 系统键盘已抬起：仅保留 B/返回，其余按键交给系统键盘，避免误触前端
+    // Windows 系统键盘已抬起：仅保留 B/返回与 A 重新唤起键盘，其余按键交给系统键盘，避免误触前端
     if (editingText()) {
       if (fire('cancel')) back();
-      fire('confirm'); fire('favorite'); fire('media'); fire('prevTab'); fire('nextTab');
+      if (fire('confirm')) api.openSystemKeyboard();
+      fire('favorite'); fire('media'); fire('prevTab'); fire('nextTab');
       fire('settings'); fire('home'); fire('taskmgr'); fire('showFrontend');
       gpPrevPressed = new Set(pressedSet);
       requestAnimationFrame(gamepadLoop);
@@ -4383,6 +4387,15 @@ function bind() {
   document.addEventListener('click', (e) => {
     const el = e.target.closest(FOCUS_SEL);
     if (el && !el.classList.contains('nav-item') && isShown(el) && el !== focusEl) setFocus(el);
+  });
+
+  // 字符输入域获得焦点（含鼠标/触屏点击）时抬起 Windows 系统键盘
+  document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' &&
+      ['text', 'password', 'url', 'search', 'number', 'email'].includes(el.type)))) {
+      api.openSystemKeyboard();
+    }
   });
 
   window.addEventListener('keydown', (e) => {
