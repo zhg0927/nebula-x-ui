@@ -175,7 +175,6 @@ kbd, .pad-key {
 .hero-actions { display: flex; gap: 10px; margin-top: 14px; }
 
 #library-head { display: flex; align-items: center; justify-content: flex-end; flex: 0 0 auto; }
-.lib-tools { display: flex; gap: 8px; }
 .icon-btn {
   background: rgba(255,255,255,.06);
   border: 1px solid var(--line);

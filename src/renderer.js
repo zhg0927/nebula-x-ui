@@ -350,7 +350,7 @@ function defaultFocus() {
     return $('#store-cats .store-cat') || $('#store-q') || $('#store-grid .store-card');
   }
   if (currentView === 'apps') return $('#apps-grid .app-card') || $('#btn-apps-import');
-  return $$('#grid .game-card')[selected] || $('#btn-import');
+  return $$('#grid .game-card')[selected] || null;
 }
 
 function setFocus(el) {
@@ -905,12 +905,12 @@ function updateCardSelection() {
 
 // 空库/空筛选时的准确提示：区分「库里没游戏」与「库里有游戏但没有游玩/收藏记录」
 function emptyLibraryHint(forHero) {
-  const confirmKey = '<b data-pad-action="confirm">' + escapeAttr(padComboLabel('confirm')) + '</b>';
+  const importKey = '<b data-pad-action="favorite">' + escapeAttr(padComboLabel('favorite')) + '</b>';
+  const scanKey = '<b data-pad-action="media">' + escapeAttr(padComboLabel('media')) + '</b>';
   const favKey = '<b data-pad-action="favorite">' + escapeAttr(padComboLabel('favorite')) + '</b>';
-  const addTip = (forHero
-    ? t('按方向键移动到「手动导入游戏」或「扫描平台游戏」，按')
-    : t('按方向键移动到「手动导入游戏」或「扫描平台游戏」并按')) + ' ' + confirmKey + ' ' +
-    (forHero ? t('添加你的第一款游戏。') : t('开始添加。'));
+  const addTip = t('按 {importKey} 手动导入游戏，或按 {scanKey} 扫描平台游戏，{action}', {
+    importKey, scanKey, action: forHero ? t('添加你的第一款游戏。') : t('开始添加。')
+  });
   const hasGames = games.length > 0;
   if (filter === 'recent') {
     if (hasGames) return t('还没有游玩记录，启动任意游戏后会出现在这里。');
@@ -920,9 +920,7 @@ function emptyLibraryHint(forHero) {
     if (hasGames) return t('还没有收藏的游戏，在游戏详情按') + ' ' + favKey + ' ' + t('收藏后会出现在这里。');
     return t('游戏库中还没有游戏，请先') + addTip + t(' 再按') + ' ' + favKey + ' ' + t('收藏喜欢的游戏。');
   }
-  return forHero
-    ? t('按方向键移动到「手动导入游戏」或「扫描平台游戏」，按') + ' ' + confirmKey + ' ' + t('添加你的第一款游戏。')
-    : t('这里还没有游戏，按方向键移动到「手动导入游戏」或「扫描平台游戏」并按') + ' ' + confirmKey + ' ' + t('开始添加。');
+  return forHero ? addTip : t('这里还没有游戏，') + addTip;
 }
 
 function renderGrid() {
@@ -4103,8 +4101,6 @@ function bind() {
   fitScreen();
   window.addEventListener('resize', fitScreen);
 
-  $('#btn-import').onclick = openImport;
-  $('#btn-scan-platforms').onclick = openPlatformScan;
   $('#btn-export2').onclick = exportGames;
   $('#btn-import2').onclick = importGames;
   $('#btn-pick-download').onclick = async () => {
