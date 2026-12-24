@@ -261,16 +261,20 @@
           <div class="set-group">
             <div class="set-group-title">声音输出</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">声音输出设备</div><div class="set-row-desc">选择扬声器、耳机或 HDMI 等输出设备</div></div>
+              <div class="set-row-info"><div class="row-label">声音输出设备</div></div>
               <div class="set-row-ctrl"><select id="a-device"></select></div>
             </div>
             <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">音量大小</div><div class="set-row-desc">调节系统主音量，拖动即时生效</div></div>
-              <div class="slider-row">
-                <input id="a-volume" type="range" min="0" max="100" step="1" value="50">
+              <div class="set-row-info"><div class="row-label">音量大小</div></div>
+              <div class="brightness-bar">
+                <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                <div class="bb-track">
+                  <div class="bb-fill" id="a-volume-fill"></div>
+                  <div class="bb-ticks"></div>
+                  <input id="a-volume" type="range" min="0" max="100" step="1" value="50" aria-label="音量大小">
+                </div>
                 <b id="a-volume-val">50%</b>
               </div>
-              <div id="audio-status" class="status-box">正在读取音频设备…</div>
             </div>
           </div>
         </div>
@@ -280,22 +284,22 @@
           <div class="set-group">
             <div class="set-group-title">手柄设置</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">启用手柄导航</div><div class="set-row-desc">使用方向键 / 左摇杆移动焦点，A 确认，B 返回</div></div>
+              <div class="set-row-info"><div class="row-label">启用手柄导航</div></div>
               <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-controller"></label></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">手柄类型</div><div class="set-row-desc">决定屏幕上的按键图标与提示样式</div></div>
+              <div class="set-row-info"><div class="row-label">手柄类型</div></div>
               <div class="set-row-ctrl"><select id="s-padtype"><option value="xbox">Xbox 手柄</option><option value="playstation">PlayStation 手柄</option><option value="switch">Switch Pro 手柄</option></select></div>
             </div>
           </div>
           <div class="set-group">
             <div class="set-group-title">手柄检测</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">按键检测</div><div class="set-row-desc">查看已连接手柄与实时按键输入、摇杆与扳机状态</div></div>
+              <div class="set-row-info"><div class="row-label">按键检测</div></div>
               <div class="set-row-ctrl"><button id="btn-pad-test" class="btn"><span class="btn-ico">◎</span>开始检测</button></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">震动检测</div><div class="set-row-desc">测试手柄的轻震、重震与脉冲震动效果</div></div>
+              <div class="set-row-info"><div class="row-label">震动检测</div></div>
               <div class="set-row-ctrl"><button id="btn-vibe-test" class="btn"><span class="btn-ico">≋</span>开始检测</button></div>
             </div>
             <div id="pad-connected" class="status-box">未检测到手柄</div>
@@ -303,7 +307,7 @@
           <div class="set-group">
             <div class="set-group-title">手柄映射</div>
             <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">功能按键</div><div class="set-row-desc">点击任一功能进入设置，按住手柄按键 2 秒完成捕获；支持组合键（如 LB + A）。设置完成后点击右上角「保存设置」生效。方向键也支持左摇杆推动。</div></div>
+              <div class="set-row-info"><div class="row-label">功能按键</div></div>
               <div id="keybind-list" class="keybind-list"></div>
             </div>
           </div>

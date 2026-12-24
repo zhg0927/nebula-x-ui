@@ -512,7 +512,7 @@ function openKeyCapture(action) {
     '<div class="modal-actions"><button class="btn" id="cap-cancel">取消</button>' +
     '<button class="btn primary" id="cap-ok" disabled>确定</button></div>');
   $('#cap-cancel').onclick = () => { keyCapture = null; closeModal(); };
-  $('#cap-ok').onclick = () => {
+  $('#cap-ok').onclick = async () => {
     if (!keyCapture || !keyCapture.confirmed) return;
     const ids = keyCapture.lastKey.split('+').filter(Boolean);
     settings.keyBindings = Object.assign({}, bindings());
@@ -520,7 +520,12 @@ function openKeyCapture(action) {
     keyCapture = null;
     closeModal();
     renderKeyBindings();
-    toast('按键已设置，点击「保存设置」生效');
+    try {
+      await api.saveSettings(settings);
+      toast('按键已实时应用');
+    } catch (e) {
+      toast('按键保存失败：' + (e && e.message ? e.message : '未知错误'));
+    }
   };
 }
 
@@ -2181,15 +2186,41 @@ async function applyDisplayChange(id) {
   toast('设置已实时应用');
 }
 
+// 控制器页配置：选择后立即保存并生效，无需再点「保存设置」
+async function applyControllerChange(id) {
+  if (id === 's-controller') settings.controller = $('#s-controller').checked;
+  else if (id === 's-padtype') settings.padType = $('#s-padtype').value || 'xbox';
+  else return;
+  try {
+    await api.saveSettings(settings);
+  } catch (e) {
+    toast('设置保存失败：' + (e && e.message ? e.message : '未知错误'));
+    return;
+  }
+  applyPadLabels();
+  render();
+  toast('设置已实时应用');
+}
+
+let volumeTimer = null;
+function updateAudioBar(value) {
+  const v = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  const fill = $('#a-volume-fill');
+  if (fill) fill.style.width = v + '%';
+  const label = $('#a-volume-val');
+  if (label) label.textContent = v + '%';
+  const slider = $('#a-volume');
+  if (slider && String(slider.value) !== String(v)) slider.value = String(v);
+}
+
 async function refreshAudioInfo() {
-  const status = $('#audio-status');
   const sel = $('#a-device');
   const slider = $('#a-volume');
-  if (!status || !sel || !slider) return;
+  if (!sel || !slider) return;
   try {
     const r = await api.audioInfo();
     if (!r || !r.ok) {
-      status.textContent = '读取音频设备失败：' + ((r && r.error) || '未知错误');
+      toast('读取音频设备失败：' + ((r && r.error) || '未知错误'));
       return;
     }
     const devices = Array.isArray(r.devices) ? r.devices : [];
@@ -2199,22 +2230,19 @@ async function refreshAudioInfo() {
     if (r.defaultId) sel.value = r.defaultId;
     sel.disabled = devices.length === 0;
     slider.disabled = devices.length === 0;
-    slider.value = r.volume || 0;
-    $('#a-volume-val').textContent = (r.volume || 0) + '%';
-    const cur = devices.find(d => d.isDefault) || {};
-    status.textContent = devices.length
-      ? '当前输出：' + (cur.name || '默认设备') + ' · 音量 ' + (r.volume || 0) + '%'
-      : '未检测到可用声音输出设备';
-  } catch (e) { status.textContent = '读取音频设备失败：' + e.message; }
+    updateAudioBar(r.volume || 0);
+  } catch (e) { toast('读取音频设备失败：' + e.message); }
 }
 
 async function setAudioVolume(value) {
   const v = Math.max(0, Math.min(100, Number(value) || 0));
-  $('#a-volume-val').textContent = v + '%';
+  updateAudioBar(v);
   try {
     const r = await api.audioSetVolume(v);
-    if (r && r.ok) $('#audio-status').textContent = '音量已设为 ' + r.volume + '%';
-    else { toast('音量设置失败：' + ((r && r.error) || '未知错误')); await refreshAudioInfo(); }
+    if (!r || !r.ok) {
+      toast('音量设置失败：' + ((r && r.error) || '未知错误'));
+      await refreshAudioInfo();
+    }
   } catch (e) { toast('音量设置失败：' + e.message); }
 }
 
@@ -2222,7 +2250,7 @@ async function setAudioDevice(id) {
   if (!id) return;
   try {
     const r = await api.audioSetDevice(id);
-    if (r && r.ok) { toast('已切换声音输出设备'); await refreshAudioInfo(); }
+    if (r && r.ok) { toast('设置已实时应用'); await refreshAudioInfo(); }
     else toast('切换输出设备失败：' + ((r && r.error) || '未知错误'));
   } catch (e) { toast('切换输出设备失败：' + e.message); }
 }
@@ -2896,8 +2924,19 @@ function bind() {
     const el = $('#' + id);
     if (el) el.onchange = () => applyDisplayChange(id);
   });
-  $('#a-volume').addEventListener('input', (e) => { $('#a-volume-val').textContent = e.target.value + '%'; });
-  $('#a-volume').addEventListener('change', (e) => setAudioVolume(e.target.value));
+  ['s-controller', 's-padtype'].forEach(id => {
+    const el = $('#' + id);
+    if (el) el.onchange = () => applyControllerChange(id);
+  });
+  $('#a-volume').addEventListener('input', (e) => {
+    updateAudioBar(e.target.value);
+    clearTimeout(volumeTimer);
+    volumeTimer = setTimeout(() => setAudioVolume(e.target.value), 120);
+  });
+  $('#a-volume').addEventListener('change', (e) => {
+    clearTimeout(volumeTimer);
+    setAudioVolume(e.target.value);
+  });
   $('#a-device').onchange = (e) => setAudioDevice(e.target.value);
   $('#btn-net-refresh').onclick = refreshNetworkInfo;
   $('#btn-net-scan').onclick = scanNetworks;

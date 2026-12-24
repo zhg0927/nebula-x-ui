@@ -826,7 +826,7 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 }
 #view-settings .set-tab.gp-focus { outline-offset: -2px; box-shadow: none !important; }
 #view-settings input[type="checkbox"].gp-focus { outline-offset: 2px; }
-/* 屏幕亮度条：掌机风格分段刻度 + 填充 */
+/* 亮度 / 音量条：掌机风格分段刻度 + 填充 */
 .brightness-bar { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
 .bb-ico { width: 24px; height: 24px; flex: 0 0 24px; fill: none; stroke: var(--accent2); stroke-width: 1.7; stroke-linecap: round; }
 .bb-track {
@@ -845,23 +845,6 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .bb-track:has(input.gp-focus) { border-color: var(--accent2); box-shadow: 0 0 0 2px rgba(147,250,247,.35), 0 0 14px rgba(19,123,193,.45); }
 .bb-track:has(input:disabled) { opacity: .5; }
 .brightness-bar b { flex: 0 0 56px; text-align: right; font-size: 20px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
-/* 滑块：音量 */
-#view-settings .slider-row {
-  display: flex; align-items: center; gap: 14px; margin-top: 10px;
-}
-#view-settings .slider-row input[type="range"] {
-  flex: 1 1 auto; height: 6px; appearance: none; -webkit-appearance: none;
-  background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 3px; outline: none; cursor: pointer;
-}
-#view-settings .slider-row input[type="range"]::-webkit-slider-thumb {
-  appearance: none; -webkit-appearance: none; width: 18px; height: 18px;
-  border-radius: 50%; background: var(--accent); border: 2px solid var(--accent2);
-  box-shadow: 0 1px 4px rgba(0,0,0,.45); cursor: pointer;
-}
-#view-settings .slider-row b {
-  flex: 0 0 48px; text-align: right; font-size: 14px; font-weight: 400; color: #fff;
-}
-#view-settings .slider-row input[type="range"].gp-focus { outline-offset: 4px; }
 /* Wi-Fi 列表 */
 #view-settings .net-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
 #view-settings .net-row {
