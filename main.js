@@ -592,6 +592,10 @@ ipcMain.handle('pcstore:steam-save', (_, steamid, apiKey) => {
   try { return pcStore.saveSteamAccount(steamid, apiKey); }
   catch (e) { return { ok: false, error: e.message }; }
 });
+ipcMain.handle('pcstore:steam-verify-key', async (_, apiKey, steamid) => {
+  try { return await pcStore.verifySteamKey(apiKey, steamid); }
+  catch (e) { return { ok: false, valid: false, name: '', reason: e.message }; }
+});
 ipcMain.handle('pcstore:epic-login', async () => {
   try { return await pcStore.startEpicLogin(); }
   catch (e) { return { ok: false, error: e.message }; }

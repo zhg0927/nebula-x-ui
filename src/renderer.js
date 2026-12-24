@@ -2111,8 +2111,13 @@ function renderPcAccounts() {
       : '<span class="pc-logo"><span class="pc-badge ' + id + '">' + label + '</span>' +
         '<span class="pc-state">未登录</span></span>';
     const btns = loggedIn
-      ? '<div class="pc-btns"><button class="btn sm" data-pc-login="' + id + '">切换账号</button>' +
-        '<button class="btn sm" data-pc-logout="' + id + '">退出</button></div>'
+      ? '<div class="pc-btns">' +
+        (id === 'steam'
+          ? '<button class="btn sm ' + (st.hasApiKey ? '' : 'primary') + '" data-pc-steam-key>' +
+            (st.hasApiKey ? t('设置 Web API Key') : t('填写 Web API Key 并同步')) + '</button>'
+          : '') +
+        '<button class="btn sm" data-pc-login="' + id + '">' + t('切换账号') + '</button>' +
+        '<button class="btn sm" data-pc-logout="' + id + '">' + t('退出') + '</button></div>'
       : '<div class="pc-btns"><button class="btn sm primary" data-pc-login="' + id + t('">登录 ') + label + '</button></div>';
     div.innerHTML = state + btns;
     return div;
@@ -2254,12 +2259,65 @@ async function loadPcList() {
   setFocus(grid.firstElementChild);
 }
 
+// Steam 已登录后单独填写 Web API Key（无需重填 SteamID64，保存即校验并同步）
+function openSteamKeyModal() {
+  const s = (storeUI.pc.status && storeUI.pc.status.steam) || {};
+  const steamid = s.steamid || '';
+  const html = `
+    <div class="pc-login-form">
+      <p class="hint">已登录 Steam（${escapeAttr(steamid)}）。只需填写本账号的 Web API Key 即可同步完整游戏库（含私密游戏库）；Key 必须与当前登录账号一致，申请时「域名」请留空（Any domain/IP）。</p>
+      <div class="row"><button class="btn" id="steam-key-open">打开 Web API Key 申请页</button></div>
+      <label>Web API Key<input id="steam-key-input" type="text" data-input="text" placeholder="32 位十六进制 Key"></label>
+      <div class="modal-actions">
+        <button class="btn" id="steam-key-clear">清除 Key</button>
+        <button class="btn primary" id="steam-key-save">保存并同步游戏库</button>
+      </div>
+    </div>
+  `;
+  openModal(t('Steam Web API Key'), html, true);
+  const keyVal = () => { const el = $('#steam-key-input'); return el ? el.value.trim() : ''; };
+  $('#steam-key-open').onclick = () => {
+    api.openUrl('https://steamcommunity.com/dev/apikey');
+    toast(t('已在系统浏览器打开 Steam Web API Key 页面，请登录同一账号并复制 Key'));
+  };
+  $('#steam-key-clear').onclick = async () => {
+    const r = await api.pcSteamSave(steamid, '');
+    if (!r || !r.ok) { toast((r && r.error) || t('清除失败')); return; }
+    closeModal();
+    toast(t('已清除 Web API Key'));
+    await loadPcStatus();
+  };
+  $('#steam-key-save').onclick = async () => {
+    const key = keyVal();
+    if (!key) { toast(t('请先填写 Web API Key')); return; }
+    const b = $('#steam-key-save');
+    if (b) { b.disabled = true; b.textContent = t('正在校验…'); }
+    try {
+      const v = await api.pcSteamVerifyKey(key, steamid);
+      if (v && v.valid === false) {
+        toast(v.reason || t('Web API Key 无效'));
+        return;
+      }
+      const r = await api.pcSteamSave(steamid, key);
+      if (!r || !r.ok) { toast((r && r.error) || t('保存失败')); return; }
+      closeModal();
+      toast(t('已保存 Web API Key') + (v && v.name ? '（' + v.name + '）' : '') + t('，正在同步游戏库…'));
+      await loadPcStatus();
+      pcSyncLibrary();
+    } catch (e) { toast(t('校验失败：') + (e && e.message || e)); }
+    finally { if (b && b.isConnected) { b.disabled = false; b.textContent = t('保存并同步游戏库'); } }
+  };
+  const input = $('#steam-key-input');
+  if (input) input.value = s.apiKey || '';
+  setFocus(focusables()[0]);
+}
+
 function openPcLogin(platform) {
   const isSteam = platform === 'steam';
   const label = isSteam ? 'Steam' : 'Epic';
   const html = isSteam ? `
     <div class="pc-login-form">
-      <p class="hint">通过系统浏览器打开 Steam 官方页面授权登录，无需输入密码，完成后自动返回。登录前可点「获取 Web API Key」申请并粘贴到下方，登录成功后自动保存并同步；换账号或登出时自动清除该 Key。</p>
+      <p class="hint">通过系统浏览器打开 Steam 官方页面授权登录，无需输入密码，完成后自动返回。Web API Key 可在登录前填下方，也可登录后在账号卡片点「填写 Web API Key 并同步」单独填写；换账号或登出时自动清除该 Key。</p>
       <div class="row">
         <button class="btn primary" id="pc-steam-browser">打开 Steam 登录页面</button>
         <button class="btn" id="pc-steam-apikey">获取 Web API Key</button>
@@ -2292,6 +2350,11 @@ function openPcLogin(platform) {
     toast(t('已登录 ') + label + '：' + (r.name || r.accountId || r.steamid || '') +
       (r.hasApiKey ? t(' · 已保存 Web API Key') : ''));
     await loadPcStatus();
+    if (isSteam && !(storeUI.pc.status && storeUI.pc.status.steam && storeUI.pc.status.steam.hasApiKey)) {
+      toast(t('已登录 Steam，填写 Web API Key 后即可同步游戏库'));
+      openSteamKeyModal();
+      return;
+    }
     pcSyncLibrary();
   };
   if (isSteam) {
@@ -2376,9 +2439,15 @@ async function pcSyncLibrary() {
       try { storeUI.pc.status = await api.pcStatus(); renderPcStatus(); } catch (e) { /* ignore */ }
     }, 700);
     const r = await api.pcSync();
-    if (!r || !r.ok) toast((r && r.error) || t('同步失败'));
-    else toast(t('已同步 ') + r.count + t(' 款 PC 游戏') + (r.errors && r.errors.length ? '（' + r.errors[0] + '）' : ''));
     await loadPcStatus();
+    const s = storeUI.pc.status && storeUI.pc.status.steam;
+    const firstErr = (r && r.errors && r.errors[0]) || (r && r.error) || '';
+    if (!r || !r.ok) toast((r && r.error) || t('同步失败'));
+    else toast(t('已同步 ') + r.count + t(' 款 PC 游戏') + (firstErr ? '（' + firstErr + '）' : ''));
+    if (s && s.loggedIn && /Web API Key|Steam|游戏详情/i.test(firstErr)) {
+      toast(t('Steam 同步遇到问题，可填写或更换 Web API Key 后重试'));
+      openSteamKeyModal();
+    }
     loadPcList();
   } catch (e) { toast(t('同步失败：') + e.message); }
   finally { clearInterval(timer); }
@@ -4158,6 +4227,8 @@ function bind() {
     if (card) openStoreDetail(Number(card.dataset.idx));
   };
   $('#data-pc-accounts').onclick = (e) => {
+    const keyBtn = e.target.closest('[data-pc-steam-key]');
+    if (keyBtn) { openSteamKeyModal(); return; }
     const login = e.target.closest('[data-pc-login]');
     if (login) { openPcLogin(login.dataset.pcLogin); return; }
     const out = e.target.closest('[data-pc-logout]');

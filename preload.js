@@ -48,6 +48,7 @@ contextBridge.exposeInMainWorld('api', {
   pcSteamLogin: (apiKey) => call('pcstore:steam-login', apiKey),
   pcSteamCallback: (url, apiKey) => call('pcstore:steam-callback', url, apiKey),
   pcSteamSave: (steamid, apiKey) => call('pcstore:steam-save', steamid, apiKey),
+  pcSteamVerifyKey: (apiKey, steamid) => call('pcstore:steam-verify-key', apiKey, steamid),
   pcEpicLogin: () => call('pcstore:epic-login'),
   pcEpicCallback: (url) => call('pcstore:epic-callback', url),
   pcEpicCode: (code) => call('pcstore:epic-code', code),
