@@ -15,13 +15,13 @@ const storeUI = {
   tab: 'retro',
   platform: '', q: '', page: 1, pageSize: 12, pages: 1, total: 0,
   items: [], cats: [], coverCache: {}, poll: 0, buildPoll: 0, listKey: '',
-  status: null, loading: false,
+  status: null, loading: false, detailItem: null, activeJob: '',
   pc: {
     platform: '', q: '', installedOnly: false, page: 1, pageSize: 12, pages: 1, total: 0,
     items: [], coverCache: {}, status: null, loading: false,
     jobs: [], activeJob: '', steamCreds: null
   },
-  dl: { jobs: [], pollTimer: 0 }
+  dl: { jobs: [], pollTimer: 0, rotateTimer: 0, showIndex: 0 }
 };
 
 /* 主机类型徽标：识别游戏平台，在封面左上角显示彩色标签 */
@@ -1574,79 +1574,91 @@ function openStoreDetail(idx) {
   const plat = storeUI.cats.find(c => c.id === it.platform);
   const meta = [plat ? plat.name : (it.platform || ''), it.year || '', it.rating ? '评分 ' + it.rating : ''].filter(Boolean).join(' · ');
   const detailTip = it.inLibrary
-    ? '本地已有这个文件并已加入游戏库，点击后不会重复下载，只更新封面、背景、图标、Logo 与所选语言简介。'
+    ? '本地已有这个文件并已加入游戏库，点击「检测并更新资料」不会重复下载，只更新封面、背景、图标、Logo 与所选语言简介。'
     : (it.have
-      ? '本地已有游戏文件但尚未加入游戏库，点击后将复用该文件直接入库，并补齐封面、背景、图标、Logo 与所选语言简介。'
-      : '点击下载会把游戏文件保存到本地、加入游戏库，并自动下载封面、背景、图标、Logo 与所选语言简介。');
-  const detailBtn = it.inLibrary ? '更新资料' : (it.have ? '加入游戏库' : '下载游戏并补资料');
+      ? '本地已有游戏文件但尚未加入游戏库，点击「加入游戏库」将复用该文件直接入库，并补齐封面、背景、图标、Logo 与所选语言简介。'
+      : '点击「下载游戏并入库」将在本界面内直接下载（可实时查看进度），完成后自动加入游戏库并补齐资料。');
+  storeUI.detailItem = it;
+  storeUI.detailError = '';
+  const running = storeUI.dl.jobs.find(x => x.source === 'retro' && dlActive(x) &&
+    (x.slug === it.slug || x.name === (it.title || it.slug)));
+  storeUI.activeJob = running ? running.id : '';
   openModal(it.title || '游戏详情', `
     <div class="store-detail">
       <div class="store-detail-cover">${cover ? '<img src="' + escapeAttr(cover) + '" alt="">' : '<div class="store-thumb-ph big">' + storeThumbIcon(it.platform) + '</div>'}</div>
       <div class="store-detail-info">
         <div class="store-detail-meta">${escapeAttr(meta)}</div>
-        <p class="hint">${detailTip}</p>
+        <p class="hint">${escapeAttr(detailTip)}</p>
         <div class="store-dl-state" id="store-dl-state"></div>
-        <div class="modal-actions"><button class="btn primary" id="store-dl-go">${detailBtn}</button><button class="btn" id="store-del-index">删除当前游戏索引</button></div>
+        <div id="store-dl-actions"></div>
       </div>
     </div>
   `, true);
-  $('#store-dl-go').onclick = () => startStoreDownload(it, $('#store-dl-go'));
-  $('#store-del-index').onclick = () => confirmDialog('删除当前游戏索引',
-    '仅从怀旧游戏商店索引中移除「' + (it.title || it.slug) + '」，不会删除已下载的游戏文件或游戏库记录。是否继续？', async () => {
-      let r;
-      try { r = await api.storeRemoveIndex(it.slug, it.platform); }
-      catch (e) { toast('删除索引失败：' + e.message); return; }
-      if (!r || !r.ok) { toast((r && r.error) || '删除索引失败'); return; }
-      closeModal();
-      toast('已从商店索引删除');
-      await loadStoreStatus();
-      loadStoreCats();
-      loadStoreList();
-    });
-  setFocus($('#store-dl-go'));
+  renderStoreDetailJob();
+  setFocus(focusables()[0]);
 }
 
-async function startStoreDownload(item, btn) {
-  setBtnLoading(btn, true);
+// 怀旧商店详情弹窗：与 PC 商店一致的状态区 + 操作区动态渲染
+function renderStoreDetailJob() {
   const state = $('#store-dl-state');
-  state.textContent = '正在加入下载队列…';
+  const actions = $('#store-dl-actions');
+  const item = storeUI.detailItem;
+  if (!state || !actions || !item) return;
+  const j = storeUI.dl.jobs.find(x => x.source === 'retro' && x.id === storeUI.activeJob) || null;
+  if (!j) {
+    const label = storeUI.detailError ? '重试下载'
+      : (item.inLibrary ? '检测并更新资料' : (item.have ? '加入游戏库' : '下载游戏并入库'));
+    state.innerHTML = storeUI.detailError
+      ? '<p class="hint">' + escapeAttr(storeUI.detailError) + '</p>'
+      : ((item.inLibrary || item.have) ? '<p class="hint">本地已有文件，点击后将直接复用并更新资料，不会重复下载。</p>' : '');
+    const key = 'idle|' + label;
+    if (actions.dataset.boundKey === key) return;
+    actions.dataset.boundKey = key;
+    actions.innerHTML = '<div class="modal-actions"><button class="btn primary" id="store-dl-go">' + label + '</button></div>';
+    $('#store-dl-go').onclick = () => startStoreDownload(item);
+    return;
+  }
+  const doneTip = j.phase === 'done'
+    ? '<p class="hint">' + (j.skipped ? '完成：已用本地文件入库，更新 ' : '完成：已入库，下载 ') + (j.okCount || 0) +
+      ' 项素材' + (j.descOk ? '，简介已更新' : '') + (j.warn && !j.skipped ? '（' + j.warn + '）' : '') + '</p>'
+    : (j.phase === 'error' && j.error ? '<p class="hint">' + escapeAttr(j.error) + '</p>' : '');
+  state.innerHTML = dlBarHtml(j) + doneTip;
+  const key = j.id + '|' + j.phase;
+  if (actions.dataset.boundKey === key) return;
+  actions.dataset.boundKey = key;
+  if (j.phase === 'done') {
+    actions.innerHTML = '<div class="modal-actions"><button class="btn primary" id="store-dl-close">完成</button></div>';
+    $('#store-dl-close').onclick = closeModal;
+  } else if (j.phase === 'error') {
+    actions.innerHTML = '<div class="modal-actions"><button class="btn" id="store-dl-back">返回</button>' +
+      '<button class="btn primary" id="store-dl-retry">重试下载</button></div>';
+    $('#store-dl-back').onclick = () => { storeUI.activeJob = ''; storeUI.detailError = ''; renderStoreDetailJob(); setFocus(focusables()[0]); };
+    $('#store-dl-retry').onclick = () => { storeUI.activeJob = ''; storeUI.detailError = ''; renderStoreDetailJob(); startStoreDownload(item); };
+  } else {
+    actions.innerHTML = '<div class="modal-actions"><button class="btn primary" id="store-dl-close">返回商店</button>' +
+      '<button class="btn" id="store-dl-queue">查看下载队列</button></div>';
+    $('#store-dl-close').onclick = closeModal;
+    $('#store-dl-queue').onclick = openDownloads;
+  }
+}
+
+async function startStoreDownload(item) {
+  storeUI.detailError = '';
+  const fail = (msg) => {
+    storeUI.detailError = '下载失败：' + msg;
+    renderStoreDetailJob();
+    setFocus(focusables()[0]);
+  };
   let r;
   try { r = await api.storeDownload(item.slug, item.platform); }
-  catch (e) {
-    setBtnLoading(btn, false); btn.textContent = '重试';
-    state.textContent = '下载失败：' + e.message;
-    return;
-  }
-  if (!r || !r.ok) {
-    setBtnLoading(btn, false); btn.textContent = '重试';
-    state.textContent = '下载失败：' + ((r && r.error) || '未知错误');
-    return;
-  }
-  const job = { id: r.job, name: item.title || item.slug, phase: 'queued', progress: 0, step: '正在加入下载队列…' };
+  catch (e) { fail(e.message); return; }
+  if (!r || !r.ok) { fail((r && r.error) || '未知错误'); return; }
+  const job = { id: r.job, slug: item.slug, name: item.title || item.slug,
+    phase: 'queued', progress: 0, step: '正在加入下载队列…' };
   dlAddJob('retro', job);
-  btn.textContent = '下载中…';
-  const tick = async () => {
-    state.innerHTML = dlBarHtml(job);
-    if (job.phase === 'done') {
-      state.innerHTML = dlBarHtml(job) + '<p class="hint">' +
-        (job.skipped ? '完成：已用本地文件入库，更新 ' : '完成：已入库，下载 ') + (job.okCount || 0) + ' 项素材' +
-        (job.descOk ? '，简介已更新' : '') + (job.warn && !job.skipped ? '（' + job.warn + '）' : '') + '</p>';
-      btn.textContent = '更新资料';
-      setBtnLoading(btn, false);
-      try { games = await api.getGames(); } catch (e) { /* ignore */ }
-      item.have = true;
-      item.inLibrary = true;
-      return;
-    }
-    if (job.phase === 'error') {
-      btn.textContent = '重试'; setBtnLoading(btn, false);
-      return;
-    }
-    btn.textContent = job.phase === 'downloading' && job.total ? Math.round((job.got / job.total) * 100) + '%' :
-      (job.phase === 'media' ? '补资料…' : '下载中…');
-    setTimeout(tick, 500);
-  };
-  tick();
+  storeUI.activeJob = job.id;
+  closeModal();
+  toast('正在下载 ' + (item.title || item.slug) + ' 游戏，请到下载队列查看进度');
 }
 
 async function saveStoreSource() {
@@ -1802,23 +1814,50 @@ function dlBarHtml(j) {
     '<div class="pc-dl-step">' + escapeAttr(j.phase === 'error' ? (j.error || j.step || '未知错误') : (j.step || j.error || '')) + '</div>' +
     '</div>';
 }
+function dlRotateStop() {
+  if (storeUI.dl.rotateTimer) { clearInterval(storeUI.dl.rotateTimer); storeUI.dl.rotateTimer = 0; }
+}
+function dlRotateEnsure() {
+  const active = storeUI.dl.jobs.filter(dlActive);
+  if (active.length <= 1) { dlRotateStop(); storeUI.dl.showIndex = 0; return; }
+  if (storeUI.dl.rotateTimer) return;
+  // 多个任务时每 5 秒轮询切换到下一个，同时只展示一条进度
+  storeUI.dl.rotateTimer = setInterval(() => {
+    const list = storeUI.dl.jobs.filter(dlActive);
+    if (list.length <= 1) { dlRotateStop(); storeUI.dl.showIndex = 0; }
+    else storeUI.dl.showIndex = (storeUI.dl.showIndex + 1) % list.length;
+    renderDlQueueCard();
+  }, 5000);
+}
 function renderDlQueueCard() {
   const box = $('#dl-queue-card');
   if (!box) return;
   const active = storeUI.dl.jobs.filter(dlActive);
-  const retro = active.filter(j => j.source === 'retro').length;
-  const pc = active.length - retro;
-  const label = active.length ? '下载中 ' + active.length : '下载队列';
-  const state = active.length ? ('怀旧 ' + retro + ' · PC ' + pc + ' 个任务进行中') : '查看怀旧与 PC 商店的下载进度';
-  box.innerHTML = '<div class="pc-account pc-account-dl"><span class="pc-logo"><span class="pc-badge dl">' + label + '</span>' +
-    '<span class="pc-state">' + state + '</span></span>' +
-    '<div class="pc-btns"><button class="btn sm" data-dl-manage="1">下载管理</button></div></div>';
+  if (!active.length) {
+    dlRotateStop();
+    storeUI.dl.showIndex = 0;
+    box.innerHTML = '';
+    box.classList.add('hidden');
+    return;
+  }
+  box.classList.remove('hidden');
+  dlRotateEnsure();
+  const idx = Math.min(storeUI.dl.showIndex, active.length - 1);
+  storeUI.dl.showIndex = idx;
+  const j = active[idx];
+  const tag = j.source === 'retro' ? '怀旧' : 'PC';
+  const badge = j.source === 'retro' ? 'dl' : 'steam';
+  const count = active.length > 1 ? '<span class="dl-rot-count">' + (idx + 1) + ' / ' + active.length + '</span>' : '';
+  box.innerHTML = '<div class="dl-rot-card">' +
+    '<div class="dl-rot-head"><span class="pc-badge ' + badge + '">' + tag + '</span>' +
+    '<span class="dl-rot-name">' + escapeAttr(j.name || '') + '</span>' + count + '</div>' +
+    dlBarHtml(j) + '</div>';
 }
 function dlStartPoll() {
   if (storeUI.dl.pollTimer) return;
   const tick = async () => {
     const active = storeUI.dl.jobs.filter(dlActive);
-    if (!active.length) { storeUI.dl.pollTimer = 0; return; }
+    if (!active.length) { storeUI.dl.pollTimer = 0; renderDlQueueCard(); return; }
     let changed = false;
     for (const j of active) {
       try {
@@ -1837,6 +1876,7 @@ function dlStartPoll() {
       } catch (e) { /* ignore */ }
     }
     pcRenderDetailJob();
+    renderStoreDetailJob();
     dlRenderDownloadsModal();
     if (changed) renderPcAccounts();
     renderDlQueueCard();
@@ -2367,21 +2407,9 @@ function openPcDetail(idx) {
         <p class="hint">${escapeAttr(note)}</p>
         <div class="store-dl-state" id="pc-dl-state"></div>
         <div id="pc-dl-actions"></div>
-        <div class="modal-actions"><button class="btn" id="pc-del-index">删除当前游戏索引</button></div>
       </div>
     </div>
   `, true);
-  $('#pc-del-index').onclick = () => confirmDialog('删除当前游戏索引',
-    '仅从 PC 游戏商店索引中移除「' + (it.name || it.id) + '」，不会删除已安装的本地游戏文件或游戏库记录。下次同步游戏库时可能重新出现。是否继续？', async () => {
-      let r;
-      try { r = await api.pcRemoveIndex(it.id); }
-      catch (e) { toast('删除索引失败：' + e.message); return; }
-      if (!r || !r.ok) { toast((r && r.error) || '删除索引失败'); return; }
-      closeModal();
-      toast('已从 PC 商店索引删除');
-      await loadPcStatus();
-      loadPcList();
-    });
   pcRenderDetailJob();
   setFocus(focusables()[0]);
 }
@@ -3899,9 +3927,6 @@ function bind() {
   $('#store-grid').onclick = (e) => {
     const card = e.target.closest('.store-card');
     if (card) openStoreDetail(Number(card.dataset.idx));
-  };
-  $('#dl-queue-card').onclick = (e) => {
-    if (e.target.closest('[data-dl-manage]')) openDownloads();
   };
   $('#data-pc-accounts').onclick = (e) => {
     const login = e.target.closest('[data-pc-login]');

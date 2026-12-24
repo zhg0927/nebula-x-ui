@@ -639,6 +639,11 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .pc-badge.steam { background: #2a475e; color: #c7d5e0; }
 .pc-badge.epic { background: #2b2f38; color: #e6e9f0; border: 1px solid rgba(255,255,255,.14); }
 .pc-badge.dl { background: rgba(19, 123, 193, .32); color: var(--accent2); border: 1px solid rgba(147, 250, 247, .25); }
+.dl-rot-card { flex: 0 0 auto; margin-top: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(147,250,247,.28); background: rgba(19,123,193,.12); }
+.dl-rot-head { display: flex; align-items: center; gap: 10px; }
+.dl-rot-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-rot-count { flex: 0 0 auto; font-size: 11px; color: var(--muted); }
+.dl-rot-card .pc-dl-progress { margin: 6px 0 2px; padding: 8px 10px; }
 .pc-dl-progress { margin: 10px 0 12px; padding: 12px 14px; border-radius: 10px; background: rgba(0,0,0,.32); border: 1px solid var(--line); }
 .pc-dl-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
 .pc-dl-top span:last-child { color: var(--accent2); }
