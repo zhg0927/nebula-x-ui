@@ -2283,6 +2283,8 @@ async function pcBeginDownload(item, opt) {
   dlStartPoll();
   pcRenderDetailJob();
   renderPcAccounts();
+  closeModal();
+  toast('正在下载 ' + item.name + ' 游戏，请到下载管理中查看');
 }
 
 async function startPcDownload(item, opt) {
@@ -2300,6 +2302,8 @@ async function startPcDownload(item, opt) {
     dlAddJob('pc', job);
     storeUI.pc.activeJob = job.id;
     pcRenderDetailJob();
+    closeModal();
+    toast('正在将 ' + item.name + ' 加入游戏库，请到下载管理中查看');
     return;
   }
   // Steam 下载需要 Steam 账号凭据（仅内存暂存，不写入游戏库）

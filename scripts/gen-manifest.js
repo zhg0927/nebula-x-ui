@@ -37,6 +37,7 @@ const FILES = [
   'ejs/loader.js', 'ejs/emulator.min.js', 'ejs/emulator.min.css', 'ejs/emulator.css',
   'ejs/compression/extract7z.js', 'ejs/compression/extractzip.js', 'ejs/compression/libunrar.js', 'ejs/compression/libunrar.wasm',
   'ejs/localization/zh-CN.json',
+  'tools/legendary.exe',
   'scripts/restore-shell.ps1', 'scripts/restore-shell.vbs'
 ];
 
