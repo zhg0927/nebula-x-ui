@@ -287,7 +287,7 @@ function focusables() {
 function settingsZoneOf(el) {
   if (!el || currentView !== 'settings' || overlayOpen()) return null;
   if (el.closest('.settings-nav')) return 'nav';
-  if (el.closest('.settings-content') || el.id === 'btn-save-settings') return 'content';
+  if (el.closest('.settings-content')) return 'content';
   return null;
 }
 
@@ -305,7 +305,7 @@ function clearFocus() {
 function defaultFocus() {
   if (modalOpen()) return focusables()[0] || null;
   if (currentView === 'detail') return $('#detail-play');
-  if (currentView === 'settings') return $('.set-tab.active') || $('#view-settings .radio-card') || $('#btn-save-settings');
+  if (currentView === 'settings') return $('.set-tab.active') || $('#view-settings .radio-card');
   if (currentView === 'store') return $('#store-cats .store-cat') || $('#store-q') || $('#store-grid .store-card') || $('#store-source');
   return $$('#grid .game-card')[selected] || $('#btn-import');
 }
@@ -464,6 +464,7 @@ async function activatePathInput(input, kind) {
     input.value = p;
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
+    if (input.id === 's-download-dir') await applyDownloadDir();
     setFocus(input);
   } catch (e) { toast('打开选择窗口失败：' + (e.message || '未知错误')); }
 }
@@ -1876,24 +1877,13 @@ async function importGames() {
 
 // 数据管理：下载位置
 async function loadDownloadPanel() {
-  const box = $('#download-path-info');
   const input = $('#s-download-dir');
-  if (input) input.value = settings.downloadDir || '';
-  const libBox = $('#library-config-info');
-  if (libBox) libBox.innerHTML = '配置目录：<b>' + escapeAttr(appInfo.userData || '—') + '</b><br>'
-    + '<span class="dl-sub">games.json（游戏库）· settings.json（设置）</span>';
-  if (!box) return;
   try {
     const info = await api.pathsInfo();
-    if (!info) { box.textContent = '无法读取下载目录'; return; }
-    const reason = info.reason === 'custom' ? '自定义目录'
-      : info.reason === 'exe' ? '默认（APP 所在文件夹）'
-      : '回退（APP 目录不可写，改用应用数据目录）';
-    const subs = (info.subdirs || []).map(s => s.key + ' → ' + s.dir.split(/[\\/]/).pop()).join(' · ');
-    box.innerHTML = '当前下载目录：<b>' + escapeAttr(info.dir) + '</b><br>'
-      + '<span class="dl-sub">来源：' + escapeAttr(reason) + ' · 可写：' + (info.writable ? '是' : '否') + '</span><br>'
-      + '<span class="dl-sub">分类：' + escapeAttr(subs) + '</span>';
-  } catch (e) { box.textContent = '读取下载目录失败：' + e.message; }
+    if (input && info && info.dir) input.value = info.dir;
+  } catch (e) {
+    if (input) input.value = settings.downloadDir || '';
+  }
 }
 
 async function applyDownloadDir() {
@@ -1918,40 +1908,11 @@ async function renderSettings() {
   $('#s-clock24').value = settings.clock24 === false ? '12' : '24';
   $('#s-battery-pct').value = settings.batteryPercent || 'outside';
   refreshSystemTimeInputs();
-  const dlInput = $('#s-download-dir'); if (dlInput) dlInput.value = settings.downloadDir || '';
   $('#s-autostart').value = settings.autostart || 'none';
   renderKeyBindings();
 }
 
-async function saveSettings() {
-  const prevLang = downloadLang();
-  settings.showClock = $('#s-clock').checked;
-  settings.showBattery = $('#s-battery').checked;
-  settings.showIntro = $('#s-intro').checked;
-  settings.controller = $('#s-controller').checked;
-  settings.padType = $('#s-padtype').value;
-  settings.sortBy = $('#s-sort').value;
-  const pickedLang = $('#s-language').value || 'zh-CN';
-  settings.language = DOWNLOAD_LANG_LABELS[pickedLang] ? pickedLang : 'zh-CN';
-  settings.timeZone = $('#s-timezone').value || 'auto';
-  settings.clock24 = $('#s-clock24').value !== '12';
-  settings.batteryPercent = $('#s-battery-pct').value || 'outside';
-  settings.autostart = $('#s-autostart').value || 'none';
-  await api.saveSettings(settings);
-  applyPadLabels();
-  render();
-  tick();
-  const langNote = settings.language !== prevLang ? '，下载资料与商店索引将使用' + downloadLangLabel() : '';
-  const generalTab = document.querySelector('.set-tab.active');
-  if (generalTab && generalTab.dataset.tab === 'general') {
-    const ok = await applyAutostart(settings.autostart);
-    toast((ok ? '设置已保存，启动方式已提交（注销并重新登录后生效）' : '设置已保存，但启动方式应用失败') + langNote);
-  } else {
-    toast('设置已保存' + langNote);
-  }
-}
-
-// 通用页五项配置：选择后立即保存并生效，无需再点「保存设置」
+// 通用页五项配置：选择后立即保存并生效
 const GENERAL_AUTO_KEYS = ['s-language', 's-battery-pct', 's-timezone', 's-clock24', 's-autostart'];
 async function applyGeneralChange(id) {
   const prevLang = downloadLang();
@@ -3099,7 +3060,6 @@ function bind() {
   $('#btn-export').onclick = exportGames;
   $('#btn-export2').onclick = exportGames;
   $('#btn-import2').onclick = importGames;
-  $('#btn-apply-download').onclick = applyDownloadDir;
   $('#btn-pick-download').onclick = async () => {
     const pick = await api.openFolder();
     if (pick) { $('#s-download-dir').value = pick; await applyDownloadDir(); }
@@ -3159,7 +3119,6 @@ function bind() {
   };
   $('#shot-lightbox-img').onclick = closeShotLightbox;
   $('#shot-lightbox').onclick = (e) => { if (e.target.id === 'shot-lightbox') closeShotLightbox(); };
-  $('#btn-save-settings').onclick = saveSettings;
   GENERAL_AUTO_KEYS.forEach(id => {
     const el = $('#' + id);
     if (el) el.onchange = () => applyGeneralChange(id);
