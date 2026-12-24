@@ -3063,8 +3063,17 @@ async function aboutCheckUpdate() {
     return;
   }
   updateResult = r;
-  setAboutUpdateButton(t('下载更新并重启生效'), false);
+  setAboutUpdateButton(updateActionLabel(), false);
   setAboutUpdateNote(t('发现新版本！版本号：') + (r.remoteVersion || '—'));
+}
+
+function isMsiUpdateResult() {
+  const cu = updateResult && updateResult.clientUpdate;
+  return !!(cu && (cu.kind === 'msi' || /\.msi(?:\?|$)/i.test(cu.url || '')));
+}
+
+function updateActionLabel() {
+  return isMsiUpdateResult() ? t('下载 MSI 并覆盖安装') : t('下载更新并重启生效');
 }
 
 async function aboutDownloadUpdate() {
@@ -3078,34 +3087,42 @@ async function aboutDownloadUpdate() {
     r = isFull ? await api.updateDownloadPackage(updateResult.clientUpdate) : await api.updateDownload(updateResult.changes);
   } catch (e) {
     updateDownloading = false;
-    setAboutUpdateButton(t('下载更新并重启生效'), false);
+    setAboutUpdateButton(updateActionLabel(), false);
     toast(t('下载失败：') + e.message);
     return;
   }
   if (!r || !r.ok) {
     updateDownloading = false;
-    setAboutUpdateButton(t('下载更新并重启生效'), false);
+    setAboutUpdateButton(updateActionLabel(), false);
     toast(t('下载失败：') + ((r && r.error) || t('未知错误')));
     return;
   }
+  if (isFull) updateResult.packagePath = r.packagePath || r.zipPath || '';
   await applyUpdate();
 }
 
 async function applyUpdate() {
   if (!updateResult) { toast(t('没有可安装的更新')); return; }
   const isFull = !!updateResult.clientUpdate;
+  const isMsi = isMsiUpdateResult();
   const version = isFull ? updateResult.clientUpdate.version : updateResult.remoteVersion;
-  confirmDialog(t('安装更新'), t('将安装') + (isFull ? t('完整客户端包') : t('更新')) + t('并重启应用，请确保已保存当前工作。确定继续？'), async () => {
-    toast(t('正在安装更新并重启…'));
-    const r = isFull ? await api.updateApplyFull(version) : await api.updateApply(version, updateResult.changes.map(c => c.path));
+  const msg = isMsi
+    ? t('将关闭应用并自动打开 MSI 安装包覆盖安装，确定继续？')
+    : t('将安装') + (isFull ? t('完整客户端包') : t('更新')) + t('并重启应用，请确保已保存当前工作。确定继续？');
+  confirmDialog(t('安装更新'), msg, async () => {
+    toast(isMsi ? t('正在关闭应用并启动 MSI 覆盖安装…') : t('正在安装更新并重启…'));
+    let r;
+    if (isMsi) r = await api.updateApplyMsi(version, updateResult.packagePath);
+    else if (isFull) r = await api.updateApplyFull(version);
+    else r = await api.updateApply(version, updateResult.changes.map(c => c.path));
     if (!r || !r.ok) {
       updateDownloading = false;
-      setAboutUpdateButton(t('下载更新并重启生效'), false);
+      setAboutUpdateButton(updateActionLabel(), false);
       toast(t('安装失败：') + ((r && r.error) || t('未知错误')));
     }
   }, () => {
     updateDownloading = false;
-    setAboutUpdateButton(t('下载更新并重启生效'), false);
+    setAboutUpdateButton(updateActionLabel(), false);
   });
 }
 

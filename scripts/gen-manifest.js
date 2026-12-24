@@ -4,11 +4,13 @@
 //
 // 版本分两层（关键设计）：
 //   - version（应用版本）：来自 package.json / 参数，随应用代码迭代，走增量更新（files 小文件）
-//   - pkg.version（运行时版本）：来自 client-version.json，只有 Electron 运行时/EXE 变化才需要 bump。
-//     运行时版本不变时，应用代码再怎么升版本都不会触发完整包下载。
+//   - msi.version（客户端版本）：来自 client-version.json，只有客户端本体/运行时变化才需要 bump。
+//     客户端版本不变时，应用代码再怎么升版本都不会触发 MSI 下载。
 //
 //   - files: 应用代码文件（走 raw 增量下载，每个文件强制 < 50MB）
-//   - pkg:   完整客户端包（走 Release zip，仅运行时版本变化时更新）
+//   - msi:   最新客户端 MSI 安装包（走 GitHub Release，仅客户端版本变化时更新）
+//   - pkg:   旧版便携 zip 字段，版本固定 0.4.0。保留给 ≤0.5.21 的老客户端做兼容判断，
+//            使它们只走增量更新拿到新版 updater，再由新版执行 MSI 覆盖安装。
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -17,7 +19,7 @@ const root = path.join(__dirname, '..');
 const pkgJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const version = process.argv[2] || pkgJson.version;
 
-// 运行时版本：单独存在 client-version.json，与应用版本解耦
+// 客户端版本：单独存在 client-version.json，与应用版本解耦
 const RUNTIME_FILE = path.join(root, 'client-version.json');
 let runtimeVersion = '';
 try {
@@ -66,25 +68,46 @@ if (oversized.length) {
   process.exit(1);
 }
 
-// 完整客户端包：哈希与大小从 dist 下已打包的 zip 读取。
-// 文件名与 URL 用「运行时版本」而非应用版本——应用升版本不换包、不触发完整包下载。
 const RELEASE_BASE = 'https://github.com/zhg0927/nebula-x-ui/releases/download';
-const zipName = 'NebulaX-UI-' + runtimeVersion + '-portable.zip';
+
+// 最新客户端 MSI：优先从 dist/msi-info.json（由打包脚本生成）读取实际产物名与哈希，
+// 也兼容直接把 dist/NebulaX-UI-<runtimeVersion>.msi 放好后重跑本脚本。
+const MSI_INFO = path.join(root, 'dist', 'msi-info.json');
+let msi = null;
+let msiInfo = null;
+try { msiInfo = JSON.parse(fs.readFileSync(MSI_INFO, 'utf8')); } catch (e) {}
+const msiVersion = (msiInfo && msiInfo.version) || runtimeVersion;
+const msiName = (msiInfo && msiInfo.fileName) || ('NebulaX-UI-' + msiVersion + '.msi');
+const msiPath = path.join(root, 'dist', msiName);
+if (fs.existsSync(msiPath)) {
+  const buf = fs.readFileSync(msiPath);
+  msi = {
+    version: msiVersion,
+    url: RELEASE_BASE + '/v' + msiVersion + '/' + msiName,
+    sha256: (msiInfo && msiInfo.sha256) || crypto.createHash('sha256').update(buf).digest('hex'),
+    size: buf.length,
+    note: '完整客户端 MSI 安装包，下载后关闭应用并自动覆盖安装'
+  };
+  console.log('msi found:', msiPath, 'size:', buf.length);
+} else {
+  console.warn('[warn] MSI not found yet, manifest.msi 暂不写入:', msiPath);
+}
+
+// 旧版便携 zip 字段：版本固定 0.4.0，仅供 ≤0.5.21 老客户端增量过渡。
+const LEGACY_PKG_VERSION = '0.4.0';
+const zipName = 'NebulaX-UI-' + LEGACY_PKG_VERSION + '-portable.zip';
 const zipPath = path.join(root, 'dist', zipName);
 let pkg = {
-  version: runtimeVersion,
-  url: RELEASE_BASE + '/v' + runtimeVersion + '/' + zipName,
+  version: LEGACY_PKG_VERSION,
+  url: RELEASE_BASE + '/v' + LEGACY_PKG_VERSION + '/' + zipName,
   sha256: '',
   size: 0,
-  note: '完整客户端包（含 NebulaX UI 运行时），仅运行时版本变化时更新'
+  note: '旧版便携 zip 兼容字段（固定 0.4.0），新客户端以 msi 字段为准'
 };
 if (fs.existsSync(zipPath)) {
   const buf = fs.readFileSync(zipPath);
   pkg.sha256 = crypto.createHash('sha256').update(buf).digest('hex');
   pkg.size = buf.length;
-  console.log('pkg zip found:', zipPath, 'size:', buf.length);
-} else {
-  console.warn('[warn] zip not found yet, pkg.sha256 留空（打包后请重新运行本脚本）:', zipPath);
 }
 
 const manifest = {
@@ -92,12 +115,14 @@ const manifest = {
   runtimeVersion,
   generatedAt: new Date().toISOString(),
   note: 'NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成',
-  files,
-  pkg
+  files
 };
+if (msi) manifest.msi = msi;
+manifest.pkg = pkg;
 
 const out = path.join(root, 'manifest.json');
-fs.writeFileSync(out, JSON.stringify(manifest, null, 2), 'utf8');
+// 强制 LF 换行，保证清单哈希/内容在各平台一致
+fs.writeFileSync(out, JSON.stringify(manifest, null, 2).replace(/\r\n/g, '\n') + '\n', 'utf8');
 console.log('manifest.json written:', out);
-console.log('app version:', version, '| runtime version:', runtimeVersion);
-console.log('files:', Object.keys(files).length, '| pkg.sha256:', pkg.sha256.slice(0, 16) || '(empty)');
+console.log('app version:', version, '| client version:', runtimeVersion);
+console.log('files:', Object.keys(files).length, '| msi:', msi ? (msi.version + ' ' + msi.sha256.slice(0, 16)) : '(none)');
