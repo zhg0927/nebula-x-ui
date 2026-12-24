@@ -241,6 +241,10 @@ function updateGpHint() {
       '<span class="gp-view">' + viewName + '</span>'
     : currentView === 'store'
     ? key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + '<span class="gp-view">' + viewName + '</span>'
+    : currentView === 'recent'
+    ? key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + key(padComboLabel('media'), t('删除游戏')) + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) + '<span class="gp-view">' + viewName + '</span>'
+    : currentView === 'favorites'
+    ? key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + key(padComboLabel('media'), t('取消收藏')) + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) + '<span class="gp-view">' + viewName + '</span>'
     : key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + key(padComboLabel('favorite'), t('手动导入游戏')) + key(padComboLabel('media'), t('扫描平台游戏')) + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) + '<span class="gp-view">' + viewName + '</span>';
 }
 
@@ -952,11 +956,11 @@ function emptyLibraryHint(forHero) {
   const hasGames = games.length > 0;
   if (filter === 'recent') {
     if (hasGames) return t('还没有游玩记录，启动任意游戏后会出现在这里。');
-    return t('游戏库中还没有游戏，请先') + addTip + t(' 游玩后会出现在这里。');
+    return t('游戏库中还没有游戏，请先在全部游戏页面添加游戏并游玩。');
   }
   if (filter === 'favorites') {
     if (hasGames) return t('还没有收藏的游戏，在游戏详情按') + ' ' + favKey + ' ' + t('收藏后会出现在这里。');
-    return t('游戏库中还没有游戏，请先') + addTip + t(' 再按') + ' ' + favKey + ' ' + t('收藏喜欢的游戏。');
+    return t('游戏库中还没有游戏，请先在全部游戏页面添加游戏并收藏。');
   }
   return forHero ? addTip : t('这里还没有游戏，') + addTip;
 }
@@ -3801,16 +3805,54 @@ async function detailFavorite() {
   toast(target.favorite ? t('收藏成功') : t('取消收藏'));
 }
 
-// X 键：游戏三页手动导入游戏，我的应用导入应用；详情页仍为收藏
+function refocusGameCard() {
+  const cards = $$('#grid .game-card');
+  clearFocus();
+  if (cards.length) setFocus(cards[Math.min(selected, cards.length - 1)]);
+}
+
+// 最近游玩页 Y：从最近游玩中移除（保留游戏本体在全部游戏库）
+function removeRecentGame() {
+  if (overlayOpen()) return;
+  const g = visibleGames()[selected];
+  if (!g) { toast(t('暂无最近游玩')); return; }
+  confirmDialog(t('从最近游玩中移除'), t('确定将「{name}」从最近游玩中移除？游戏仍保留在全部游戏库中。', { name: g.name || '' }), async () => {
+    const target = games.find(x => x.id === g.id);
+    if (!target) return;
+    target.lastPlayed = null;
+    await api.saveGames(games);
+    render();
+    refocusGameCard();
+    toast(t('已从最近游玩中移除'));
+  });
+}
+
+// 游戏收藏页 Y：取消收藏
+function unfavoriteGame() {
+  if (overlayOpen()) return;
+  const g = visibleGames()[selected];
+  if (!g) { toast(t('暂无收藏游戏')); return; }
+  confirmDialog(t('取消收藏'), t('确定取消收藏「{name}」？', { name: g.name || '' }), async () => {
+    const target = games.find(x => x.id === g.id);
+    if (!target) return;
+    target.favorite = false;
+    await api.saveGames(games);
+    render();
+    refocusGameCard();
+    toast(t('已取消收藏'));
+  });
+}
+
+// X 键：仅全部游戏页手动导入游戏，我的应用导入应用；最近游玩/收藏页无 X 功能；详情页仍为收藏
 function quickFavorite() {
   if (overlayOpen()) return;
   if (currentView === 'detail') { detailFavorite(); return; }
   if (currentView === 'apps') { importApps(); return; }
-  if (!isHomeView()) return;
+  if (currentView !== 'home') return;
   openImport();
 }
 
-// Y 键：游戏三页扫描平台游戏，我的应用删除应用（带确认）；详情页仍为更新素材
+// Y 键：全部游戏扫描平台游戏、最近游玩移除记录、游戏收藏取消收藏、我的应用删除应用；详情页仍为更新素材
 function quickDownload() {
   if (overlayOpen()) return;
   if (currentView === 'detail') {
@@ -3819,7 +3861,9 @@ function quickDownload() {
     return;
   }
   if (currentView === 'apps') { deleteFocusedApp(); return; }
-  if (!isHomeView()) return;
+  if (currentView === 'recent') { removeRecentGame(); return; }
+  if (currentView === 'favorites') { unfavoriteGame(); return; }
+  if (currentView !== 'home') return;
   openPlatformScan();
 }
 
