@@ -1783,7 +1783,7 @@ function dlBarHtml(j) {
     '<div class="pc-dl-top"><span>' + escapeAttr(dlPhaseName(j)) + '</span><span>' + (showPct ? pct.toFixed(1) + '%' : '') + '</span></div>' +
     '<div class="pc-dl-track"><div class="pc-dl-fill" style="width:' + (j.phase === 'done' ? 100 : pct) + '%"></div></div>' +
     (metas.length ? '<div class="pc-dl-meta">' + metas.map(escapeAttr).join(' · ') + '</div>' : '') +
-    '<div class="pc-dl-step">' + escapeAttr(j.step || j.error || '') + '</div>' +
+    '<div class="pc-dl-step">' + escapeAttr(j.phase === 'error' ? (j.error || j.step || '未知错误') : (j.step || j.error || '')) + '</div>' +
     '</div>';
 }
 function renderDlQueueCard() {
