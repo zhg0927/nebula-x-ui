@@ -368,18 +368,16 @@
         <div class="set-panel hidden" data-panel="cores">
           <h2>模拟器内核</h2>
           <div class="set-group">
-            <div class="set-group-title">内核管理</div>
-            <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">运行环境与内核</div><div class="set-row-desc">游戏商店下载的 ROM 需要对应主机的模拟器内核才能启动。内核来自阿里 npmmirror（与 8 位牛同款 EmulatorJS 4.2.3），下载后保存在本地；PC 游戏不受影响。</div></div>
-              <div id="cores-env" class="status-box">正在检查运行环境…</div>
-              <div class="cores-toolbar">
-                <button id="cores-download-common" class="btn primary"><span class="btn-ico">↓</span>一键下载常用内核</button>
-                <button id="cores-refresh" class="btn"><span class="btn-ico">↻</span>刷新状态</button>
+            <div class="net-group-head">
+              <div class="set-group-title">内核管理</div>
+              <div class="cores-actions">
+                <span id="cores-env" class="core-env-tag">检查中…</span>
+                <button id="cores-refresh" class="btn">刷新</button>
+                <button id="cores-download-common" class="btn primary">一键下载</button>
               </div>
-              <div id="cores-progress" class="cores-progress hidden"><div class="cores-bar-slot"><div id="cores-bar" class="cores-bar"></div></div><span id="cores-pct">0%</span></div>
-              <div id="cores-list" class="cores-list"></div>
-              <div class="warn">内核约 1–30 MB 不等。首次下载后即可离线游玩；点内核上的「更新」可重新拉取最新版本。运行环境随应用分发，无需单独下载。</div>
             </div>
+            <div id="cores-progress" class="cores-progress hidden"><div class="cores-bar-slot"><div id="cores-bar" class="cores-bar"></div></div><span id="cores-pct">0%</span></div>
+            <div id="cores-list" class="cores-list"></div>
           </div>
         </div>
 

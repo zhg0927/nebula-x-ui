@@ -1658,10 +1658,10 @@ async function loadCoresPanel() {
   try { st = await api.coresStatus(); }
   catch (e) { env.textContent = '无法读取内核状态：' + e.message; return; }
   if (st && st.runtime) {
-    env.textContent = st.runtime.ok
-      ? '运行环境正常 · 内核版本 ' + (st.version || '—') + ' · 来源 ' + (st.registry || 'npmmirror')
-      : '运行环境缺少文件，请重新安装应用';
-    env.classList.toggle('ok', !!(st.runtime.ok));
+    const ok = !!st.runtime.ok;
+    env.textContent = ok ? '运行环境正常 · ' + (st.version || '—') : '运行环境异常';
+    env.className = 'core-env-tag ' + (ok ? 'ok' : 'err');
+    if (!ok) toast('运行环境缺少文件，请重新安装应用');
   }
   if (!st || !st.platforms) { list.innerHTML = ''; return; }
   let html = '';
@@ -1669,13 +1669,19 @@ async function loadCoresPanel() {
     const active = p.cores.find(c => c.id === p.default) || p.cores[0];
     const ready = active && active.complete && active.upToDate;
     const partial = active && active.exists && !active.complete;
-    const ver = ready && active.version ? active.version : (partial ? '需补齐' : '未下载');
+    const badge = ready ? 'ok' : partial ? 'partial' : 'missing';
+    const badgeText = ready ? '已安装' : partial ? '待补齐' : '未下载';
+    const sub = ready && active.version ? active.version : p.id;
     const opts = p.cores.map(c => '<option value="' + escapeAttr(c.id) + '"' + (c.id === p.default ? ' selected' : '') + '>' + escapeAttr(c.id) + (c.exists ? ' ✓' : '') + '</option>').join('');
-    html += '<div class="core-row">'
-      + '<div class="core-info"><b>' + escapeAttr(p.name) + '</b><span>' + escapeAttr(p.id) + '</span></div>'
+    html += '<div class="core-row' + (ready ? ' ready' : '') + '">'
+      + '<div class="core-head">'
+      + '<div class="core-info"><b>' + escapeAttr(p.name) + '</b><span>' + escapeAttr(sub) + '</span></div>'
+      + '<span class="core-badge ' + badge + '">' + badgeText + '</span>'
+      + '</div>'
+      + '<div class="core-body">'
       + '<select class="core-sel" data-pid="' + escapeAttr(p.id) + '">' + opts + '</select>'
-      + '<span class="core-ver ' + (ready ? 'ok' : 'missing') + '">' + (ready ? '已装 ' + escapeAttr(ver) : (partial ? '缺变体 · 需更新' : '未下载')) + '</span>'
       + '<button class="btn core-dl" data-core="' + escapeAttr(active ? active.id : '') + '" data-force="1">' + (ready ? '更新' : (partial ? '补齐' : '下载')) + '</button>'
+      + '</div>'
       + '</div>';
   }
   list.innerHTML = html;
