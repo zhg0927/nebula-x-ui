@@ -172,16 +172,35 @@
             <div class="set-row stack">
               <div class="set-row-info"><div class="row-label">时间</div></div>
               <div class="time-inputs">
-                <label>年<select id="t-year"></select></label>
-                <label>月<select id="t-month"></select></label>
-                <label>日<select id="t-day"></select></label>
-                <label>上下午<select id="t-ampm"><option value="AM">上午</option><option value="PM">下午</option></select></label>
-                <label>时<select id="t-hour"></select></label>
-                <label>分<select id="t-minute"></select></label>
-                <label>秒<select id="t-second"></select></label>
-              </div>
-              <div class="settings-actions">
-                <button id="btn-apply-time" class="btn primary">应用系统时间</button>
+                <div class="time-step" data-field="year" tabindex="0" role="spinbutton" aria-label="年">
+                  <span class="ts-label">年</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
+                  <select id="t-year" class="time-src" tabindex="-1"></select>
+                </div>
+                <div class="time-step" data-field="month" tabindex="0" role="spinbutton" aria-label="月">
+                  <span class="ts-label">月</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
+                  <select id="t-month" class="time-src" tabindex="-1"></select>
+                </div>
+                <div class="time-step" data-field="day" tabindex="0" role="spinbutton" aria-label="日">
+                  <span class="ts-label">日</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
+                  <select id="t-day" class="time-src" tabindex="-1"></select>
+                </div>
+                <div class="time-step wide" data-field="ampm" tabindex="0" role="spinbutton" aria-label="上下午">
+                  <span class="ts-label">上下午</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
+                  <select id="t-ampm" class="time-src" tabindex="-1"><option value="AM">上午</option><option value="PM">下午</option></select>
+                </div>
+                <div class="time-step" data-field="hour" tabindex="0" role="spinbutton" aria-label="时">
+                  <span class="ts-label">时</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
+                  <select id="t-hour" class="time-src" tabindex="-1"></select>
+                </div>
+                <div class="time-step" data-field="minute" tabindex="0" role="spinbutton" aria-label="分">
+                  <span class="ts-label">分</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
+                  <select id="t-minute" class="time-src" tabindex="-1"></select>
+                </div>
+                <div class="time-step" data-field="second" tabindex="0" role="spinbutton" aria-label="秒">
+                  <span class="ts-label">秒</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
+                  <select id="t-second" class="time-src" tabindex="-1"></select>
+                </div>
+                <button id="btn-apply-time" class="btn primary">设置时间</button>
               </div>
             </div>
           </div>

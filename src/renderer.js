@@ -338,6 +338,19 @@ function navigate(dir) {
     focusEl.dispatchEvent(new Event('change', { bubbles: true }));
     return;
   }
+  // 时间步进器：左右键增减当前字段，上下键在字段间切换（到边界时交回常规导航）
+  if (focusEl && focusEl.matches('.time-step')) {
+    if (dir === 'left' || dir === 'right') {
+      stepTimeField(focusEl, dir === 'right' ? 1 : -1);
+      return;
+    }
+    if (dir === 'up' || dir === 'down') {
+      const steps = $$('.time-inputs .time-step');
+      const i = steps.indexOf(focusEl);
+      const ni = i + (dir === 'down' ? 1 : -1);
+      if (ni >= 0 && ni < steps.length) { setFocus(steps[ni]); return; }
+    }
+  }
   let list = focusables();
   if (!list.length) return;
   if (!focusEl || !list.includes(focusEl)) { setFocus(list[0]); return; }
@@ -415,6 +428,7 @@ function activate() {
     return;
   }
   if (focusEl.tagName === 'SELECT') { openPicker(focusEl); return; }
+  if (focusEl.matches('.time-step')) { setFocus($('#btn-apply-time')); return; }
   focusEl.click();
 }
 
@@ -543,14 +557,26 @@ function showCaptureConfirmed(ids) {
 
 function openPicker(sel) {
   const label = sel.closest('label') ? sel.closest('label').childNodes[0].textContent.trim() : '选项';
-  const opts = Array.from(sel.options).map(o =>
-    '<button class="btn picker-opt" data-value="' + escapeAttr(o.value) + '">' + escapeAttr(o.textContent) + '</button>'
+  const optionList = Array.from(sel.options);
+  const curOpt = optionList.find(o => o.value === sel.value) || optionList[0];
+  const opts = optionList.map(o =>
+    '<button type="button" class="picker-opt' + (o.value === sel.value ? ' current' : '') + '" data-value="' + escapeAttr(o.value) + '">' + escapeAttr(o.textContent) + '</button>'
   ).join('');
-  openModal('选择' + label, opts + '<div class="modal-actions"><button class="btn" id="picker-cancel">取消</button></div>');
+  openModal('选择' + label,
+    '<div class="picker-dropdown">' +
+      '<div class="picker-combo"><span>' + escapeAttr(curOpt ? curOpt.textContent : '') + '</span>' +
+      '<svg class="picker-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></div>' +
+      '<div class="picker-list">' + opts + '</div>' +
+    '</div>');
+  const box = $('#modal .modal-box');
+  if (box) box.classList.add('picker-modal');
   $$('.picker-opt').forEach(b => {
-    b.onclick = () => { sel.value = b.dataset.value; closeModal(); };
+    b.onclick = () => {
+      sel.value = b.dataset.value;
+      closeModal();
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    };
   });
-  $('#picker-cancel').onclick = closeModal;
   const cur = $$('.picker-opt').find(b => b.dataset.value === sel.value);
   if (cur) setFocus(cur);
 }
@@ -1725,6 +1751,47 @@ async function saveSettings() {
   }
 }
 
+// 通用页五项配置：选择后立即保存并生效，无需再点「保存设置」
+const GENERAL_AUTO_KEYS = ['s-language', 's-battery-pct', 's-timezone', 's-clock24', 's-autostart'];
+async function applyGeneralChange(id) {
+  const prevLang = downloadLang();
+  if (id === 's-language') {
+    const v = $('#s-language').value || 'zh-CN';
+    settings.language = DOWNLOAD_LANG_LABELS[v] ? v : 'zh-CN';
+  } else if (id === 's-battery-pct') {
+    settings.batteryPercent = $('#s-battery-pct').value || 'outside';
+  } else if (id === 's-timezone') {
+    settings.timeZone = $('#s-timezone').value || 'auto';
+  } else if (id === 's-clock24') {
+    settings.clock24 = $('#s-clock24').value !== '12';
+  } else if (id === 's-autostart') {
+    settings.autostart = $('#s-autostart').value || 'none';
+  } else return;
+  try {
+    await api.saveSettings(settings);
+  } catch (e) {
+    toast('设置保存失败：' + (e && e.message ? e.message : '未知错误'));
+    return;
+  }
+  if (id === 's-language') {
+    applyPadLabels();
+    render();
+    const note = settings.language !== prevLang ? '，下载资料与商店索引将使用' + downloadLangLabel() : '';
+    toast('语言已切换' + note);
+  } else if (id === 's-battery-pct') {
+    tick();
+    toast('电池百分比显示已更新');
+  } else if (id === 's-timezone') {
+    tick();
+    toast('时区已更新');
+  } else if (id === 's-clock24') {
+    tick();
+    toast('时间格式已更新');
+  } else if (id === 's-autostart') {
+    if (await applyAutostart(settings.autostart)) toast('启动方式已提交（注销并重新登录后生效）');
+  }
+}
+
 // ===== 关于与在线增量更新 =====
 let updateResult = null;       // 最近一次检查结果
 let updateDownloaded = false;  // 最近一次结果是否已下载完成
@@ -1904,17 +1971,14 @@ async function saveUpdateUrl() {
   if (r && r.ok) { updateResult = null; updateDownloaded = false; await renderUpdatePanel(); }
 }
 
-// 由「保存设置」触发：把当前下拉框所选启动方式写入系统
+// 把当前下拉框所选启动方式写入系统
 async function applyAutostart(mode) {
   toast('请在弹出的 UAC 窗口点击“是”，等待启动设置完成…');
-  setBtnLoading($('#btn-save-settings'), true);
   let r;
   try {
     r = await api.autostartApply(mode);
   } catch (e) {
     r = { ok: false, error: (e && e.message) || '调用失败' };
-  } finally {
-    setBtnLoading($('#btn-save-settings'), false);
   }
   if (!r || r.ok === false) {
     const why = (r && r.error) ? ('：' + r.error) : '';
@@ -1947,6 +2011,31 @@ function daysInMonth(year, month) {
   return new Date(year, month, 0).getDate();
 }
 
+function syncStepDisplays() {
+  $$('.time-step').forEach(step => {
+    const sel = $('#t-' + step.dataset.field);
+    const val = sel && sel.options[sel.selectedIndex];
+    const out = step.querySelector('.ts-val');
+    if (out && val) out.textContent = val.textContent;
+  });
+}
+
+function stepTimeField(step, delta) {
+  const sel = $('#t-' + step.dataset.field);
+  if (!sel || !sel.options.length) return;
+  const opts = Array.from(sel.options);
+  const field = step.dataset.field;
+  const wrap = !['year', 'month', 'day'].includes(field);
+  const idx = sel.selectedIndex;
+  let next = idx + delta;
+  if (wrap) next = (next + opts.length) % opts.length;
+  else next = Math.max(0, Math.min(opts.length - 1, next));
+  if (next === idx) return;
+  sel.value = opts[next].value;
+  if (field === 'year' || field === 'month') syncDayOptions();
+  syncStepDisplays();
+}
+
 function syncDayOptions() {
   const year = $('#t-year'), month = $('#t-month'), day = $('#t-day');
   if (!year || !month || !day) return;
@@ -1955,6 +2044,7 @@ function syncDayOptions() {
   day.length = 0;
   for (let i = 1; i <= max; i++) day.add(new Option(pad2(i), String(i)));
   if (prev && +prev <= max) day.value = prev;
+  syncStepDisplays();
 }
 
 function fillTimeSelects() {
@@ -1988,6 +2078,7 @@ async function refreshSystemTimeInputs() {
     $('#t-hour').value = String(info.hour % 12 || 12);
     $('#t-minute').value = String(info.minute);
     $('#t-second').value = String(info.second);
+    syncStepDisplays();
   } catch (e) {
     // 读取失败时保留已选值，避免打断设置页
   }
@@ -2015,7 +2106,7 @@ async function applyManualTime() {
   } catch (e) {
     r = { ok: false, error: (e && e.message) || '调用失败' };
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '应用系统时间'; }
+    if (btn) { btn.disabled = false; btn.textContent = '设置时间'; }
   }
   if (r && r.ok) toast('Windows 系统时间已更新');
   else toast('修改系统时间失败' + (r && r.error ? '：' + r.error : '，请确认已批准 UAC 提权'));
@@ -2746,10 +2837,21 @@ function bind() {
   $('#shot-lightbox-img').onclick = closeShotLightbox;
   $('#shot-lightbox').onclick = (e) => { if (e.target.id === 'shot-lightbox') closeShotLightbox(); };
   $('#btn-save-settings').onclick = saveSettings;
+  GENERAL_AUTO_KEYS.forEach(id => {
+    const el = $('#' + id);
+    if (el) el.onchange = () => applyGeneralChange(id);
+  });
   $$('.set-tab').forEach(t => { t.onclick = () => switchSettingsTab(t.dataset.tab); });
   $('#btn-apply-time').onclick = applyManualTime;
   $('#t-year').onchange = syncDayOptions;
   $('#t-month').onchange = syncDayOptions;
+  $('#view-settings .time-inputs').onclick = (e) => {
+    const step = e.target.closest('.time-step');
+    if (!step) return;
+    setFocus(step);
+    if (e.target.closest('.ts-up')) stepTimeField(step, 1);
+    else if (e.target.closest('.ts-down')) stepTimeField(step, -1);
+  };
   $('#cores-refresh').onclick = loadCoresPanel;
   $('#cores-download-common').onclick = async () => {
     const r = await api.coresDownloadMany([], false);
