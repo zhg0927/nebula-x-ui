@@ -234,7 +234,7 @@ function updateGpHint() {
       '<span class="gp-view">' + viewName + '</span>'
     : (currentView === 'store' || currentView === 'apps')
     ? key(padComboLabel('confirm'), currentView === 'apps' ? t('启动应用') : t('确认')) + key(padComboLabel('cancel'), t('返回')) + '<span class="gp-view">' + viewName + '</span>'
-    : key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + key(padComboLabel('favorite'), t('收藏')) + key(padComboLabel('media'), t('素材')) + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) + '<span class="gp-view">' + viewName + '</span>';
+    : key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + key(padComboLabel('favorite'), t('手动导入游戏')) + key(padComboLabel('media'), t('扫描平台游戏')) + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) + '<span class="gp-view">' + viewName + '</span>';
 }
 
 // 把当前手柄类型与自定义按键映射转成提示文字（例如 Xbox 的 LB / B）
@@ -317,7 +317,7 @@ function focusables() {
     const sr = el.closest('.scan-row');
     return !(rc && rc !== el) && !(sr && sr !== el);
   });
-  if (!overlayOpen()) list = list.concat($$('#bottombar .nav-item').filter(isShown));
+  // 底部六个菜单按钮不进入方向键候选列表，只能用 LB/RB 切换选择
   return list;
 }
 
@@ -400,33 +400,17 @@ function navigate(dir) {
   if (!list.length) return;
   if (!focusEl || !list.includes(focusEl)) { setFocus(list[0]); return; }
 
-  const inBottomBar = !!focusEl.closest('#bottombar .nav-item');
-  if (inBottomBar) {
-    // 底部六个菜单按钮：左右在菜单间切换，上键返回当前页面内容，下键保持在菜单
+  // 设置页：左侧菜单只上下切换，按 A 确认后才进右侧；右侧内容左右不跨回左侧菜单
+  const zone = settingsZoneOf(focusEl);
+  if (zone === 'nav') {
+    if (dir === 'left' || dir === 'right') return;
+    list = list.filter(el => settingsZoneOf(el) === 'nav');
+  } else if (zone === 'content') {
     if (dir === 'left' || dir === 'right') {
-      const items = $$('#bottombar .nav-item').filter(isShown);
-      const i = items.indexOf(focusEl);
-      const ni = i + (dir === 'right' ? 1 : -1);
-      if (ni >= 0 && ni < items.length) setFocus(items[ni]);
-      return;
-    }
-    if (dir === 'down') return;
-    list = list.filter(el => !el.closest('#bottombar'));
-    if (!list.length) return;
-  } else {
-    // 设置页：左侧菜单只上下切换，按 A 确认后才进右侧；右侧内容左右不跨回左侧菜单。
-    // 上下方向保留底部菜单按钮，保证任意页面都能用方向键到达六个菜单。
-    const zone = settingsZoneOf(focusEl);
-    if (zone === 'nav') {
-      if (dir === 'left' || dir === 'right') return;
-      list = list.filter(el => settingsZoneOf(el) === 'nav' || el.closest('#bottombar'));
-    } else if (zone === 'content') {
-      if (dir === 'left' || dir === 'right') {
-        const scope = $('#view-settings .settings-content');
-        list = list.filter(el => scope && scope.contains(el));
-      } else {
-        list = list.filter(el => settingsZoneOf(el) === 'content' || el.closest('#bottombar'));
-      }
+      const scope = $('#view-settings .settings-content');
+      list = list.filter(el => scope && scope.contains(el));
+    } else {
+      list = list.filter(el => settingsZoneOf(el) === 'content');
     }
   }
   if (!list.length) return;
@@ -1357,33 +1341,6 @@ async function downloadMediaFor(g, source, btn) {
       '（' + (r.langLabel || DOWNLOAD_LANG_LABELS[downloadLang()]) + '）');
   } else toast(t('没有找到「') + name + t('」的资料，请检查名称或网络'));
   return r;
-}
-
-// 三页面按 Y：批量更新当前列表所有游戏的素材，全程常驻「正在更新游戏介绍……」
-let mediaUpdateRunning = false;
-async function downloadMediaForAll(list) {
-  if (mediaUpdateRunning) return;
-  const items = (list || []).slice();
-  if (!items.length) { toast(t('当前列表没有游戏')); return; }
-  mediaUpdateRunning = true;
-  toast(t('正在更新游戏介绍……'), true);
-  let ok = 0, fail = 0;
-  try {
-    for (const g of items) {
-      let r = null;
-      try {
-        r = await queueMediaDownload(() => _downloadMediaFor(g, 'all', { rename: false, holdToast: true }));
-      } catch (e) { /* 单款异常计入失败，继续更新其余游戏 */ }
-      if (r && (r.okCount || r.descOk || r.detailsOk)) ok++;
-      else fail++;
-    }
-  } finally {
-    mediaUpdateRunning = false;
-    hideToast();
-  }
-  toast(fail
-    ? t('已更新 ') + ok + ' / ' + items.length + t(' 款游戏的素材（') + fail + t(' 款未找到资料）')
-    : t('已更新 ') + ok + t(' 款游戏的素材（') + DOWNLOAD_LANG_LABELS[downloadLang()] + '）');
 }
 
 // 批量下载资料（供导入流程使用）：英文名称/简介按所选语言翻译后再存储
@@ -3753,12 +3710,15 @@ function back() {
   if (currentView === 'detail' || currentView === 'settings' || currentView === 'store' || currentView === 'apps') switchView('home');
 }
 
+// LB/RB 专属：切换底部六个菜单并把手柄焦点高亮落到对应菜单按钮上
 function cycleTab(delta) {
   if (overlayOpen()) return;
   const tabs = ['home', 'recent', 'favorites', 'apps', 'store', 'settings'];
   let i = tabs.indexOf(currentView);
   if (i < 0) i = 0;
   switchView(tabs[(i + delta + tabs.length) % tabs.length]);
+  const nav = document.querySelector('#bottombar .nav-item.active');
+  if (nav) setFocus(nav);
 }
 
 // 详情页收藏：按 X 或点星标都走这里，气泡明确提示收藏结果
@@ -3773,13 +3733,15 @@ async function detailFavorite() {
   toast(target.favorite ? t('收藏成功') : t('取消收藏'));
 }
 
+// X 键：全部游戏/最近游玩/游戏收藏页为手动导入游戏；详情页仍为收藏
 function quickFavorite() {
   if (overlayOpen()) return;
   if (currentView === 'detail') { detailFavorite(); return; }
   if (!isHomeView()) return;
-  toggleFavorite();
+  openImport();
 }
 
+// Y 键：全部游戏/最近游玩/游戏收藏页为扫描平台游戏；详情页仍为更新素材
 function quickDownload() {
   if (overlayOpen()) return;
   if (currentView === 'detail') {
@@ -3788,7 +3750,7 @@ function quickDownload() {
     return;
   }
   if (!isHomeView()) return;
-  downloadMediaForAll(visibleGames());
+  openPlatformScan();
 }
 
 // 详情页 LB/RB：直接切换上/下一个游戏的详情（沿当前筛选列表循环）
@@ -4143,7 +4105,6 @@ function bind() {
 
   $('#btn-import').onclick = openImport;
   $('#btn-scan-platforms').onclick = openPlatformScan;
-  $('#btn-export').onclick = exportGames;
   $('#btn-export2').onclick = exportGames;
   $('#btn-import2').onclick = importGames;
   $('#btn-pick-download').onclick = async () => {
