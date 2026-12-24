@@ -15,6 +15,9 @@ let filter = 'all';
 let currentGame = null;
 let toastTimer = null;
 
+/* 学习园地内置浏览器默认地址 */
+const STUDY_URL = 'https://www.gamer520.com/';
+
 /* 在线商店状态 */
 const storeUI = {
   tab: 'retro',
@@ -342,6 +345,7 @@ function defaultFocus() {
   if (currentView === 'detail') return $('#detail-play');
   if (currentView === 'settings') return $('.set-tab.active') || $('#view-settings .radio-card');
   if (currentView === 'store') {
+    if (storeUI.tab === 'study') return $('#study-back');
     if (storeUI.tab === 'pc') return $('#pc-cats .store-cat') || $('#store-q') || $('#pc-grid .store-card');
     return $('#store-cats .store-cat') || $('#store-q') || $('#store-grid .store-card');
   }
@@ -1834,8 +1838,33 @@ async function deleteStoreLibrary(isPc) {
     });
 }
 
+// 学习园地：首次进入时加载内置浏览器并自动打开指定站点
+function ensureStudyBrowser() {
+  const wv = $('#study-webview');
+  if (!wv) return;
+  if (!wv.dataset.booted) {
+    wv.dataset.booted = '1';
+    const syncUrl = () => {
+      const urlEl = $('#study-url');
+      if (urlEl) urlEl.textContent = wv.getURL ? (wv.getURL() || STUDY_URL) : STUDY_URL;
+      const back = $('#study-back'), fwd = $('#study-forward');
+      if (back) back.disabled = !(wv.canGoBack && wv.canGoBack());
+      if (fwd) fwd.disabled = !(wv.canGoForward && wv.canGoForward());
+    };
+    wv.addEventListener('did-navigate', syncUrl);
+    wv.addEventListener('did-navigate-in-page', syncUrl);
+    wv.addEventListener('did-finish-load', syncUrl);
+    wv.src = STUDY_URL;
+    syncUrl();
+  }
+}
+
 function renderStore() {
   renderDlQueueCard();
+  if (storeUI.tab === 'study') {
+    ensureStudyBrowser();
+    return;
+  }
   if (storeUI.tab === 'pc') {
     renderPcStatus();
     renderPcAccounts();
@@ -1850,14 +1879,19 @@ function renderStore() {
 }
 
 function switchStoreTab(tab) {
-  if (tab !== 'retro' && tab !== 'pc') return;
+  if (tab !== 'retro' && tab !== 'pc' && tab !== 'study') return;
   storeUI.tab = tab;
   $('#store-retro').classList.toggle('hidden', tab !== 'retro');
   $('#store-pc').classList.toggle('hidden', tab !== 'pc');
+  $('#store-study').classList.toggle('hidden', tab !== 'study');
+  const tools = $('.store-tools');
+  if (tools) tools.classList.toggle('hidden', tab === 'study');
   $$('.store-tab').forEach(b => b.classList.toggle('on', b.dataset.storeTab === tab));
-  const q = tab === 'pc' ? storeUI.pc.q : storeUI.q;
-  $('#store-q').value = q;
-  $('#store-q').placeholder = tab === 'pc' ? t('搜索 Steam / Epic 游戏…') : t('搜索游戏名…');
+  if (tab !== 'study') {
+    const q = tab === 'pc' ? storeUI.pc.q : storeUI.q;
+    $('#store-q').value = q;
+    $('#store-q').placeholder = tab === 'pc' ? t('搜索 Steam / Epic 游戏…') : t('搜索游戏名…');
+  }
   renderStore();
   dlStartPoll();
   clearFocus();
@@ -4031,8 +4065,15 @@ function bind() {
     if (card) startApp(card.dataset.appId);
   };
 
-  // 商店交互（怀旧游戏商店 / PC 游戏商店）
+  // 商店交互（怀旧游戏商店 / PC 游戏商店 / 学习园地）
   $$('.store-tab').forEach(b => { b.onclick = () => switchStoreTab(b.dataset.storeTab); });
+  const studyWv = $('#study-webview');
+  if (studyWv) {
+    $('#study-back').onclick = () => { if (studyWv.canGoBack) studyWv.goBack(); };
+    $('#study-forward').onclick = () => { if (studyWv.canGoForward) studyWv.goForward(); };
+    $('#study-reload').onclick = () => { if (studyWv.reload) studyWv.reload(); };
+    $('#study-home').onclick = () => { studyWv.src = STUDY_URL; };
+  }
   // 游戏商店数据管理入口（设置 → 数据管理）
   $('#btn-retro-rebuild').onclick = () => rebuildStoreIndex();
   $('#btn-retro-delete').onclick = () => deleteStoreLibrary(false);

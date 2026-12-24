@@ -708,6 +708,15 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .store-pager .pg-btn:disabled { opacity: .4; cursor: default; }
 .store-pager .pg-ell { color: var(--muted); padding: 0 2px; }
 .store-pager .pg-info { color: #8b95a4; font-size: 12px; font-weight: 600; margin-left: 8px; }
+/* 学习园地：内置浏览器（替换游戏列表区域，占满剩余高度） */
+#store-study { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.study-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.study-btn { flex: 0 0 auto; width: 30px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: var(--panel); border: 1px solid var(--line); border-radius: 7px; color: var(--text); font-size: 16px; font-weight: 700; line-height: 1; cursor: pointer; font-family: inherit; transition: background .15s, border-color .15s; }
+.study-btn:hover { background: rgba(19,123,193,.22); border-color: var(--accent2); }
+.study-btn:disabled { opacity: .4; cursor: default; }
+.study-btn.gp-focus { outline: 2px solid var(--accent2) !important; outline-offset: 1px; border-color: var(--accent2); }
+.study-url { flex: 1; min-width: 0; font-size: 11px; font-weight: 600; color: #8b95a4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; }
+.study-webview { flex: 1; min-height: 0; width: 100%; margin: 8px 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; overflow: hidden; }
 .store-detail { display: flex; gap: 26px; }
 .store-detail-cover { flex: 0 0 190px; }
 .store-detail-cover img { width: 190px; height: 260px; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 10px 26px rgba(0,0,0,.5); }

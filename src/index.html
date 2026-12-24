@@ -97,6 +97,7 @@
       <div class="store-tabs">
         <button class="store-tab active" data-store-tab="retro" data-i18n="怀旧游戏商店">怀旧游戏商店</button>
         <button class="store-tab" data-store-tab="pc" data-i18n="PC 游戏商店">PC 游戏商店</button>
+        <button class="store-tab" data-store-tab="study" data-i18n="学习园地">学习园地</button>
       </div>
       <div class="store-tools">
         <input id="store-q" type="text" data-input="text" data-i18n-placeholder="搜索游戏名…" placeholder="搜索游戏名…" autocomplete="off">
@@ -114,6 +115,16 @@
       <div id="pc-cats" class="store-cats"></div>
       <div id="pc-grid"></div>
       <div id="pc-pager" class="store-pager"></div>
+    </div>
+    <div id="store-study" class="store-pane hidden">
+      <div class="study-bar">
+        <button class="study-btn" id="study-back" data-i18n-title="后退" title="后退" data-i18n-aria="后退" aria-label="后退">‹</button>
+        <button class="study-btn" id="study-forward" data-i18n-title="前进" title="前进" data-i18n-aria="前进" aria-label="前进">›</button>
+        <button class="study-btn" id="study-reload" data-i18n-title="刷新" title="刷新" data-i18n-aria="刷新" aria-label="刷新">↻</button>
+        <button class="study-btn" id="study-home" data-i18n-title="主页" title="主页" data-i18n-aria="主页" aria-label="主页">⌂</button>
+        <span id="study-url" class="study-url"></span>
+      </div>
+      <webview id="study-webview" class="study-webview" allowpopups></webview>
     </div>
   </section>
 
