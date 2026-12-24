@@ -227,12 +227,12 @@ kbd, .pad-key {
 .empty { color: var(--muted); font-size: 16px; font-weight: 400; padding: 20px; }
 
 /* 底部：圆形分类按钮行（LB/RB）+ 细分隔线 + 手柄图标与按键提示 */
-#bottombar { height: 132px; flex: 0 0 132px; display: flex; flex-direction: column; justify-content: flex-end; background: transparent; }
-.cat-strip { height: 96px; display: flex; align-items: center; justify-content: center; gap: 18px; }
+#bottombar { height: 116px; flex: 0 0 116px; display: flex; flex-direction: column; justify-content: flex-end; background: transparent; }
+.cat-strip { height: 80px; display: flex; align-items: center; justify-content: center; gap: 18px; }
 .bump-tag { display: inline-flex; align-items: center; justify-content: center; background: #dedede; color: #242424; border-radius: 999px; padding: 3px 8px; font-size: 10px; font-weight: 800; letter-spacing: .3px; }
 .cat-row { display: flex; align-items: center; gap: 14px; }
 .nav-item {
-  width: 84px; height: 84px; min-height: 84px; padding: 0;
+  width: 68px; height: 68px; min-height: 68px; padding: 0;
   background: #4a4a4a;
   border: 2px solid transparent;
   border-radius: 50%;
@@ -242,7 +242,7 @@ kbd, .pad-key {
   display: flex; align-items: center; justify-content: center;
   transition: background .15s, border-color .15s, transform .08s;
 }
-.nav-item svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-item svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nav-item:hover { background: #5a5a5a; }
 .nav-item:active { transform: scale(.96); }
 .nav-item.active { border-color: var(--accent); background: #505050; }

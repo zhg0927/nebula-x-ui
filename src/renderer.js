@@ -306,7 +306,7 @@ function defaultFocus() {
   if (modalOpen()) return focusables()[0] || null;
   if (currentView === 'detail') return $('#detail-play');
   if (currentView === 'settings') return $('.set-tab.active') || $('#view-settings .radio-card');
-  if (currentView === 'store') return $('#store-cats .store-cat') || $('#store-q') || $('#store-grid .store-card') || $('#store-source');
+  if (currentView === 'store') return $('#store-cats .store-cat') || $('#store-q') || $('#store-grid .store-card') || $('#store-rebuild');
   return $$('#grid .game-card')[selected] || $('#btn-import');
 }
 
@@ -1363,7 +1363,7 @@ function renderStoreStatus() {
     const when = r.builtAt ? new Date(r.builtAt * 1000).toLocaleDateString('zh-CN') : '';
     text = '在线库 ' + r.count + ' 款' + (when ? '（' + when + '更新）' : '');
   } else {
-    text = '在线库为空 · 点「源站设置」填入源站地址后更新索引';
+    text = '在线库为空 · 请在设置→模拟器配置填入源站地址后更新索引';
   }
   box.textContent = text;
   box.classList.toggle('show', !!text);
@@ -1567,23 +1567,17 @@ async function startStoreDownload(item, btn) {
   setTimeout(tick, 500);
 }
 
-async function openStoreSource() {
-  const src = String((settings && settings.storeSource) || '').trim();
-  openModal('在线库源站设置', `
-    <div class="form-grid">
-      <label style="grid-column:1/-1">源站地址<input id="ss-url" type="text" data-input="text" value="${escapeAttr(src)}" placeholder="https://retrogamesnexus.com"></label>
-    </div>
-    <p class="hint">填入在线库源站地址后点「更新索引」抓取游戏列表；页面格式与 8 位牛在线库一致（/zh-TW/games?page=N）。源站封面经本地代理缓存，避免防盗链白图。这里是下载区，游戏下载后会自动加入游戏库。</p>
-    <div class="modal-actions"><button class="btn primary" id="ss-save">保存并关闭</button></div>
-  `, false);
-  $('#ss-save').onclick = async () => {
-    settings.storeSource = $('#ss-url').value.trim();
+async function saveStoreSource() {
+  const input = $('#ss-url');
+  if (!input) return;
+  settings.storeSource = input.value.trim();
+  try {
     await api.saveSettings(settings);
-    closeModal();
-    toast(settings.storeSource ? '源站已保存，点「更新索引」开始抓取' : '已清空源站，在线库将显示为空');
+    toast(settings.storeSource ? '源站已保存，可在商店点「更新索引」开始抓取' : '已清空源站，在线库将显示为空');
     loadStoreStatus();
-  };
-  setFocus($('#ss-url'));
+  } catch (e) {
+    toast('源站保存失败：' + (e && e.message ? e.message : '未知错误'));
+  }
 }
 
 async function rebuildStoreIndex() {
@@ -1591,8 +1585,7 @@ async function rebuildStoreIndex() {
   // 源站地址以 settings 为准（storeStatus().source 来自索引文件，只在抓取成功后才有）
   const src = String((settings && settings.storeSource) || '').trim().replace(/\/+$/, '');
   if (!src) {
-    openStoreSource();
-    toast('请先配置源站地址');
+    toast('请先在设置→模拟器配置中配置源站地址');
     return;
   }
   confirmDialog('更新在线库索引', '从源站重新抓取游戏列表并覆盖旧索引，可能需要几分钟。是否开始？', () => {
@@ -1654,6 +1647,8 @@ function coresProgressShow(jobId) {
 
 async function loadCoresPanel() {
   const env = $('#cores-env'), list = $('#cores-list');
+  const ssUrl = $('#ss-url');
+  if (ssUrl) ssUrl.value = String((settings && settings.storeSource) || '').trim();
   if (!env || !list) return;
   let st;
   try { st = await api.coresStatus(); }
@@ -3090,8 +3085,10 @@ function bind() {
   });
 
   // 商店交互
-  $('#store-source').onclick = openStoreSource;
   $('#store-rebuild').onclick = rebuildStoreIndex;
+  $('#ss-save').onclick = saveStoreSource;
+  const ssInput = $('#ss-url');
+  if (ssInput) ssInput.onkeydown = (e) => { if (e.key === 'Enter') saveStoreSource(); };
   $('#store-cats').onclick = (e) => {
     const b = e.target.closest('.store-cat');
     if (!b) return;

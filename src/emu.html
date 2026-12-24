@@ -64,7 +64,7 @@
     });
     window.addEventListener('error', e => {
       const m = String(e.message||'');
-      if (/wasm|core|fetch|loader|emulator/i.test(m)) fail('内核加载失败：' + m + '。请到 设置 → 模拟器内核 检查对应内核是否已下载。');
+      if (/wasm|core|fetch|loader|emulator/i.test(m)) fail('内核加载失败：' + m + '。请到 设置 → 模拟器配置 检查对应内核是否已下载。');
     });
     const s = document.createElement('script');
     s.src = 'emu://data/loader.js';
