@@ -1,23 +1,23 @@
 {
-  "version": "0.5.1",
+  "version": "0.5.2",
   "runtimeVersion": "0.3.0",
-  "generatedAt": "2026-12-24T05:32:18.414Z",
+  "generatedAt": "2026-12-24T05:48:39.150Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "main.js": {
-      "sha256": "1d17e96f1e8a2c264ef8cb94ffe5bda90b14b6167fdefe81f9b33ed2949c07c3",
-      "size": 32233
+      "sha256": "71b7f3fc7ab78f41c4985cddd81183c9a02064132930c9b11eba4078c6c33998",
+      "size": 32833
     },
     "preload.js": {
-      "sha256": "b18bc6f140ab5353f29a5171c2a90ebde7f53772ca4958f4890189d691499179",
-      "size": 5455
+      "sha256": "0a25c14836d26f0f628d41b14b95059836ced4921ab9bf1f6f058fa652533a67",
+      "size": 5598
     },
     "emu-preload.js": {
       "sha256": "6bd311993eddb800e677cae02a8b8d61fed03677de06274173cdc053bfab6c52",
       "size": 202
     },
     "package.json": {
-      "sha256": "f00afe8dfb766e291e7dc32eb9ea247454ef162bd8af5838e87cf9703b388b02",
+      "sha256": "f424a3e647b6c659e0deb657fd76ca0b578bd1c7d8149a582758190219b71a1e",
       "size": 1103
     },
     "lib/store.js": {
@@ -53,12 +53,12 @@
       "size": 21201
     },
     "lib/store-online.js": {
-      "sha256": "9552431477777cbf2e079d829a7941afd90db85f58486003031414a3cbf66f44",
-      "size": 33666
+      "sha256": "afe35fe28e918d69e6c2f263639749e7f16b531a892d933ba4b6795a8632d5ab",
+      "size": 34154
     },
     "lib/pc-store.js": {
-      "sha256": "afe4f95f07b9b7a8909e718ef194123bba0e10a8d5128a217ef770a9aea814e5",
-      "size": 43027
+      "sha256": "a3ff9b9a3736d1b8243e084bd6cd2f738c0b0611a2dbd9db560e3e74b7788f56",
+      "size": 43724
     },
     "lib/pc-downloader.js": {
       "sha256": "59f3d54096ea80951eea01bcce0229b1a1963df1e95d912e87cb202c2a27af63",
@@ -73,12 +73,12 @@
       "size": 5458
     },
     "src/index.html": {
-      "sha256": "1e0f2b40bfadf84acc7f395570788e3b2caf20dcc56f06052a6889e310ef43d3",
-      "size": 34384
+      "sha256": "90c772b7ddc9481de8dfa3ceee22bee320365f3bb5ae97904d7015877f7c7134",
+      "size": 34439
     },
     "src/renderer.js": {
-      "sha256": "1e5120494af8beb811652d5980e41d841e5aff1a6c4098d08f3ed7b553f9a1fa",
-      "size": 168799
+      "sha256": "1d8080add1c01efe544691d5afcf0e8941793f60a19ec87d30de28184f862026",
+      "size": 172934
     },
     "src/styles.css": {
       "sha256": "5c24c7176554f890b1d3a8b0f82743f1f1968754e3fd0484828e4ead01064a8b",

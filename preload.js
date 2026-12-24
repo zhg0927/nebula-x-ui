@@ -35,6 +35,7 @@ contextBridge.exposeInMainWorld('api', {
   storeCover: (url) => call('store:cover', url),
   storeDownload: (slug, platform) => call('store:download', slug, platform),
   storeProgress: (job) => call('store:progress', job),
+  storeRemoveIndex: (slug, platform) => call('store:remove-index', slug, platform),
 
   pcStoreStatus: () => call('pcstore:status'),
   pcLocalSteam: () => call('pcstore:local-steam'),
@@ -52,6 +53,7 @@ contextBridge.exposeInMainWorld('api', {
   pcDownloaderStatus: () => call('pcstore:downloader-status'),
   pcImportInstalled: (id) => call('pcstore:import-installed', id),
   pcProgress: (job) => call('pcstore:progress', job),
+  pcRemoveIndex: (id) => call('pcstore:remove-index', id),
 
   coresStatus: () => call('cores:status'),
   coresSetDefault: (platform, core) => call('cores:set-default', platform, core),

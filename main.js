@@ -3,6 +3,10 @@ const path = require('path');
 const { app, BrowserWindow, ipcMain, dialog, protocol, globalShortcut, Notification, shell } = require('electron');
 const { exec } = require('child_process');
 
+// 防止个别异步事件回调异常直接导致整个客户端闪退
+process.on('uncaughtException', (e) => console.error('[uncaught]', (e && e.stack) || e));
+process.on('unhandledRejection', (e) => console.error('[unhandled]', (e && e.stack) || e));
+
 // 固定数据目录名，避免产品改名导致已有游戏库/素材"消失"；旧目录数据自动迁移
 const DATA_DIR_NAME = 'nebulax-ui';
 const LEGACY_DATA_DIR_NAME = 'handheld-frontend';
@@ -514,6 +518,10 @@ ipcMain.handle('store:download', (_, slug, platform) => {
   catch (e) { return { ok: false, error: e.message }; }
 });
 ipcMain.handle('store:progress', (_, job) => storeOnline.progress(job));
+ipcMain.handle('store:remove-index', (_, slug, platform) => {
+  try { return storeOnline.removeIndexItem(slug, platform); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
 
 // ---------- PC 游戏商店（Steam / Epic 账号登录与游戏库）
 ipcMain.handle('pcstore:status', () => pcStore.status());
@@ -562,6 +570,10 @@ ipcMain.handle('pcstore:import-installed', async (_, id) => {
   catch (e) { return { ok: false, error: e.message }; }
 });
 ipcMain.handle('pcstore:progress', (_, job) => pcStore.progress(job));
+ipcMain.handle('pcstore:remove-index', (_, id) => {
+  try { return pcStore.removeLibraryItem(id); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
 
 // ---------- 模拟器内核 ----------
 ipcMain.handle('cores:status', () => cores.status());
