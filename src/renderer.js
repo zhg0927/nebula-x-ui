@@ -13,11 +13,11 @@ let toastTimer = null;
 /* 在线商店状态 */
 const storeUI = {
   tab: 'retro',
-  platform: '', q: '', page: 1, pageSize: 12, pages: 1, total: 0,
+  platform: '', q: '', page: 1, pageSize: 8, pages: 1, total: 0,
   items: [], cats: [], coverCache: {}, poll: 0, buildPoll: 0, listKey: '',
   status: null, loading: false, detailItem: null, activeJob: '',
   pc: {
-    platform: '', q: '', installedOnly: false, page: 1, pageSize: 12, pages: 1, total: 0,
+    platform: '', q: '', installedOnly: false, page: 1, pageSize: 8, pages: 1, total: 0,
     items: [], coverCache: {}, status: null, loading: false,
     jobs: [], activeJob: '', steamCreds: null
   },
@@ -70,7 +70,7 @@ let keyCapture = null; // { action, lastKey, holdStart, confirmed }
 let gpPrevMatch = {};  // 各 action 上一帧是否匹配，用于边沿触发
 let gpPrevPressed = new Set(); // 上一帧按下的按键集合，用于判断"新按键按下"
 
-const FOCUS_SEL = 'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), .game-card, .store-card, .store-cat, .radio-card, .scan-row, .detail-shot, [tabindex="0"]';
+const FOCUS_SEL = 'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), .game-card, .store-card, .app-card, .store-cat, .radio-card, .scan-row, .detail-shot, [tabindex="0"]';
 
 const PAD_LABELS = {
   xbox: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', back: '视图', start: '菜单', dpad: '方向键', l3: 'L3', r3: 'R3', up: '↑', down: '↓', left: '←', right: '→' },
@@ -216,7 +216,7 @@ function updateGpHint() {
   const hint = $('#gp-hint');
   if (!hint) return;
   const key = (txt, label) => '<span class="gp-key">' + txt + '</span><span>' + label + '</span>';
-  const viewName = { home: '全部游戏', recent: '最近游玩', favorites: '游戏收藏', store: '游戏商店', settings: '设置', detail: '游戏详情' }[currentView] || '全部游戏';
+  const viewName = { home: '全部游戏', recent: '最近游玩', favorites: '游戏收藏', apps: '我的应用', store: '游戏商店', settings: '设置', detail: '游戏详情' }[currentView] || '全部游戏';
   hint.innerHTML = currentView === 'settings'
     ? key(padComboLabel('up') + '/' + padComboLabel('down'), '选分类') + key(padComboLabel('confirm'), '进入内容') + key(padComboLabel('cancel'), '返回分类/退出') + '<span class="gp-view">' + viewName + '</span>'
     : currentView === 'detail'
@@ -224,8 +224,8 @@ function updateGpHint() {
       key(padComboLabel('favorite'), '收藏') + key(padComboLabel('media'), '更新资料') +
       key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), '上/下个游戏') +
       '<span class="gp-view">' + viewName + '</span>'
-    : currentView === 'store'
-    ? key(padComboLabel('confirm'), '确认') + key(padComboLabel('cancel'), '返回') + '<span class="gp-view">' + viewName + '</span>'
+    : (currentView === 'store' || currentView === 'apps')
+    ? key(padComboLabel('confirm'), currentView === 'apps' ? '启动应用' : '确认') + key(padComboLabel('cancel'), '返回') + '<span class="gp-view">' + viewName + '</span>'
     : key(padComboLabel('confirm'), '确认') + key(padComboLabel('cancel'), '返回') + key(padComboLabel('favorite'), '收藏') + key(padComboLabel('media'), '素材') + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), '切换') + '<span class="gp-view">' + viewName + '</span>';
 }
 
@@ -303,7 +303,7 @@ function focusScope() {
 
 function focusables() {
   const scope = focusScope();
-  let list = $$(FOCUS_SEL).filter(el => scope.contains(el) && isShown(el) && !el.disabled);
+  let list = $$(FOCUS_SEL).filter(el => scope.contains(el) && isShown(el) && !el.disabled && !el.classList.contains('app-del'));
   list = list.filter(el => {
     const rc = el.closest('.radio-card');
     const sr = el.closest('.scan-row');
@@ -340,6 +340,7 @@ function defaultFocus() {
     if (storeUI.tab === 'pc') return $('#pc-cats .store-cat') || $('#store-q') || $('#pc-grid .store-card');
     return $('#store-cats .store-cat') || $('#store-q') || $('#store-grid .store-card');
   }
+  if (currentView === 'apps') return $('#apps-grid .app-card') || $('#btn-apps-import');
   return $$('#grid .game-card')[selected] || $('#btn-import');
 }
 
@@ -449,6 +450,10 @@ function activate() {
   if (focusEl.classList.contains('store-card')) {
     if (storeUI.tab === 'pc' && $('#store-pc').contains(focusEl)) openPcDetail(Number(focusEl.dataset.idx));
     else openStoreDetail(Number(focusEl.dataset.idx));
+    return;
+  }
+  if (focusEl.classList.contains('app-card')) {
+    startApp(focusEl.dataset.appId);
     return;
   }
   if (focusEl.classList.contains('set-tab')) {
@@ -988,11 +993,12 @@ function switchView(view) {
   if (lightboxOpen()) closeShotLightbox();
   const changed = currentView !== view;
   currentView = view;
-  $('#view-home').classList.toggle('hidden', view === 'settings' || view === 'detail' || view === 'store');
+  $('#view-home').classList.toggle('hidden', view === 'settings' || view === 'detail' || view === 'store' || view === 'apps');
   $('#app').classList.toggle('detail-mode', view === 'detail');
   $('#view-detail').classList.toggle('hidden', view !== 'detail');
   $('#view-settings').classList.toggle('hidden', view !== 'settings');
   $('#view-store').classList.toggle('hidden', view !== 'store');
+  $('#view-apps').classList.toggle('hidden', view !== 'apps');
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view || (view === 'detail' && b.dataset.view === 'home')));
 
   if (view === 'home' || view === 'recent' || view === 'favorites') {
@@ -1002,6 +1008,7 @@ function switchView(view) {
   }
   if (view === 'settings') renderSettings();
   if (view === 'store') renderStore();
+  if (view === 'apps') loadApps();
   updateGpHint();
   if (changed && !overlayOpen()) { clearFocus(); setFocus(defaultFocus()); }
 }
@@ -1336,6 +1343,77 @@ async function downloadMediaForAll(list) {
 async function downloadMediaSilent(g, onStep) {
   if (onStep) onStep('下载资料并翻译为' + downloadLangLabel() + '…');
   return await queueMediaDownload(() => _downloadMediaFor(g, 'all', { rename: true }));
+}
+
+/* ---------- 我的应用（本机 EXE） ---------- */
+let appItems = [];
+
+async function loadApps() {
+  try {
+    const r = await api.appsList();
+    appItems = (r && r.apps) || [];
+  } catch (e) { appItems = []; }
+  renderApps();
+}
+
+function renderApps() {
+  const grid = $('#apps-grid');
+  const status = $('#apps-status');
+  if (!grid) return;
+  if (status) status.textContent = appItems.length ? '共 ' + appItems.length + ' 个应用 · 点击卡片直接启动' : '';
+  if (!appItems.length) {
+    grid.innerHTML = '<div class="apps-empty">还没有应用。点击「导入 EXE 应用」选择本机程序，<br>或点「恢复默认应用」自动导入 Steam 与 Epic。</div>';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  for (const a of appItems) {
+    const card = document.createElement('div');
+    card.className = 'app-card';
+    card.dataset.appId = a.id;
+    const sub = a.args ? ('启动参数：' + a.args) : (a.exePath || '');
+    card.innerHTML = '<div class="app-icon">' +
+      (a.iconData ? '<img src="' + escapeAttr(a.iconData) + '" alt="">' : '<span class="app-ph">' + escapeAttr((a.name || 'A').charAt(0)) + '</span>') +
+      '</div><div class="app-info"><div class="app-name">' + escapeAttr(a.name || '未命名应用') +
+      (a.tag ? '<span class="app-tag">' + escapeAttr(a.tag) + '</span>' : '') +
+      '</div><div class="app-sub" title="' + escapeAttr(a.exePath || '') + '">' + escapeAttr(sub) + '</div></div>' +
+      (a.builtin ? '' : '<button class="app-del" data-app-del="' + escapeAttr(a.id) + '" title="移除">✕</button>');
+    frag.appendChild(card);
+  }
+  grid.replaceChildren(frag);
+  if (currentView === 'apps' && !overlayOpen() && focusEl && focusEl.id === 'btn-apps-import' && appItems.length) {
+    setFocus($('#apps-grid .app-card'));
+  }
+}
+
+async function startApp(id) {
+  const item = appItems.find(a => a.id === id);
+  if (!item) return;
+  try {
+    const r = await api.appsLaunch(id);
+    if (!r || !r.ok) { toast((r && r.error) || '启动失败'); return; }
+    toast('正在启动 ' + (item.name || '应用') + (item.args ? '（' + item.args + '）' : ''));
+  } catch (e) { toast('启动失败：' + e.message); }
+}
+
+async function importApps() {
+  try {
+    const r = await api.appsImport();
+    if (!r || r.canceled) return;
+    if (!r.ok) { toast(r.error || '导入失败'); return; }
+    appItems = r.apps || [];
+    renderApps();
+    toast(r.added ? ('已导入 ' + r.added + ' 个应用' + (r.skipped ? '，跳过 ' + r.skipped + ' 个重复项' : '')) : '没有新增应用（已存在或文件无效）');
+  } catch (e) { toast('导入失败：' + e.message); }
+}
+
+async function restoreDefaultApps() {
+  try {
+    const r = await api.appsRestore();
+    if (!r || !r.ok) { toast((r && r.error) || '恢复默认应用失败'); return; }
+    appItems = r.apps || [];
+    renderApps();
+    toast(r.found ? ('已检测到 Steam / Epic 默认应用（新增 ' + r.added + ' 个）') : '未在本机检测到 Steam 或 Epic 安装目录');
+  } catch (e) { toast('恢复默认应用失败：' + e.message); }
 }
 
 /* ---------- 在线游戏商店 ---------- */
@@ -1821,26 +1899,19 @@ function dlRotateEnsure() {
   const active = storeUI.dl.jobs.filter(dlActive);
   if (active.length <= 1) { dlRotateStop(); storeUI.dl.showIndex = 0; return; }
   if (storeUI.dl.rotateTimer) return;
-  // 多个任务时每 5 秒滚动播放到下一个，屏幕内固定只显示一条
+  // 多个任务时每 3 秒滚动播放到下一个，屏幕内固定只显示一个游戏
   storeUI.dl.rotateTimer = setInterval(() => {
     const list = storeUI.dl.jobs.filter(dlActive);
     if (list.length <= 1) { dlRotateStop(); storeUI.dl.showIndex = 0; }
     else storeUI.dl.showIndex = (storeUI.dl.showIndex + 1) % list.length;
     renderDlQueueCard();
-  }, 5000);
+  }, 3000);
 }
-function dlTickerText(j) {
-  const tag = j.source === 'retro' ? '怀旧' : 'PC';
-  const pct = Math.max(0, Math.min(100, Number(j.progress) || 0));
-  const showPct = !['media', 'done', 'error', 'canceled', 'need_steam_auth', 'need_guard'].includes(j.phase);
-  const parts = ['[' + tag + ']', j.name || '未知游戏', dlPhaseName(j) + (showPct ? ' ' + pct.toFixed(1) + '%' : '')];
-  if (j.downloaded) parts.push('已下载 ' + j.downloaded);
-  else if (j.source === 'retro' && j.total) parts.push(dlSizeText(j.got, j.total));
-  if (j.speed) parts.push(j.speed);
-  if (j.eta) parts.push('剩余 ' + j.eta);
-  const step = j.phase === 'error' ? (j.error || j.step || '未知错误') : (j.step || '');
-  if (step) parts.push(step);
-  return parts.filter(Boolean).join('  ·  ');
+function dlTickerStatus(j) {
+  if (j.phase === 'queued') return '准备中';
+  if (j.phase === 'downloading') return '下载中';
+  if (j.phase === 'media') return '补资料中';
+  return dlPhaseName(j);
 }
 function renderDlQueueCard() {
   const box = $('#dl-queue-card');
@@ -1849,51 +1920,42 @@ function renderDlQueueCard() {
   const idx = active.length ? Math.min(storeUI.dl.showIndex, active.length - 1) : 0;
   storeUI.dl.showIndex = idx;
   if (active.length) dlRotateEnsure(); else dlRotateStop();
-  const list = active.length ? active : [null];
   const sig = active.length ? active.map(j => j.source + ':' + j.id).join('|') : 'idle';
-  let track = box.querySelector('.dl-ticker-track');
-  let rows = track ? track.children : null;
-  if (box.dataset.sig !== sig || rows.length !== list.length) {
+  if (box.dataset.sig !== sig) {
     box.dataset.sig = sig;
-    box.classList.toggle('idle', !active.length);
+    if (!active.length) {
+      box.innerHTML = '<div class="dl-ticker-screen idle">暂无下载任务</div>';
+      return;
+    }
     box.innerHTML = '<div class="dl-ticker-screen">' +
-      '<span class="dl-ticker-led"></span>' +
       '<div class="dl-ticker-viewport"><div class="dl-ticker-track">' +
-      list.map(() => '<div class="dl-ticker-row"><div class="dl-ticker-text">' +
+      active.map(() => '<div class="dl-ticker-row"><div class="dl-ticker-text">' +
         '<span><i class="dl-ticker-copy"></i><i class="dl-ticker-copy"></i></span></div>' +
-        '<span class="dl-ticker-pct"></span><div class="dl-ticker-bar"><i></i></div></div>').join('') +
-      '</div></div><span class="dl-ticker-count"></span></div>';
-    track = box.querySelector('.dl-ticker-track');
-    rows = track.children;
+        '<span class="dl-ticker-status"></span><span class="dl-ticker-pct"></span>' +
+        '<div class="dl-ticker-bar"><i></i></div></div>').join('') +
+      '</div></div></div>';
   }
-  list.forEach((j, i) => {
+  const track = box.querySelector('.dl-ticker-track');
+  if (!track) return;
+  const rows = track.children;
+  active.forEach((j, i) => {
     const row = rows[i];
     if (!row) return;
     const holder = row.querySelector('.dl-ticker-text');
     const copies = row.querySelectorAll('.dl-ticker-copy');
+    const statusEl = row.querySelector('.dl-ticker-status');
     const pctEl = row.querySelector('.dl-ticker-pct');
     const bar = row.querySelector('.dl-ticker-bar i');
-    if (!j) {
-      copies.forEach(c => { c.textContent = 'NEBULAX 下载频道 · 待机中 · 暂无下载任务'; });
-      pctEl.textContent = 'IDLE';
-      bar.style.width = '0%';
-      holder.classList.remove('scroll');
-      row.classList.remove('is-error', 'is-done');
-      return;
-    }
     const pct = Math.max(0, Math.min(100, Number(j.progress) || 0));
-    const showPct = !['media', 'done', 'error', 'canceled', 'need_steam_auth', 'need_guard'].includes(j.phase);
-    const text = dlTickerText(j);
-    copies.forEach(c => { c.textContent = text; });
-    pctEl.textContent = showPct ? pct.toFixed(1) + '%' : dlPhaseName(j);
-    bar.style.width = (j.phase === 'done' ? 100 : pct) + '%';
+    const name = j.name || '未知游戏';
+    copies.forEach(c => { c.textContent = name; });
+    statusEl.textContent = dlTickerStatus(j);
+    pctEl.textContent = Math.round(pct) + '%';
+    bar.style.width = pct + '%';
     row.classList.toggle('is-error', j.phase === 'error');
-    row.classList.toggle('is-done', j.phase === 'done');
     holder.classList.toggle('scroll', copies[0].scrollWidth > holder.clientWidth + 6);
   });
-  track.style.transform = 'translateY(-' + (idx * 38) + 'px)';
-  const countEl = box.querySelector('.dl-ticker-count');
-  if (countEl) countEl.textContent = active.length > 1 ? (idx + 1) + ' / ' + active.length : (active.length ? 'LIVE' : 'IDLE');
+  track.style.transform = 'translateY(-' + (idx * 32) + 'px)';
 }
 function dlStartPoll() {
   if (storeUI.dl.pollTimer) return;
@@ -3521,12 +3583,12 @@ function back() {
     setFocus($('.set-tab.active'));
     return;
   }
-  if (currentView === 'detail' || currentView === 'settings' || currentView === 'store') switchView('home');
+  if (currentView === 'detail' || currentView === 'settings' || currentView === 'store' || currentView === 'apps') switchView('home');
 }
 
 function cycleTab(delta) {
   if (overlayOpen()) return;
-  const tabs = ['home', 'recent', 'favorites', 'store', 'settings'];
+  const tabs = ['home', 'recent', 'favorites', 'apps', 'store', 'settings'];
   let i = tabs.indexOf(currentView);
   if (i < 0) i = 0;
   switchView(tabs[(i + delta + tabs.length) % tabs.length]);
@@ -3925,6 +3987,25 @@ function bind() {
   document.querySelectorAll('.nav-item').forEach(b => {
     b.onclick = () => switchView(b.dataset.view);
   });
+
+  // 我的应用交互
+  $('#btn-apps-import').onclick = importApps;
+  $('#btn-apps-restore').onclick = restoreDefaultApps;
+  $('#apps-grid').onclick = async (e) => {
+    const del = e.target.closest('[data-app-del]');
+    if (del) {
+      e.stopPropagation();
+      const item = appItems.find(a => a.id === del.dataset.appDel);
+      confirmDialog('移除应用', '仅从「我的应用」列表中移除「' + ((item && item.name) || '') + '」，不会删除本地程序文件。是否继续？', async () => {
+        const r = await api.appsRemove(del.dataset.appDel);
+        if (r && r.ok) { appItems = r.apps || []; renderApps(); toast('已移除应用'); }
+        else toast((r && r.error) || '移除失败');
+      });
+      return;
+    }
+    const card = e.target.closest('.app-card');
+    if (card) startApp(card.dataset.appId);
+  };
 
   // 商店交互（怀旧游戏商店 / PC 游戏商店）
   $$('.store-tab').forEach(b => { b.onclick = () => switchStoreTab(b.dataset.storeTab); });

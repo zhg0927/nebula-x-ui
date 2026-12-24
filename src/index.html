@@ -102,7 +102,7 @@
         <input id="store-q" type="text" data-input="text" placeholder="搜索游戏名…" autocomplete="off">
       </div>
     </div>
-    <div id="dl-queue-card" class="idle"></div>
+    <div id="dl-queue-card" class="idle"><div class="dl-ticker-screen idle">暂无下载任务</div></div>
     <div id="store-retro" class="store-pane">
       <div id="store-status" class="store-status"></div>
       <div id="store-cats" class="store-cats"></div>
@@ -115,6 +115,18 @@
       <div id="pc-grid"></div>
       <div id="pc-pager" class="store-pager"></div>
     </div>
+  </section>
+
+  <section id="view-apps" class="view hidden">
+    <div id="apps-head">
+      <div class="apps-title">我的应用</div>
+      <div class="apps-tools">
+        <button class="icon-btn" id="btn-apps-import"><span class="btn-ico">＋</span>导入 EXE 应用</button>
+        <button class="icon-btn" id="btn-apps-restore"><span class="btn-ico">↻</span>恢复默认应用</button>
+      </div>
+    </div>
+    <div id="apps-status" class="store-status"></div>
+    <div id="apps-grid"></div>
   </section>
 
   <section id="view-settings" class="view hidden">
@@ -509,6 +521,9 @@
         </button>
         <button class="nav-item" data-view="favorites" title="收藏" aria-label="收藏">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.6l6.1-.9z"></path></svg>
+        </button>
+        <button class="nav-item" data-view="apps" title="我的应用" aria-label="我的应用">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"></rect><path d="M8 21h8M12 18v3"></path><path d="M7.5 11.5l2 2 4-4.5"></path></svg>
         </button>
         <button class="nav-item" data-view="store" title="游戏商店" aria-label="游戏商店">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.2 12H5.2z"></path><path d="M8.5 8V6.2a3.5 3.5 0 0 1 7 0V8"></path></svg>

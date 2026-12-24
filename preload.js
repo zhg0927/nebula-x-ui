@@ -18,6 +18,11 @@ contextBridge.exposeInMainWorld('api', {
   exportGamesTo: (games, path) => call('games:export:path', games, path),
   importGamesFrom: (path) => call('games:import:path', path),
   scanPlatforms: (options) => call('games:scan-platforms', options),
+  appsList: () => call('apps:list'),
+  appsImport: () => call('apps:import'),
+  appsRestore: () => call('apps:restore'),
+  appsRemove: (id) => call('apps:remove'),
+  appsLaunch: (id) => call('apps:launch', id),
 
   launchGame: (game) => call('game:launch', game),
   downloadMedia: (game, settings, source, types) => call('media:download', game, settings, source, types),

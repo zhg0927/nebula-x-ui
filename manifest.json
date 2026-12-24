@@ -1,23 +1,23 @@
 {
-  "version": "0.5.10",
+  "version": "0.5.11",
   "runtimeVersion": "0.4.0",
-  "generatedAt": "2026-12-24T08:05:57.372Z",
+  "generatedAt": "2026-12-24T08:26:09.175Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "main.js": {
-      "sha256": "b4e224c18323cd896a9b33938743073ea7578c61920ba243167eb0067cb2e7fd",
-      "size": 33673
+      "sha256": "68ace9b6b935df8c250de8e95f519d4f37f3c71b834bc58ea153d8d5d057383e",
+      "size": 34864
     },
     "preload.js": {
-      "sha256": "ad286347e65ed85db23520e23d272cc45ec0019e4ae969f2a2cee63511003f5f",
-      "size": 5906
+      "sha256": "3279189ef4591d680afd7e01b8620b92ce9022b6835d8ddf2ef715ccc7a85852",
+      "size": 6117
     },
     "emu-preload.js": {
       "sha256": "6bd311993eddb800e677cae02a8b8d61fed03677de06274173cdc053bfab6c52",
       "size": 202
     },
     "package.json": {
-      "sha256": "8561f628fa06e2ee9549515b5b38e16616c31ad63a4809e0a4efba68791a1d8c",
+      "sha256": "f1476c4f7a83b7ef6b64937544312f1adf4fc378ceb4ec7ab472b544927ef497",
       "size": 1104
     },
     "lib/store.js": {
@@ -72,17 +72,21 @@
       "sha256": "8700b8041a6eaaee75d67bb6e11cb2831625401800ba7f29d9f7d248da7672b1",
       "size": 5458
     },
+    "lib/apps.js": {
+      "sha256": "42a99ea6a21582f38cf4b93dd6a569ecf730c1b2b8f45ffbc36fea7a083ef000",
+      "size": 7628
+    },
     "src/index.html": {
-      "sha256": "ba406667b4e6f728c334493647e609698e90c7091d7f95403f333596ed88e241",
-      "size": 35655
+      "sha256": "ed8a005339343373fe61dcb899b1b61f87f6f2166d46b119578c641503489c1b",
+      "size": 36519
     },
     "src/renderer.js": {
-      "sha256": "99474ab85c78002e2f52098172398aa467e847e70685f89d8d97e74a2e4a5d72",
-      "size": 181872
+      "sha256": "325a2c014aa19ac7a73e3728702fbf241a3f4992d62598eba0c145bded6db035",
+      "size": 185049
     },
     "src/styles.css": {
-      "sha256": "3dafbfc2e09cdeb1a17fd375377fe7c8e962543ff5f815bf2454f2fec43ed7f8",
-      "size": 78777
+      "sha256": "5515722fca6ec8544561c8e193edbd8bc089d4191edb22fb1a22eabf29446686",
+      "size": 80570
     },
     "src/pad-art.js": {
       "sha256": "b01b0479e9992f31e3cdabd8ed604a9badb11c477ce3a718869efabf16e4c2b7",

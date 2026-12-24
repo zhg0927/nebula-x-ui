@@ -47,6 +47,7 @@ const systemtime = require('./lib/systemtime');
 const systempanel = require('./lib/systempanel');
 const updater = require('./lib/updater');
 const scanPlatforms = require('./lib/scan-platforms');
+const apps = require('./lib/apps');
 
 // GitHub raw 更新源默认地址（设置页可覆盖）。格式：
 // https://raw.githubusercontent.com/<用户>/<仓库>/<分支>
@@ -310,6 +311,36 @@ ipcMain.handle('dialog:folder', async () => {
 ipcMain.handle('games:scan-platforms', (_, options) => {
   try { return scanPlatforms.scanAll(options || {}); }
   catch (e) { return { ok: false, steam: { ok: false, error: e.message, count: 0 }, epic: { ok: false, error: e.message, count: 0 }, games: [] }; }
+});
+
+// 我的应用：本机 EXE 应用管理
+ipcMain.handle('apps:list', async () => {
+  try { return { ok: true, apps: await apps.list() }; }
+  catch (e) { return { ok: false, error: e.message, apps: [] }; }
+});
+ipcMain.handle('apps:import', async () => {
+  try {
+    const res = await dialog.showOpenDialog(win, {
+      title: '导入本机 EXE 应用',
+      defaultPath: 'C:\\',
+      filters: [{ name: '可执行文件', extensions: ['exe'] }],
+      properties: ['openFile', 'multiSelections']
+    });
+    if (res.canceled || !res.filePaths || !res.filePaths.length) return { ok: false, canceled: true };
+    return await apps.importFiles(res.filePaths);
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('apps:restore', async () => {
+  try { return await apps.restoreDefaults(); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('apps:remove', (_, id) => {
+  try { return apps.remove(id); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('apps:launch', (_, id) => {
+  try { return apps.launch(id, notify); }
+  catch (e) { return { ok: false, error: e.message }; }
 });
 
 ipcMain.handle('games:export', async (_, games) => {
