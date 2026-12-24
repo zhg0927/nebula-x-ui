@@ -431,6 +431,11 @@ function activate() {
   }
   if (focusEl.tagName === 'SELECT') { openPicker(focusEl); return; }
   if (focusEl.matches('.time-step')) { setFocus($('#btn-apply-time')); return; }
+  if (focusEl.dataset && focusEl.dataset.k && focusEl.closest('#sm-pad')) {
+    smSelectedKey = focusEl.dataset.k;
+    renderKeyBindings();
+    return;
+  }
   focusEl.click();
 }
 
@@ -532,17 +537,17 @@ function renderMapModal() {
   if (title) title.textContent = '手柄映射配置';
   keyCapture = null;
   content.innerHTML =
-    '<p class="hint">点击手柄图或下方按键胶囊选中物理按键，再点击右侧功能完成绑定；组合键通过「自定义组合键」按住 2 秒设置。点击「完成配置」后套用映射，界面手柄提示同步更新。</p>' +
+    '<p class="hint">点击手柄图上的按键选中物理按键，再点击右侧功能完成绑定；组合键通过「自定义组合键」按住 2 秒设置。点击「完成配置」后套用映射，界面手柄提示同步更新。</p>' +
     '<div id="sm-map-content"></div>';
   renderKeyBindings();
-  setFocus($('#sm-map-content .sm-key.sel') || $('#sm-apply'));
+  setFocus($('#sm-pad [data-k="' + smSelectedKey + '"]') || $('#sm-apply'));
 }
 
 function renderKeyBindings() {
   const box = $('#sm-map-content') || $('#keybind-list');
   if (!box) return;
   const prevFocus = focusEl && box.contains(focusEl) && focusEl.matches(FOCUS_SEL)
-    ? { k: focusEl.classList.contains('sm-key') ? focusEl.dataset.k : null,
+    ? { k: focusEl.dataset.k || null,
         act: focusEl.dataset.act, cact: focusEl.dataset.cact, id: focusEl.id } : null;
   const L = padLabels();
   const sw = settings.padType === 'switch';
@@ -551,17 +556,9 @@ function renderKeyBindings() {
     .replace(/pzi-clt/g, 'sm-clt').replace(/pzi-crt/g, 'sm-crt') + '</svg>';
   const cur = smSingleAction(smSelectedKey);
   const b = mapBindings();
-  const combos = KEY_ACTION_META.filter(m => (b[m.id] || []).length > 1);
-  const keyChips = SM_KEYS.map(k =>
-    '<button type="button" class="sm-key' + (k === smSelectedKey ? ' sel' : '') + '" data-k="' + k + '">' +
-    '<b>' + escapeAttr(padKeyText(k)) + '</b><span>' + escapeAttr(smKeyLabel(k)) + '</span></button>'
-  ).join('');
   const actBtns = KEY_ACTION_META.map(m =>
     '<button type="button" class="sm-act' + (cur && cur.id === m.id ? ' active' : '') + '" data-act="' + m.id + '">' +
     '<span>' + escapeAttr(m.name) + '</span><small>' + escapeAttr(comboLabel(b[m.id] || [])) + '</small></button>'
-  ).join('');
-  const comboRows = combos.map(m =>
-    '<button type="button" class="sm-combo" data-cact="' + m.id + '"><span>' + escapeAttr(m.name) + '</span><b>' + escapeAttr(comboLabel(b[m.id] || [])) + '</b></button>'
   ).join('');
   box.innerHTML =
     '<div class="sm-map">' +
@@ -574,8 +571,6 @@ function renderKeyBindings() {
         '<div class="sm-tools"><button type="button" class="btn" id="sm-combo-btn">自定义组合键</button><button type="button" class="btn" id="sm-reset">恢复默认</button></div>' +
       '</div>' +
     '</div>' +
-    '<div class="sm-keys">' + keyChips + '</div>' +
-    (comboRows ? '<div class="sm-label" style="margin-top:10px">组合键绑定</div><div class="sm-combos">' + comboRows + '</div>' : '') +
     '<div class="modal-actions">' +
       '<button type="button" class="btn" id="sm-cancel">取消</button>' +
       '<button type="button" class="btn primary" id="sm-apply">完成配置</button>' +
@@ -595,11 +590,14 @@ function renderKeyBindings() {
     const t = g.querySelector('text.pzi-l');
     if (t && L[alias]) t.textContent = L[alias];
   });
-  $$('#sm-pad [data-k]').forEach(g => { g.classList.toggle('sel', g.dataset.k === smSelectedKey); });
+  $$('#sm-pad [data-k]').forEach(g => {
+    g.setAttribute('tabindex', '0');
+    g.classList.toggle('sel', g.dataset.k === smSelectedKey);
+  });
   if (focusEl && !document.contains(focusEl)) clearFocus();
   if (prevFocus) {
     const sel = prevFocus.id ? '#' + prevFocus.id
-      : prevFocus.k ? '.sm-key[data-k="' + prevFocus.k + '"]'
+      : prevFocus.k ? '#sm-pad [data-k="' + prevFocus.k + '"]'
       : prevFocus.act ? '[data-act="' + prevFocus.act + '"]'
       : prevFocus.cact ? '[data-cact="' + prevFocus.cact + '"]' : null;
     const el = sel ? box.querySelector(sel) : null;
@@ -610,7 +608,7 @@ function renderKeyBindings() {
     if (kEl) {
       smSelectedKey = kEl.dataset.k;
       renderKeyBindings();
-      setFocus(box.querySelector('.sm-key[data-k="' + smSelectedKey + '"]'));
+      setFocus(box.querySelector('#sm-pad [data-k="' + smSelectedKey + '"]'));
       return;
     }
     const aEl = e.target.closest('[data-act]');
