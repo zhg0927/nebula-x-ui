@@ -1954,13 +1954,18 @@ function openPcLogin(platform) {
 }
 
 async function pcSyncLibrary() {
+  let timer = 0;
   try {
+    timer = setInterval(async () => {
+      try { storeUI.pc.status = await api.pcStatus(); renderPcStatus(); } catch (e) { /* ignore */ }
+    }, 700);
     const r = await api.pcSync();
     if (!r || !r.ok) toast((r && r.error) || '同步失败');
     else toast('已同步 ' + r.count + ' 款 PC 游戏' + (r.errors && r.errors.length ? '（' + r.errors[0] + '）' : ''));
     await loadPcStatus();
     loadPcList();
   } catch (e) { toast('同步失败：' + e.message); }
+  finally { clearInterval(timer); }
 }
 
 const PC_DL_ACTIVE = ['queued', 'preparing', 'downloading-tool', 'unpacking-tool', 'analyzing',
