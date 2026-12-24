@@ -651,9 +651,11 @@ function renderGrid() {
     card.appendChild(coverWrap);
     card.appendChild(name);
     if (g.favorite) {
-      const dot = document.createElement('div');
-      dot.className = 'fav-dot';
-      coverWrap.appendChild(dot);
+      const star = document.createElement('div');
+      star.className = 'fav-star';
+      star.textContent = '★';
+      star.title = '已收藏';
+      coverWrap.appendChild(star);
     }
     card.onclick = () => { setSelected(i, false); setFocus(card); openDetail(g); };
     grid.appendChild(card);
@@ -2637,33 +2639,26 @@ function gamepadLoop(ts) {
   requestAnimationFrame(gamepadLoop);
 }
 
-// 全屏自适应：以 1280×720 为设计基准，X/Y 双轴独立缩放铺满任意分辨率。
-// - 常见比例（16:9 桌面、16:10 掌机如 ROG Ally 1280×800）：双轴拉伸铺满，无黑边，形变极小。
-// - 极端比例（4:3、21:9 等宽高比偏差过大）：退化为等比居中，避免 UI 被明显拉变形。
+// 全屏自适应：以 1280×720 为最小设计画布，按视口比例等比缩放，并动态扩展逻辑画布铺满任意分辨率。
+// - X/Y 缩放始终一致，头像、图标、字体、封面在任何宽高比下都不会被拉伸变形；
+// - 逻辑画布 = 视口尺寸 / 缩放倍率（恒 >= 1280×720），等比放大后精确铺满屏幕，无黑边、无裁切；
+// - 16:10 掌机（1280×800、2560×1600）、4:3、3:2、21:9 等主流比例由弹性布局吸收多出的宽/高。
+//   例如 1280×800 → 1.0 倍、逻辑 1280×800；3440×1440 → 2.0 倍、逻辑 1720×720。
 function fitScreen() {
   const DESIGN_W = 1280;
   const DESIGN_H = 720;
   const w = window.innerWidth || DESIGN_W;
   const h = window.innerHeight || DESIGN_H;
-  const sx = w / DESIGN_W;
-  const sy = h / DESIGN_H;
-  const designRatio = DESIGN_W / DESIGN_H;
-  const screenRatio = w / h;
-  const ratioDiff = Math.abs(screenRatio - designRatio) / designRatio;
+  const s = Math.min(w / DESIGN_W, h / DESIGN_H);
+  const app = document.getElementById('app');
   const root = document.documentElement.style;
 
-  if (ratioDiff <= 0.16) {
-    // 比例接近设计基准：双轴铺满，完全填满视口
-    root.setProperty('--ui-scale-x', sx);
-    root.setProperty('--ui-scale-y', sy);
-  } else {
-    // 极端比例：等比居中，只留必要留白，避免严重拉伸变形
-    const s = Math.min(sx, sy);
-    root.setProperty('--ui-scale-x', s);
-    root.setProperty('--ui-scale-y', s);
+  // 逻辑画布尺寸用精确浮点值，避免取整后等比放大产生边缘缝隙
+  if (app) {
+    app.style.width = (w / s) + 'px';
+    app.style.height = (h / s) + 'px';
   }
-  // 兼容可能读取单值的旧代码
-  root.setProperty('--ui-scale', Math.min(sx, sy));
+  root.setProperty('--ui-scale', s);
 }
 
 function bind() {
