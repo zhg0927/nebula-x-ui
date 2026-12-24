@@ -1,12 +1,12 @@
 {
-  "version": "0.4.16",
+  "version": "0.4.17",
   "runtimeVersion": "0.3.0",
-  "generatedAt": "2026-12-24T03:53:59.014Z",
+  "generatedAt": "2026-12-24T04:38:04.984Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "main.js": {
-      "sha256": "a77139c961da1039565bcb6567c4b18096f58ea72306aa82d77e1c1f841b332c",
-      "size": 29832
+      "sha256": "a98cc93fe58fd99c2dca87ab0ac7c78295e86afffd67c03ed5fdde1cb1904d8b",
+      "size": 29882
     },
     "preload.js": {
       "sha256": "5e435493c2e62a8cdbdaf240f970c185dc4ddcd726a251649c330c359f4a73d8",
@@ -17,12 +17,12 @@
       "size": 202
     },
     "package.json": {
-      "sha256": "620a7712995b7e03d0546a15892816beb5adad3464f74cf314c53478e1402831",
+      "sha256": "3cba223639805bfe4f3c60df32ab5bb2aee1677ba7310999411d1aec12970154",
       "size": 1104
     },
     "lib/store.js": {
-      "sha256": "93f26c3dac4812a009b281a82c5592f64cc176dc84649a16d3a6aa1c4ab03e2e",
-      "size": 2938
+      "sha256": "761212a5ad8fc323b0bb1c6e6aba5d24f64f52030a74d7227be9f2f6ebcd5710",
+      "size": 3456
     },
     "lib/media.js": {
       "sha256": "989ab6a2421c2d31a2a02db47192ffa6fd9415bcc860b395c5b557bce925fcc1",
@@ -69,20 +69,20 @@
       "size": 33866
     },
     "src/renderer.js": {
-      "sha256": "bccc5c8f42961322896695ef5d7c441e36caac4ab7bff173134db5a02a56c49e",
-      "size": 137428
+      "sha256": "f0f52c96c2916a089eb41f4d4dae96e64b0989b295ea111d8f916df6e3560bce",
+      "size": 140244
     },
     "src/styles.css": {
-      "sha256": "4b018d45e2ffa0cedf64c0db59232bd1a1e18c8d6309f4dc0c18deb587c033d2",
-      "size": 70879
+      "sha256": "06ab13af72be570394f0cc7c94636d98188b572bceb9d978b1d68d426a0b5b2a",
+      "size": 71345
     },
     "src/pad-art.js": {
       "sha256": "b01b0479e9992f31e3cdabd8ed604a9badb11c477ce3a718869efabf16e4c2b7",
       "size": 6340
     },
     "src/emu.html": {
-      "sha256": "ba723b11e1a70a812bce5136be235049164c6dd14d2a0c75e145a11403cf3459",
-      "size": 4266
+      "sha256": "e31d705e28726911478d6ccda889c03b12d3baa980ff1b03f37f8567308585c4",
+      "size": 7450
     },
     "src/assets/logo.png": {
       "sha256": "fec398db78142bbb7f0cfea51342332df36bd48b81b6d695c1f0b80316123f6c",

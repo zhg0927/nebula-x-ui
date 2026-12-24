@@ -362,7 +362,7 @@ async function launchEmulator(game) {
   if (!resolved.status.complete || !resolved.status.upToDate) {
     const ens = await cores.ensureCore(resolved.core);
     if (!ens.ok) {
-      return { ok: false, error: '内核「' + resolved.core + '」准备失败（' + (ens.reason || 'error') + '）：' + (ens.error || '请到 设置 → 模拟器内核 重新下载') };
+      return { ok: false, error: '内核「' + resolved.core + '」准备失败（' + (ens.reason || 'error') + '）：' + (ens.error || '请到 设置 → 模拟器配置 重新下载') };
     }
   }
   if (!cores.ejsRuntimeStatus().ok) {
@@ -382,7 +382,8 @@ async function launchEmulator(game) {
   const cfg = {
     core: resolved.core,
     rom: 'emu://rom/' + encodeURIComponent(game.exePath),
-    name: game.name || '游戏'
+    name: game.name || '游戏',
+    emuBindings: store.getSettings().emuBindings
   };
   // 通过 preload 注入配置（避免 URL 长度与编码问题）
   emuWin.webContents.on('did-finish-load', () => {

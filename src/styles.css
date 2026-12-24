@@ -617,7 +617,7 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 
 /* ================= 在线游戏商店 ================= */
 #view-store { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 24px 34px 0; }
-#store-head { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; gap: 16px; }
+#store-head { display: flex; align-items: center; justify-content: flex-end; flex: 0 0 auto; gap: 16px; }
 .store-tools { display: flex; gap: 8px; align-items: center; }
 .store-tools input[type="text"] { width: 210px; padding: 9px 14px; font-size: 13px; }
 .store-status { flex: 0 0 auto; color: #98a1b0; font-size: 12px; font-weight: 600; margin-top: 8px; min-height: 18px; }
@@ -911,6 +911,14 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
   justify-content: center; text-align: center;
 }
 /* SteamOS 风格手柄映射 */
+.sm-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+.sm-tab {
+  flex: 1; min-height: 36px; padding: 6px 14px;
+  background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.16); border-radius: 8px;
+  color: var(--muted); font-size: 13px; font-family: inherit; cursor: pointer;
+}
+.sm-tab:hover { border-color: rgba(147,250,247,.5); color: #fff; }
+.sm-tab.active { background: rgba(19,123,193,.28); border-color: var(--accent2); color: #fff; font-weight: 600; }
 .sm-map { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; }
 .sm-pad {
   background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.14);

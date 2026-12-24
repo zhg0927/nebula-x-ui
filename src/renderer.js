@@ -175,6 +175,29 @@ function bindings() {
   return Object.assign({}, DEFAULT_BINDINGS, settings.keyBindings || {});
 }
 
+// 模拟器手柄映射：功能与 RetroArch/EJS 输入位编号对齐 8 位牛（仅运行模拟器游戏时生效）
+const EMU_ACTION_META = [
+  { id: 'emuA', name: 'A', bit: 8 }, { id: 'emuB', name: 'B', bit: 0 },
+  { id: 'emuX', name: 'X', bit: 9 }, { id: 'emuY', name: 'Y', bit: 1 },
+  { id: 'emuSelect', name: '选择', bit: 2 }, { id: 'emuStart', name: '开始', bit: 3 },
+  { id: 'emuUp', name: '上', bit: 4 }, { id: 'emuDown', name: '下', bit: 5 },
+  { id: 'emuLeft', name: '左', bit: 6 }, { id: 'emuRight', name: '右', bit: 7 },
+  { id: 'emuL', name: 'L', bit: 10 }, { id: 'emuR', name: 'R', bit: 11 },
+  { id: 'emuL2', name: 'L2', bit: 12 }, { id: 'emuR2', name: 'R2', bit: 13 },
+  { id: 'emuL3', name: 'L3', bit: 14 }, { id: 'emuR3', name: 'R3', bit: 15 }
+];
+const DEFAULT_EMU_BINDINGS = {
+  emuA: ['a'], emuB: ['b'], emuX: ['x'], emuY: ['y'],
+  emuSelect: ['back'], emuStart: ['start'],
+  emuUp: ['up'], emuDown: ['down'], emuLeft: ['left'], emuRight: ['right'],
+  emuL: ['lb'], emuR: ['rb'], emuL2: ['lt'], emuR2: ['rt'],
+  emuL3: ['l3'], emuR3: ['r3']
+};
+
+function emuBindings() {
+  return Object.assign({}, DEFAULT_EMU_BINDINGS, settings.emuBindings || {});
+}
+
 // 判断某个 action 的组合键是否与当前按下集合精确匹配（不多不少）
 function bindingMatches(action, pressedSet) {
   const combo = bindings()[action] || [];
@@ -492,37 +515,45 @@ const KEY_ACTION_META = [
 const SM_KEYS = ['a','b','x','y','lb','rb','lt','rt','back','start','home','l3','r3','up','down','left','right'];
 let smSelectedKey = 'a';
 let mapDraft = null;
+let emuMapDraft = null;
+let mapTab = 'frontend';
 
 function cloneBindings(src) {
   return Object.keys(src).reduce((o, k) => { o[k] = (src[k] || []).slice(); return o; }, {});
 }
 
 function mapBindings() { return mapDraft || bindings(); }
+function activeMapDraft() { return mapTab === 'emu' ? emuMapDraft : mapDraft; }
+function activeMapMeta() { return mapTab === 'emu' ? EMU_ACTION_META : KEY_ACTION_META; }
+function activeMapBindings() { return mapTab === 'emu' ? (emuMapDraft || emuBindings()) : mapBindings(); }
+function setActiveMapDraft(b) { if (mapTab === 'emu') emuMapDraft = b; else mapDraft = b; }
 
 function padKeyText(key) { return key === 'home' ? '主页' : (padLabels()[key] || key); }
 
 function smSingleAction(key) {
-  const b = mapBindings();
-  return KEY_ACTION_META.find(m => {
+  const b = activeMapBindings();
+  return activeMapMeta().find(m => {
     const c = b[m.id] || [];
     return c.length === 1 && c[0] === key;
   }) || null;
 }
 
 function smKeyActions(key) {
-  const b = mapBindings();
-  return KEY_ACTION_META.filter(m => (b[m.id] || []).includes(key));
+  const b = activeMapBindings();
+  return activeMapMeta().filter(m => (b[m.id] || []).includes(key));
 }
 
 function smKeyLabel(key) {
   const s = smSingleAction(key);
   if (s) return s.name;
-  const b = mapBindings();
+  const b = activeMapBindings();
   return smKeyActions(key).some(m => (b[m.id] || []).length > 1) ? '组合键' : '未绑定';
 }
 
 function openKeyMapping() {
   mapDraft = cloneBindings(bindings());
+  emuMapDraft = cloneBindings(emuBindings());
+  mapTab = 'frontend';
   smSelectedKey = 'a';
   openModal('手柄映射配置',
     '<div id="sm-modal-content"></div>', true);
@@ -537,11 +568,25 @@ function renderMapModal() {
   const title = $('#modal-title');
   if (title) title.textContent = '手柄映射配置';
   keyCapture = null;
+  const hint = mapTab === 'emu'
+    ? '点击手柄图上的按键选中物理按键，再点击右侧模拟器功能完成绑定；仅在模拟器游戏内生效，点击「完成配置」后套用。'
+    : '点击手柄图上的按键选中物理按键，再点击右侧功能完成绑定；组合键通过「自定义组合键」按住 2 秒设置。点击「完成配置」后套用映射，界面手柄提示同步更新。';
   content.innerHTML =
-    '<p class="hint">点击手柄图上的按键选中物理按键，再点击右侧功能完成绑定；组合键通过「自定义组合键」按住 2 秒设置。点击「完成配置」后套用映射，界面手柄提示同步更新。</p>' +
+    '<div class="sm-tabs">' +
+      '<button type="button" class="sm-tab' + (mapTab === 'frontend' ? ' active' : '') + '" data-mtab="frontend">功能按键</button>' +
+      '<button type="button" class="sm-tab' + (mapTab === 'emu' ? ' active' : '') + '" data-mtab="emu">模拟器手柄</button>' +
+    '</div>' +
+    '<p class="hint">' + hint + '</p>' +
     '<div id="sm-map-content"></div>';
+  $$('#sm-modal-content .sm-tab').forEach(btn => {
+    btn.onclick = () => {
+      if (mapTab === btn.dataset.mtab) return;
+      mapTab = btn.dataset.mtab;
+      renderMapModal();
+    };
+  });
   renderKeyBindings();
-  setFocus($('#sm-pad [data-k="' + smSelectedKey + '"]') || $('#sm-apply'));
+  setFocus($('.sm-tab.active') || $('#sm-pad [data-k="' + smSelectedKey + '"]') || $('#sm-apply'));
 }
 
 function renderKeyBindings() {
@@ -556,8 +601,8 @@ function renderKeyBindings() {
   const svg = PAD_ART_SVG.split('<g class="pzi-call"')[0]
     .replace(/pzi-clt/g, 'sm-clt').replace(/pzi-crt/g, 'sm-crt') + '</svg>';
   const cur = smSingleAction(smSelectedKey);
-  const b = mapBindings();
-  const actBtns = KEY_ACTION_META.map(m =>
+  const b = activeMapBindings();
+  const actBtns = activeMapMeta().map(m =>
     '<button type="button" class="sm-act' + (cur && cur.id === m.id ? ' active' : '') + '" data-act="' + m.id + '">' +
     '<span>' + escapeAttr(m.name) + '</span><small>' + escapeAttr(comboLabel(b[m.id] || [])) + '</small></button>'
   ).join('');
@@ -567,9 +612,12 @@ function renderKeyBindings() {
       '<div class="sm-panel">' +
         '<div class="sm-head"><b>' + escapeAttr(padKeyText(smSelectedKey)) + '</b><span>' + escapeAttr(smKeyLabel(smSelectedKey)) + '</span></div>' +
         '<div class="sm-cur">当前绑定：<b>' + escapeAttr(cur ? cur.name : '未绑定') + '</b></div>' +
-        '<div class="sm-label">选择绑定功能</div>' +
+        '<div class="sm-label">' + (mapTab === 'emu' ? '选择模拟器功能' : '选择绑定功能') + '</div>' +
         '<div class="sm-acts">' + actBtns + '</div>' +
-        '<div class="sm-tools"><button type="button" class="btn" id="sm-combo-btn">自定义组合键</button><button type="button" class="btn" id="sm-reset">恢复默认</button></div>' +
+        '<div class="sm-tools">' +
+          (mapTab === 'frontend' ? '<button type="button" class="btn" id="sm-combo-btn">自定义组合键</button>' : '') +
+          '<button type="button" class="btn" id="sm-reset">恢复默认</button>' +
+        '</div>' +
       '</div>' +
     '</div>' +
     '<div class="modal-actions">' +
@@ -616,7 +664,7 @@ function renderKeyBindings() {
     if (aEl) { assignPadKey(smSelectedKey, aEl.dataset.act); return; }
     const cEl = e.target.closest('[data-cact]');
     if (cEl) { openKeyCapture(cEl.dataset.cact, true); return; }
-    if (e.target.closest('#sm-combo-btn')) { openMapComboPicker(); return; }
+    if (e.target.closest('#sm-combo-btn')) { if (mapTab === 'frontend') openMapComboPicker(); return; }
     if (e.target.closest('#sm-reset')) { resetKeyBindings(); return; }
     if (e.target.closest('#sm-cancel')) { closeModal(); return; }
     if (e.target.closest('#sm-apply')) { applyKeyMapping(); return; }
@@ -643,26 +691,26 @@ function openMapComboPicker() {
 }
 
 function assignPadKey(key, action) {
-  const b = cloneBindings(mapBindings());
+  const b = cloneBindings(activeMapBindings());
   Object.keys(b).forEach(a => { if ((b[a] || []).length === 1 && b[a][0] === key) b[a] = []; });
   b[action] = [key];
-  if (mapDraft) mapDraft = b;
-  else settings.keyBindings = b;
+  setActiveMapDraft(b);
   renderKeyBindings();
 }
 
 function resetKeyBindings() {
-  if (mapDraft) mapDraft = cloneBindings(DEFAULT_BINDINGS);
-  else settings.keyBindings = {};
+  setActiveMapDraft(cloneBindings(mapTab === 'emu' ? DEFAULT_EMU_BINDINGS : DEFAULT_BINDINGS));
   renderKeyBindings();
   toast('已恢复默认配置，点击「完成配置」套用');
 }
 
 async function applyKeyMapping() {
-  if (!mapDraft) return;
-  const b = cloneBindings(mapDraft);
+  const kb = mapDraft ? cloneBindings(mapDraft) : null;
+  const ekb = emuMapDraft ? cloneBindings(emuMapDraft) : null;
   mapDraft = null;
-  settings.keyBindings = b;
+  emuMapDraft = null;
+  if (kb) settings.keyBindings = kb;
+  if (ekb) settings.emuBindings = ekb;
   closeModal();
   applyPadLabels();
   try {
@@ -674,10 +722,10 @@ async function applyKeyMapping() {
 }
 
 function openKeyCapture(action, inMap) {
-  const meta = KEY_ACTION_META.find(m => m.id === action);
+  const meta = activeMapMeta().find(m => m.id === action);
   if (!meta) return;
   keyCapture = { action, lastKey: '', holdStart: 0, confirmed: false };
-  const src = inMap && mapDraft ? mapDraft : bindings();
+  const src = inMap && activeMapDraft() ? activeMapDraft() : (mapTab === 'emu' ? emuBindings() : bindings());
   const cur = comboLabel((src[action] || []));
   const html =
     '<p class="hint">请按下单独按键或组合按键并保持 2 秒进行设置。</p>' +
@@ -687,7 +735,7 @@ function openKeyCapture(action, inMap) {
     '<div class="capture-status" id="capture-status">当前：' + escapeAttr(cur) + '</div></div>' +
     '<div class="modal-actions"><button class="btn" id="cap-cancel">取消</button>' +
     '<button class="btn primary" id="cap-ok" disabled>确定</button></div>';
-  if (inMap && mapDraft) {
+  if (inMap && activeMapDraft()) {
     const title = $('#modal-title');
     if (title) title.textContent = '设置按键 · ' + meta.name;
     const content = $('#sm-modal-content');
@@ -697,8 +745,9 @@ function openKeyCapture(action, inMap) {
     $('#cap-ok').onclick = () => {
       if (!keyCapture || !keyCapture.confirmed) return;
       const ids = keyCapture.lastKey.split('+').filter(Boolean);
-      mapDraft = cloneBindings(mapBindings());
-      mapDraft[action] = ids;
+      const nb = cloneBindings(activeMapBindings());
+      nb[action] = ids;
+      setActiveMapDraft(nb);
       keyCapture = null;
       renderMapModal();
     };
@@ -1716,6 +1765,7 @@ function openModal(title, html, wide) {
 function closeModal() {
   padTestOpen = false;
   mapDraft = null;
+  emuMapDraft = null;
   keyCapture = null;
   $('#modal').classList.add('hidden');
   $('#modal-body').innerHTML = '';
