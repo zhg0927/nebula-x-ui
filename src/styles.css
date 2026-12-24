@@ -617,20 +617,57 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 
 /* ================= 在线游戏商店 ================= */
 #view-store { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 24px 34px 0; }
-#store-head { display: flex; align-items: center; justify-content: flex-end; flex: 0 0 auto; gap: 16px; }
+#store-head { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; gap: 16px; }
+.store-tabs { display: flex; align-items: center; gap: 8px; }
+.store-tab { background: rgba(255,255,255,.04); border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: background .15s, color .15s, border-color .15s; }
+.store-tab:hover { color: var(--text); border-color: rgba(147,250,247,.6); }
+.store-tab.on { background: rgba(19,123,193,.22); border-color: var(--accent2); color: #fff; }
 .store-tools { display: flex; gap: 8px; align-items: center; }
 .store-tools input[type="text"] { width: 210px; padding: 9px 14px; font-size: 13px; }
+.store-pane { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .store-status { flex: 0 0 auto; color: #98a1b0; font-size: 12px; font-weight: 600; margin-top: 8px; min-height: 18px; }
 .store-status.show::before { content: '● '; color: var(--accent2); }
+.pc-accounts { flex: 0 0 auto; display: flex; gap: 10px; margin-top: 6px; }
+.pc-account { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); }
+.pc-account .pc-logo { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: #fff; }
+.pc-account .pc-state { font-size: 11px; font-weight: 600; color: var(--muted); }
+.pc-account .pc-btns { display: flex; gap: 6px; }
+.pc-account .btn.sm { min-height: 28px; padding: 5px 10px; font-size: 11px; }
+.pc-badge { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 700; }
+.pc-badge.steam { background: #2a475e; color: #c7d5e0; }
+.pc-badge.epic { background: #2b2f38; color: #e6e9f0; border: 1px solid rgba(255,255,255,.14); }
+.pc-badge.dl { background: rgba(19, 123, 193, .32); color: var(--accent2); border: 1px solid rgba(147, 250, 247, .25); }
+.pc-dl-progress { margin: 10px 0 12px; padding: 12px 14px; border-radius: 10px; background: rgba(0,0,0,.32); border: 1px solid var(--line); }
+.pc-dl-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.pc-dl-top span:last-child { color: var(--accent2); }
+.pc-dl-track { width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
+.pc-dl-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .35s ease; }
+.pc-dl-meta { margin-top: 8px; font-size: 11px; font-weight: 600; color: var(--accent2); }
+.pc-dl-step { margin-top: 6px; font-size: 11px; color: var(--muted); line-height: 1.5; word-break: break-all; max-height: 34px; overflow: hidden; }
+.pc-downloads-list { display: flex; flex-direction: column; gap: 10px; max-height: 62vh; overflow-y: auto; }
+.pc-dl-item { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); }
+.pc-dl-item .pc-dl-progress { margin: 6px 0 8px; padding: 8px 10px; }
+.pc-dl-item-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.pc-dl-name { font-size: 13px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-dl-tag { flex: 0 0 auto; font-size: 11px; font-weight: 700; color: var(--muted); }
+.pc-dl-tag.done { color: var(--accent2); }
+.pc-dl-tag.error { color: #ff8a8a; }
+.pc-dl-item-cancel { margin-top: 2px; }
+.pc-login-form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.pc-login-form .hint { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.pc-login-form input[type="text"], .pc-login-form input[type="password"] { width: 100%; padding: 9px 12px; font-size: 13px; background: rgba(0,0,0,.45); border: 1px solid var(--line); border-radius: 6px; color: #fff; font-family: inherit; }
+.pc-login-form .row { display: flex; gap: 8px; }
+.pc-login-form .row .btn { flex: 1; }
+.pc-login-form a { color: var(--accent2); text-decoration: none; }
 .store-cats { flex: 0 0 auto; display: flex; gap: 8px; margin: 10px 0 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
 .store-cats::-webkit-scrollbar { display: none; }
 .store-cat { background: var(--panel); border: 1px solid var(--line); color: var(--muted); border-radius: 20px; padding: 7px 15px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: inherit; transition: background .15s, color .15s, border-color .15s; }
 .store-cat:hover { color: var(--text); border-color: rgba(147,250,247,.6); }
 .store-cat.on { background: rgba(19,123,193,.18); border-color: var(--accent); color: #fff; }
 /* 下载区紧凑行：小图标 + 游戏名 + 描述（对齐 8位牛在线库，而非游戏库海报墙） */
-#store-grid { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 8px 4px 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); grid-auto-rows: min-content; gap: 8px 16px; align-content: start; scrollbar-width: none; }
-#store-grid::-webkit-scrollbar { display: none; }
-#store-grid.loading { opacity: .55; }
+#store-grid, #pc-grid { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 8px 4px 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); grid-auto-rows: min-content; gap: 8px 16px; align-content: start; scrollbar-width: none; }
+#store-grid::-webkit-scrollbar, #pc-grid::-webkit-scrollbar { display: none; }
+#store-grid.loading, #pc-grid.loading { opacity: .55; }
 .store-card { position: relative; cursor: pointer; display: flex; flex-direction: row; align-items: center; gap: 12px; min-height: 54px; padding: 5px 9px; border: 1px solid transparent; border-radius: 12px; background: rgba(255,255,255,.025); transition: background .12s, border-color .12s; }
 .store-card:hover { background: rgba(255,255,255,.05); }
 .store-thumb { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 9px; background: #383838; overflow: hidden; position: relative; border: 1px solid rgba(255,255,255,.12); }

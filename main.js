@@ -35,6 +35,7 @@ const paths = require('./lib/paths');
 const store = require('./lib/store');
 const media = require('./lib/media');
 const storeOnline = require('./lib/store-online');
+const pcStore = require('./lib/pc-store');
 const cores = require('./lib/cores');
 const launcher = require('./lib/launcher');
 const autostart = require('./lib/autostart');
@@ -513,6 +514,54 @@ ipcMain.handle('store:download', (_, slug, platform) => {
   catch (e) { return { ok: false, error: e.message }; }
 });
 ipcMain.handle('store:progress', (_, job) => storeOnline.progress(job));
+
+// ---------- PC 游戏商店（Steam / Epic 账号登录与游戏库）
+ipcMain.handle('pcstore:status', () => pcStore.status());
+ipcMain.handle('pcstore:local-steam', () => pcStore.localSteamAccount());
+ipcMain.handle('pcstore:steam-login', async () => {
+  try { return await pcStore.startSteamLogin(); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:steam-save', (_, steamid, apiKey) => {
+  try { return pcStore.saveSteamAccount(steamid, apiKey); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:epic-login', async () => {
+  try { return await pcStore.startEpicLogin(); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:epic-code', async (_, code) => {
+  try { return await pcStore.loginEpicCode(code); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:logout', (_, platform) => pcStore.logout(platform));
+ipcMain.handle('pcstore:sync', async () => {
+  try { return await pcStore.syncLibrary(); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:list', (_, platform, q, installedOnly, page, pageSize) => pcStore.listItems(platform, q, installedOnly, page, pageSize));
+ipcMain.handle('pcstore:cover', async (_, url) => {
+  try { return { ok: true, ...(await pcStore.proxyCover(url)) }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:download', (_, id, opt) => {
+  try { return { ok: true, ...pcStore.startDownload(id, store.getSettings(), opt) }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:cancel', (_, job) => {
+  try { return { ok: pcStore.cancelDownload(job) }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:guard', (_, job, code) => {
+  try { return { ok: pcStore.submitGuard(job, code) }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:downloader-status', () => pcStore.downloaderStatus());
+ipcMain.handle('pcstore:import-installed', async (_, id) => {
+  try { return await pcStore.importInstalled(id, store.getSettings()); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:progress', (_, job) => pcStore.progress(job));
 
 // ---------- 模拟器内核 ----------
 ipcMain.handle('cores:status', () => cores.status());

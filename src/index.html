@@ -94,16 +94,28 @@
 
   <section id="view-store" class="view hidden">
     <div id="store-head">
-      <div class="lib-title" id="store-title">游戏商店</div>
+      <div class="store-tabs">
+        <button class="store-tab active" data-store-tab="retro">怀旧游戏商店</button>
+        <button class="store-tab" data-store-tab="pc">PC 游戏商店</button>
+      </div>
       <div class="store-tools">
         <input id="store-q" type="text" data-input="text" placeholder="搜索游戏名…" autocomplete="off">
         <button class="icon-btn" id="store-rebuild"><span class="btn-ico">↻</span>更新索引</button>
       </div>
     </div>
-    <div id="store-status" class="store-status"></div>
-    <div id="store-cats" class="store-cats"></div>
-    <div id="store-grid"></div>
-    <div id="store-pager" class="store-pager"></div>
+    <div id="store-retro" class="store-pane">
+      <div id="store-status" class="store-status"></div>
+      <div id="store-cats" class="store-cats"></div>
+      <div id="store-grid"></div>
+      <div id="store-pager" class="store-pager"></div>
+    </div>
+    <div id="store-pc" class="store-pane hidden">
+      <div id="pc-accounts" class="pc-accounts"></div>
+      <div id="pc-status" class="store-status"></div>
+      <div id="pc-cats" class="store-cats"></div>
+      <div id="pc-grid"></div>
+      <div id="pc-pager" class="store-pager"></div>
+    </div>
   </section>
 
   <section id="view-settings" class="view hidden">

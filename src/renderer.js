@@ -12,9 +12,15 @@ let toastTimer = null;
 
 /* 在线商店状态 */
 const storeUI = {
+  tab: 'retro',
   platform: '', q: '', page: 1, pageSize: 12, pages: 1, total: 0,
   items: [], cats: [], coverCache: {}, poll: 0, buildPoll: 0, listKey: '',
-  status: null, loading: false
+  status: null, loading: false,
+  pc: {
+    platform: '', q: '', installedOnly: false, page: 1, pageSize: 12, pages: 1, total: 0,
+    items: [], coverCache: {}, status: null, loading: false,
+    jobs: [], activeJob: '', steamCreds: null, pollTimer: 0
+  }
 };
 
 /* 主机类型徽标：识别游戏平台，在封面左上角显示彩色标签 */
@@ -329,7 +335,10 @@ function defaultFocus() {
   if (modalOpen()) return focusables()[0] || null;
   if (currentView === 'detail') return $('#detail-play');
   if (currentView === 'settings') return $('.set-tab.active') || $('#view-settings .radio-card');
-  if (currentView === 'store') return $('#store-cats .store-cat') || $('#store-q') || $('#store-grid .store-card') || $('#store-rebuild');
+  if (currentView === 'store') {
+    if (storeUI.tab === 'pc') return $('#pc-accounts button') || $('#pc-cats .store-cat') || $('#store-q') || $('#pc-grid .store-card') || $('#store-rebuild');
+    return $('#store-cats .store-cat') || $('#store-q') || $('#store-grid .store-card') || $('#store-rebuild');
+  }
   return $$('#grid .game-card')[selected] || $('#btn-import');
 }
 
@@ -437,7 +446,8 @@ function activate() {
     return;
   }
   if (focusEl.classList.contains('store-card')) {
-    openStoreDetail(Number(focusEl.dataset.idx));
+    if (storeUI.tab === 'pc' && $('#store-pc').contains(focusEl)) openPcDetail(Number(focusEl.dataset.idx));
+    else openStoreDetail(Number(focusEl.dataset.idx));
     return;
   }
   if (focusEl.classList.contains('set-tab')) {
@@ -1659,9 +1669,559 @@ async function rebuildStoreIndex() {
 }
 
 function renderStore() {
-  loadStoreStatus();
-  loadStoreCats();
-  loadStoreList();
+  if (storeUI.tab === 'pc') {
+    renderPcStatus();
+    renderPcAccounts();
+    renderPcCats();
+    loadPcStatus();
+    loadPcList();
+  } else {
+    loadStoreStatus();
+    loadStoreCats();
+    loadStoreList();
+  }
+}
+
+function switchStoreTab(tab) {
+  if (tab !== 'retro' && tab !== 'pc') return;
+  storeUI.tab = tab;
+  $('#store-retro').classList.toggle('hidden', tab !== 'retro');
+  $('#store-pc').classList.toggle('hidden', tab !== 'pc');
+  $$('.store-tab').forEach(b => b.classList.toggle('on', b.dataset.storeTab === tab));
+  const q = tab === 'pc' ? storeUI.pc.q : storeUI.q;
+  $('#store-q').value = q;
+  $('#store-q').placeholder = tab === 'pc' ? '搜索 Steam / Epic 游戏…' : '搜索游戏名…';
+  $('#store-rebuild').innerHTML = tab === 'pc'
+    ? '<span class="btn-ico">↻</span>同步游戏库'
+    : '<span class="btn-ico">↻</span>更新索引';
+  renderStore();
+  if (tab === 'pc') pcStartPoll();
+  clearFocus();
+  setFocus(defaultFocus());
+}
+
+/* ---------- PC 游戏商店（Steam / Epic） ---------- */
+
+function renderPcStatus() {
+  const box = $('#pc-status');
+  if (!box) return;
+  const s = storeUI.pc.status;
+  let text = '';
+  if (!s) text = '正在读取账号状态…';
+  else if (s.syncing) text = s.progress || '正在同步游戏库…';
+  else if (!s.steam.loggedIn && !s.epic.loggedIn) text = '登录 Steam 或 Epic 账号后，可同步账号下的全部游戏并统一显示';
+  else {
+    const when = s.updatedAt ? new Date(s.updatedAt).toLocaleDateString('zh-CN') : '';
+    text = '已整合 ' + s.count + ' 款 PC 游戏' + (when ? '（' + when + '同步）' : '') +
+      ((s.errors && s.errors.length) ? ' · ' + s.errors.join('；') : '');
+  }
+  box.textContent = text;
+  box.classList.toggle('show', !!text);
+}
+
+function renderPcAccounts() {
+  const box = $('#pc-accounts');
+  if (!box) return;
+  const s = storeUI.pc.status || {};
+  const st = s.steam || {}, ep = s.epic || {};
+  const card = (id, label, info, loggedIn) => {
+    const div = document.createElement('div');
+    div.className = 'pc-account';
+    const state = loggedIn
+      ? '<span class="pc-logo"><span class="pc-badge ' + id + '">' + label + '</span>' +
+        '<span class="pc-state">' + escapeAttr(info.name || (id === 'steam' ? 'Steam 账号' : 'Epic 账号')) + '</span></span>'
+      : '<span class="pc-logo"><span class="pc-badge ' + id + '">' + label + '</span>' +
+        '<span class="pc-state">未登录</span></span>';
+    const btns = loggedIn
+      ? '<div class="pc-btns"><button class="btn sm" data-pc-login="' + id + '">切换账号</button>' +
+        '<button class="btn sm" data-pc-logout="' + id + '">退出</button></div>'
+      : '<div class="pc-btns"><button class="btn sm primary" data-pc-login="' + id + '">登录 ' + label + '</button></div>';
+    div.innerHTML = state + btns;
+    return div;
+  };
+  const active = pcActiveJobs().length;
+  const dl = document.createElement('div');
+  dl.className = 'pc-account pc-account-dl';
+  dl.innerHTML = '<span class="pc-logo"><span class="pc-badge dl">' + (active ? '下载中 ' + active : '下载队列') + '</span>' +
+    '<span class="pc-state">' + (active ? '正在界面内下载 ' + active + ' 个游戏' : '查看界面内下载进度') + '</span></span>' +
+    '<div class="pc-btns"><button class="btn sm" data-pc-downloads="1">下载管理</button></div>';
+  box.replaceChildren(card('steam', 'Steam', st, !!st.loggedIn), card('epic', 'Epic', ep, !!ep.loggedIn), dl);
+}
+
+function renderPcCats() {
+  const box = $('#pc-cats');
+  if (!box) return;
+  const defs = [
+    { id: '', name: '全部' },
+    { id: 'steam', name: 'Steam' },
+    { id: 'epic', name: 'Epic' },
+    { id: 'installed', name: '已安装' }
+  ];
+  const frag = document.createDocumentFragment();
+  for (const c of defs) {
+    const b = document.createElement('button');
+    const on = c.id === 'installed' ? storeUI.pc.installedOnly : (!storeUI.pc.installedOnly && storeUI.pc.platform === c.id);
+    b.className = 'store-cat' + (on ? ' on' : '');
+    b.dataset.pcCat = c.id;
+    b.textContent = c.name;
+    frag.appendChild(b);
+  }
+  box.replaceChildren(frag);
+}
+
+function renderPcPager() {
+  const nav = $('#pc-pager');
+  if (!nav) return;
+  const { page, pages, total } = storeUI.pc;
+  if (pages <= 1) { nav.innerHTML = ''; nav.classList.remove('show'); return; }
+  const nums = [];
+  for (let i = 1; i <= pages; i++) {
+    if (i === 1 || i === pages || Math.abs(i - page) <= 2) nums.push(i);
+    else if (nums[nums.length - 1] !== '…') nums.push('…');
+  }
+  nav.classList.add('show');
+  nav.innerHTML =
+    '<button class="pg-btn" data-pg="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>‹ 上一页</button>' +
+    nums.map(n => n === '…' ? '<span class="pg-ell">…</span>'
+      : '<button class="pg-num' + (n === page ? ' on' : '') + '" data-pg="' + n + '">' + n + '</button>').join('') +
+    '<button class="pg-btn" data-pg="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>下一页 ›</button>' +
+    '<span class="pg-info">第 ' + page + ' / ' + pages + ' 页 · 共 ' + total + ' 款</span>';
+}
+
+async function resolvePcCovers(items) {
+  const urls = [...new Set(items.map(it => it.cover).filter(c => typeof c === 'string' && c && !(c in storeUI.pc.coverCache)))];
+  for (let i = 0; i < urls.length; i += 8) {
+    await Promise.all(urls.slice(i, i + 8).map(async url => {
+      try {
+        const r = await api.pcCover(url);
+        storeUI.pc.coverCache[url] = (r && r.ok && r.url) ? r.url : '';
+      } catch (e) { storeUI.pc.coverCache[url] = ''; }
+    }));
+  }
+}
+
+async function loadPcStatus() {
+  try {
+    const s = await api.pcStoreStatus();
+    storeUI.pc.status = s || null;
+    renderPcStatus();
+    renderPcAccounts();
+    if (s && s.syncing) {
+      clearTimeout(storeUI.pc.poll);
+      storeUI.pc.poll = setTimeout(() => { if (currentView === 'store' && storeUI.tab === 'pc') loadPcStatus(); }, 1500);
+    }
+  } catch (e) { /* ignore */ }
+}
+
+async function loadPcList() {
+  const grid = $('#pc-grid');
+  if (!grid || storeUI.pc.loading) return;
+  storeUI.pc.loading = true;
+  grid.classList.add('loading');
+  let r;
+  try {
+    r = await api.pcList(storeUI.pc.platform, storeUI.pc.q, storeUI.pc.installedOnly, storeUI.pc.page, storeUI.pc.pageSize);
+  } catch (e) {
+    grid.classList.remove('loading'); storeUI.pc.loading = false;
+    grid.innerHTML = '<div class="store-empty">读取 PC 游戏库失败，请重试</div>';
+    return;
+  }
+  grid.classList.remove('loading');
+  storeUI.pc.loading = false;
+  storeUI.pc.items = (r && r.items) || [];
+  storeUI.pc.total = (r && r.total) || 0;
+  storeUI.pc.pages = Math.max(1, (r && r.pages) || 1);
+  storeUI.pc.page = Math.max(1, Math.min(storeUI.pc.pages, (r && r.page) || 1));
+  await resolvePcCovers(storeUI.pc.items);
+  renderPcPager();
+  if (!storeUI.pc.items.length) {
+    const s = storeUI.pc.status || {};
+    const empty = (!s.steam || !s.steam.loggedIn) && (!s.epic || !s.epic.loggedIn)
+      ? '登录 Steam 或 Epic 账号，然后同步游戏库'
+      : (storeUI.pc.q ? '没有匹配的游戏' : '还没有同步到游戏，点右上角「同步游戏库」');
+    grid.innerHTML = '<div class="store-empty">' + escapeAttr(empty) + '</div>';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  storeUI.pc.items.forEach((it, i) => {
+    const card = document.createElement('div');
+    card.className = 'store-card';
+    card.dataset.idx = String(i);
+    const cover = storeUI.pc.coverCache[it.cover] || '';
+    const thumb = document.createElement('div');
+    thumb.className = 'store-thumb';
+    if (cover) {
+      const img = document.createElement('img');
+      img.src = cover; img.alt = '';
+      img.onerror = () => { img.remove(); thumb.innerHTML = storeThumbIcon('pc'); };
+      thumb.appendChild(img);
+    } else thumb.innerHTML = storeThumbIcon('pc');
+    const body = document.createElement('div');
+    body.className = 'store-card-body';
+    const name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = it.name || '未命名';
+    const desc = document.createElement('div');
+    desc.className = 'store-desc';
+    desc.innerHTML = (it.sources || []).map(s => '<span class="pc-badge ' + s + '">' + (s === 'steam' ? 'Steam' : 'Epic') + '</span>').join('') +
+      escapeAttr(it.inLibrary ? '已在游戏库' : (it.installed ? '本地已安装 · 点击入库' : '点击下载并安装到游戏库'));
+    body.appendChild(name);
+    body.appendChild(desc);
+    card.appendChild(thumb);
+    card.appendChild(body);
+    const mark = document.createElement('span');
+    mark.className = 'store-have';
+    mark.textContent = it.inLibrary ? '✓' : (it.installed ? '↓' : '');
+    card.appendChild(mark);
+    frag.appendChild(card);
+  });
+  grid.replaceChildren(frag);
+  setFocus(grid.firstElementChild);
+}
+
+function openPcLogin(platform) {
+  const isSteam = platform === 'steam';
+  const label = isSteam ? 'Steam' : 'Epic';
+  const html = isSteam ? `
+    <div class="pc-login-form">
+      <p class="hint">通过 Steam 官方页面授权登录，无需输入密码。获取完整游戏库可在 steamcommunity.com/dev/apikey 免费申请 Web API Key（不填时尝试读取公开游戏库）。</p>
+      <div class="row">
+        <button class="btn primary" id="pc-steam-browser">打开 Steam 登录页面</button>
+        <button class="btn" id="pc-steam-local" style="display:none">使用本机 Steam 账号</button>
+      </div>
+      <p class="hint" style="margin-top:6px">或手动填写 SteamID64 与 Web API Key：</p>
+      <label>SteamID64<input id="pc-steam-id" type="text" data-input="text" placeholder="7656119xxxxxxxxxx"></label>
+      <label>Web API Key（选填）<input id="pc-steam-key" type="text" data-input="text" placeholder="填写后可读取私密游戏库"></label>
+      <div class="modal-actions"><button class="btn primary" id="pc-steam-save">保存账号并同步</button></div>
+    </div>
+  ` : `
+    <div class="pc-login-form">
+      <p class="hint">通过 Epic 官方页面授权登录，无需输入密码。若浏览器授权跳转被拦截，可在 Epic 授权页复制 authorizationCode 粘贴到下方。</p>
+      <div class="row"><button class="btn primary" id="pc-epic-browser">打开 Epic 登录页面</button></div>
+      <label>授权码（选填）<input id="pc-epic-code" type="text" data-input="text" placeholder="粘贴 authorizationCode"></label>
+      <div class="modal-actions"><button class="btn primary" id="pc-epic-code-go">使用授权码登录并同步</button></div>
+    </div>
+  `;
+  openModal('登录 ' + label + ' 账号', html, true);
+  const afterLogin = async (r) => {
+    if (!r || !r.ok) { toast(r && r.error ? r.error : '登录未完成'); return; }
+    closeModal();
+    toast('已登录 ' + label + '：' + (r.name || r.accountId || r.steamid || ''));
+    await loadPcStatus();
+    pcSyncLibrary();
+  };
+  if (isSteam) {
+    api.pcLocalSteam().then(local => {
+      const b = $('#pc-steam-local');
+      if (local && b) {
+        b.style.display = '';
+        b.textContent = '使用本机账号（' + (local.name || local.steamid.slice(-4)) + '）';
+        b.onclick = async () => {
+          const sr = await api.pcSteamSave(local.steamid, '');
+          if (!sr || !sr.ok) { toast((sr && sr.error) || '保存本机 Steam 账号失败'); return; }
+          await afterLogin({ ok: true, steamid: local.steamid, name: local.name });
+        };
+      }
+    }).catch(() => {});
+    $('#pc-steam-browser').onclick = async () => {
+      const b = $('#pc-steam-browser');
+      setBtnLoading(b, true);
+      try { await afterLogin(await api.pcSteamLogin()); }
+      finally { if (b && b.isConnected) setBtnLoading(b, false); }
+    };
+    $('#pc-steam-save').onclick = async () => {
+      const id = $('#pc-steam-id').value.trim();
+      const key = $('#pc-steam-key').value.trim();
+      const r = await api.pcSteamSave(id, key);
+      if (!r || !r.ok) { toast((r && r.error) || 'SteamID64 格式不正确'); return; }
+      await afterLogin({ ok: true, steamid: r.steamid, name: 'Steam ' + r.steamid.slice(-4) });
+    };
+  } else {
+    $('#pc-epic-browser').onclick = async () => {
+      const b = $('#pc-epic-browser');
+      setBtnLoading(b, true);
+      try { await afterLogin(await api.pcEpicLogin()); }
+      finally { if (b && b.isConnected) setBtnLoading(b, false); }
+    };
+    $('#pc-epic-code-go').onclick = async () => {
+      const code = $('#pc-epic-code').value.trim();
+      const r = await api.pcEpicCode(code);
+      if (!r || !r.ok) { toast((r && r.error) || 'Epic 授权失败'); return; }
+      await afterLogin(r);
+    };
+  }
+  setFocus(focusables()[0]);
+}
+
+async function pcSyncLibrary() {
+  try {
+    const r = await api.pcSync();
+    if (!r || !r.ok) toast((r && r.error) || '同步失败');
+    else toast('已同步 ' + r.count + ' 款 PC 游戏' + (r.errors && r.errors.length ? '（' + r.errors[0] + '）' : ''));
+    await loadPcStatus();
+    loadPcList();
+  } catch (e) { toast('同步失败：' + e.message); }
+}
+
+const PC_DL_ACTIVE = ['queued', 'preparing', 'downloading-tool', 'unpacking-tool', 'analyzing',
+  'downloading', 'verifying', 'connecting', 'media', 'installing', 'need_guard'];
+function pcDlPhaseName(phase) {
+  return {
+    queued: '准备中…', preparing: '准备中…', 'downloading-tool': '正在下载内置下载引擎…',
+    'unpacking-tool': '正在解压下载引擎…', analyzing: '正在分析游戏文件…',
+    connecting: '正在连接平台…', downloading: '正在下载游戏…', verifying: '正在校验与安装…',
+    media: '正在下载封面与资料…', installing: '正在安装…',
+    need_steam_auth: '需要 Steam 账号', need_guard: '需要 Steam Guard 验证码',
+    done: '已完成', error: '下载失败', canceled: '已取消'
+  }[phase] || '处理中…';
+}
+function pcDlBarHtml(job) {
+  const pct = Math.max(0, Math.min(100, Number(job.progress) || 0));
+  const metas = [];
+  if (job.downloaded) metas.push('已下载 ' + job.downloaded);
+  if (job.speed) metas.push(job.speed);
+  if (job.eta) metas.push('剩余 ' + job.eta);
+  const showPct = !['media', 'done', 'error', 'canceled', 'need_steam_auth', 'need_guard'].includes(job.phase);
+  return '<div class="pc-dl-progress">' +
+    '<div class="pc-dl-top"><span>' + escapeAttr(pcDlPhaseName(job.phase)) + '</span><span>' + (showPct ? pct.toFixed(1) + '%' : '') + '</span></div>' +
+    '<div class="pc-dl-track"><div class="pc-dl-fill" style="width:' + (job.phase === 'done' ? 100 : pct) + '%"></div></div>' +
+    (metas.length ? '<div class="pc-dl-meta">' + metas.map(escapeAttr).join(' · ') + '</div>' : '') +
+    '<div class="pc-dl-step">' + escapeAttr(job.step || job.error || '') + '</div>' +
+    '</div>';
+}
+function pcFindJob(id) { return storeUI.pc.jobs.find(j => j.id === id) || null; }
+function pcActiveJobs() { return storeUI.pc.jobs.filter(j => PC_DL_ACTIVE.includes(j.phase)); }
+
+function pcStartPoll() {
+  if (storeUI.pc.pollTimer) return;
+  const tick = async () => {
+    const active = pcActiveJobs();
+    if (!active.length) { storeUI.pc.pollTimer = 0; return; }
+    let changed = false;
+    for (const j of active) {
+      try {
+        const st = await api.pcProgress(j.id);
+        const prev = j.phase;
+        if (st) {
+          Object.assign(j, st);
+          if (st.phase !== prev) changed = true;
+          if (st.phase === 'done' && prev !== 'done') {
+            try { games = await api.getGames(); } catch (e) { /* ignore */ }
+            loadPcStatus();
+            loadPcList();
+            changed = true;
+          }
+        }
+      } catch (e) { /* ignore */ }
+    }
+    pcRenderDetailJob();
+    pcRenderDownloadsModal();
+    if (changed) renderPcAccounts();
+    storeUI.pc.pollTimer = setTimeout(tick, 1200);
+  };
+  storeUI.pc.pollTimer = setTimeout(tick, 500);
+}
+
+function pcRenderDetailJob() {
+  const state = $('#pc-dl-state');
+  const actions = $('#pc-dl-actions');
+  const item = storeUI.pc.detailItem;
+  if (!state || !actions || !item) return;
+  const j = pcFindJob(storeUI.pc.activeJob);
+  if (!j) {
+    const btnLabel = item.inLibrary ? '检测并更新资料' : (item.installed ? '加入游戏库' : '下载游戏并入库');
+    state.innerHTML = '';
+    const multi = !item.installed && !item.inLibrary && (item.sources || []).length > 1;
+    if (multi) {
+      actions.innerHTML = '<div class="modal-actions"><button class="btn" id="pc-dl-steam">从 Steam 下载</button>' +
+        '<button class="btn primary" id="pc-dl-epic">从 Epic 下载</button></div>';
+      $('#pc-dl-steam').onclick = () => startPcDownload(item, { platform: 'steam' });
+      $('#pc-dl-epic').onclick = () => startPcDownload(item, { platform: 'epic' });
+    } else {
+      actions.innerHTML = '<div class="modal-actions"><button class="btn primary" id="pc-dl-go">' + btnLabel + '</button></div>';
+      $('#pc-dl-go').onclick = () => startPcDownload(item);
+    }
+    return;
+  }
+  if (j.phase === 'need_steam_auth') {
+    const c = storeUI.pc.steamCreds || {};
+    state.innerHTML = '<div class="pc-login-form">' +
+      '<label>Steam 账号<input id="pc-dl-user" type="text" data-input="text" autocomplete="off" placeholder="Steam 登录名" value="' + escapeAttr(c.username || '') + '"></label>' +
+      '<label>密码<input id="pc-dl-pass" type="password" data-input="text" autocomplete="off" placeholder="仅用于本次下载，不写入游戏库"></label>' +
+      '<label>Steam Guard 验证码（选填）<input id="pc-dl-guard" type="text" data-input="text" autocomplete="off" placeholder="开启手机令牌时留空，稍后按提示输入"></label>' +
+      '<label>安装目录（选填）<input id="pc-dl-dir" type="text" data-input="text" placeholder="留空则自动使用下载目录/Games"></label>' +
+      '</div>';
+    actions.innerHTML = '<div class="modal-actions"><button class="btn" id="pc-dl-back">返回</button>' +
+      '<button class="btn primary" id="pc-dl-go">开始下载并入库</button></div>';
+    $('#pc-dl-back').onclick = () => {
+      storeUI.pc.jobs = storeUI.pc.jobs.filter(x => x.id !== j.id);
+      storeUI.pc.activeJob = '';
+      pcRenderDetailJob();
+      setFocus(focusables()[0]);
+    };
+    $('#pc-dl-go').onclick = () => startPcDownload(item, {
+      platform: 'steam', username: $('#pc-dl-user').value.trim(), password: $('#pc-dl-pass').value,
+      guardCode: $('#pc-dl-guard').value.trim(), baseDir: $('#pc-dl-dir').value.trim()
+    });
+    return;
+  }
+  if (j.phase === 'need_guard') {
+    state.innerHTML = pcDlBarHtml(j) +
+      '<div class="pc-login-form"><label>Steam Guard 验证码<input id="pc-dl-guard-in" type="text" data-input="text" autocomplete="off" placeholder="输入手机令牌或邮箱验证码"></label></div>';
+    actions.innerHTML = '<div class="modal-actions"><button class="btn" id="pc-dl-cancel">取消</button>' +
+      '<button class="btn primary" id="pc-dl-guard-go">提交验证码</button></div>';
+    $('#pc-dl-guard-go').onclick = async () => {
+      const code = $('#pc-dl-guard-in').value.trim();
+      if (!code) return;
+      await api.pcSteamGuard(j.id, code);
+      j.phase = 'downloading';
+      pcRenderDetailJob();
+    };
+    $('#pc-dl-cancel').onclick = () => pcCancelJob(j.id);
+    return;
+  }
+  state.innerHTML = pcDlBarHtml(j) + (j.error ? '<p class="hint">' + escapeAttr(j.error) + '</p>' : '');
+  if (j.phase === 'done') {
+    actions.innerHTML = '<div class="modal-actions"><button class="btn primary" id="pc-dl-close">完成</button></div>';
+    $('#pc-dl-close').onclick = closeModal;
+  } else if (j.phase === 'error' || j.phase === 'canceled') {
+    actions.innerHTML = '<div class="modal-actions"><button class="btn" id="pc-dl-back">返回</button>' +
+      '<button class="btn primary" id="pc-dl-retry">重试下载</button></div>';
+    $('#pc-dl-back').onclick = () => { storeUI.pc.activeJob = ''; pcRenderDetailJob(); setFocus(focusables()[0]); };
+    $('#pc-dl-retry').onclick = () => { storeUI.pc.activeJob = ''; pcRenderDetailJob(); startPcDownload(item); };
+  } else {
+    actions.innerHTML = '<div class="modal-actions"><button class="btn" id="pc-dl-cancel">取消下载</button>' +
+      '<button class="btn" id="pc-dl-queue">查看下载队列</button></div>';
+    $('#pc-dl-cancel').onclick = () => pcCancelJob(j.id);
+    $('#pc-dl-queue').onclick = openPcDownloads;
+  }
+}
+
+async function pcCancelJob(id) {
+  try { await api.pcCancelDownload(id); } catch (e) { /* ignore */ }
+  const j = pcFindJob(id);
+  if (j) { j.phase = 'canceled'; j.step = '已取消下载'; }
+  pcRenderDetailJob();
+  pcRenderDownloadsModal();
+  renderPcAccounts();
+}
+
+async function pcBeginDownload(item, opt) {
+  storeUI.pc.jobs = storeUI.pc.jobs.filter(j => !String(j.id).startsWith('need-auth-'));
+  const job = { id: 'pending-' + Date.now(), name: item.name, phase: 'preparing',
+    step: '正在准备内置下载引擎…', progress: 0 };
+  storeUI.pc.jobs.unshift(job);
+  if (storeUI.pc.jobs.length > 30) storeUI.pc.jobs.length = 30;
+  storeUI.pc.activeJob = job.id;
+  pcRenderDetailJob();
+  let r;
+  try { r = await api.pcDownload(item.id, opt || {}); }
+  catch (e) { r = { ok: false, error: e.message }; }
+  if (!r || !r.ok) {
+    job.phase = 'error'; job.error = (r && r.error) || '启动下载失败';
+    pcRenderDetailJob();
+    return;
+  }
+  job.id = r.job;
+  job.phase = 'queued';
+  if (r.platform) job.platform = r.platform;
+  pcStartPoll();
+  pcRenderDetailJob();
+  renderPcAccounts();
+}
+
+async function startPcDownload(item, opt) {
+  if (item.installed || item.inLibrary) {
+    const state = $('#pc-dl-state');
+    if (state) state.textContent = '正在检测本地安装…';
+    let r;
+    try { r = await api.pcImportInstalled(item.id); }
+    catch (e) { r = { ok: false, error: e.message }; }
+    if (!r || !r.ok) {
+      if (state) state.textContent = '操作失败：' + ((r && r.error) || '未知错误');
+      return;
+    }
+    const job = { id: r.job, name: item.name, phase: 'media', step: '正在加入游戏库并下载资料…', progress: 0 };
+    storeUI.pc.jobs.unshift(job);
+    storeUI.pc.activeJob = job.id;
+    pcStartPoll();
+    pcRenderDetailJob();
+    return;
+  }
+  // Steam 下载需要 Steam 账号凭据（仅内存暂存，不写入游戏库）
+  if (!opt) {
+    const steamApp = (item.apps || []).find(a => a.source === 'steam' && a.appId);
+    const epicApp = (item.apps || []).find(a => a.source === 'epic' && (a.appName || a.appId));
+    const pickSteam = steamApp && (!epicApp || !(storeUI.pc.status && storeUI.pc.status.epic && storeUI.pc.status.epic.loggedIn));
+    if (pickSteam && !storeUI.pc.steamCreds) {
+      const j = { id: 'need-auth-' + Date.now(), name: item.name, phase: 'need_steam_auth',
+        step: 'Steam 游戏直接下载需要 Steam 账号登录（不会唤起 Steam 客户端）' };
+      storeUI.pc.jobs.unshift(j);
+      storeUI.pc.activeJob = j.id;
+      pcRenderDetailJob();
+      setFocus($('#pc-dl-user'));
+      return;
+    }
+    opt = pickSteam ? Object.assign({}, storeUI.pc.steamCreds) : {};
+  }
+  if (opt.username && opt.password) {
+    storeUI.pc.steamCreds = { username: opt.username, password: opt.password };
+  }
+  await pcBeginDownload(item, opt);
+}
+
+function openPcDetail(idx) {
+  const it = storeUI.pc.items[idx];
+  if (!it) return;
+  const cover = storeUI.pc.coverCache[it.cover] || '';
+  const badges = (it.sources || []).map(s => '<span class="pc-badge ' + s + '">' + (s === 'steam' ? 'Steam' : 'Epic') + '</span>').join('');
+  const note = it.inLibrary
+    ? '这款游戏已在游戏库中，可点击「检测并更新资料」重新核对本地安装与游戏资料。'
+    : (it.installed
+      ? '本地已检测到安装，点击「加入游戏库」直接入库并下载封面与简介。'
+      : '点击「下载游戏并入库」将在本界面内直接下载（不会唤起 Steam / Epic 客户端），可实时查看进度，完成后自动加入游戏库。');
+  storeUI.pc.detailItem = it;
+  storeUI.pc.activeJob = '';
+  openModal(it.name || '游戏详情', `
+    <div class="store-detail">
+      <div class="store-detail-cover">${cover ? '<img src="' + escapeAttr(cover) + '" alt="">' : '<div class="store-thumb-ph big">' + storeThumbIcon('pc') + '</div>'}</div>
+      <div class="store-detail-info">
+        <div class="store-detail-meta">${badges}</div>
+        <p class="hint">${escapeAttr(note)}</p>
+        <div class="store-dl-state" id="pc-dl-state"></div>
+        <div id="pc-dl-actions"></div>
+      </div>
+    </div>
+  `, true);
+  pcRenderDetailJob();
+  setFocus(focusables()[0]);
+}
+
+function pcRenderDownloadsModal() {
+  const box = $('#pc-downloads-list');
+  if (!box) return;
+  const jobs = storeUI.pc.jobs.filter(j => !String(j.id).startsWith('need-auth-'))
+    .sort((a, b) => (Number(PC_DL_ACTIVE.includes(b.phase)) - Number(PC_DL_ACTIVE.includes(a.phase))));
+  if (!jobs.length) {
+    box.innerHTML = '<p class="hint">暂无下载任务。在 PC 游戏商店选择游戏，点「下载游戏并入库」即可在本界面内直接下载。</p>';
+    return;
+  }
+  box.innerHTML = jobs.map(j => {
+    const active = PC_DL_ACTIVE.includes(j.phase);
+    return '<div class="pc-dl-item">' +
+      '<div class="pc-dl-item-head"><span class="pc-dl-name">' + escapeAttr(j.name) + '</span>' +
+      '<span class="pc-dl-tag ' + escapeAttr(j.phase) + '">' + escapeAttr(pcDlPhaseName(j.phase)) + '</span></div>' +
+      pcDlBarHtml(j) +
+      (active ? '<button class="btn sm pc-dl-item-cancel" data-dl-cancel="' + escapeAttr(j.id) + '">取消</button>' : '') +
+      '</div>';
+  }).join('');
+}
+
+function openPcDownloads() {
+  openModal('下载管理', '<div id="pc-downloads-list" class="pc-downloads-list"></div>', true);
+  pcRenderDownloadsModal();
+  pcStartPoll();
+  setFocus(focusables()[0]);
 }
 
 /* ---------- 模拟器内核 ---------- */
@@ -3134,8 +3694,9 @@ function bind() {
     b.onclick = () => switchView(b.dataset.view);
   });
 
-  // 商店交互
-  $('#store-rebuild').onclick = rebuildStoreIndex;
+  // 商店交互（怀旧游戏商店 / PC 游戏商店）
+  $$('.store-tab').forEach(b => { b.onclick = () => switchStoreTab(b.dataset.storeTab); });
+  $('#store-rebuild').onclick = () => { if (storeUI.tab === 'pc') pcSyncLibrary(); else rebuildStoreIndex(); };
   $('#ss-save').onclick = saveStoreSource;
   const ssInput = $('#ss-url');
   if (ssInput) ssInput.onkeydown = (e) => { if (e.key === 'Enter') saveStoreSource(); };
@@ -3156,18 +3717,67 @@ function bind() {
     loadStoreList();
   };
   $('#store-q').oninput = (e) => {
-    storeUI.q = e.target.value.trim();
-    storeUI.page = 1;
-    clearTimeout(storeUI.qTimer);
-    storeUI.qTimer = setTimeout(() => { if (currentView === 'store') loadStoreList(); }, 350);
+    const v = e.target.value.trim();
+    if (storeUI.tab === 'pc') {
+      storeUI.pc.q = v;
+      storeUI.pc.page = 1;
+      clearTimeout(storeUI.qTimer);
+      storeUI.qTimer = setTimeout(() => { if (currentView === 'store' && storeUI.tab === 'pc') loadPcList(); }, 350);
+    } else {
+      storeUI.q = v;
+      storeUI.page = 1;
+      clearTimeout(storeUI.qTimer);
+      storeUI.qTimer = setTimeout(() => { if (currentView === 'store' && storeUI.tab === 'retro') loadStoreList(); }, 350);
+    }
   };
   $('#store-grid').onclick = (e) => {
     const card = e.target.closest('.store-card');
     if (card) openStoreDetail(Number(card.dataset.idx));
   };
+  $('#pc-accounts').onclick = (e) => {
+    if (e.target.closest('[data-pc-downloads]')) { openPcDownloads(); return; }
+    const login = e.target.closest('[data-pc-login]');
+    if (login) { openPcLogin(login.dataset.pcLogin); return; }
+    const out = e.target.closest('[data-pc-logout]');
+    if (out) {
+      const label = out.dataset.pcLogout === 'steam' ? 'Steam' : 'Epic';
+      confirmDialog('退出 ' + label + ' 账号', '退出后将清除本机保存的 ' + label + ' 登录状态，已同步的游戏列表仍会保留，是否继续？', async () => {
+        await api.pcLogout(out.dataset.pcLogout);
+        toast('已退出 ' + label + ' 账号');
+        await loadPcStatus();
+        loadPcList();
+      });
+    }
+  };
+  $('#pc-cats').onclick = (e) => {
+    const b = e.target.closest('.store-cat');
+    if (!b) return;
+    const cat = b.dataset.pcCat || '';
+    storeUI.pc.installedOnly = cat === 'installed';
+    storeUI.pc.platform = storeUI.pc.installedOnly ? '' : cat;
+    storeUI.pc.page = 1;
+    renderPcCats();
+    loadPcList();
+  };
+  $('#pc-pager').onclick = (e) => {
+    const b = e.target.closest('[data-pg]');
+    if (!b || b.disabled) return;
+    const n = Number(b.dataset.pg);
+    if (!n || n < 1 || n > storeUI.pc.pages || n === storeUI.pc.page) return;
+    storeUI.pc.page = n;
+    loadPcList();
+  };
+  $('#pc-grid').onclick = (e) => {
+    const card = e.target.closest('.store-card');
+    if (card) openPcDetail(Number(card.dataset.idx));
+  };
 
   $('#modal-close').onclick = closeModal;
-  $('#modal').onclick = (e) => { if (e.target === $('#modal')) closeModal(); };
+  $('#modal').onclick = (e) => {
+    if (e.target === $('#modal')) { closeModal(); return; }
+    const c = e.target.closest('[data-dl-cancel]');
+    if (c) pcCancelJob(c.dataset.dlCancel);
+  };
 
   $('#detail-play').onclick = () => launchGame(currentGame);
   $('#detail-download').onclick = (e) => downloadMediaFor(currentGame, 'all', e.currentTarget);
