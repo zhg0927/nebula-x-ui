@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { app, BrowserWindow, ipcMain, dialog, protocol, globalShortcut, shell } = require('electron');
-const { exec } = require('child_process');
+const { exec, execFile, execFileSync } = require('child_process');
 
 // 防止个别异步事件回调异常直接导致整个客户端闪退
 process.on('uncaughtException', (e) => console.error('[uncaught]', (e && e.stack) || e));
@@ -698,20 +698,81 @@ ipcMain.handle('app:taskmgr', () => {
     return { ok: true };
   } catch (e) { return { ok: false, error: e.message }; }
 });
-// 抬起 Windows 系统键盘：优先系统触摸键盘（支持中文输入法），不存在时回退经典系统屏幕键盘
-// TabTip 常驻后台时直接再执行不会重新弹面板，需先重启进程再拉起
+// 抬起 Windows 系统键盘：优先系统触摸键盘（支持中文输入法），
+// 通过 explorer 同款 ITipInvocation COM 切换接口显示面板（先检测可见性，避免误收起），
+// 触摸键盘不可用时回退经典屏幕键盘 osk.exe。
+const KBD_SCRIPT = `
+$ErrorActionPreference = 'Stop'
+try {
+  $src = @'
+using System;
+using System.Runtime.InteropServices;
+public static class NebulaKbd {
+  [ComImport, Guid("4ce576fa-83dc-4F88-951c-9d0782b4e376")]
+  public class UIHostNoLaunch { }
+  [ComImport, Guid("37c994e7-432b-4834-a2f7-dce1f13b834b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  public interface ITipInvocation { void Toggle(IntPtr hwnd); }
+  [DllImport("user32.dll")] public static extern IntPtr GetDesktopWindow();
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string cls, string title);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hwnd);
+  public static bool Visible() {
+    IntPtr w = FindWindow("IPTip_Main_Window", null);
+    if (w != IntPtr.Zero && IsWindowVisible(w)) return true;
+    IntPtr frame = FindWindow("ApplicationFrameWindow", null);
+    if (frame != IntPtr.Zero) {
+      IntPtr core = FindWindowEx(frame, IntPtr.Zero, "Windows.UI.Core.CoreWindow", "Microsoft Text Input Application");
+      if (core != IntPtr.Zero && IsWindowVisible(core)) return true;
+    }
+    return false;
+  }
+  public static void Toggle() {
+    var host = new UIHostNoLaunch();
+    ((ITipInvocation)host).Toggle(GetDesktopWindow());
+    Marshal.ReleaseComObject(host);
+  }
+}
+'@
+  Add-Type -TypeDefinition $src -ErrorAction Stop
+  if ([NebulaKbd]::Visible()) { exit 0 }
+  $tabtip = Join-Path $env:ProgramFiles 'Common Files\\microsoft shared\\ink\\TabTip.exe'
+  if (-not (Test-Path $tabtip)) { exit 2 }
+  if (-not (Get-Process -Name TabTip -ErrorAction SilentlyContinue)) {
+    Start-Process -FilePath $tabtip
+    Start-Sleep -Milliseconds 900
+  }
+  if ([NebulaKbd]::Visible()) { exit 0 }
+  [NebulaKbd]::Toggle()
+  Start-Sleep -Milliseconds 500
+  if ([NebulaKbd]::Visible()) { exit 0 }
+  Get-Process -Name TabTip -ErrorAction SilentlyContinue | Stop-Process -Force
+  Get-Process -Name 'WindowsInternal.ComposableShell.Experiences.TextInput.InputApp' -ErrorAction SilentlyContinue | Stop-Process -Force
+  Start-Sleep -Milliseconds 250
+  Start-Process -FilePath $tabtip
+  Start-Sleep -Milliseconds 900
+  if (-not [NebulaKbd]::Visible()) { [NebulaKbd]::Toggle(); Start-Sleep -Milliseconds 500 }
+  exit 0
+} catch { exit 3 }
+`;
 ipcMain.handle('app:keyboard', () => {
   try {
-    const tabtip = path.join(process.env.ProgramFiles || 'C:\\Program Files',
-      'Common Files', 'microsoft shared', 'ink', 'TabTip.exe');
-    if (fs.existsSync(tabtip)) {
-      const start = () => { try { exec('"' + tabtip + '"', { windowsHide: false }); } catch (e) { console.error('[keyboard]', e.message); } };
-      exec('tasklist.exe /FI "IMAGENAME eq TabTip.exe" /NH', { windowsHide: true }, (err, stdout) => {
-        if (!err && /tabtip\.exe/i.test(stdout || '')) {
-          exec('taskkill.exe /IM TabTip.exe /F', { windowsHide: true }, () => setTimeout(start, 120));
-        } else start();
+    // 打开「桌面模式无键盘时自动显示触摸键盘」系统开关
+    try {
+      execFileSync('reg.exe', ['add', 'HKCU\\Software\\Microsoft\\TabletTip\\1.7',
+        '/v', 'EnableDesktopModeAutoInvoke', '/t', 'REG_DWORD', '/d', '1', '/f'],
+      { windowsHide: true, timeout: 3000 });
+    } catch (e) { /* 忽略系统策略限制 */ }
+    // TabTip 只响应前台窗口的输入焦点
+    if (win && !win.isDestroyed()) {
+      if (win.isMinimized()) win.restore();
+      win.show();
+      win.focus();
+    }
+    execFile('powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', KBD_SCRIPT],
+      { windowsHide: true, timeout: 15000 }, (err) => {
+        if (err) { try { exec('osk.exe', { windowsHide: false }); } catch (e) {} }
       });
-    } else exec('osk.exe', { windowsHide: false });
     return { ok: true };
   } catch (e) { return { ok: false, error: e.message }; }
 });

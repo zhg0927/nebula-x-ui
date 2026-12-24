@@ -4031,12 +4031,6 @@ function gamepadLoop(ts) {
   const p = pads.find(x => x && x.connected);
   const pressedSet = pressedPadSet(p);
   const pressedKey = Array.from(pressedSet).sort().join('+');
-  // 启动动画期间，手柄任意按键跳过
-  if (introActive && p) {
-    const anyBtn = p.buttons.some(b => b && (b.pressed || b.value > 0.5));
-    const anyAxis = (p.axes || []).some(v => Math.abs(v) > 0.6);
-    if (anyBtn || anyAxis) finishIntro();
-  }
   // 检测面板打开时独占手柄：按键只用于检测图点亮与原始数据展示，
   // 不驱动主界面导航/确认/返回，也不触发收藏/素材/切标签/系统快捷键等任何动作。
   // 同步按键状态，避免关闭检测后残留按键被当作"新按下"误触发；关闭后自动恢复正常。
@@ -4462,26 +4456,16 @@ function playIntro() {
 
   // 播完自动进入
   video.addEventListener('ended', finishIntro);
-  // 视频出错/无法解码时兜底跳过，避免卡死
+  // 视频出错/无法解码时兜底进入，避免卡死
   video.addEventListener('error', finishIntro);
   video.addEventListener('stalled', () => setTimeout(finishIntro, 400));
-
-  // 鼠标点击跳过
-  intro.addEventListener('click', finishIntro);
-  // 键盘任意键跳过
-  const keySkip = () => finishIntro();
-  window.addEventListener('keydown', keySkip, { once: true, capture: true });
 
   // 超时兜底：无论如何最多 20 秒后进入主界面
   setTimeout(finishIntro, 20000);
 
   // 尝试播放（自动播放策略下 muted 通常允许）
   const p = video.play();
-  if (p && p.catch) p.catch(() => {
-    // 若被策略拦截，提示点击跳过
-    const tip = $('#intro-skip');
-    if (tip) tip.textContent = t('点击任意位置进入');
-  });
+  if (p && p.catch) p.catch(() => {});
 }
 
 async function init() {
