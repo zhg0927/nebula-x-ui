@@ -85,12 +85,28 @@ const PAD_ART_ALIAS = { ls: 'l3', rs: 'r3', view: 'back', share: 'back' };
 
 let padTestOpen = false;
 
-function toast(message) {
+// sticky=true 时常驻显示，不自动消失，且期间不被普通提示顶掉；由 hideToast() 结束常驻
+let stickyToast = false;
+function toast(message, sticky = false) {
   const el = $('#toast');
+  if (!el) return;
+  if (!sticky && stickyToast) return;
   el.textContent = message;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  stickyToast = !!sticky;
+  toastTimer = sticky ? null : setTimeout(() => {
+    el.classList.remove('show');
+    stickyToast = false;
+  }, 2600);
+}
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  toastTimer = null;
+  stickyToast = false;
+  const el = $('#toast');
+  if (el) el.classList.remove('show');
 }
 
 // 按钮加载态：置灰 + 右侧小圆圈转（转圈由 CSS .btn.is-loading::after 绘制，不改动按钮文字）
@@ -171,7 +187,7 @@ function updateGpHint() {
   const hint = $('#gp-hint');
   if (!hint) return;
   const key = (txt, label) => '<span class="gp-key">' + txt + '</span><span>' + label + '</span>';
-  const viewName = { home: '全部游戏', recent: '最近游玩', favorites: '收藏', store: '游戏商店', settings: '设置', detail: '游戏详情' }[currentView] || '全部游戏';
+  const viewName = { home: '全部游戏', recent: '最近游玩', favorites: '游戏收藏', store: '游戏商店', settings: '设置', detail: '游戏详情' }[currentView] || '全部游戏';
   hint.innerHTML = currentView === 'settings'
     ? key(L.up + '/' + L.down, '选分类') + key(L.a, '进入内容') + key(L.b, '返回分类/退出') + '<span class="gp-view">' + viewName + '</span>'
     : currentView === 'detail'
@@ -179,6 +195,8 @@ function updateGpHint() {
       key(padComboLabel('favorite'), '收藏') + key(padComboLabel('media'), '更新资料') +
       key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), '上/下个游戏') +
       '<span class="gp-view">' + viewName + '</span>'
+    : currentView === 'store'
+    ? key(L.a, '确认') + key(L.b, '返回') + '<span class="gp-view">' + viewName + '</span>'
     : key(L.a, '确认') + key(L.b, '返回') + key(L.x, '收藏') + key(L.y, '素材') + key(L.lb + '/' + L.rb, '切换') + '<span class="gp-view">' + viewName + '</span>';
 }
 
@@ -921,18 +939,21 @@ async function _downloadMediaFor(g, source, opts = {}) {
   const target = games.find(x => x.id === g.id) || g;
   const lang = downloadLang();
   const langLabel = DOWNLOAD_LANG_LABELS[lang];
+  const holdToast = !!opts.holdToast;
+  const fail = msg => {
+    if (!holdToast) toast(msg);
+    return { okCount: 0, descOk: false, detailsOk: false, error: msg };
+  };
   let b;
   try {
     b = await api.downloadBundle(target, settings, lang, { source, rename: !!opts.rename });
   } catch (e) {
-    toast('下载资料失败：' + (e.message || '未知错误'));
-    return { okCount: 0, descOk: false, detailsOk: false };
+    return fail('下载资料失败：' + (e.message || '未知错误'));
   }
   if (!b || b.error) {
-    toast('下载资料失败：' + ((b && b.error) || '未知错误'));
-    return { okCount: 0, descOk: false, detailsOk: false };
+    return fail('下载资料失败：' + ((b && b.error) || '未知错误'));
   }
-  if (b.triedEnglish) toast('已按英文名「' + b.englishName + '」找到资料');
+  if (b.triedEnglish && !holdToast) toast('已按英文名「' + b.englishName + '」找到资料');
 
   if (b.description) {
     target.descriptionZh = b.description;
@@ -967,22 +988,64 @@ async function _downloadMediaFor(g, source, opts = {}) {
     if (currentGame && currentGame.id === target.id && currentView === 'detail') openDetail(target);
   }
   render();
-  if (anyOk) toast('已更新「' + (target.name || '当前游戏') + '」' + okCount + ' 项素材' +
-    (descOk ? '，简介已更新' : '') + (detailsOk ? '，资料已更新' : '') + '（' + langLabel + '）');
-  else toast('没有找到「' + (target.name || '当前游戏') + '」的资料，请检查名称或网络');
-  return { okCount, descOk, detailsOk };
+  if (!holdToast) {
+    if (anyOk) toast('已更新「' + (target.name || '当前游戏') + '」' + okCount + ' 项素材' +
+      (descOk ? '，简介已更新' : '') + (detailsOk ? '，资料已更新' : '') + '（' + langLabel + '）');
+    else toast('没有找到「' + (target.name || '当前游戏') + '」的资料，请检查名称或网络');
+  }
+  return { okCount, descOk, detailsOk, name: target.name, langLabel };
 }
 
-// 带按钮加载态的包装：下载期间按钮置灰 + 小圆圈转，结束/异常都恢复
+// 带按钮加载态与常驻提示的包装：下载期间气泡一直显示「正在更新游戏介绍……」，完毕后再显示结果
 async function downloadMediaFor(g, source, btn) {
   // 未传 btn 时默认操作详情页下载按钮；传 null 表示无按钮（首页快捷键），不碰详情页按钮
   const button = btn === undefined ? $('#detail-download') : btn;
   setBtnLoading(button, true);
+  toast('正在更新游戏介绍……', true);
+  let r;
   try {
-    await queueMediaDownload(() => _downloadMediaFor(g, source, { rename: false }));
+    r = await queueMediaDownload(() => _downloadMediaFor(g, source, { rename: false, holdToast: true }));
+  } catch (e) {
+    r = { error: '下载资料失败：' + (e.message || '未知错误') };
   } finally {
     setBtnLoading(button, false);
+    hideToast();
   }
+  const name = (r && r.name) || (g && g.name) || '当前游戏';
+  if (r && r.error) toast(r.error);
+  else if (r && (r.okCount || r.descOk || r.detailsOk)) {
+    toast('已更新「' + name + '」' + (r.okCount || 0) + ' 项素材' +
+      (r.descOk ? '，简介已更新' : '') + (r.detailsOk ? '，资料已更新' : '') +
+      '（' + (r.langLabel || DOWNLOAD_LANG_LABELS[downloadLang()]) + '）');
+  } else toast('没有找到「' + name + '」的资料，请检查名称或网络');
+  return r;
+}
+
+// 三页面按 Y：批量更新当前列表所有游戏的素材，全程常驻「正在更新游戏介绍……」
+let mediaUpdateRunning = false;
+async function downloadMediaForAll(list) {
+  if (mediaUpdateRunning) return;
+  const items = (list || []).slice();
+  if (!items.length) { toast('当前列表没有游戏'); return; }
+  mediaUpdateRunning = true;
+  toast('正在更新游戏介绍……', true);
+  let ok = 0, fail = 0;
+  try {
+    for (const g of items) {
+      let r = null;
+      try {
+        r = await queueMediaDownload(() => _downloadMediaFor(g, 'all', { rename: false, holdToast: true }));
+      } catch (e) { /* 单款异常计入失败，继续更新其余游戏 */ }
+      if (r && (r.okCount || r.descOk || r.detailsOk)) ok++;
+      else fail++;
+    }
+  } finally {
+    mediaUpdateRunning = false;
+    hideToast();
+  }
+  toast(fail
+    ? '已更新 ' + ok + ' / ' + items.length + ' 款游戏的素材（' + fail + ' 款未找到资料）'
+    : '已更新 ' + ok + ' 款游戏的素材（' + DOWNLOAD_LANG_LABELS[downloadLang()] + '）');
 }
 
 // 批量下载资料（供导入流程使用）：英文名称/简介按所选语言翻译后再存储
@@ -2304,8 +2367,7 @@ function quickDownload() {
     return;
   }
   if (!isHomeView()) return;
-  const g = visibleGames()[selected];
-  if (g) downloadMediaFor(g, 'steam', null);
+  downloadMediaForAll(visibleGames());
 }
 
 // 详情页 LB/RB：直接切换上/下一个游戏的详情（沿当前筛选列表循环）
