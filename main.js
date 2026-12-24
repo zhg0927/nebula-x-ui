@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { app, BrowserWindow, ipcMain, dialog, protocol, globalShortcut, Notification, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, protocol, globalShortcut, shell } = require('electron');
 const { exec } = require('child_process');
 
 // 防止个别异步事件回调异常直接导致整个客户端闪退
@@ -15,6 +15,8 @@ const newDataDir = path.join(appDataRoot, DATA_DIR_NAME);
 const legacyDataDir = path.join(appDataRoot, LEGACY_DATA_DIR_NAME);
 if (!fs.existsSync(newDataDir)) fs.mkdirSync(newDataDir, { recursive: true });
 app.setPath('userData', newDataDir);
+app.setName('NebulaX UI');
+app.setAppUserModelId('com.nebulax.ui');
 if (fs.existsSync(legacyDataDir) && path.resolve(legacyDataDir) !== path.resolve(newDataDir)) {
   const copyIfAbsent = (name) => {
     const src = path.join(legacyDataDir, name);
@@ -79,9 +81,8 @@ function toast(message) {
   if (win && !win.isDestroyed()) win.webContents.send('app:toast', { message });
 }
 
-function notify(title, body) {
-  if (Notification.isSupported()) new Notification({ title, body }).show();
-}
+// 不展示 Windows 系统通知（避免通知中心显示默认 Electron 发布者）
+function notify(title, body) { /* 已禁用系统通知 */ }
 
 function createWindow() {
   const forced = process.env.HF_DEBUG_SIZE;
@@ -727,7 +728,6 @@ ipcMain.handle('app:info', () => ({
   downloadDir: paths.root(),
   version: app.getVersion(),
   clientVersion: updater.localClientVersion(),
-  electron: process.versions.electron || '',
   chrome: process.versions.chrome || '',
   node: process.versions.node || '',
   platform: process.platform + '/' + process.arch

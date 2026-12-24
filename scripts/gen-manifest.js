@@ -76,7 +76,7 @@ let pkg = {
   url: RELEASE_BASE + '/v' + runtimeVersion + '/' + zipName,
   sha256: '',
   size: 0,
-  note: '完整客户端包（含 Electron 运行时），仅运行时版本变化时更新'
+  note: '完整客户端包（含 NebulaX UI 运行时），仅运行时版本变化时更新'
 };
 if (fs.existsSync(zipPath)) {
   const buf = fs.readFileSync(zipPath);
