@@ -1,5 +1,10 @@
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
+const t = (key, vars) => window.I18N.t(key, vars);
+const localeTag = () => {
+  const l = window.I18N.getLang();
+  return l === 'zh-TW' ? 'zh-Hant' : l === 'zh-CN' ? 'zh-Hans' : l;
+};
 
 let games = [];
 let settings = {};
@@ -13,11 +18,11 @@ let toastTimer = null;
 /* 在线商店状态 */
 const storeUI = {
   tab: 'retro',
-  platform: '', q: '', page: 1, pageSize: 8, pages: 1, total: 0,
+  platform: '', q: '', page: 1, pageSize: 15, pages: 1, total: 0,
   items: [], cats: [], coverCache: {}, poll: 0, buildPoll: 0, listKey: '',
   status: null, loading: false, detailItem: null, activeJob: '',
   pc: {
-    platform: '', q: '', installedOnly: false, page: 1, pageSize: 8, pages: 1, total: 0,
+    platform: '', q: '', installedOnly: false, page: 1, pageSize: 15, pages: 1, total: 0,
     items: [], coverCache: {}, status: null, loading: false,
     jobs: [], activeJob: '', steamCreds: null
   },
@@ -30,10 +35,10 @@ const PLATFORM_BADGES = {
   win:    { label: 'PC',        short: 'PC',   c1: '#3a7bd5', c2: '#2350a0' },
   steam:  { label: 'Steam',     short: 'ST',   c1: '#2a475e', c2: '#1b2838' },
   epic:   { label: 'Epic',      short: 'EP',   c1: '#5a5f6b', c2: '#2b2f38' },
-  arcade: { label: '街机',      short: 'AC',   c1: '#e0513a', c2: '#a32a1c' },
-  nes:    { label: '红白机',    short: 'NES',  c1: '#e34a4a', c2: '#a32424' },
-  snes:   { label: '超任',      short: 'SNES', c1: '#8a5cd6', c2: '#5a2fa8' },
-  md:     { label: '世嘉 MD',   short: 'MD',   c1: '#3b6fd4', c2: '#1f3f8a' },
+  arcade: { label: t('街机'),      short: 'AC',   c1: '#e0513a', c2: '#a32a1c' },
+  nes:    { label: t('红白机'),    short: 'NES',  c1: '#e34a4a', c2: '#a32424' },
+  snes:   { label: t('超任'),      short: 'SNES', c1: '#8a5cd6', c2: '#5a2fa8' },
+  md:     { label: t('世嘉 MD'),   short: 'MD',   c1: '#3b6fd4', c2: '#1f3f8a' },
   gb:     { label: 'Game Boy',  short: 'GB',   c1: '#7a8b6a', c2: '#4c5a40' },
   gbc:    { label: 'GBC',       short: 'GBC',  c1: '#b06a3a', c2: '#7c4423' },
   gba:    { label: 'GBA',       short: 'GBA',  c1: '#c0527e', c2: '#862f56' },
@@ -73,9 +78,9 @@ let gpPrevPressed = new Set(); // 上一帧按下的按键集合，用于判断"
 const FOCUS_SEL = 'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), .game-card, .store-card, .app-card, .store-cat, .radio-card, .scan-row, .detail-shot, [tabindex="0"]';
 
 const PAD_LABELS = {
-  xbox: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', back: '视图', start: '菜单', dpad: '方向键', l3: 'L3', r3: 'R3', up: '↑', down: '↓', left: '←', right: '→' },
-  playstation: { a: '×', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', back: '分享', start: '选项', dpad: '方向键', l3: 'L3', r3: 'R3', up: '↑', down: '↓', left: '←', right: '→' },
-  switch: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'L', rb: 'R', lt: 'ZL', rt: 'ZR', back: '-', start: '+', dpad: '方向键', l3: 'L3', r3: 'R3', up: '↑', down: '↓', left: '←', right: '→' }
+  xbox: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', back: t('视图'), start: t('菜单'), dpad: t('方向键'), l3: 'L3', r3: 'R3', up: '↑', down: '↓', left: '←', right: '→' },
+  playstation: { a: '×', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', back: t('分享'), start: t('选项'), dpad: t('方向键'), l3: 'L3', r3: 'R3', up: '↑', down: '↓', left: '←', right: '→' },
+  switch: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'L', rb: 'R', lt: 'ZL', rt: 'ZR', back: '-', start: '+', dpad: t('方向键'), l3: 'L3', r3: 'R3', up: '↑', down: '↓', left: '←', right: '→' }
 };
 
 const PAD_BUTTONS = [
@@ -130,7 +135,7 @@ function setBtnLoading(btn, on) {
 
 function fmtMinutes(m) {
   m = m || 0;
-  return m >= 60 ? Math.floor(m / 60) + ' 小时 ' + (m % 60) + ' 分' : m + ' 分钟';
+  return m >= 60 ? Math.floor(m / 60) + t(' 小时 ') + (m % 60) + t(' 分') : m + t(' 分钟');
 }
 
 function mediaUrl(g, type) {
@@ -186,9 +191,9 @@ function bindings() {
 const EMU_ACTION_META = [
   { id: 'emuA', name: 'A', bit: 8 }, { id: 'emuB', name: 'B', bit: 0 },
   { id: 'emuX', name: 'X', bit: 9 }, { id: 'emuY', name: 'Y', bit: 1 },
-  { id: 'emuSelect', name: '选择', bit: 2 }, { id: 'emuStart', name: '开始', bit: 3 },
-  { id: 'emuUp', name: '上', bit: 4 }, { id: 'emuDown', name: '下', bit: 5 },
-  { id: 'emuLeft', name: '左', bit: 6 }, { id: 'emuRight', name: '右', bit: 7 },
+  { id: 'emuSelect', name: t('选择'), bit: 2 }, { id: 'emuStart', name: t('开始'), bit: 3 },
+  { id: 'emuUp', name: t('上'), bit: 4 }, { id: 'emuDown', name: t('下'), bit: 5 },
+  { id: 'emuLeft', name: t('左'), bit: 6 }, { id: 'emuRight', name: t('右'), bit: 7 },
   { id: 'emuL', name: 'L', bit: 10 }, { id: 'emuR', name: 'R', bit: 11 },
   { id: 'emuL2', name: 'L2', bit: 12 }, { id: 'emuR2', name: 'R2', bit: 13 },
   { id: 'emuL3', name: 'L3', bit: 14 }, { id: 'emuR3', name: 'R3', bit: 15 }
@@ -216,17 +221,17 @@ function updateGpHint() {
   const hint = $('#gp-hint');
   if (!hint) return;
   const key = (txt, label) => '<span class="gp-key">' + txt + '</span><span>' + label + '</span>';
-  const viewName = { home: '全部游戏', recent: '最近游玩', favorites: '游戏收藏', apps: '我的应用', store: '游戏商店', settings: '设置', detail: '游戏详情' }[currentView] || '全部游戏';
+  const viewName = { home: t('全部游戏'), recent: t('最近游玩'), favorites: t('游戏收藏'), apps: t('我的应用'), store: t('游戏商店'), settings: t('设置'), detail: t('游戏详情') }[currentView] || t('全部游戏');
   hint.innerHTML = currentView === 'settings'
-    ? key(padComboLabel('up') + '/' + padComboLabel('down'), '选分类') + key(padComboLabel('confirm'), '进入内容') + key(padComboLabel('cancel'), '返回分类/退出') + '<span class="gp-view">' + viewName + '</span>'
+    ? key(padComboLabel('up') + '/' + padComboLabel('down'), t('选分类')) + key(padComboLabel('confirm'), t('进入内容')) + key(padComboLabel('cancel'), t('返回分类/退出')) + '<span class="gp-view">' + viewName + '</span>'
     : currentView === 'detail'
-    ? key(padComboLabel('confirm'), '确认') + key(padComboLabel('cancel'), '返回') +
-      key(padComboLabel('favorite'), '收藏') + key(padComboLabel('media'), '更新资料') +
-      key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), '上/下个游戏') +
+    ? key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) +
+      key(padComboLabel('favorite'), t('收藏')) + key(padComboLabel('media'), t('更新资料')) +
+      key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('上/下个游戏')) +
       '<span class="gp-view">' + viewName + '</span>'
     : (currentView === 'store' || currentView === 'apps')
-    ? key(padComboLabel('confirm'), currentView === 'apps' ? '启动应用' : '确认') + key(padComboLabel('cancel'), '返回') + '<span class="gp-view">' + viewName + '</span>'
-    : key(padComboLabel('confirm'), '确认') + key(padComboLabel('cancel'), '返回') + key(padComboLabel('favorite'), '收藏') + key(padComboLabel('media'), '素材') + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), '切换') + '<span class="gp-view">' + viewName + '</span>';
+    ? key(padComboLabel('confirm'), currentView === 'apps' ? t('启动应用') : t('确认')) + key(padComboLabel('cancel'), t('返回')) + '<span class="gp-view">' + viewName + '</span>'
+    : key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + key(padComboLabel('favorite'), t('收藏')) + key(padComboLabel('media'), t('素材')) + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) + '<span class="gp-view">' + viewName + '</span>';
 }
 
 // 把当前手柄类型与自定义按键映射转成提示文字（例如 Xbox 的 LB / B）
@@ -505,26 +510,26 @@ async function activatePathInput(input, kind) {
     input.dispatchEvent(new Event('change', { bubbles: true }));
     if (input.id === 's-download-dir') await applyDownloadDir();
     setFocus(input);
-  } catch (e) { toast('打开选择窗口失败：' + (e.message || '未知错误')); }
+  } catch (e) { toast(t('打开选择窗口失败：') + (e.message || t('未知错误'))); }
 }
 
 /* ---------- 按键配置 ---------- */
 
 const KEY_ACTION_META = [
-  { id: 'up', name: '向上', group: '导航' },
-  { id: 'down', name: '向下', group: '导航' },
-  { id: 'left', name: '向左', group: '导航' },
-  { id: 'right', name: '向右', group: '导航' },
-  { id: 'confirm', name: '选择 / 确认', group: '导航' },
-  { id: 'cancel', name: '取消 / 返回', group: '导航' },
-  { id: 'favorite', name: '收藏', group: '导航' },
-  { id: 'media', name: '下载素材', group: '导航' },
-  { id: 'prevTab', name: '上一个标签', group: '导航' },
-  { id: 'nextTab', name: '下一个标签', group: '导航' },
-  { id: 'settings', name: '打开设置', group: '导航' },
-  { id: 'home', name: '返回游戏库', group: '导航' },
-  { id: 'taskmgr', name: '打开任务管理器', group: '快捷功能' },
-  { id: 'showFrontend', name: '呼出游戏前端', group: '快捷功能' }
+  { id: 'up', name: t('向上'), group: t('导航') },
+  { id: 'down', name: t('向下'), group: t('导航') },
+  { id: 'left', name: t('向左'), group: t('导航') },
+  { id: 'right', name: t('向右'), group: t('导航') },
+  { id: 'confirm', name: t('选择 / 确认'), group: t('导航') },
+  { id: 'cancel', name: t('取消 / 返回'), group: t('导航') },
+  { id: 'favorite', name: t('收藏'), group: t('导航') },
+  { id: 'media', name: t('下载素材'), group: t('导航') },
+  { id: 'prevTab', name: t('上一个标签'), group: t('导航') },
+  { id: 'nextTab', name: t('下一个标签'), group: t('导航') },
+  { id: 'settings', name: t('打开设置'), group: t('导航') },
+  { id: 'home', name: t('返回游戏库'), group: t('导航') },
+  { id: 'taskmgr', name: t('打开任务管理器'), group: t('快捷功能') },
+  { id: 'showFrontend', name: t('呼出游戏前端'), group: t('快捷功能') }
 ];
 
 // SteamOS 风格手柄映射：弹窗内暂存草稿，点击「完成配置」后套用
@@ -544,7 +549,7 @@ function activeMapMeta() { return mapTab === 'emu' ? EMU_ACTION_META : KEY_ACTIO
 function activeMapBindings() { return mapTab === 'emu' ? (emuMapDraft || emuBindings()) : mapBindings(); }
 function setActiveMapDraft(b) { if (mapTab === 'emu') emuMapDraft = b; else mapDraft = b; }
 
-function padKeyText(key) { return key === 'home' ? '主页' : (padLabels()[key] || key); }
+function padKeyText(key) { return key === 'home' ? t('主页') : (padLabels()[key] || key); }
 
 function smSingleAction(key) {
   const b = activeMapBindings();
@@ -563,7 +568,7 @@ function smKeyLabel(key) {
   const s = smSingleAction(key);
   if (s) return s.name;
   const b = activeMapBindings();
-  return smKeyActions(key).some(m => (b[m.id] || []).length > 1) ? '组合键' : '未绑定';
+  return smKeyActions(key).some(m => (b[m.id] || []).length > 1) ? t('组合键') : t('未绑定');
 }
 
 function openKeyMapping() {
@@ -571,7 +576,7 @@ function openKeyMapping() {
   emuMapDraft = cloneBindings(emuBindings());
   mapTab = 'frontend';
   smSelectedKey = 'a';
-  openModal('手柄映射配置',
+  openModal(t('手柄映射配置'),
     '<div id="sm-modal-content"></div>', true);
   const mb = $('#modal .modal-box');
   if (mb) mb.classList.add('map-modal');
@@ -582,11 +587,11 @@ function renderMapModal() {
   const content = $('#sm-modal-content');
   if (!content) return;
   const title = $('#modal-title');
-  if (title) title.textContent = '手柄映射配置';
+  if (title) title.textContent = t('手柄映射配置');
   keyCapture = null;
   const hint = mapTab === 'emu'
-    ? '点击手柄图上的按键选中物理按键，再点击右侧模拟器功能完成绑定；仅在模拟器游戏内生效，点击「完成配置」后套用。'
-    : '点击手柄图上的按键选中物理按键，再点击右侧功能完成绑定；组合键通过「自定义组合键」按住 2 秒设置。点击「完成配置」后套用映射，界面手柄提示同步更新。';
+    ? t('点击手柄图上的按键选中物理按键，再点击右侧模拟器功能完成绑定；仅在模拟器游戏内生效，点击「完成配置」后套用。')
+    : t('点击手柄图上的按键选中物理按键，再点击右侧功能完成绑定；组合键通过「自定义组合键」按住 2 秒设置。点击「完成配置」后套用映射，界面手柄提示同步更新。');
   content.innerHTML =
     '<div class="sm-tabs">' +
       '<button type="button" class="sm-tab' + (mapTab === 'frontend' ? ' active' : '') + '" data-mtab="frontend">功能按键</button>' +
@@ -627,8 +632,8 @@ function renderKeyBindings() {
       '<div class="sm-pad" id="sm-pad">' + svg + '</div>' +
       '<div class="sm-panel">' +
         '<div class="sm-head"><b>' + escapeAttr(padKeyText(smSelectedKey)) + '</b><span>' + escapeAttr(smKeyLabel(smSelectedKey)) + '</span></div>' +
-        '<div class="sm-cur">当前绑定：<b>' + escapeAttr(cur ? cur.name : '未绑定') + '</b></div>' +
-        '<div class="sm-label">' + (mapTab === 'emu' ? '选择模拟器功能' : '选择绑定功能') + '</div>' +
+        '<div class="sm-cur">当前绑定：<b>' + escapeAttr(cur ? cur.name : t('未绑定')) + '</b></div>' +
+        '<div class="sm-label">' + (mapTab === 'emu' ? t('选择模拟器功能') : t('选择绑定功能')) + '</div>' +
         '<div class="sm-acts">' + actBtns + '</div>' +
         '<div class="sm-tools">' +
           (mapTab === 'frontend' ? '<button type="button" class="btn" id="sm-combo-btn">自定义组合键</button>' : '') +
@@ -717,7 +722,7 @@ function assignPadKey(key, action) {
 function resetKeyBindings() {
   setActiveMapDraft(cloneBindings(mapTab === 'emu' ? DEFAULT_EMU_BINDINGS : DEFAULT_BINDINGS));
   renderKeyBindings();
-  toast('已恢复默认配置，点击「完成配置」套用');
+  toast(t('已恢复默认配置，点击「完成配置」套用'));
 }
 
 async function applyKeyMapping() {
@@ -731,9 +736,9 @@ async function applyKeyMapping() {
   applyPadLabels();
   try {
     await api.saveSettings(settings);
-    toast('手柄映射已套用');
+    toast(t('手柄映射已套用'));
   } catch (e) {
-    toast('按键保存失败：' + (e && e.message ? e.message : '未知错误'));
+    toast(t('按键保存失败：') + (e && e.message ? e.message : t('未知错误')));
   }
 }
 
@@ -753,7 +758,7 @@ function openKeyCapture(action, inMap) {
     '<button class="btn primary" id="cap-ok" disabled>确定</button></div>';
   if (inMap && activeMapDraft()) {
     const title = $('#modal-title');
-    if (title) title.textContent = '设置按键 · ' + meta.name;
+    if (title) title.textContent = t('设置按键 · ') + meta.name;
     const content = $('#sm-modal-content');
     if (content) content.innerHTML = html;
     setFocus($('#cap-cancel'));
@@ -769,7 +774,7 @@ function openKeyCapture(action, inMap) {
     };
     return;
   }
-  openModal('设置按键 · ' + meta.name, html);
+  openModal(t('设置按键 · ') + meta.name, html);
   $('#cap-cancel').onclick = () => { keyCapture = null; closeModal(); };
   $('#cap-ok').onclick = async () => {
     if (!keyCapture || !keyCapture.confirmed) return;
@@ -781,9 +786,9 @@ function openKeyCapture(action, inMap) {
     applyPadLabels();
     try {
       await api.saveSettings(settings);
-      toast('按键已实时应用');
+      toast(t('按键已实时应用'));
     } catch (e) {
-      toast('按键保存失败：' + (e && e.message ? e.message : '未知错误'));
+      toast(t('按键保存失败：') + (e && e.message ? e.message : t('未知错误')));
     }
   };
 }
@@ -799,8 +804,8 @@ function updateCaptureDisplay(pressedSet) {
     ? keyCapture.lastKey.split('+').filter(Boolean)
     : Array.from(pressedSet);
   if (keys) keys.textContent = shownIds.length ? comboLabel(shownIds) : '—';
-  if (title) title.textContent = keyCapture.confirmed ? '已锁定按键' : (pressedSet.size ? '已检测到按键，请保持…' : '请按下单独按键或组合按键');
-  if (status) status.textContent = keyCapture.confirmed ? '已锁定，点击确定保存' : '保持 2 秒以确认';
+  if (title) title.textContent = keyCapture.confirmed ? t('已锁定按键') : (pressedSet.size ? t('已检测到按键，请保持…') : t('请按下单独按键或组合按键'));
+  if (status) status.textContent = keyCapture.confirmed ? t('已锁定，点击确定保存') : t('保持 2 秒以确认');
   if (prog) {
     const pct = keyCapture.confirmed ? 100 : (keyCapture.holdStart ? Math.min(100, (performance.now() - keyCapture.holdStart) / 2000 * 100) : 0);
     prog.style.width = pct + '%';
@@ -812,7 +817,7 @@ function showCaptureConfirmed(ids) {
   const status = $('#capture-status');
   const prog = $('#capture-progress');
   const ok = $('#cap-ok');
-  if (status) status.textContent = '已锁定：' + comboLabel(ids) + '，点击确定保存';
+  if (status) status.textContent = t('已锁定：') + comboLabel(ids) + t('，点击确定保存');
   if (prog) prog.style.width = '100%';
   if (ok) ok.disabled = false;
 }
@@ -820,13 +825,13 @@ function showCaptureConfirmed(ids) {
 /* ---------- 下拉选择 ---------- */
 
 function openPicker(sel) {
-  const label = sel.closest('label') ? sel.closest('label').childNodes[0].textContent.trim() : '选项';
+  const label = sel.closest('label') ? sel.closest('label').childNodes[0].textContent.trim() : t('选项');
   const optionList = Array.from(sel.options);
   const curOpt = optionList.find(o => o.value === sel.value) || optionList[0];
   const opts = optionList.map(o =>
     '<button type="button" class="picker-opt' + (o.value === sel.value ? ' current' : '') + '" data-value="' + escapeAttr(o.value) + '">' + escapeAttr(o.textContent) + '</button>'
   ).join('');
-  openModal('选择' + label,
+  openModal(t('选择') + label,
     '<div class="picker-dropdown">' +
       '<div class="picker-combo"><span>' + escapeAttr(curOpt ? curOpt.textContent : '') + '</span>' +
       '<svg class="picker-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></div>' +
@@ -868,9 +873,9 @@ function renderHero() {
     const dBg = $('#detail-bg');
     if (dBg) dBg.style.backgroundImage = 'none';
     logo.style.display = 'none';
-    title.textContent = '没有游戏';
+    title.textContent = (filter === 'recent' ? t('暂无最近游玩') : filter === 'favorites' ? t('暂无收藏游戏') : t('没有游戏'));
     meta.innerHTML = '';
-    desc.innerHTML = '按方向键移动到「手动导入游戏」或「扫描平台游戏」，按 <b data-pad-action="confirm">' + escapeAttr(padComboLabel('confirm')) + '</b> 添加你的第一款游戏。';
+    desc.innerHTML = emptyLibraryHint(false);
     return;
   }
 
@@ -880,18 +885,40 @@ function renderHero() {
   logo.onerror = () => { logo.style.display = 'none'; };
   logo.src = mediaUrl(g, 'logo');
   logo.style.display = '';
-  title.textContent = g.name || '未命名游戏';
+  title.textContent = g.name || t('未命名游戏');
   meta.innerHTML = [
     '<span class="meta">' + (g.platform || 'PC') + '</span>',
-    '<span class="meta">已游玩 ' + fmtMinutes(g.playtimeMinutes) + '</span>',
-    g.lastPlayed ? '<span class="meta">最近 ' + new Date(g.lastPlayed).toLocaleDateString('zh-CN') + '</span>' : '',
-    g.favorite ? '<span class="meta">收藏</span>' : ''
+    '<span class="meta">' + t('已游玩') + ' ' + fmtMinutes(g.playtimeMinutes) + '</span>',
+    g.lastPlayed ? '<span class="meta">' + t('最近') + ' ' + new Date(g.lastPlayed).toLocaleDateString(localeTag()) + '</span>' : '',
+    g.favorite ? '<span class="meta">' + t('收藏') + '</span>' : ''
   ].join('');
-  desc.textContent = g.description || '在详情页可编辑游戏信息，或从 Steam / SteamGridDB / IGDB 下载封面、背景与图标。';
+  desc.textContent = g.description || t('在详情页可编辑游戏信息，或从 Steam / SteamGridDB / IGDB 下载封面、背景与图标。');
 }
 
 function updateCardSelection() {
   $$('#grid .game-card').forEach((c, i) => c.classList.toggle('selected', i === selected));
+}
+
+// 空库/空筛选时的准确提示：区分「库里没游戏」与「库里有游戏但没有游玩/收藏记录」
+function emptyLibraryHint(forHero) {
+  const confirmKey = '<b data-pad-action="confirm">' + escapeAttr(padComboLabel('confirm')) + '</b>';
+  const favKey = '<b data-pad-action="favorite">' + escapeAttr(padComboLabel('favorite')) + '</b>';
+  const addTip = (forHero
+    ? t('按方向键移动到「手动导入游戏」或「扫描平台游戏」，按')
+    : t('按方向键移动到「手动导入游戏」或「扫描平台游戏」并按')) + ' ' + confirmKey + ' ' +
+    (forHero ? t('添加你的第一款游戏。') : t('开始添加。'));
+  const hasGames = games.length > 0;
+  if (filter === 'recent') {
+    if (hasGames) return t('还没有游玩记录，启动任意游戏后会出现在这里。');
+    return t('游戏库中还没有游戏，请先') + addTip + t(' 游玩后会出现在这里。');
+  }
+  if (filter === 'favorites') {
+    if (hasGames) return t('还没有收藏的游戏，在游戏详情按') + ' ' + favKey + ' ' + t('收藏后会出现在这里。');
+    return t('游戏库中还没有游戏，请先') + addTip + t(' 再按') + ' ' + favKey + ' ' + t('收藏喜欢的游戏。');
+  }
+  return forHero
+    ? t('按方向键移动到「手动导入游戏」或「扫描平台游戏」，按') + ' ' + confirmKey + ' ' + t('添加你的第一款游戏。')
+    : t('这里还没有游戏，按方向键移动到「手动导入游戏」或「扫描平台游戏」并按') + ' ' + confirmKey + ' ' + t('开始添加。');
 }
 
 function renderGrid() {
@@ -905,7 +932,7 @@ function renderGrid() {
   if (!list.length) {
     const empty = document.createElement('div');
     empty.className = 'empty';
-    empty.innerHTML = '这里还没有游戏，按方向键移动到「手动导入游戏」或「扫描平台游戏」并按 <b data-pad-action="confirm">' + escapeAttr(padComboLabel('confirm')) + '</b> 开始添加。';
+    empty.innerHTML = emptyLibraryHint(true);
     grid.appendChild(empty);
     renderHero();
     return;
@@ -954,7 +981,7 @@ function renderGrid() {
 
     const name = document.createElement('div');
     name.className = 'name';
-    name.textContent = g.name || '未命名';
+    name.textContent = g.name || t('未命名');
 
     card.appendChild(coverWrap);
     card.appendChild(name);
@@ -962,7 +989,7 @@ function renderGrid() {
       const star = document.createElement('div');
       star.className = 'fav-star';
       star.textContent = '★';
-      star.title = '已收藏';
+      star.title = t('已收藏');
       coverWrap.appendChild(star);
     }
     card.onclick = () => { setSelected(i, false); setFocus(card); openDetail(g); };
@@ -984,8 +1011,8 @@ function setSelected(i, rerender = true) {
 }
 
 function render() {
-  const titles = { all: '全部游戏', recent: '最近游玩', favorites: '我的收藏' };
-  $('#lib-title').textContent = titles[filter] || '全部游戏';
+  const titles = { all: t('全部游戏'), recent: t('最近游玩'), favorites: t('我的收藏') };
+  $('#lib-title').textContent = titles[filter] || t('全部游戏');
   renderGrid();
 }
 
@@ -1071,15 +1098,15 @@ function renderDetailFacts(g) {
   if (box) {
     const facts = [];
     const add = (k, v, wide) => { if (v) facts.push({ k, v, wide }); };
-    if (g.releaseDate) add('发行日期', g.releaseDate);
-    if (g.rating) add(g.ratingSource || '评分', g.rating + ' / 100');
-    if (g.ageRating) add('分级', g.ageRating);
-    if (g.developers && g.developers.length) add('开发商', g.developers.join('、'));
-    if (g.publishers && g.publishers.length) add('发行商', g.publishers.join('、'));
-    if (g.modes && g.modes.length) add('模式', g.modes.join(' / '));
-    if (g.criticScore) add('媒体评分', g.criticScore + ' / 100');
+    if (g.releaseDate) add(t('发行日期'), g.releaseDate);
+    if (g.rating) add(g.ratingSource || t('评分'), g.rating + ' / 100');
+    if (g.ageRating) add(t('分级'), g.ageRating);
+    if (g.developers && g.developers.length) add(t('开发商'), g.developers.join('、'));
+    if (g.publishers && g.publishers.length) add(t('发行商'), g.publishers.join('、'));
+    if (g.modes && g.modes.length) add(t('模式'), g.modes.join(' / '));
+    if (g.criticScore) add(t('媒体评分'), g.criticScore + ' / 100');
     // 类型数据通常较长，放在最后并跨两列拉长对齐
-    if (g.genres && g.genres.length) add('类型', g.genres.join(' / '), true);
+    if (g.genres && g.genres.length) add(t('类型'), g.genres.join(' / '), true);
     box.innerHTML = facts.map(f =>
       '<div class="detail-fact' + (f.wide ? ' wide' : '') + '"><div class="fk">' + escapeAttr(f.k) +
       '</div><div class="fv">' + escapeAttr(f.v) + '</div></div>').join('');
@@ -1096,8 +1123,8 @@ function renderDetailFacts(g) {
       img.className = 'detail-shot';
       img.tabIndex = 0;
       img.src = url;
-      img.alt = '截图 ' + i;
-      img.title = '点击或按确认键放大查看截图';
+      img.alt = t('截图 ') + i;
+      img.title = t('点击或按确认键放大查看截图');
       img.onerror = () => { img.remove(); };
       img.onclick = () => openShotLightbox(urls, i - 1);
       shots.appendChild(img);
@@ -1116,7 +1143,7 @@ function openDetail(g) {
     desc.textContent = g.descriptionZh;
     desc.classList.remove('empty');
   } else {
-    desc.textContent = '尚无简介，点击「下载素材」可自动获取并按所选语言翻译。';
+    desc.textContent = t('尚无简介，点击「下载素材」可自动获取并按所选语言翻译。');
     desc.classList.add('empty');
   }
 
@@ -1134,17 +1161,17 @@ function openDetail(g) {
   logo.style.display = '';
   logo.src = mediaUrl(g, 'logo');
 
-  $('#detail-name').textContent = g.name || '未命名游戏';
+  $('#detail-name').textContent = g.name || t('未命名游戏');
   $('#detail-meta').innerHTML = [
     '<span class="meta">' + (g.platform || 'PC') + '</span>',
-    '<span class="meta">启动 ' + (g.launchCount || 0) + ' 次</span>',
-    '<span class="meta">累计 ' + fmtMinutes(g.playtimeMinutes) + '</span>',
-    '<span class="meta">最近 ' + (g.lastPlayed ? new Date(g.lastPlayed).toLocaleDateString('zh-CN') : '从未') + '</span>'
+    '<span class="meta">' + t('启动') + ' ' + (g.launchCount || 0) + ' ' + t('次') + '</span>',
+    '<span class="meta">' + t('累计') + ' ' + fmtMinutes(g.playtimeMinutes) + '</span>',
+    '<span class="meta">' + t('最近') + ' ' + (g.lastPlayed ? new Date(g.lastPlayed).toLocaleDateString(localeTag()) : t('从未')) + '</span>'
   ].join('');
   const favBtn = $('#detail-fav');
   if (favBtn) {
     favBtn.classList.toggle('is-fav', !!g.favorite);
-    favBtn.title = g.favorite ? '取消收藏' : '收藏';
+    favBtn.title = g.favorite ? t('取消收藏') : t('收藏');
   }
   switchView('detail');
 }
@@ -1152,7 +1179,7 @@ function openDetail(g) {
 function openConfig() {
   if (!currentGame) return;
   const g = currentGame;
-  openModal('启动配置 - ' + (g.name || '未命名游戏'), `
+  openModal(t('启动配置 - ') + (g.name || t('未命名游戏')), `
     <div class="form-grid">
       <label>显示名称<input id="f-name" type="text" data-input="text" value="${escapeAttr(g.name || '')}"></label>
       <label>启动程序<span class="input-row"><input id="f-exe" type="text" data-input="file" value="${escapeAttr(g.exePath || '')}"><button id="f-exe-native" class="mini-btn">浏览</button></span></label>
@@ -1176,7 +1203,7 @@ function openConfig() {
     closeModal();
     openDetail(g);
     render();
-    toast('启动配置已保存');
+    toast(t('启动配置已保存'));
   };
 }
 
@@ -1187,7 +1214,7 @@ async function toggleFavorite() {
   g.favorite = !g.favorite;
   await api.saveGames(games);
   render();
-  toast(g.favorite ? '已加入收藏' : '已取消收藏');
+  toast(g.favorite ? t('已加入收藏') : t('已取消收藏'));
 }
 
 async function launchGame(g) {
@@ -1198,16 +1225,16 @@ async function launchGame(g) {
       const st = await api.coresStatus();
       const plat = st.platforms.find(p => p.id === g.platformId);
       const active = plat && plat.cores.find(c => c.id === plat.default);
-      if (active && (!active.complete || !active.upToDate)) toast('正在准备游戏内核，请稍候…');
+      if (active && (!active.complete || !active.upToDate)) toast(t('正在准备游戏内核，请稍候…'));
     } catch (e) { /* 状态查询失败不影响启动 */ }
   }
   const r = await api.launchGame(g);
-  if (!r.ok) { toast(r.error || '启动失败'); return; }
-  toast('正在启动 ' + g.name);
+  if (!r.ok) { toast(r.error || t('启动失败')); return; }
+  toast(t('正在启动 ') + g.name);
   setTimeout(() => api.showDesktop(), 500);
 }
 
-const DOWNLOAD_LANG_LABELS = { 'zh-CN': '简体中文', 'en': 'English', 'ja': '日本語', 'zh-TW': '繁體中文' };
+const DOWNLOAD_LANG_LABELS = { 'zh-CN': t('简体中文'), 'en': 'English', 'ja': t('日本語'), 'zh-TW': t('繁體中文') };
 function downloadLang() {
   return DOWNLOAD_LANG_LABELS[settings.language] ? settings.language : 'zh-CN';
 }
@@ -1239,12 +1266,12 @@ async function _downloadMediaFor(g, source, opts = {}) {
   try {
     b = await api.downloadBundle(target, settings, lang, { source, rename: !!opts.rename });
   } catch (e) {
-    return fail('下载资料失败：' + (e.message || '未知错误'));
+    return fail(t('下载资料失败：') + (e.message || t('未知错误')));
   }
   if (!b || b.error) {
-    return fail('下载资料失败：' + ((b && b.error) || '未知错误'));
+    return fail(t('下载资料失败：') + ((b && b.error) || t('未知错误')));
   }
-  if (b.triedEnglish && !holdToast) toast('已按英文名「' + b.englishName + '」找到资料');
+  if (b.triedEnglish && !holdToast) toast(t('已按英文名「') + b.englishName + t('」找到资料'));
 
   if (b.description) {
     target.descriptionZh = b.description;
@@ -1280,9 +1307,9 @@ async function _downloadMediaFor(g, source, opts = {}) {
   }
   render();
   if (!holdToast) {
-    if (anyOk) toast('已更新「' + (target.name || '当前游戏') + '」' + okCount + ' 项素材' +
-      (descOk ? '，简介已更新' : '') + (detailsOk ? '，资料已更新' : '') + '（' + langLabel + '）');
-    else toast('没有找到「' + (target.name || '当前游戏') + '」的资料，请检查名称或网络');
+    if (anyOk) toast(t('已更新「') + (target.name || t('当前游戏')) + '」' + okCount + t(' 项素材') +
+      (descOk ? t('，简介已更新') : '') + (detailsOk ? t('，资料已更新') : '') + '（' + langLabel + '）');
+    else toast(t('没有找到「') + (target.name || t('当前游戏')) + t('」的资料，请检查名称或网络'));
   }
   return { okCount, descOk, detailsOk, name: target.name, langLabel };
 }
@@ -1292,23 +1319,23 @@ async function downloadMediaFor(g, source, btn) {
   // 未传 btn 时默认操作详情页下载按钮；传 null 表示无按钮（首页快捷键），不碰详情页按钮
   const button = btn === undefined ? $('#detail-download') : btn;
   setBtnLoading(button, true);
-  toast('正在更新游戏介绍……', true);
+  toast(t('正在更新游戏介绍……'), true);
   let r;
   try {
     r = await queueMediaDownload(() => _downloadMediaFor(g, source, { rename: false, holdToast: true }));
   } catch (e) {
-    r = { error: '下载资料失败：' + (e.message || '未知错误') };
+    r = { error: t('下载资料失败：') + (e.message || t('未知错误')) };
   } finally {
     setBtnLoading(button, false);
     hideToast();
   }
-  const name = (r && r.name) || (g && g.name) || '当前游戏';
+  const name = (r && r.name) || (g && g.name) || t('当前游戏');
   if (r && r.error) toast(r.error);
   else if (r && (r.okCount || r.descOk || r.detailsOk)) {
-    toast('已更新「' + name + '」' + (r.okCount || 0) + ' 项素材' +
-      (r.descOk ? '，简介已更新' : '') + (r.detailsOk ? '，资料已更新' : '') +
+    toast(t('已更新「') + name + '」' + (r.okCount || 0) + t(' 项素材') +
+      (r.descOk ? t('，简介已更新') : '') + (r.detailsOk ? t('，资料已更新') : '') +
       '（' + (r.langLabel || DOWNLOAD_LANG_LABELS[downloadLang()]) + '）');
-  } else toast('没有找到「' + name + '」的资料，请检查名称或网络');
+  } else toast(t('没有找到「') + name + t('」的资料，请检查名称或网络'));
   return r;
 }
 
@@ -1317,9 +1344,9 @@ let mediaUpdateRunning = false;
 async function downloadMediaForAll(list) {
   if (mediaUpdateRunning) return;
   const items = (list || []).slice();
-  if (!items.length) { toast('当前列表没有游戏'); return; }
+  if (!items.length) { toast(t('当前列表没有游戏')); return; }
   mediaUpdateRunning = true;
-  toast('正在更新游戏介绍……', true);
+  toast(t('正在更新游戏介绍……'), true);
   let ok = 0, fail = 0;
   try {
     for (const g of items) {
@@ -1335,13 +1362,13 @@ async function downloadMediaForAll(list) {
     hideToast();
   }
   toast(fail
-    ? '已更新 ' + ok + ' / ' + items.length + ' 款游戏的素材（' + fail + ' 款未找到资料）'
-    : '已更新 ' + ok + ' 款游戏的素材（' + DOWNLOAD_LANG_LABELS[downloadLang()] + '）');
+    ? t('已更新 ') + ok + ' / ' + items.length + t(' 款游戏的素材（') + fail + t(' 款未找到资料）')
+    : t('已更新 ') + ok + t(' 款游戏的素材（') + DOWNLOAD_LANG_LABELS[downloadLang()] + '）');
 }
 
 // 批量下载资料（供导入流程使用）：英文名称/简介按所选语言翻译后再存储
 async function downloadMediaSilent(g, onStep) {
-  if (onStep) onStep('下载资料并翻译为' + downloadLangLabel() + '…');
+  if (onStep) onStep(t('下载资料并翻译为') + downloadLangLabel() + '…');
   return await queueMediaDownload(() => _downloadMediaFor(g, 'all', { rename: true }));
 }
 
@@ -1360,7 +1387,7 @@ function renderApps() {
   const grid = $('#apps-grid');
   const status = $('#apps-status');
   if (!grid) return;
-  if (status) status.textContent = appItems.length ? '共 ' + appItems.length + ' 个应用 · 点击卡片直接启动' : '';
+  if (status) status.textContent = appItems.length ? t('共 ') + appItems.length + t(' 个应用 · 点击卡片直接启动') : '';
   if (!appItems.length) {
     grid.innerHTML = '<div class="apps-empty">还没有应用。点击「导入 EXE 应用」选择本机程序，<br>或点「恢复默认应用」自动导入 Steam 与 Epic。</div>';
     return;
@@ -1370,11 +1397,11 @@ function renderApps() {
     const card = document.createElement('div');
     card.className = 'app-card';
     card.dataset.appId = a.id;
-    const sub = a.args ? ('启动参数：' + a.args) : (a.exePath || '');
+    const sub = a.args ? (t('启动参数：') + a.args) : (a.exePath || '');
     card.innerHTML = '<div class="app-icon">' +
       (a.iconUrl ? '<img src="' + escapeAttr(a.iconUrl) + '" alt="">' :
         '<svg class="app-ph-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>') +
-      '</div><div class="app-info"><div class="app-name">' + escapeAttr(a.name || '未命名应用') +
+      '</div><div class="app-info"><div class="app-name">' + escapeAttr(a.name || t('未命名应用')) +
       (a.tag ? '<span class="app-tag">' + escapeAttr(a.tag) + '</span>' : '') +
       '</div><div class="app-sub" title="' + escapeAttr(a.exePath || '') + '">' + escapeAttr(sub) + '</div></div>' +
       (a.builtin ? '' : '<button class="app-del" data-app-del="' + escapeAttr(a.id) + '" title="移除">✕</button>');
@@ -1391,30 +1418,30 @@ async function startApp(id) {
   if (!item) return;
   try {
     const r = await api.appsLaunch(id);
-    if (!r || !r.ok) { toast((r && r.error) || '启动失败'); return; }
-    toast('正在启动 ' + (item.name || '应用') + (item.args ? '（' + item.args + '）' : ''));
-  } catch (e) { toast('启动失败：' + e.message); }
+    if (!r || !r.ok) { toast((r && r.error) || t('启动失败')); return; }
+    toast(t('正在启动 ') + (item.name || t('应用')) + (item.args ? '（' + item.args + '）' : ''));
+  } catch (e) { toast(t('启动失败：') + e.message); }
 }
 
 async function importApps() {
   try {
     const r = await api.appsImport();
     if (!r || r.canceled) return;
-    if (!r.ok) { toast(r.error || '导入失败'); return; }
+    if (!r.ok) { toast(r.error || t('导入失败')); return; }
     appItems = r.apps || [];
     renderApps();
-    toast(r.added ? ('已导入 ' + r.added + ' 个应用' + (r.skipped ? '，跳过 ' + r.skipped + ' 个重复项' : '')) : '没有新增应用（已存在或文件无效）');
-  } catch (e) { toast('导入失败：' + e.message); }
+    toast(r.added ? (t('已导入 ') + r.added + t(' 个应用') + (r.skipped ? t('，跳过 ') + r.skipped + t(' 个重复项') : '')) : t('没有新增应用（已存在或文件无效）'));
+  } catch (e) { toast(t('导入失败：') + e.message); }
 }
 
 async function restoreDefaultApps() {
   try {
     const r = await api.appsRestore();
-    if (!r || !r.ok) { toast((r && r.error) || '恢复默认应用失败'); return; }
+    if (!r || !r.ok) { toast((r && r.error) || t('恢复默认应用失败')); return; }
     appItems = r.apps || [];
     renderApps();
-    toast(r.found ? ('已检测到 Steam / Epic 默认应用（新增 ' + r.added + ' 个）') : '未在本机检测到 Steam 或 Epic 安装目录');
-  } catch (e) { toast('恢复默认应用失败：' + e.message); }
+    toast(r.found ? (t('已检测到 Steam / Epic 默认应用（新增 ') + r.added + t(' 个）')) : t('未在本机检测到 Steam 或 Epic 安装目录'));
+  } catch (e) { toast(t('恢复默认应用失败：') + e.message); }
 }
 
 /* ---------- 在线游戏商店 ---------- */
@@ -1501,16 +1528,16 @@ function renderStoreStatus() {
   if (!r) { box.textContent = ''; box.classList.remove('show'); return; }
   let text = '';
   if (r.building || storeUI.buildingLocal) {
-    text = '正在建立索引：' + (r.progress || '请稍候…');
+    text = t('正在建立索引：') + (r.progress || t('请稍候…'));
   } else if (r.langSync) {
-    text = r.progress || '正在按所选语言更新商店标题…';
+    text = r.progress || t('正在按所选语言更新商店标题…');
   } else if (r.error) {
-    text = '索引更新失败：' + r.error + '（点「更新游戏库」重试）';
+    text = t('索引更新失败：') + r.error + t('（点「更新游戏库」重试）');
   } else if (r.count > 0) {
-    const when = r.builtAt ? new Date(r.builtAt * 1000).toLocaleDateString('zh-CN') : '';
-    text = '在线库 ' + r.count + ' 款' + (when ? '（' + when + '更新）' : '');
+    const when = r.builtAt ? new Date(r.builtAt * 1000).toLocaleDateString(localeTag()) : '';
+    text = t('在线库 ') + r.count + t(' 款') + (when ? '（' + when + t('更新）') : '');
   } else {
-    text = '在线库为空 · 请在设置→模拟器配置填入源站地址后更新游戏库';
+    text = t('在线库为空 · 请在设置→模拟器配置填入源站地址后更新游戏库');
   }
   box.textContent = text;
   box.classList.toggle('show', !!text);
@@ -1534,7 +1561,7 @@ function renderStoreCats() {
   const all = document.createElement('button');
   all.className = 'store-cat' + (storeUI.platform ? '' : ' on');
   all.dataset.plat = '';
-  all.textContent = '全部';
+  all.textContent = t('全部');
   frag.appendChild(all);
   for (const c of storeUI.cats) {
     const b = document.createElement('button');
@@ -1562,7 +1589,7 @@ function renderStorePager() {
     nums.map(n => n === '…' ? '<span class="pg-ell">…</span>'
       : '<button class="pg-num' + (n === page ? ' on' : '') + '" data-pg="' + n + '">' + n + '</button>').join('') +
     '<button class="pg-btn" data-pg="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>下一页 ›</button>' +
-    '<span class="pg-info">第 ' + page + ' / ' + pages + ' 页 · 共 ' + total + ' 款</span>';
+    '<span class="pg-info">第 ' + page + ' / ' + pages + t(' 页 · 共 ') + total + ' 款</span>';
 }
 
 async function loadStoreList() {
@@ -1591,7 +1618,7 @@ async function loadStoreList() {
   renderStorePager();
 
   if (!storeUI.items.length) {
-    grid.innerHTML = '<div class="store-empty">' + (storeUI.q ? '没有匹配的游戏' : '在线库还没有游戏，请到 设置→数据管理→游戏商店数据管理 点「更新游戏库」') + '</div>';
+    grid.innerHTML = '<div class="store-empty">' + (storeUI.q ? t('没有匹配的游戏') : t('在线库还没有游戏，请到 设置→数据管理→游戏商店数据管理 点「更新游戏库」')) + '</div>';
     return;
   }
 
@@ -1618,7 +1645,7 @@ async function loadStoreList() {
     body.className = 'store-card-body';
     const name = document.createElement('div');
     name.className = 'name';
-    name.textContent = it.title || '未命名';
+    name.textContent = it.title || t('未命名');
     const desc = document.createElement('div');
     desc.className = 'store-desc';
     const bits = [];
@@ -1626,9 +1653,9 @@ async function loadStoreList() {
     else if (it.platform) bits.push(it.platform);
     if (it.year) bits.push(it.year);
     if (it.rating) bits.push('★' + it.rating);
-    if (it.inLibrary) bits.push('已在游戏库');
-    else if (it.have) bits.push('已下载 · 点击入库');
-    desc.textContent = bits.join(' · ') || '点击查看详情并下载';
+    if (it.inLibrary) bits.push(t('已在游戏库'));
+    else if (it.have) bits.push(t('已下载 · 点击入库'));
+    desc.textContent = bits.join(' · ') || t('点击查看详情并下载');
     body.appendChild(name);
     body.appendChild(desc);
     card.appendChild(thumb);
@@ -1636,7 +1663,7 @@ async function loadStoreList() {
     if (it.inLibrary || it.have) {
       const done = document.createElement('span');
       done.className = 'store-have ' + (it.inLibrary ? 'in-library' : 'downloaded');
-      done.title = it.inLibrary ? '已下载并入库' : '已下载，未入库（点击入库）';
+      done.title = it.inLibrary ? t('已下载并入库') : t('已下载，未入库（点击入库）');
       done.innerHTML = it.inLibrary ? STORE_MARK_IN_LIBRARY : STORE_MARK_DOWNLOADED;
       card.appendChild(done);
     }
@@ -1651,18 +1678,18 @@ function openStoreDetail(idx) {
   if (!it) return;
   const cover = storeCoverUrl(it);
   const plat = storeUI.cats.find(c => c.id === it.platform);
-  const meta = [plat ? plat.name : (it.platform || ''), it.year || '', it.rating ? '评分 ' + it.rating : ''].filter(Boolean).join(' · ');
+  const meta = [plat ? plat.name : (it.platform || ''), it.year || '', it.rating ? t('评分 ') + it.rating : ''].filter(Boolean).join(' · ');
   const detailTip = it.inLibrary
-    ? '本地已有这个文件并已加入游戏库，点击「检测并更新资料」不会重复下载，只更新封面、背景、图标、Logo 与所选语言简介。'
+    ? t('本地已有这个文件并已加入游戏库，点击「检测并更新资料」不会重复下载，只更新封面、背景、图标、Logo 与所选语言简介。')
     : (it.have
-      ? '本地已有游戏文件但尚未加入游戏库，点击「加入游戏库」将复用该文件直接入库，并补齐封面、背景、图标、Logo 与所选语言简介。'
-      : '点击「下载游戏并入库」将在本界面内直接下载（可实时查看进度），完成后自动加入游戏库并补齐资料。');
+      ? t('本地已有游戏文件但尚未加入游戏库，点击「加入游戏库」将复用该文件直接入库，并补齐封面、背景、图标、Logo 与所选语言简介。')
+      : t('点击「下载游戏并入库」将在本界面内直接下载（可实时查看进度），完成后自动加入游戏库并补齐资料。'));
   storeUI.detailItem = it;
   storeUI.detailError = '';
   const running = storeUI.dl.jobs.find(x => x.source === 'retro' && dlActive(x) &&
     (x.slug === it.slug || x.name === (it.title || it.slug)));
   storeUI.activeJob = running ? running.id : '';
-  openModal(it.title || '游戏详情', `
+  openModal(it.title || t('游戏详情'), `
     <div class="store-detail">
       <div class="store-detail-cover">${cover ? '<img src="' + escapeAttr(cover) + '" alt="">' : '<div class="store-thumb-ph big">' + storeThumbIcon(it.platform) + '</div>'}</div>
       <div class="store-detail-info">
@@ -1685,8 +1712,8 @@ function renderStoreDetailJob() {
   if (!state || !actions || !item) return;
   const j = storeUI.dl.jobs.find(x => x.source === 'retro' && x.id === storeUI.activeJob) || null;
   if (!j) {
-    const label = storeUI.detailError ? '重试下载'
-      : (item.inLibrary ? '检测并更新资料' : (item.have ? '加入游戏库' : '下载游戏并入库'));
+    const label = storeUI.detailError ? t('重试下载')
+      : (item.inLibrary ? t('检测并更新资料') : (item.have ? t('加入游戏库') : t('下载游戏并入库')));
     state.innerHTML = storeUI.detailError
       ? '<p class="hint">' + escapeAttr(storeUI.detailError) + '</p>'
       : ((item.inLibrary || item.have) ? '<p class="hint">本地已有文件，点击后将直接复用并更新资料，不会重复下载。</p>' : '');
@@ -1698,8 +1725,8 @@ function renderStoreDetailJob() {
     return;
   }
   const doneTip = j.phase === 'done'
-    ? '<p class="hint">' + (j.skipped ? '完成：已用本地文件入库，更新 ' : '完成：已入库，下载 ') + (j.okCount || 0) +
-      ' 项素材' + (j.descOk ? '，简介已更新' : '') + (j.warn && !j.skipped ? '（' + j.warn + '）' : '') + '</p>'
+    ? '<p class="hint">' + (j.skipped ? t('完成：已用本地文件入库，更新 ') : t('完成：已入库，下载 ')) + (j.okCount || 0) +
+      t(' 项素材') + (j.descOk ? t('，简介已更新') : '') + (j.warn && !j.skipped ? '（' + j.warn + '）' : '') + '</p>'
     : (j.phase === 'error' && j.error ? '<p class="hint">' + escapeAttr(j.error) + '</p>' : '');
   state.innerHTML = dlBarHtml(j) + doneTip;
   const key = j.id + '|' + j.phase;
@@ -1724,20 +1751,20 @@ function renderStoreDetailJob() {
 async function startStoreDownload(item) {
   storeUI.detailError = '';
   const fail = (msg) => {
-    storeUI.detailError = '下载失败：' + msg;
+    storeUI.detailError = t('下载失败：') + msg;
     renderStoreDetailJob();
     setFocus(focusables()[0]);
   };
   let r;
   try { r = await api.storeDownload(item.slug, item.platform); }
   catch (e) { fail(e.message); return; }
-  if (!r || !r.ok) { fail((r && r.error) || '未知错误'); return; }
+  if (!r || !r.ok) { fail((r && r.error) || t('未知错误')); return; }
   const job = { id: r.job, slug: item.slug, name: item.title || item.slug,
-    phase: 'queued', progress: 0, step: '正在加入下载队列…' };
+    phase: 'queued', progress: 0, step: t('正在加入下载队列…') };
   dlAddJob('retro', job);
   storeUI.activeJob = job.id;
   closeModal();
-  toast('正在下载 ' + (item.title || item.slug) + ' 游戏，请到下载队列查看进度');
+  toast(t('正在下载 ') + (item.title || item.slug) + t(' 游戏，请到下载队列查看进度'));
 }
 
 async function saveStoreSource() {
@@ -1746,24 +1773,24 @@ async function saveStoreSource() {
   settings.storeSource = input.value.trim();
   try {
     await api.saveSettings(settings);
-    toast(settings.storeSource ? '源站已保存，可在商店点「更新游戏库」开始抓取' : '已清空源站，在线库将显示为空');
+    toast(settings.storeSource ? t('源站已保存，可在商店点「更新游戏库」开始抓取') : t('已清空源站，在线库将显示为空'));
     loadStoreStatus();
   } catch (e) {
-    toast('源站保存失败：' + (e && e.message ? e.message : '未知错误'));
+    toast(t('源站保存失败：') + (e && e.message ? e.message : t('未知错误')));
   }
 }
 
 async function rebuildStoreIndex() {
-  if (storeUI.buildingLocal) { toast('正在抓取中，请稍候'); return; }
+  if (storeUI.buildingLocal) { toast(t('正在抓取中，请稍候')); return; }
   // 源站地址以 settings 为准（storeStatus().source 来自索引文件，只在抓取成功后才有）
   const src = String((settings && settings.storeSource) || '').trim().replace(/\/+$/, '');
   if (!src) {
-    toast('请先在设置→模拟器配置中配置源站地址');
+    toast(t('请先在设置→模拟器配置中配置源站地址'));
     return;
   }
-  confirmDialog('更新怀旧游戏库', '从源站重新抓取游戏列表并覆盖旧游戏库，可能需要几分钟。是否开始？', () => {
+  confirmDialog(t('更新怀旧游戏库'), t('从源站重新抓取游戏列表并覆盖旧游戏库，可能需要几分钟。是否开始？'), () => {
     storeUI.buildingLocal = true;
-    toast('已开始抓取，可继续浏览其它页面');
+    toast(t('已开始抓取，可继续浏览其它页面'));
     // 抓取在主进程后台进行：不阻塞 UI，用轮询刷新进度，完成后刷新列表
     api.storeBuild(src, 'full').then(() => {
       storeUI.buildingLocal = false;
@@ -1771,12 +1798,12 @@ async function rebuildStoreIndex() {
       loadStoreStatus();
       loadStoreCats();
       loadStoreList();
-      toast('游戏库更新完成');
+      toast(t('游戏库更新完成'));
     }).catch(e => {
       storeUI.buildingLocal = false;
       clearTimeout(storeUI.buildPoll);
       loadStoreStatus();
-      toast('抓取失败：' + ((e && e.message) || e));
+      toast(t('抓取失败：') + ((e && e.message) || e));
     });
     setTimeout(loadStoreStatus, 250);
   });
@@ -1784,15 +1811,15 @@ async function rebuildStoreIndex() {
 
 async function deleteStoreLibrary(isPc) {
   const pc = typeof isPc === 'boolean' ? isPc : storeUI.tab === 'pc';
-  const label = pc ? 'PC 游戏库' : '怀旧游戏库';
-  confirmDialog('删除' + label,
-    '仅清空' + label + '索引，不删除已下载的游戏文件与本地游戏库记录。' +
-    (pc ? 'Steam / Epic 账号登录状态会保留，可随时重新同步。' : '') + '确定删除？',
+  const label = pc ? t('PC 游戏库') : t('怀旧游戏库');
+  confirmDialog(t('删除') + label,
+    t('仅清空') + label + t('索引，不删除已下载的游戏文件与本地游戏库记录。') +
+    (pc ? t('Steam / Epic 账号登录状态会保留，可随时重新同步。') : '') + t('确定删除？'),
     async () => {
       try {
         const r = pc ? await api.pcClearLibrary() : await api.storeClearIndex();
-        if (!r || !r.ok) { toast((r && r.error) || '删除失败'); return; }
-        toast('已删除' + label + '（' + r.removed + ' 条）');
+        if (!r || !r.ok) { toast((r && r.error) || t('删除失败')); return; }
+        toast(t('已删除') + label + '（' + r.removed + t(' 条）'));
         if (pc) {
           await loadPcStatus();
           loadPcList();
@@ -1803,7 +1830,7 @@ async function deleteStoreLibrary(isPc) {
           loadStoreCats();
           loadStoreList();
         }
-      } catch (e) { toast('删除失败：' + ((e && e.message) || e)); }
+      } catch (e) { toast(t('删除失败：') + ((e && e.message) || e)); }
     });
 }
 
@@ -1830,7 +1857,7 @@ function switchStoreTab(tab) {
   $$('.store-tab').forEach(b => b.classList.toggle('on', b.dataset.storeTab === tab));
   const q = tab === 'pc' ? storeUI.pc.q : storeUI.q;
   $('#store-q').value = q;
-  $('#store-q').placeholder = tab === 'pc' ? '搜索 Steam / Epic 游戏…' : '搜索游戏名…';
+  $('#store-q').placeholder = tab === 'pc' ? t('搜索 Steam / Epic 游戏…') : t('搜索游戏名…');
   renderStore();
   dlStartPoll();
   clearFocus();
@@ -1840,8 +1867,8 @@ function switchStoreTab(tab) {
 /* ---------- 通用下载进度查询（怀旧商店 + PC 商店共用一套） ---------- */
 const DL_RETRO_ACTIVE = ['queued', 'downloading', 'media'];
 const DL_RETRO_PHASE = {
-  queued: '准备中…', downloading: '正在下载游戏文件…', media: '正在下载封面与资料…',
-  done: '已完成', error: '下载失败', unknown: '任务已失效'
+  queued: t('准备中…'), downloading: t('正在下载游戏文件…'), media: t('正在下载封面与资料…'),
+  done: t('已完成'), error: t('下载失败'), unknown: t('任务已失效')
 };
 function dlActive(j) {
   return j.source === 'retro' ? DL_RETRO_ACTIVE.includes(j.phase) : PC_DL_ACTIVE.includes(j.phase);
@@ -1871,7 +1898,7 @@ function dlAddJob(source, job) {
   dlStartPoll();
 }
 function dlPhaseName(j) {
-  return j.source === 'retro' ? (DL_RETRO_PHASE[j.phase] || '处理中…') : pcDlPhaseName(j.phase);
+  return j.source === 'retro' ? (DL_RETRO_PHASE[j.phase] || t('处理中…')) : pcDlPhaseName(j.phase);
 }
 function dlSizeText(got, total) {
   if (!got) return '';
@@ -1881,16 +1908,16 @@ function dlSizeText(got, total) {
 function dlBarHtml(j) {
   const pct = Math.max(0, Math.min(100, Number(j.progress) || 0));
   const metas = [];
-  if (j.downloaded) metas.push('已下载 ' + j.downloaded);
+  if (j.downloaded) metas.push(t('已下载 ') + j.downloaded);
   else if (j.source === 'retro' && j.total) metas.push(dlSizeText(j.got, j.total));
   if (j.speed) metas.push(j.speed);
-  if (j.eta) metas.push('剩余 ' + j.eta);
+  if (j.eta) metas.push(t('剩余 ') + j.eta);
   const showPct = !['media', 'done', 'error', 'canceled', 'need_steam_auth', 'need_guard'].includes(j.phase);
   return '<div class="pc-dl-progress">' +
     '<div class="pc-dl-top"><span>' + escapeAttr(dlPhaseName(j)) + '</span><span>' + (showPct ? pct.toFixed(1) + '%' : '') + '</span></div>' +
     '<div class="pc-dl-track"><div class="pc-dl-fill" style="width:' + (j.phase === 'done' ? 100 : pct) + '%"></div></div>' +
     (metas.length ? '<div class="pc-dl-meta">' + metas.map(escapeAttr).join(' · ') + '</div>' : '') +
-    '<div class="pc-dl-step">' + escapeAttr(j.phase === 'error' ? (j.error || j.step || '未知错误') : (j.step || j.error || '')) + '</div>' +
+    '<div class="pc-dl-step">' + escapeAttr(j.phase === 'error' ? (j.error || j.step || t('未知错误')) : (j.step || j.error || '')) + '</div>' +
     '</div>';
 }
 function dlRotateStop() {
@@ -1909,9 +1936,9 @@ function dlRotateEnsure() {
   }, 3000);
 }
 function dlTickerStatus(j) {
-  if (j.phase === 'queued') return '准备中';
-  if (j.phase === 'downloading') return '下载中';
-  if (j.phase === 'media') return '补资料中';
+  if (j.phase === 'queued') return t('准备中');
+  if (j.phase === 'downloading') return t('下载中');
+  if (j.phase === 'media') return t('补资料中');
   return dlPhaseName(j);
 }
 function renderDlQueueCard() {
@@ -1950,7 +1977,7 @@ function renderDlQueueCard() {
     const pctEl = row.querySelector('.dl-ticker-pct');
     const bar = row.querySelector('.dl-ticker-bar i');
     const pct = Math.max(0, Math.min(100, Number(j.progress) || 0));
-    nameEl.textContent = j.name || '未知游戏';
+    nameEl.textContent = j.name || t('未知游戏');
     statusEl.textContent = dlTickerStatus(j);
     pctEl.textContent = Math.round(pct) + '%';
     bar.style.width = pct + '%';
@@ -2000,7 +2027,7 @@ function dlRenderDownloadsModal() {
   }
   box.innerHTML = jobs.map(j => {
     const active = dlActive(j);
-    const tag = j.source === 'retro' ? '怀旧' : 'PC';
+    const tag = j.source === 'retro' ? t('怀旧') : 'PC';
     return '<div class="pc-dl-item">' +
       '<div class="pc-dl-item-head"><span class="pc-badge ' + (j.source === 'retro' ? 'dl' : 'steam') + '">' + tag + '</span>' +
       '<span class="pc-dl-name">' + escapeAttr(j.name) + '</span>' +
@@ -2011,7 +2038,7 @@ function dlRenderDownloadsModal() {
   }).join('');
 }
 function openDownloads() {
-  openModal('下载管理', '<div id="dl-downloads-list" class="pc-downloads-list"></div>', true);
+  openModal(t('下载管理'), '<div id="dl-downloads-list" class="pc-downloads-list"></div>', true);
   dlRenderDownloadsModal();
   dlStartPoll();
   setFocus(focusables()[0]);
@@ -2024,12 +2051,12 @@ function renderPcStatus() {
   if (!box) return;
   const s = storeUI.pc.status;
   let text = '';
-  if (!s) text = '正在读取账号状态…';
-  else if (s.syncing) text = s.progress || '正在同步游戏库…';
-  else if (!s.steam.loggedIn && !s.epic.loggedIn) text = '请到 设置→数据管理→游戏商店数据管理 登录 Steam 或 Epic 账号，以同步账号下的全部游戏';
+  if (!s) text = t('正在读取账号状态…');
+  else if (s.syncing) text = s.progress || t('正在同步游戏库…');
+  else if (!s.steam.loggedIn && !s.epic.loggedIn) text = t('请到 设置→数据管理→游戏商店数据管理 登录 Steam 或 Epic 账号，以同步账号下的全部游戏');
   else {
-    const when = s.updatedAt ? new Date(s.updatedAt).toLocaleDateString('zh-CN') : '';
-    text = '已整合 ' + s.count + ' 款 PC 游戏' + (when ? '（' + when + '同步）' : '') +
+    const when = s.updatedAt ? new Date(s.updatedAt).toLocaleDateString(localeTag()) : '';
+    text = t('已整合 ') + s.count + t(' 款 PC 游戏') + (when ? '（' + when + t('同步）') : '') +
       ((s.errors && s.errors.length) ? ' · ' + s.errors.join('；') : '');
   }
   box.textContent = text;
@@ -2046,13 +2073,13 @@ function renderPcAccounts() {
     div.className = 'pc-account';
     const state = loggedIn
       ? '<span class="pc-logo"><span class="pc-badge ' + id + '">' + label + '</span>' +
-        '<span class="pc-state">' + escapeAttr(info.name || (id === 'steam' ? 'Steam 账号' : 'Epic 账号')) + '</span></span>'
+        '<span class="pc-state">' + escapeAttr(info.name || (id === 'steam' ? t('Steam 账号') : t('Epic 账号'))) + '</span></span>'
       : '<span class="pc-logo"><span class="pc-badge ' + id + '">' + label + '</span>' +
         '<span class="pc-state">未登录</span></span>';
     const btns = loggedIn
       ? '<div class="pc-btns"><button class="btn sm" data-pc-login="' + id + '">切换账号</button>' +
         '<button class="btn sm" data-pc-logout="' + id + '">退出</button></div>'
-      : '<div class="pc-btns"><button class="btn sm primary" data-pc-login="' + id + '">登录 ' + label + '</button></div>';
+      : '<div class="pc-btns"><button class="btn sm primary" data-pc-login="' + id + t('">登录 ') + label + '</button></div>';
     div.innerHTML = state + btns;
     return div;
   };
@@ -2063,10 +2090,10 @@ function renderPcCats() {
   const box = $('#pc-cats');
   if (!box) return;
   const defs = [
-    { id: '', name: '全部' },
+    { id: '', name: t('全部') },
     { id: 'steam', name: 'Steam' },
     { id: 'epic', name: 'Epic' },
-    { id: 'installed', name: '已安装' }
+    { id: 'installed', name: t('已安装') }
   ];
   const frag = document.createDocumentFragment();
   for (const c of defs) {
@@ -2096,7 +2123,7 @@ function renderPcPager() {
     nums.map(n => n === '…' ? '<span class="pg-ell">…</span>'
       : '<button class="pg-num' + (n === page ? ' on' : '') + '" data-pg="' + n + '">' + n + '</button>').join('') +
     '<button class="pg-btn" data-pg="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>下一页 ›</button>' +
-    '<span class="pg-info">第 ' + page + ' / ' + pages + ' 页 · 共 ' + total + ' 款</span>';
+    '<span class="pg-info">第 ' + page + ' / ' + pages + t(' 页 · 共 ') + total + ' 款</span>';
 }
 
 async function resolvePcCovers(items) {
@@ -2148,8 +2175,8 @@ async function loadPcList() {
   if (!storeUI.pc.items.length) {
     const s = storeUI.pc.status || {};
     const empty = (!s.steam || !s.steam.loggedIn) && (!s.epic || !s.epic.loggedIn)
-      ? '请到 设置→数据管理→游戏商店数据管理 登录 Steam 或 Epic 账号，然后同步游戏库'
-      : (storeUI.pc.q ? '没有匹配的游戏' : '还没有同步到游戏，请到 设置→数据管理→游戏商店数据管理 点「更新游戏库」');
+      ? t('请到 设置→数据管理→游戏商店数据管理 登录 Steam 或 Epic 账号，然后同步游戏库')
+      : (storeUI.pc.q ? t('没有匹配的游戏') : t('还没有同步到游戏，请到 设置→数据管理→游戏商店数据管理 点「更新游戏库」'));
     grid.innerHTML = '<div class="store-empty">' + escapeAttr(empty) + '</div>';
     return;
   }
@@ -2171,11 +2198,11 @@ async function loadPcList() {
     body.className = 'store-card-body';
     const name = document.createElement('div');
     name.className = 'name';
-    name.textContent = it.name || '未命名';
+    name.textContent = it.name || t('未命名');
     const desc = document.createElement('div');
     desc.className = 'store-desc';
     desc.innerHTML = (it.sources || []).map(s => '<span class="pc-badge ' + s + '">' + (s === 'steam' ? 'Steam' : 'Epic') + '</span>').join('') +
-      escapeAttr(it.inLibrary ? '已在游戏库' : (it.installed ? '本地已安装 · 点击入库' : '点击下载并安装到游戏库'));
+      escapeAttr(it.inLibrary ? t('已在游戏库') : (it.installed ? t('本地已安装 · 点击入库') : t('点击下载并安装到游戏库')));
     body.appendChild(name);
     body.appendChild(desc);
     card.appendChild(thumb);
@@ -2183,7 +2210,7 @@ async function loadPcList() {
     if (it.inLibrary || it.installed) {
       const mark = document.createElement('span');
       mark.className = 'store-have ' + (it.inLibrary ? 'in-library' : 'downloaded');
-      mark.title = it.inLibrary ? '已下载并入库' : '已下载，未入库（点击入库）';
+      mark.title = it.inLibrary ? t('已下载并入库') : t('已下载，未入库（点击入库）');
       mark.innerHTML = it.inLibrary ? STORE_MARK_IN_LIBRARY : STORE_MARK_DOWNLOADED;
       card.appendChild(mark);
     }
@@ -2218,18 +2245,18 @@ function openPcLogin(platform) {
       <div class="modal-actions"><button class="btn primary" id="pc-epic-code-go">使用授权码登录并同步</button></div>
     </div>
   `;
-  openModal('登录 ' + label + ' 账号', html, true);
+  openModal(t('登录 ') + label + t(' 账号'), html, true);
   const afterLogin = async (r) => {
     if (!r || !r.ok) {
-      toast((r && r.error ? r.error : '登录未完成') +
+      toast((r && r.error ? r.error : t('登录未完成')) +
         (isSteam
-          ? '（若浏览器已显示登录成功，请复制地址栏链接粘贴到弹窗中）'
-          : '（请复制授权码或包含 authorizationCode 的页面内容粘贴到弹窗中）'));
+          ? t('（若浏览器已显示登录成功，请复制地址栏链接粘贴到弹窗中）')
+          : t('（请复制授权码或包含 authorizationCode 的页面内容粘贴到弹窗中）')));
       return;
     }
     closeModal();
-    toast('已登录 ' + label + '：' + (r.name || r.accountId || r.steamid || '') +
-      (r.hasApiKey ? ' · 已保存 Web API Key' : ''));
+    toast(t('已登录 ') + label + '：' + (r.name || r.accountId || r.steamid || '') +
+      (r.hasApiKey ? t(' · 已保存 Web API Key') : ''));
     await loadPcStatus();
     pcSyncLibrary();
   };
@@ -2237,16 +2264,16 @@ function openPcLogin(platform) {
     const steamKey = () => { const el = $('#pc-steam-key'); return el ? el.value.trim() : ''; };
     $('#pc-steam-apikey').onclick = () => {
       api.openUrl('https://steamcommunity.com/dev/apikey');
-      toast('已在系统浏览器打开 Steam Web API Key 页面，登录后复制 Key 粘贴到下方输入框');
+      toast(t('已在系统浏览器打开 Steam Web API Key 页面，登录后复制 Key 粘贴到下方输入框'));
     };
     api.pcLocalSteam().then(local => {
       const b = $('#pc-steam-local');
       if (local && b) {
         b.style.display = '';
-        b.textContent = '使用本机账号（' + (local.name || local.steamid.slice(-4)) + '）';
+        b.textContent = t('使用本机账号（') + (local.name || local.steamid.slice(-4)) + '）';
         b.onclick = async () => {
           const sr = await api.pcSteamSave(local.steamid, steamKey());
-          if (!sr || !sr.ok) { toast((sr && sr.error) || '保存本机 Steam 账号失败'); return; }
+          if (!sr || !sr.ok) { toast((sr && sr.error) || t('保存本机 Steam 账号失败')); return; }
           await afterLogin({ ok: true, steamid: local.steamid, name: local.name });
         };
       }
@@ -2256,29 +2283,29 @@ function openPcLogin(platform) {
       if (!b || b.disabled) return;
       const old = b.textContent;
       b.disabled = true;
-      b.textContent = '等待浏览器登录…';
-      toast('已在系统浏览器打开 Steam 登录页，完成后将自动返回');
+      b.textContent = t('等待浏览器登录…');
+      toast(t('已在系统浏览器打开 Steam 登录页，完成后将自动返回'));
       api.pcSteamLogin(steamKey()).then(r => {
         if (b && b.isConnected) { b.disabled = false; b.textContent = old; }
         afterLogin(r);
       }).catch(e => {
         if (b && b.isConnected) { b.disabled = false; b.textContent = old; }
-        toast('Steam 登录失败：' + (e && e.message || e));
+        toast(t('Steam 登录失败：') + (e && e.message || e));
       });
     };
     $('#pc-steam-callback-go').onclick = async () => {
       const link = $('#pc-steam-callback').value.trim();
-      if (!link) { toast('请先粘贴浏览器回调链接'); return; }
+      if (!link) { toast(t('请先粘贴浏览器回调链接')); return; }
       let r;
       try { r = await api.pcSteamCallback(link, steamKey()); }
-      catch (e) { toast('回调解析失败：' + (e && e.message || e)); return; }
+      catch (e) { toast(t('回调解析失败：') + (e && e.message || e)); return; }
       await afterLogin(r);
     };
     $('#pc-steam-save').onclick = async () => {
       const id = $('#pc-steam-id').value.trim();
       const key = $('#pc-steam-key').value.trim();
       const r = await api.pcSteamSave(id, key);
-      if (!r || !r.ok) { toast((r && r.error) || 'SteamID64 格式不正确'); return; }
+      if (!r || !r.ok) { toast((r && r.error) || t('SteamID64 格式不正确')); return; }
       await afterLogin({ ok: true, steamid: r.steamid, name: 'Steam ' + r.steamid.slice(-4) });
     };
   } else {
@@ -2287,21 +2314,21 @@ function openPcLogin(platform) {
       if (!b || b.disabled) return;
       const old = b.textContent;
       b.disabled = true;
-      b.textContent = '等待浏览器授权…';
+      b.textContent = t('等待浏览器授权…');
       try {
         const r = await api.pcEpicLogin();
         if (r && r.ok && r.manual) {
-          toast('已在系统浏览器打开 Epic 登录页；授权后请复制页面中的授权码或整段 JSON 粘贴到下方');
+          toast(t('已在系统浏览器打开 Epic 登录页；授权后请复制页面中的授权码或整段 JSON 粘贴到下方'));
         } else {
           await afterLogin(r);
         }
-      } catch (e) { toast('Epic 登录失败：' + (e && e.message || e)); }
+      } catch (e) { toast(t('Epic 登录失败：') + (e && e.message || e)); }
       finally { if (b && b.isConnected) { b.disabled = false; b.textContent = old; } }
     };
     $('#pc-epic-code-go').onclick = async () => {
       const code = $('#pc-epic-code').value.trim();
       const r = await api.pcEpicCode(code);
-      if (!r || !r.ok) { toast((r && r.error) || 'Epic 授权失败'); return; }
+      if (!r || !r.ok) { toast((r && r.error) || t('Epic 授权失败')); return; }
       await afterLogin(r);
     };
   }
@@ -2315,11 +2342,11 @@ async function pcSyncLibrary() {
       try { storeUI.pc.status = await api.pcStatus(); renderPcStatus(); } catch (e) { /* ignore */ }
     }, 700);
     const r = await api.pcSync();
-    if (!r || !r.ok) toast((r && r.error) || '同步失败');
-    else toast('已同步 ' + r.count + ' 款 PC 游戏' + (r.errors && r.errors.length ? '（' + r.errors[0] + '）' : ''));
+    if (!r || !r.ok) toast((r && r.error) || t('同步失败'));
+    else toast(t('已同步 ') + r.count + t(' 款 PC 游戏') + (r.errors && r.errors.length ? '（' + r.errors[0] + '）' : ''));
     await loadPcStatus();
     loadPcList();
-  } catch (e) { toast('同步失败：' + e.message); }
+  } catch (e) { toast(t('同步失败：') + e.message); }
   finally { clearInterval(timer); }
 }
 
@@ -2327,13 +2354,13 @@ const PC_DL_ACTIVE = ['queued', 'preparing', 'downloading-tool', 'unpacking-tool
   'downloading', 'verifying', 'connecting', 'media', 'installing', 'need_guard'];
 function pcDlPhaseName(phase) {
   return {
-    queued: '准备中…', preparing: '准备中…', 'downloading-tool': '正在下载内置下载引擎…',
-    'unpacking-tool': '正在解压下载引擎…', analyzing: '正在分析游戏文件…',
-    connecting: '正在连接平台…', downloading: '正在下载游戏…', verifying: '正在校验与安装…',
-    media: '正在下载封面与资料…', installing: '正在安装…',
-    need_steam_auth: '需要 Steam 账号', need_guard: '需要 Steam Guard 验证码',
-    done: '已完成', error: '下载失败', canceled: '已取消'
-  }[phase] || '处理中…';
+    queued: t('准备中…'), preparing: t('准备中…'), 'downloading-tool': t('正在下载内置下载引擎…'),
+    'unpacking-tool': t('正在解压下载引擎…'), analyzing: t('正在分析游戏文件…'),
+    connecting: t('正在连接平台…'), downloading: t('正在下载游戏…'), verifying: t('正在校验与安装…'),
+    media: t('正在下载封面与资料…'), installing: t('正在安装…'),
+    need_steam_auth: t('需要 Steam 账号'), need_guard: t('需要 Steam Guard 验证码'),
+    done: t('已完成'), error: t('下载失败'), canceled: t('已取消')
+  }[phase] || t('处理中…');
 }
 function pcDlBarHtml(job) { return dlBarHtml(Object.assign({ source: 'pc' }, job)); }
 function pcFindJob(id) { return storeUI.pc.jobs.find(j => j.id === id) || null; }
@@ -2347,7 +2374,7 @@ function pcRenderDetailJob() {
   if (!state || !actions || !item) return;
   const j = pcFindJob(storeUI.pc.activeJob);
   if (!j) {
-    const btnLabel = item.inLibrary ? '检测并更新资料' : (item.installed ? '加入游戏库' : '下载游戏并入库');
+    const btnLabel = item.inLibrary ? t('检测并更新资料') : (item.installed ? t('加入游戏库') : t('下载游戏并入库'));
     state.innerHTML = '';
     const multi = !item.installed && !item.inLibrary && (item.sources || []).length > 1;
     if (multi) {
@@ -2419,7 +2446,7 @@ function pcRenderDetailJob() {
 async function pcCancelJob(id) {
   try { await api.pcCancelDownload(id); } catch (e) { /* ignore */ }
   const j = pcFindJob(id);
-  if (j) { j.phase = 'canceled'; j.step = '已取消下载'; }
+  if (j) { j.phase = 'canceled'; j.step = t('已取消下载'); }
   pcRenderDetailJob();
   dlRenderDownloadsModal();
   renderPcAccounts();
@@ -2429,7 +2456,7 @@ async function pcBeginDownload(item, opt) {
   storeUI.pc.jobs = storeUI.pc.jobs.filter(j => !String(j.id).startsWith('need-auth-'));
   storeUI.dl.jobs = storeUI.dl.jobs.filter(j => !String(j.id).startsWith('need-auth-'));
   const job = { id: 'pending-' + Date.now(), name: item.name, phase: 'preparing',
-    step: '正在准备内置下载引擎…', progress: 0 };
+    step: t('正在准备内置下载引擎…'), progress: 0 };
   dlAddJob('pc', job);
   storeUI.pc.activeJob = job.id;
   pcRenderDetailJob();
@@ -2437,7 +2464,7 @@ async function pcBeginDownload(item, opt) {
   try { r = await api.pcDownload(item.id, opt || {}); }
   catch (e) { r = { ok: false, error: e.message }; }
   if (!r || !r.ok) {
-    job.phase = 'error'; job.error = (r && r.error) || '启动下载失败';
+    job.phase = 'error'; job.error = (r && r.error) || t('启动下载失败');
     pcRenderDetailJob();
     return;
   }
@@ -2448,26 +2475,26 @@ async function pcBeginDownload(item, opt) {
   pcRenderDetailJob();
   renderPcAccounts();
   closeModal();
-  toast('正在下载 ' + item.name + ' 游戏，请到下载管理中查看');
+  toast(t('正在下载 ') + item.name + t(' 游戏，请到下载管理中查看'));
 }
 
 async function startPcDownload(item, opt) {
   if (item.installed || item.inLibrary) {
     const state = $('#pc-dl-state');
-    if (state) state.textContent = '正在检测本地安装…';
+    if (state) state.textContent = t('正在检测本地安装…');
     let r;
     try { r = await api.pcImportInstalled(item.id); }
     catch (e) { r = { ok: false, error: e.message }; }
     if (!r || !r.ok) {
-      if (state) state.textContent = '操作失败：' + ((r && r.error) || '未知错误');
+      if (state) state.textContent = t('操作失败：') + ((r && r.error) || t('未知错误'));
       return;
     }
-    const job = { id: r.job, name: item.name, phase: 'media', step: '正在加入游戏库并下载资料…', progress: 0 };
+    const job = { id: r.job, name: item.name, phase: 'media', step: t('正在加入游戏库并下载资料…'), progress: 0 };
     dlAddJob('pc', job);
     storeUI.pc.activeJob = job.id;
     pcRenderDetailJob();
     closeModal();
-    toast('正在将 ' + item.name + ' 加入游戏库，请到下载管理中查看');
+    toast(t('正在将 ') + item.name + t(' 加入游戏库，请到下载管理中查看'));
     return;
   }
   // Steam 下载需要 Steam 账号凭据（仅内存暂存，不写入游戏库）
@@ -2477,7 +2504,7 @@ async function startPcDownload(item, opt) {
     const pickSteam = steamApp && (!epicApp || !(storeUI.pc.status && storeUI.pc.status.epic && storeUI.pc.status.epic.loggedIn));
     if (pickSteam && !storeUI.pc.steamCreds) {
       const j = { id: 'need-auth-' + Date.now(), name: item.name, phase: 'need_steam_auth',
-        step: 'Steam 游戏直接下载需要 Steam 账号登录（不会唤起 Steam 客户端）' };
+        step: t('Steam 游戏直接下载需要 Steam 账号登录（不会唤起 Steam 客户端）') };
       dlAddJob('pc', j);
       storeUI.pc.activeJob = j.id;
       pcRenderDetailJob();
@@ -2498,13 +2525,13 @@ function openPcDetail(idx) {
   const cover = storeUI.pc.coverCache[it.cover] || '';
   const badges = (it.sources || []).map(s => '<span class="pc-badge ' + s + '">' + (s === 'steam' ? 'Steam' : 'Epic') + '</span>').join('');
   const note = it.inLibrary
-    ? '这款游戏已在游戏库中，可点击「检测并更新资料」重新核对本地安装与游戏资料。'
+    ? t('这款游戏已在游戏库中，可点击「检测并更新资料」重新核对本地安装与游戏资料。')
     : (it.installed
-      ? '本地已检测到安装，点击「加入游戏库」直接入库并下载封面与简介。'
-      : '点击「下载游戏并入库」将在本界面内直接下载（不会唤起 Steam / Epic 客户端），可实时查看进度，完成后自动加入游戏库。');
+      ? t('本地已检测到安装，点击「加入游戏库」直接入库并下载封面与简介。')
+      : t('点击「下载游戏并入库」将在本界面内直接下载（不会唤起 Steam / Epic 客户端），可实时查看进度，完成后自动加入游戏库。'));
   storeUI.pc.detailItem = it;
   storeUI.pc.activeJob = '';
-  openModal(it.name || '游戏详情', `
+  openModal(it.name || t('游戏详情'), `
     <div class="store-detail">
       <div class="store-detail-cover">${cover ? '<img src="' + escapeAttr(cover) + '" alt="">' : '<div class="store-thumb-ph big">' + storeThumbIcon('pc') + '</div>'}</div>
       <div class="store-detail-info">
@@ -2538,8 +2565,8 @@ function coresProgressShow(jobId) {
         clearTimeout(coresPoll);
         setTimeout(() => { if (box) box.classList.add('hidden'); }, 1200);
         loadCoresPanel();
-        if (p.phase === 'error') toast('内核下载失败：' + (p.error || '未知错误'));
-        else toast('内核下载完成');
+        if (p.phase === 'error') toast(t('内核下载失败：') + (p.error || t('未知错误')));
+        else toast(t('内核下载完成'));
         return;
       }
       coresPoll = setTimeout(tick, 400);
@@ -2556,12 +2583,12 @@ async function loadCoresPanel() {
   if (!env || !list) return;
   let st;
   try { st = await api.coresStatus(); }
-  catch (e) { env.textContent = '无法读取内核状态：' + e.message; return; }
+  catch (e) { env.textContent = t('无法读取内核状态：') + e.message; return; }
   if (st && st.runtime) {
     const ok = !!st.runtime.ok;
-    env.textContent = ok ? '运行环境正常 · ' + (st.version || '—') : '运行环境异常';
+    env.textContent = ok ? t('运行环境正常 · ') + (st.version || '—') : t('运行环境异常');
     env.className = 'core-env-tag ' + (ok ? 'ok' : 'err');
-    if (!ok) toast('运行环境缺少文件，请重新安装应用');
+    if (!ok) toast(t('运行环境缺少文件，请重新安装应用'));
   }
   if (!st || !st.platforms) { list.innerHTML = ''; return; }
   let html = '';
@@ -2570,7 +2597,7 @@ async function loadCoresPanel() {
     const ready = active && active.complete && active.upToDate;
     const partial = active && active.exists && !active.complete;
     const badge = ready ? 'ok' : partial ? 'partial' : 'missing';
-    const badgeText = ready ? '已安装' : partial ? '待补齐' : '未下载';
+    const badgeText = ready ? t('已安装') : partial ? t('待补齐') : t('未下载');
     const sub = ready && active.version ? active.version : p.id;
     const opts = p.cores.map(c => '<option value="' + escapeAttr(c.id) + '"' + (c.id === p.default ? ' selected' : '') + '>' + escapeAttr(c.id) + (c.exists ? ' ✓' : '') + '</option>').join('');
     html += '<div class="core-row' + (ready ? ' ready' : '') + '">'
@@ -2580,7 +2607,7 @@ async function loadCoresPanel() {
       + '</div>'
       + '<div class="core-body">'
       + '<select class="core-sel" data-pid="' + escapeAttr(p.id) + '">' + opts + '</select>'
-      + '<button class="btn core-dl" data-core="' + escapeAttr(active ? active.id : '') + '" data-force="1">' + (ready ? '更新' : (partial ? '补齐' : '下载')) + '</button>'
+      + '<button class="btn core-dl" data-core="' + escapeAttr(active ? active.id : '') + '" data-force="1">' + (ready ? t('更新') : (partial ? t('补齐') : t('下载'))) + '</button>'
       + '</div>'
       + '</div>';
   }
@@ -2589,8 +2616,8 @@ async function loadCoresPanel() {
   $$('#cores-list .core-sel').forEach(sel => {
     sel.onchange = async () => {
       const r = await api.coresSetDefault(sel.dataset.pid, sel.value);
-      if (r && r.ok) { toast('默认内核已更新'); loadCoresPanel(); }
-      else toast('设置失败：' + ((r && r.error) || '未知错误'));
+      if (r && r.ok) { toast(t('默认内核已更新')); loadCoresPanel(); }
+      else toast(t('设置失败：') + ((r && r.error) || t('未知错误')));
     };
   });
   $$('#cores-list .core-dl').forEach(b => {
@@ -2600,8 +2627,8 @@ async function loadCoresPanel() {
       b.disabled = true;
       const r = await api.coresDownload(core, b.dataset.force === '1');
       if (r && r.job) coresProgressShow(r.job);
-      else if (r && r.ok) { b.disabled = false; toast('内核「' + core + '」已是最新'); loadCoresPanel(); }
-      else { b.disabled = false; toast('下载失败：' + ((r && r.error) || '未知错误')); }
+      else if (r && r.ok) { b.disabled = false; toast(t('内核「') + core + t('」已是最新')); loadCoresPanel(); }
+      else { b.disabled = false; toast(t('下载失败：') + ((r && r.error) || t('未知错误'))); }
     };
   });
 }
@@ -2631,7 +2658,7 @@ function closeModal() {
 }
 
 function openImport() {
-  openModal('手动导入游戏', `
+  openModal(t('手动导入游戏'), `
     <h2 style="font-size:14px;margin-bottom:10px">手动添加</h2>
     <div class="form-grid">
       <label>游戏名称<input id="i-name" type="text" data-input="text"></label>
@@ -2645,7 +2672,7 @@ function openImport() {
     const btn = $('#i-save');
     const name = $('#i-name').value.trim();
     const exePath = $('#i-exe').value.trim();
-    if (!name || !exePath) { toast('请填写名称和启动程序'); return; }
+    if (!name || !exePath) { toast(t('请填写名称和启动程序')); return; }
     setBtnLoading(btn, true);
     const g = {
       id: 'g' + Date.now() + Math.floor(Math.random() * 1000),
@@ -2661,7 +2688,7 @@ function openImport() {
     closeModal();
     selected = 0;
     render();
-    toast('已添加 ' + name + '，正在下载资料并翻译为' + downloadLangLabel() + '…');
+    toast(t('已添加 ') + name + t('，正在下载资料并翻译为') + downloadLangLabel() + '…');
     await downloadMediaSilent(g);
   };
 
@@ -2669,7 +2696,7 @@ function openImport() {
 }
 
 function openPlatformScan() {
-  openModal('扫描平台游戏', `
+  openModal(t('扫描平台游戏'), `
     <h2 style="font-size:14px;margin-bottom:10px">选择扫描平台</h2>
     <div class="scan-platform-opts">
       <label class="check"><input type="checkbox" id="sp-steam" checked> Steam</label>
@@ -2687,11 +2714,11 @@ function openPlatformScan() {
     const platforms = [];
     if ($('#sp-steam').checked) platforms.push('steam');
     if ($('#sp-epic').checked) platforms.push('epic');
-    if (!platforms.length) { toast('请至少勾选一个平台'); return; }
+    if (!platforms.length) { toast(t('请至少勾选一个平台')); return; }
     const btn = $('#sp-scan');
     const names = platforms.map(p => p === 'steam' ? 'Steam' : 'Epic').join(' / ');
     setBtnLoading(btn, true);
-    toast('正在扫描 ' + names + '…');
+    toast(t('正在扫描 ') + names + '…');
     let r;
     try { r = await api.scanPlatforms({ platforms }); } catch (e) { r = null; }
     setBtnLoading(btn, false);
@@ -2702,7 +2729,7 @@ function openPlatformScan() {
       const parts = [];
       if ($('#sp-steam').checked && r && r.steam && !r.steam.ok && r.steam.error) parts.push('Steam：' + r.steam.error);
       if ($('#sp-epic').checked && r && r.epic && !r.epic.ok && r.epic.error) parts.push('Epic：' + r.epic.error);
-      list.textContent = parts.length ? '未找到游戏（' + parts.join('；') + '）' : '未找到已安装的游戏';
+      list.textContent = parts.length ? t('未找到游戏（') + parts.join('；') + '）' : t('未找到已安装的游戏');
       setFocus(btn);
       return;
     }
@@ -2718,11 +2745,11 @@ function openPlatformScan() {
       row.innerHTML = '<input type="checkbox" data-idx="' + r.games.indexOf(g) + '"' + (isDup ? ' disabled' : ' checked') + '> ' +
         '<span class="plat-tag">' + escapeAttr(g.platform) + '</span> ' +
         '<span>' + escapeAttr(g.name) + '</span> ' +
-        '<span style="color:#98a1b0;margin-left:auto">' + (isDup ? '已存在' : (g.appId ? 'AppID ' + escapeAttr(g.appId) : escapeAttr(g.source || ''))) + '</span>';
+        '<span style="color:#98a1b0;margin-left:auto">' + (isDup ? t('已存在') : (g.appId ? 'AppID ' + escapeAttr(g.appId) : escapeAttr(g.source || ''))) + '</span>';
       list.appendChild(row);
     });
     list._found = r.games;
-    toast('找到 ' + r.games.length + ' 款' + (skipped ? '，' + skipped + ' 款已在库中' : '') + '，默认勾选未添加的');
+    toast(t('找到 ') + r.games.length + t(' 款') + (skipped ? '，' + skipped + t(' 款已在库中') : '') + t('，默认勾选未添加的'));
     setFocus(list.querySelector('input:not([disabled])') ? list.querySelector('.scan-row') : btn);
   };
 
@@ -2730,7 +2757,7 @@ function openPlatformScan() {
     const list = $('#sp-list');
     const found = list._found || [];
     const checked = Array.from(list.querySelectorAll('input:checked:not([disabled])'));
-    if (!checked.length) { toast('请先勾选游戏'); return; }
+    if (!checked.length) { toast(t('请先勾选游戏')); return; }
     const added = [];
     for (const box of checked) {
       const item = found[Number(box.dataset.idx)];
@@ -2747,29 +2774,29 @@ function openPlatformScan() {
     await api.saveGames(games);
     closeModal();
     render();
-    toast('已添加 ' + added.length + ' 款游戏，开始下载资料…');
+    toast(t('已添加 ') + added.length + t(' 款游戏，开始下载资料…'));
 
     let totalOk = 0, totalDesc = 0;
     for (let i = 0; i < added.length; i++) {
-      toast('下载资料 ' + (i + 1) + '/' + added.length + '：' + added[i].name);
+      toast(t('下载资料 ') + (i + 1) + '/' + added.length + '：' + added[i].name);
       const res = await downloadMediaSilent(added[i]);
       totalOk += res.okCount;
       if (res.descOk) totalDesc++;
     }
     await api.saveGames(games);
     render();
-    toast('资料下载完成：' + totalOk + ' 项素材' + (totalDesc ? '，' + totalDesc + ' 篇简介' : ''));
+    toast(t('资料下载完成：') + totalOk + t(' 项素材') + (totalDesc ? '，' + totalDesc + t(' 篇简介') : ''));
   };
 }
 
 async function exportGames() {
   const r = await api.exportGames(games);
-  toast(r.ok ? '已导出到 ' + r.path : (r.error ? '导出失败：' + r.error : '已取消导出'));
+  toast(r.ok ? t('已导出到 ') + r.path : (r.error ? t('导出失败：') + r.error : t('已取消导出')));
 }
 
 async function importGames() {
   const r = await api.importGames();
-  if (!r.ok) { if (r.error) toast(r.error || '导入失败'); return; }
+  if (!r.ok) { if (r.error) toast(r.error || t('导入失败')); return; }
   const existing = new Set(games.map(g => g.exePath));
   let added = 0;
   for (const g of r.games) {
@@ -2779,7 +2806,7 @@ async function importGames() {
   }
   await api.saveGames(games);
   render();
-  toast('已导入 ' + added + ' 款游戏');
+  toast(t('已导入 ') + added + t(' 款游戏'));
 }
 
 // 数据管理：下载位置
@@ -2799,7 +2826,7 @@ async function applyDownloadDir() {
   settings.downloadDir = dir;
   await api.saveSettings(settings);
   await api.pathsReset();
-  toast(dir ? '下载目录已应用，旧文件会自动复制过去' : '已恢复默认下载目录');
+  toast(dir ? t('下载目录已应用，旧文件会自动复制过去') : t('已恢复默认下载目录'));
   await loadDownloadPanel();
 }
 
@@ -2822,7 +2849,6 @@ async function renderSettings() {
 // 通用页五项配置：选择后立即保存并生效
 const GENERAL_AUTO_KEYS = ['s-language', 's-battery-pct', 's-timezone', 's-clock24', 's-autostart'];
 async function applyGeneralChange(id) {
-  const prevLang = downloadLang();
   if (id === 's-language') {
     const v = $('#s-language').value || 'zh-CN';
     settings.language = DOWNLOAD_LANG_LABELS[v] ? v : 'zh-CN';
@@ -2838,25 +2864,31 @@ async function applyGeneralChange(id) {
   try {
     await api.saveSettings(settings);
   } catch (e) {
-    toast('设置保存失败：' + (e && e.message ? e.message : '未知错误'));
+    toast(t('设置保存失败：') + (e && e.message ? e.message : t('未知错误')));
     return;
   }
   if (id === 's-language') {
-    applyPadLabels();
-    render();
-    const note = settings.language !== prevLang ? '，下载资料与商店索引将使用' + downloadLangLabel() : '';
-    toast('语言已切换' + note);
+    // 全局界面语言：保存后重载渲染进程，使所有静态文案、动态视图与常量以新语言重建
+    try {
+      sessionStorage.setItem('nx_locale_restore', JSON.stringify({
+        view: currentView,
+        tab: ($('.set-tab.active') && $('.set-tab.active').dataset.tab) || 'general',
+        lang: settings.language
+      }));
+    } catch (e) { /* ignore */ }
+    location.reload();
+    return;
   } else if (id === 's-battery-pct') {
     tick();
-    toast('电池百分比显示已更新');
+    toast(t('电池百分比显示已更新'));
   } else if (id === 's-timezone') {
     tick();
-    toast('时区已更新');
+    toast(t('时区已更新'));
   } else if (id === 's-clock24') {
     tick();
-    toast('时间格式已更新');
+    toast(t('时间格式已更新'));
   } else if (id === 's-autostart') {
-    if (await applyAutostart(settings.autostart)) toast('启动方式已提交（注销并重新登录后生效）');
+    if (await applyAutostart(settings.autostart)) toast(t('启动方式已提交（注销并重新登录后生效）'));
   }
 }
 
@@ -2883,7 +2915,7 @@ function setAboutUpdateNote(text) {
 function resetAboutUpdate() {
   updateResult = null;
   updateDownloading = false;
-  setAboutUpdateButton('检查更新', false);
+  setAboutUpdateButton(t('检查更新'), false);
   setAboutUpdateNote('');
 }
 
@@ -2896,7 +2928,7 @@ function renderAboutPanel() {
       const info = await api.updateGetConfig ? await api.updateGetConfig() : await api.updateGetUrl();
       const channel = info.channel || 'gitee';
       const ch = (info.channels || {})[channel];
-      setUText('#a-channel', ch ? ch.label + (channel === 'gitee' ? '（默认）' : '') : channel);
+      setUText('#a-channel', ch ? ch.label + (channel === 'gitee' ? t('（默认）') : '') : channel);
     } catch (e) { setUText('#a-channel', '—'); }
   })();
 }
@@ -2904,7 +2936,7 @@ function renderAboutPanel() {
 function openDisclaimerModal() {
   const tpl = $('#disclaimer-tpl');
   if (!tpl) return;
-  openModal('免责协议', tpl.innerHTML);
+  openModal(t('免责协议'), tpl.innerHTML);
   const box = $('#modal .modal-box');
   if (box) box.classList.add('disclaimer-modal');
   const btn = $('#disclaimer-close');
@@ -2914,7 +2946,7 @@ function openDisclaimerModal() {
 function openUpdateSettingsModal() {
   const tpl = $('#update-settings-tpl');
   if (!tpl) return;
-  openModal('更新设置', tpl.innerHTML);
+  openModal(t('更新设置'), tpl.innerHTML);
   const close = $('#us-close');
   if (close) close.onclick = closeModal;
   const save = $('#us-save-url');
@@ -2932,49 +2964,49 @@ async function renderUpdateSettings() {
     $$('#modal .u-channel-btn').forEach(b => b.classList.toggle('on', b.dataset.channel === channel));
     const note = $('#us-channel-note');
     const ch = (info.channels || {})[channel];
-    if (note) note.textContent = ch ? ('当前：' + ch.label + (ch.note ? ' · ' + ch.note : '')) : '';
+    if (note) note.textContent = ch ? (t('当前：') + ch.label + (ch.note ? ' · ' + ch.note : '')) : '';
   } catch (e) { /* ignore */ }
 }
 
 async function setUpdateChannel(channel) {
   try {
     const r = await api.updateSetChannel(channel);
-    if (!r || !r.ok) { toast('切换渠道失败'); return; }
-    const label = channel === 'gitee' ? 'Gitee' : channel === 'custom' ? '自定义' : 'GitHub';
-    toast('已切换更新渠道：' + label);
+    if (!r || !r.ok) { toast(t('切换渠道失败')); return; }
+    const label = channel === 'gitee' ? 'Gitee' : channel === 'custom' ? t('自定义') : 'GitHub';
+    toast(t('已切换更新渠道：') + label);
     resetAboutUpdate();
-    setUText('#a-channel', label + (channel === 'gitee' ? '（默认）' : ''));
+    setUText('#a-channel', label + (channel === 'gitee' ? t('（默认）') : ''));
     await renderUpdateSettings();
-  } catch (e) { toast('切换渠道失败：' + e.message); }
+  } catch (e) { toast(t('切换渠道失败：') + e.message); }
 }
 
 async function aboutCheckUpdate() {
   if (updateResult) { await aboutDownloadUpdate(); return; }
   if (updateDownloading) return;
   setAboutUpdateNote('');
-  setAboutUpdateButton('正在检查', true);
+  setAboutUpdateButton(t('正在检查'), true);
   let r;
   try { r = await api.updateCheck(); }
   catch (e) {
-    setAboutUpdateButton('检查更新', false);
-    toast('检查更新失败：' + e.message);
+    setAboutUpdateButton(t('检查更新'), false);
+    toast(t('检查更新失败：') + e.message);
     return;
   }
   if (!r || !r.ok) {
-    const msg = (r && r.error) || '检查失败';
-    setAboutUpdateButton('检查更新', false);
-    toast('检查更新失败：' + msg);
+    const msg = (r && r.error) || t('检查失败');
+    setAboutUpdateButton(t('检查更新'), false);
+    toast(t('检查更新失败：') + msg);
     return;
   }
   if (!r.hasUpdate) {
-    setAboutUpdateButton('检查更新', false);
-    setAboutUpdateNote('当前已是最新版本！');
-    toast('当前已是最新版本！');
+    setAboutUpdateButton(t('检查更新'), false);
+    setAboutUpdateNote(t('当前已是最新版本！'));
+    toast(t('当前已是最新版本！'));
     return;
   }
   updateResult = r;
-  setAboutUpdateButton('下载更新并重启生效', false);
-  setAboutUpdateNote('发现新版本！版本号：' + (r.remoteVersion || '—'));
+  setAboutUpdateButton(t('下载更新并重启生效'), false);
+  setAboutUpdateNote(t('发现新版本！版本号：') + (r.remoteVersion || '—'));
 }
 
 async function aboutDownloadUpdate() {
@@ -2982,40 +3014,40 @@ async function aboutDownloadUpdate() {
   const isFull = !!updateResult.clientUpdate;
   if (!isFull && !updateResult.changes.length) { resetAboutUpdate(); return; }
   updateDownloading = true;
-  setAboutUpdateButton('正在下载更新', true);
+  setAboutUpdateButton(t('正在下载更新'), true);
   let r;
   try {
     r = isFull ? await api.updateDownloadPackage(updateResult.clientUpdate) : await api.updateDownload(updateResult.changes);
   } catch (e) {
     updateDownloading = false;
-    setAboutUpdateButton('下载更新并重启生效', false);
-    toast('下载失败：' + e.message);
+    setAboutUpdateButton(t('下载更新并重启生效'), false);
+    toast(t('下载失败：') + e.message);
     return;
   }
   if (!r || !r.ok) {
     updateDownloading = false;
-    setAboutUpdateButton('下载更新并重启生效', false);
-    toast('下载失败：' + ((r && r.error) || '未知错误'));
+    setAboutUpdateButton(t('下载更新并重启生效'), false);
+    toast(t('下载失败：') + ((r && r.error) || t('未知错误')));
     return;
   }
   await applyUpdate();
 }
 
 async function applyUpdate() {
-  if (!updateResult) { toast('没有可安装的更新'); return; }
+  if (!updateResult) { toast(t('没有可安装的更新')); return; }
   const isFull = !!updateResult.clientUpdate;
   const version = isFull ? updateResult.clientUpdate.version : updateResult.remoteVersion;
-  confirmDialog('安装更新', '将安装' + (isFull ? '完整客户端包' : '更新') + '并重启应用，请确保已保存当前工作。确定继续？', async () => {
-    toast('正在安装更新并重启…');
+  confirmDialog(t('安装更新'), t('将安装') + (isFull ? t('完整客户端包') : t('更新')) + t('并重启应用，请确保已保存当前工作。确定继续？'), async () => {
+    toast(t('正在安装更新并重启…'));
     const r = isFull ? await api.updateApplyFull(version) : await api.updateApply(version, updateResult.changes.map(c => c.path));
     if (!r || !r.ok) {
       updateDownloading = false;
-      setAboutUpdateButton('下载更新并重启生效', false);
-      toast('安装失败：' + ((r && r.error) || '未知错误'));
+      setAboutUpdateButton(t('下载更新并重启生效'), false);
+      toast(t('安装失败：') + ((r && r.error) || t('未知错误')));
     }
   }, () => {
     updateDownloading = false;
-    setAboutUpdateButton('下载更新并重启生效', false);
+    setAboutUpdateButton(t('下载更新并重启生效'), false);
   });
 }
 
@@ -3024,26 +3056,26 @@ async function saveUpdateUrl() {
   const url = el ? el.value.trim() : '';
   const r = await api.updateSetUrl(url);
   if (r && r.ok) await api.updateSetChannel('custom');
-  toast(r && r.ok ? '自定义地址已保存并启用' : '保存失败');
+  toast(r && r.ok ? t('自定义地址已保存并启用') : t('保存失败'));
   if (r && r.ok) {
     resetAboutUpdate();
-    setUText('#a-channel', '自定义');
+    setUText('#a-channel', t('自定义'));
     await renderUpdateSettings();
   }
 }
 
 // 把当前下拉框所选启动方式写入系统
 async function applyAutostart(mode) {
-  toast('请在弹出的 UAC 窗口点击“是”，等待启动设置完成…');
+  toast(t('请在弹出的 UAC 窗口点击“是”，等待启动设置完成…'));
   let r;
   try {
     r = await api.autostartApply(mode);
   } catch (e) {
-    r = { ok: false, error: (e && e.message) || '调用失败' };
+    r = { ok: false, error: (e && e.message) || t('调用失败') };
   }
   if (!r || r.ok === false) {
     const why = (r && r.error) ? ('：' + r.error) : '';
-    toast('启动设置失败' + why);
+    toast(t('启动设置失败') + why);
     return false;
   }
   return true;
@@ -3154,23 +3186,23 @@ async function applyManualTime() {
   const minute = parseInt($('#t-minute').value, 10);
   const second = parseInt($('#t-second').value, 10);
   if (![year, month, day, h12, minute, second].every(Number.isFinite) || day > daysInMonth(year, month)) {
-    toast('请选择有效的日期与时间'); return;
+    toast(t('请选择有效的日期与时间')); return;
   }
   const hour = (h12 % 12) + (ampm === 'PM' ? 12 : 0);
   const parts = { year, month, day, hour, minute, second };
   const btn = $('#btn-apply-time');
-  if (btn) { btn.disabled = true; btn.textContent = '正在等待 UAC 确认…'; }
-  toast('请在弹出的 UAC 窗口点击“是”，等待系统时间更新…');
+  if (btn) { btn.disabled = true; btn.textContent = t('正在等待 UAC 确认…'); }
+  toast(t('请在弹出的 UAC 窗口点击“是”，等待系统时间更新…'));
   let r;
   try {
     r = await api.systemTimeSet(parts, settings.timeZone || 'auto');
   } catch (e) {
-    r = { ok: false, error: (e && e.message) || '调用失败' };
+    r = { ok: false, error: (e && e.message) || t('调用失败') };
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '设置时间'; }
+    if (btn) { btn.disabled = false; btn.textContent = t('设置时间'); }
   }
-  if (r && r.ok) toast('Windows 系统时间已更新');
-  else toast('修改系统时间失败' + (r && r.error ? '：' + r.error : '，请确认已批准 UAC 提权'));
+  if (r && r.ok) toast(t('Windows 系统时间已更新'));
+  else toast(t('修改系统时间失败') + (r && r.error ? '：' + r.error : t('，请确认已批准 UAC 提权')));
   await refreshSystemTimeInputs();
   tick();
 }
@@ -3205,11 +3237,11 @@ async function refreshDisplayInfo() {
       updateBrightnessBar(r.brightness);
     } else {
       slider.disabled = true;
-      toast('当前设备不支持亮度调节：' + ((r && r.error) || '未找到可用背光接口'));
+      toast(t('当前设备不支持亮度调节：') + ((r && r.error) || t('未找到可用背光接口')));
     }
   } catch (e) {
     slider.disabled = true;
-    toast('读取亮度失败：' + e.message);
+    toast(t('读取亮度失败：') + e.message);
   }
 }
 
@@ -3219,10 +3251,10 @@ async function setBrightness(value) {
   try {
     const r = await api.displaySetBrightness(v);
     if (!r || !r.ok) {
-      toast('亮度调节失败：' + ((r && r.error) || '设备不支持'));
+      toast(t('亮度调节失败：') + ((r && r.error) || t('设备不支持')));
       await refreshDisplayInfo();
     }
-  } catch (e) { toast('亮度调节失败：' + e.message); }
+  } catch (e) { toast(t('亮度调节失败：') + e.message); }
 }
 
 async function applyDisplayChange(id) {
@@ -3234,12 +3266,12 @@ async function applyDisplayChange(id) {
   try {
     await api.saveSettings(settings);
   } catch (e) {
-    toast('设置保存失败：' + (e && e.message ? e.message : '未知错误'));
+    toast(t('设置保存失败：') + (e && e.message ? e.message : t('未知错误')));
     return;
   }
   tick();
   if (id === 's-sort') render();
-  toast('设置已实时应用');
+  toast(t('设置已实时应用'));
 }
 
 // 控制器页配置：选择后立即保存并生效，无需再点「保存设置」
@@ -3250,12 +3282,12 @@ async function applyControllerChange(id) {
   try {
     await api.saveSettings(settings);
   } catch (e) {
-    toast('设置保存失败：' + (e && e.message ? e.message : '未知错误'));
+    toast(t('设置保存失败：') + (e && e.message ? e.message : t('未知错误')));
     return;
   }
   applyPadLabels();
   render();
-  toast('设置已实时应用');
+  toast(t('设置已实时应用'));
 }
 
 let volumeTimer = null;
@@ -3276,18 +3308,18 @@ async function refreshAudioInfo() {
   try {
     const r = await api.audioInfo();
     if (!r || !r.ok) {
-      toast('读取音频设备失败：' + ((r && r.error) || '未知错误'));
+      toast(t('读取音频设备失败：') + ((r && r.error) || t('未知错误')));
       return;
     }
     const devices = Array.isArray(r.devices) ? r.devices : [];
     sel.innerHTML = devices.length
-      ? devices.map(d => '<option value="' + escapeAttr(d.id) + '">' + escapeAttr(d.name || ('输出设备 ' + String(d.id || '').slice(0, 8))) + '</option>').join('')
+      ? devices.map(d => '<option value="' + escapeAttr(d.id) + '">' + escapeAttr(d.name || (t('输出设备 ') + String(d.id || '').slice(0, 8))) + '</option>').join('')
       : '<option value="">未检测到声音输出设备</option>';
     if (r.defaultId) sel.value = r.defaultId;
     sel.disabled = devices.length === 0;
     slider.disabled = devices.length === 0;
     updateAudioBar(r.volume || 0);
-  } catch (e) { toast('读取音频设备失败：' + e.message); }
+  } catch (e) { toast(t('读取音频设备失败：') + e.message); }
 }
 
 async function setAudioVolume(value) {
@@ -3296,19 +3328,19 @@ async function setAudioVolume(value) {
   try {
     const r = await api.audioSetVolume(v);
     if (!r || !r.ok) {
-      toast('音量设置失败：' + ((r && r.error) || '未知错误'));
+      toast(t('音量设置失败：') + ((r && r.error) || t('未知错误')));
       await refreshAudioInfo();
     }
-  } catch (e) { toast('音量设置失败：' + e.message); }
+  } catch (e) { toast(t('音量设置失败：') + e.message); }
 }
 
 async function setAudioDevice(id) {
   if (!id) return;
   try {
     const r = await api.audioSetDevice(id);
-    if (r && r.ok) { toast('设置已实时应用'); await refreshAudioInfo(); }
-    else toast('切换输出设备失败：' + ((r && r.error) || '未知错误'));
-  } catch (e) { toast('切换输出设备失败：' + e.message); }
+    if (r && r.ok) { toast(t('设置已实时应用')); await refreshAudioInfo(); }
+    else toast(t('切换输出设备失败：') + ((r && r.error) || t('未知错误')));
+  } catch (e) { toast(t('切换输出设备失败：') + e.message); }
 }
 
 const NET_LOCK_SVG = '<svg class="net-lock" viewBox="0 0 16 16" aria-hidden="true">' +
@@ -3341,7 +3373,7 @@ function netDetailRows(pairs) {
 function netCard(title, state, rowsHtml, emptyText) {
   return '<div class="net-card">' +
     '<div class="net-card-head"><b>' + escapeAttr(title) + '</b>' +
-    '<span class="net-state ' + (state ? 'on' : 'off') + '">' + (state ? '已连接' : '未连接') + '</span></div>' +
+    '<span class="net-state ' + (state ? 'on' : 'off') + '">' + (state ? t('已连接') : t('未连接')) + '</span></div>' +
     (state ? rowsHtml : '<div class="net-empty">' + escapeAttr(emptyText) + '</div>') +
     '</div>';
 }
@@ -3352,35 +3384,35 @@ async function refreshNetworkInfo() {
   try {
     const r = await api.networkInfo();
     if (!r || !r.ok) {
-      box.innerHTML = '<div class="status-box">读取网络信息失败：' + escapeAttr((r && r.error) || '未知错误') + '</div>';
+      box.innerHTML = '<div class="status-box">读取网络信息失败：' + escapeAttr((r && r.error) || t('未知错误')) + '</div>';
       return;
     }
     const w = r.wifi || {};
     const e = r.ethernet || {};
     const wRows = netDetailRows([
-      ['Wi-Fi 名称', w.ssid],
-      ['信号强度', w.signal ? w.signal + '%' : ''],
-      ['加密方式', w.auth],
-      ['频段 / 信道', [w.band, w.channel].filter(Boolean).join(' · ')],
-      ['IPv4 地址', w.ip],
-      ['IPv6 地址', w.ipv6],
-      ['默认网关', w.gateway],
+      [t('Wi-Fi 名称'), w.ssid],
+      [t('信号强度'), w.signal ? w.signal + '%' : ''],
+      [t('加密方式'), w.auth],
+      [t('频段 / 信道'), [w.band, w.channel].filter(Boolean).join(' · ')],
+      [t('IPv4 地址'), w.ip],
+      [t('IPv6 地址'), w.ipv6],
+      [t('默认网关'), w.gateway],
       ['DNS', Array.isArray(w.dns) && w.dns.length ? w.dns.join(' / ') : ''],
-      ['网卡 MAC', w.mac],
-      ['网络适配器', w.adapter]
+      [t('网卡 MAC'), w.mac],
+      [t('网络适配器'), w.adapter]
     ]);
     const eRows = netDetailRows([
-      ['网络适配器', e.adapter],
-      ['连接速度', e.speed],
-      ['IPv4 地址', e.ip],
-      ['IPv6 地址', e.ipv6],
-      ['默认网关', e.gateway],
+      [t('网络适配器'), e.adapter],
+      [t('连接速度'), e.speed],
+      [t('IPv4 地址'), e.ip],
+      [t('IPv6 地址'), e.ipv6],
+      [t('默认网关'), e.gateway],
       ['DNS', Array.isArray(e.dns) && e.dns.length ? e.dns.join(' / ') : ''],
-      ['网卡 MAC', e.mac]
+      [t('网卡 MAC'), e.mac]
     ]);
     box.innerHTML =
-      netCard('Wi-Fi', !!w.connected, wRows, w.present ? '未连接任何 Wi-Fi 网络，可在上方选择热点连接' : '未检测到无线网卡') +
-      netCard('有线网络', !!e.connected, eRows, e.present ? '未连接网线' : '未检测到有线网卡');
+      netCard('Wi-Fi', !!w.connected, wRows, w.present ? t('未连接任何 Wi-Fi 网络，可在上方选择热点连接') : t('未检测到无线网卡')) +
+      netCard(t('有线网络'), !!e.connected, eRows, e.present ? t('未连接网线') : t('未检测到有线网卡'));
   } catch (err) { box.innerHTML = '<div class="status-box">读取网络信息失败：' + escapeAttr(err.message) + '</div>'; }
 }
 
@@ -3420,12 +3452,12 @@ async function scanNetworks() {
           '<span class="net-row-main"><span class="net-row-name"><span>' + escapeAttr(n.ssid) + '</span>' +
           (isOpenWifi(n) ? '' : NET_LOCK_SVG) + '</span>' +
           (meta ? '<span class="net-row-meta">' + escapeAttr(meta) + '</span>' : '') + '</span>' +
-          '<span class="net-badge">' + (connected ? '已连接' : '连接') + '</span>' +
+          '<span class="net-badge">' + (connected ? t('已连接') : t('连接')) + '</span>' +
           '</button>';
       }).join('');
       $$('#net-list [data-ssid]').forEach(b => {
         b.onclick = () => {
-          if (b.classList.contains('connected')) { toast('已连接到 ' + b.dataset.ssid); return; }
+          if (b.classList.contains('connected')) { toast(t('已连接到 ') + b.dataset.ssid); return; }
           connectNetwork(b.dataset.ssid, b.dataset.auth);
         };
       });
@@ -3442,13 +3474,13 @@ async function connectNetwork(ssid, auth) {
     try { r = await api.networkConnect(ssid, ''); }
     catch (e) { r = { ok: false, error: e.message }; }
     if (r && r.ok) {
-      toast('已连接 Wi-Fi：' + ssid);
+      toast(t('已连接 Wi-Fi：') + ssid);
       await refreshNetworkInfo();
       await scanNetworks();
-    } else toast('连接失败：' + ((r && r.error) || '未知错误'));
+    } else toast(t('连接失败：') + ((r && r.error) || t('未知错误')));
     return;
   }
-  openModal('连接 Wi-Fi · ' + ssid, `
+  openModal(t('连接 Wi-Fi · ') + ssid, `
     <p class="hint">请输入「${escapeAttr(ssid)}」的 Wi-Fi 密码。</p>
     <label class="u-url-label">Wi-Fi 密码<input id="wifi-pass" type="password" data-input="text" placeholder="输入密码"></label>
     <div class="settings-actions">
@@ -3468,10 +3500,10 @@ async function connectNetwork(ssid, auth) {
     setBtnLoading(btn, false);
     if (r && r.ok) {
       closeModal();
-      toast('已连接 Wi-Fi：' + ssid);
+      toast(t('已连接 Wi-Fi：') + ssid);
       await refreshNetworkInfo();
       await scanNetworks();
-    } else toast('连接失败：' + ((r && r.error) || '未知错误'));
+    } else toast(t('连接失败：') + ((r && r.error) || t('未知错误')));
   };
 }
 
@@ -3482,13 +3514,13 @@ async function refreshStorageInfo() {
   try {
     const r = await api.storageInfo();
     if (!r || !r.ok) {
-      box.innerHTML = '<div class="status-box">读取存储失败：' + escapeAttr((r && r.error) || '未知错误') + '</div>';
+      box.innerHTML = '<div class="status-box">读取存储失败：' + escapeAttr((r && r.error) || t('未知错误')) + '</div>';
       return;
     }
     const groups = [
-      { key: 'internal', title: '内部存储' },
-      { key: 'sd', title: 'SD 卡' },
-      { key: 'external', title: '外置存储' }
+      { key: 'internal', title: t('内部存储') },
+      { key: 'sd', title: t('SD 卡') },
+      { key: 'external', title: t('外置存储') }
     ];
     box.innerHTML = groups.map(g => {
       const disks = (r.disks || []).filter(d => d.category === g.key);
@@ -3517,7 +3549,7 @@ async function refreshPowerPanel() {
 }
 
 function openVibrateTest() {
-  openModal('震动检测', `
+  openModal(t('震动检测'), `
     <p class="hint">点击下列按钮测试已连接手柄的震动马达。需手柄支持震动功能。</p>
     <div class="pad-vibe">
       <button class="btn" data-vibe="light">轻震</button>
@@ -3595,7 +3627,7 @@ async function detailFavorite() {
   await api.saveGames(games);
   render();
   openDetail(target);
-  toast(target.favorite ? '收藏成功' : '取消收藏');
+  toast(target.favorite ? t('收藏成功') : t('取消收藏'));
 }
 
 function quickFavorite() {
@@ -3651,7 +3683,7 @@ function openPadTest() {
   padPlayer = 0;
   padPeak = { ls: 0, rs: 0 };
   padDrift = { ls: 0, rs: 0 };
-  openModal('手柄按键检测', `
+  openModal(t('手柄按键检测'), `
     <p class="hint">按下手柄任意按键，图上对应位置会点亮。检测期间手柄按键仅用于检测显示，不会操作其它界面；完成后请点击「关闭检测」退出。</p>
     <div class="pad-top">
       <div class="pad-slots" id="pad-slots"></div>
@@ -3683,7 +3715,7 @@ function openPadTest() {
   `, true);
   renderPadTest();
   $('#pad-test-close').onclick = closeModal;
-  $('#pad-reset').onclick = () => { padSeen = new Set(); padPeak = { ls: 0, rs: 0 }; padDrift = { ls: 0, rs: 0 }; renderPadTest(); toast('检测数据已重置'); };
+  $('#pad-reset').onclick = () => { padSeen = new Set(); padPeak = { ls: 0, rs: 0 }; padDrift = { ls: 0, rs: 0 }; renderPadTest(); toast(t('检测数据已重置')); };
   $$('#pad-slots button').forEach(b => b.onclick = () => { padPlayer = Number(b.dataset.player); renderPadTest(); });
   setFocus($('#pad-test-close'));
 }
@@ -3741,7 +3773,7 @@ function updatePadTest(p) {
   if (!padTestOpen || !p) return;
   padRaw = { buttons: p.buttons.map(b => b.value || (b.pressed ? 1 : 0)), axes: (p.axes || []).slice() };
   const name = $('#pad-name');
-  if (name) name.textContent = (p.id || '手柄 P' + (padPlayer + 1)) + ' · 按任意键识别';
+  if (name) name.textContent = (p.id || t('手柄 P') + (padPlayer + 1)) + t(' · 按任意键识别');
   const ctl = $('#pad-visual [data-c]');
   if (ctl) ctl.classList.add('on');
 
@@ -3773,7 +3805,7 @@ function updatePadTest(p) {
     if (mag < 0.15 && mag > 0.02) padDrift[tag] = Math.max(padDrift[tag] * 0.9, mag);
     setNum('pad-' + tag, x.toFixed(2) + ', ' + y.toFixed(2));
     setNum('pad-' + tag + '-round', padPeak[tag] > 0 ? (Math.abs(1 - padPeak[tag]) * 100).toFixed(0) + '%' : '—');
-    setNum('pad-' + tag + '-drift', padDrift[tag] >= 0.1 ? padDrift[tag].toFixed(2) + ' 漂移?' : (padDrift[tag] > 0.02 ? padDrift[tag].toFixed(2) : '—'));
+    setNum('pad-' + tag + '-drift', padDrift[tag] >= 0.1 ? padDrift[tag].toFixed(2) + t(' 漂移?') : (padDrift[tag] > 0.02 ? padDrift[tag].toFixed(2) : '—'));
     const call = $('#pad-visual [data-c="' + tag + '"]');
     if (call) call.classList.toggle('on', mag > 0.1);
     const cv = $('#pad-visual [data-v="' + tag + '"]');
@@ -3809,17 +3841,17 @@ function updatePadTest(p) {
 function vibrate(kind) {
   const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
   const p = pads[padPlayer] && pads[padPlayer].connected ? pads[padPlayer] : pads.find(x => x && x.connected);
-  if (!p) { toast('未检测到手柄'); return; }
+  if (!p) { toast(t('未检测到手柄')); return; }
   const act = p.vibrationActuator || (p.hapticActuators && p.hapticActuators[0]);
-  if (!act || !act.playEffect) { toast('此手柄不支持震动'); return; }
+  if (!act || !act.playEffect) { toast(t('此手柄不支持震动')); return; }
   try {
     const cfg = kind === 'light' ? { duration: 200, strongMagnitude: 0.15, weakMagnitude: 0.35 }
       : kind === 'pulse' ? { duration: 600, strongMagnitude: 0.8, weakMagnitude: 0.4, startDelay: 0 }
         : { duration: 500, strongMagnitude: 1, weakMagnitude: 1 };
     if (act.playEffect.length !== undefined && kind !== 'pulse') act.playEffect('dual-rumble', cfg).catch(() => {});
     else if (act.playEffect) act.playEffect('dual-rumble', cfg).catch(() => {});
-    toast(kind === 'light' ? '轻震' : kind === 'pulse' ? '脉冲震动' : '重震');
-  } catch (e) { toast('震动调用失败'); }
+    toast(kind === 'light' ? t('轻震') : kind === 'pulse' ? t('脉冲震动') : t('重震'));
+  } catch (e) { toast(t('震动调用失败')); }
 }
 
 function gamepadLoop(ts) {
@@ -3841,7 +3873,7 @@ function gamepadLoop(ts) {
     if (target) updatePadTest(target);
     else {
       const nm = $('#pad-name');
-      if (nm) nm.textContent = '等待手柄 · 按任意键识别';
+      if (nm) nm.textContent = t('等待手柄 · 按任意键识别');
     }
     gpPrevMatch = {};
     gpPrevPressed = new Set(pressedSet);
@@ -3850,7 +3882,7 @@ function gamepadLoop(ts) {
   }
   if (currentView === 'settings') {
     const conn = $('#pad-connected');
-    if (conn) conn.textContent = p ? '已连接：' + (p.id || '未知手柄') : '未检测到手柄';
+    if (conn) conn.textContent = p ? t('已连接：') + (p.id || t('未知手柄')) : t('未检测到手柄');
   }
 
   // 捕获模式：实时展示按键，按住不变持续 2 秒即锁定；锁定后保持，直到确定或取消
@@ -3988,10 +4020,10 @@ function bind() {
     if (del) {
       e.stopPropagation();
       const item = appItems.find(a => a.id === del.dataset.appDel);
-      confirmDialog('移除应用', '仅从「我的应用」列表中移除「' + ((item && item.name) || '') + '」，不会删除本地程序文件。是否继续？', async () => {
+      confirmDialog(t('移除应用'), t('仅从「我的应用」列表中移除「') + ((item && item.name) || '') + t('」，不会删除本地程序文件。是否继续？'), async () => {
         const r = await api.appsRemove(del.dataset.appDel);
-        if (r && r.ok) { appItems = r.apps || []; renderApps(); toast('已移除应用'); }
-        else toast((r && r.error) || '移除失败');
+        if (r && r.ok) { appItems = r.apps || []; renderApps(); toast(t('已移除应用')); }
+        else toast((r && r.error) || t('移除失败'));
       });
       return;
     }
@@ -4049,10 +4081,10 @@ function bind() {
     const out = e.target.closest('[data-pc-logout]');
     if (out) {
       const label = out.dataset.pcLogout === 'steam' ? 'Steam' : 'Epic';
-      confirmDialog('退出 ' + label + ' 账号', '退出后将清除本机保存的 ' + label + ' 登录状态' +
-        (out.dataset.pcLogout === 'steam' ? '与 Web API Key' : '') + '，已同步的游戏列表仍会保留，是否继续？', async () => {
+      confirmDialog(t('退出 ') + label + t(' 账号'), t('退出后将清除本机保存的 ') + label + t(' 登录状态') +
+        (out.dataset.pcLogout === 'steam' ? t('与 Web API Key') : '') + t('，已同步的游戏列表仍会保留，是否继续？'), async () => {
         await api.pcLogout(out.dataset.pcLogout);
-        toast('已退出 ' + label + ' 账号');
+        toast(t('已退出 ') + label + t(' 账号'));
         await loadPcStatus();
         loadPcList();
       });
@@ -4095,12 +4127,12 @@ function bind() {
   $('#detail-delete').onclick = () => {
     if (!currentGame) return;
     const name = currentGame.name;
-    confirmDialog('删除游戏', '确定删除「' + name + '」？素材文件不会被删除。', async () => {
+    confirmDialog(t('删除游戏'), t('确定删除「') + name + t('」？素材文件不会被删除。'), async () => {
       games = games.filter(g => g.id !== currentGame.id);
       await api.saveGames(games);
       currentGame = null;
       switchView('home');
-      toast('已删除游戏');
+      toast(t('已删除游戏'));
     });
   };
   $('#shot-lightbox-img').onclick = closeShotLightbox;
@@ -4123,8 +4155,8 @@ function bind() {
   $('#cores-refresh').onclick = loadCoresPanel;
   $('#cores-download-common').onclick = async () => {
     const r = await api.coresDownloadMany([], false);
-    if (r && r.job) { toast('开始下载常用内核'); coresProgressShow(r.job); }
-    else toast('下载失败：' + ((r && r.error) || '未知错误'));
+    if (r && r.job) { toast(t('开始下载常用内核')); coresProgressShow(r.job); }
+    else toast(t('下载失败：') + ((r && r.error) || t('未知错误')));
   };
   $('#about-check-update').onclick = aboutCheckUpdate;
   $('#about-disclaimer-btn').onclick = openDisclaimerModal;
@@ -4164,25 +4196,25 @@ function bind() {
   $('#btn-storage-refresh').onclick = refreshStorageInfo;
   $('#btn-minimize').onclick = () => {
     api.minimizeApp();
-    toast('已最小化，点击任务栏图标或按 Ctrl+Alt+F 回到前端');
+    toast(t('已最小化，点击任务栏图标或按 Ctrl+Alt+F 回到前端'));
   };
   $('#btn-exit').onclick = () => api.exitApp();
   $('#btn-logoff').onclick = () => {
-    confirmDialog('注销', '确定注销当前 Windows 会话吗？请先保存好游戏进度。', async () => {
+    confirmDialog(t('注销'), t('确定注销当前 Windows 会话吗？请先保存好游戏进度。'), async () => {
       const r = await api.logoff();
-      if (!(r && r.ok)) toast('注销指令发送失败：' + ((r && r.error) || '未知错误'));
+      if (!(r && r.ok)) toast(t('注销指令发送失败：') + ((r && r.error) || t('未知错误')));
     });
   };
   $('#btn-restart').onclick = () => {
-    confirmDialog('重启', '确定重启掌机吗？系统将在 5 秒后重启，请先保存游戏进度。', async () => {
+    confirmDialog(t('重启'), t('确定重启掌机吗？系统将在 5 秒后重启，请先保存游戏进度。'), async () => {
       const r = await api.restart();
-      toast(r && r.ok ? '系统将在 5 秒后重启，请保存游戏进度' : '重启指令发送失败：' + ((r && r.error) || '未知错误'));
+      toast(r && r.ok ? t('系统将在 5 秒后重启，请保存游戏进度') : t('重启指令发送失败：') + ((r && r.error) || t('未知错误')));
     });
   };
   $('#btn-shutdown').onclick = () => {
-    confirmDialog('关机', '确定关闭掌机吗？系统将在 5 秒后关机，请先保存游戏进度。', async () => {
+    confirmDialog(t('关机'), t('确定关闭掌机吗？系统将在 5 秒后关机，请先保存游戏进度。'), async () => {
       const r = await api.shutdown();
-      toast(r && r.ok ? '系统将在 5 秒后关机，请保存游戏进度' : '关机指令发送失败：' + ((r && r.error) || '未知错误'));
+      toast(r && r.ok ? t('系统将在 5 秒后关机，请保存游戏进度') : t('关机指令发送失败：') + ((r && r.error) || t('未知错误')));
     });
   };
 
@@ -4239,8 +4271,12 @@ function finishIntro() {
 }
 
 function playIntro() {
-  // 用户设置里关闭了片头则直接跳过
-  if (settings && settings.showIntro === false) return;
+  // 用户设置里关闭了片头则直接跳过（并确保遮罩隐藏，避免黑屏）
+  if (settings && settings.showIntro === false) {
+    const intro = $('#intro');
+    if (intro) intro.classList.add('hidden');
+    return;
+  }
   const intro = $('#intro');
   const video = $('#intro-video');
   if (!intro || !video) return;
@@ -4269,12 +4305,15 @@ function playIntro() {
   if (p && p.catch) p.catch(() => {
     // 若被策略拦截，提示点击跳过
     const tip = $('#intro-skip');
-    if (tip) tip.textContent = '点击任意位置进入';
+    if (tip) tip.textContent = t('点击任意位置进入');
   });
 }
 
 async function init() {
   settings = await api.getSettings();
+  // 全局界面语言：按所选语言应用所有静态文案与动态模板
+  window.I18N.setLang(settings.language || 'zh-CN');
+  window.I18N.applyI18n();
   games = await api.getGames();
   appInfo = await api.appInfo();
   // 左上角版本号跟随实际 package.json 版本（与「关于」页应用版本一致）
@@ -4283,9 +4322,27 @@ async function init() {
   applyPadLabels();
   bind();
   switchView('home');
+  let restore = null;
+  try {
+    restore = JSON.parse(sessionStorage.getItem('nx_locale_restore') || 'null');
+    sessionStorage.removeItem('nx_locale_restore');
+  } catch (e) { /* ignore */ }
+  if (restore && restore.view) {
+    await switchView(restore.view);
+    if (restore.tab) {
+      const tabBtn = $('.set-tab[data-tab="' + restore.tab + '"]');
+      if (tabBtn) tabBtn.click();
+    }
+    toast(t('语言已切换'));
+  }
   clearFocus();
   setFocus(defaultFocus());
-  playIntro();
+  // 语言切换重载时不重播片头，明确保持启动遮罩隐藏，避免黑屏卡死
+  if (!restore) playIntro();
+  else {
+    const intro = $('#intro');
+    if (intro) intro.classList.add('hidden');
+  }
   tick();
   setInterval(tick, 1000);
   api.onToast(p => toast(p.message));
@@ -4293,9 +4350,13 @@ async function init() {
     games = await api.getGames();
     await api.showFrontend();
     render();
-    toast(p.error ? '游戏启动异常：' + p.error : '游戏已关闭，本次游玩约 ' + p.minutes + ' 分钟');
+    toast(p.error ? t('游戏启动异常：') + p.error : t('游戏已关闭，本次游玩约 ') + p.minutes + t(' 分钟'));
   });
   requestAnimationFrame(gamepadLoop);
 }
 
-init();
+init().catch(err => {
+  console.error('[NebulaX UI] init failed', err);
+  const intro = document.querySelector('#intro');
+  if (intro) intro.classList.add('hidden');
+});

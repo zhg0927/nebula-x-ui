@@ -38,7 +38,7 @@
     window.EJS_gameName = cfg.name || '游戏';
     window.EJS_pathtodata = 'emu://data/';
     window.EJS_startOnLoaded = true;
-    window.EJS_language = 'zh-CN';
+    window.EJS_language = cfg.language || 'zh-CN';
     window.EJS_volume = 0.8;
     window.EJS_defaultOptions = {};
     // 模拟器手柄映射：沿用 8 位牛的 RetroArch/EJS 输入位编号，直接写内核输入位，

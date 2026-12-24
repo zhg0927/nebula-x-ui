@@ -430,11 +430,14 @@ async function launchEmulator(game) {
       contextIsolation: true, nodeIntegration: false
     }
   });
+  const emuSettings = store.getSettings();
   const cfg = {
     core: resolved.core,
     rom: 'emu://rom/' + encodeURIComponent(game.exePath),
     name: game.name || '游戏',
-    emuBindings: store.getSettings().emuBindings
+    // EJS 内置本地化目前仅提供 zh-CN，其余语言使用其默认英文界面
+    language: emuSettings.language === 'zh-CN' ? 'zh-CN' : 'en-US',
+    emuBindings: emuSettings.emuBindings
   };
   // 通过 preload 注入配置（避免 URL 长度与编码问题）
   emuWin.webContents.on('did-finish-load', () => {

@@ -16,7 +16,7 @@
       <span class="brand-ver" id="brand-ver"></span>
     </div>
     <div class="top-right">
-      <span id="status-battery" class="status-chip status-battery" title="电池电量">
+      <span id="status-battery" class="status-chip status-battery" data-i18n-title="电池电量" title="电池电量">
         <svg class="battery-ico" viewBox="0 0 26 14" aria-hidden="true">
           <rect class="battery-body" x="0.75" y="0.75" width="21" height="12.5" rx="3"></rect>
           <rect class="battery-level" x="2.5" y="2.5" width="17.5" height="9" rx="1.5"></rect>
@@ -26,7 +26,7 @@
         </svg>
         <span class="chip-text">--%</span>
       </span>
-      <span id="status-clock" class="status-chip status-clock" title="当前时间">
+      <span id="status-clock" class="status-chip status-clock" data-i18n-title="当前时间" title="当前时间">
         <span class="chip-text">--:--</span>
       </span>
       <svg class="wifi-ico" viewBox="0 0 24 20" aria-hidden="true">
@@ -45,11 +45,11 @@
       </div>
       <div id="hero-logo-wrap"><img id="hero-logo" alt=""></div>
       <div id="library-head">
-        <div class="lib-title" id="lib-title">全部游戏</div>
+        <div class="lib-title" id="lib-title" data-i18n="全部游戏">全部游戏</div>
         <div class="lib-tools">
-          <button class="icon-btn" id="btn-import"><span class="btn-ico">＋</span>手动导入游戏</button>
-          <button class="icon-btn" id="btn-scan-platforms"><span class="btn-ico">⌕</span>扫描平台游戏</button>
-          <button class="icon-btn" id="btn-export"><span class="btn-ico">↗</span>导出游戏库</button>
+          <button class="icon-btn" id="btn-import"><span class="btn-ico">＋</span><span data-i18n="手动导入游戏">手动导入游戏</span></button>
+          <button class="icon-btn" id="btn-scan-platforms"><span class="btn-ico">⌕</span><span data-i18n="扫描平台游戏">扫描平台游戏</span></button>
+          <button class="icon-btn" id="btn-export"><span class="btn-ico">↗</span><span data-i18n="导出游戏库">导出游戏库</span></button>
         </div>
       </div>
     </div>
@@ -64,23 +64,23 @@
         <div class="detail-media">
           <div class="detail-cover-wrap"><img id="detail-cover" alt=""><div id="detail-cover-ph" class="detail-cover-ph"></div></div>
           <div class="detail-cover-actions">
-            <button id="detail-play" class="btn primary big-play"><span class="btn-ico">▶</span>开始游戏</button>
-            <button id="detail-delete" class="btn primary big-play danger"><span class="btn-ico"><svg class="del-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span>删除游戏</button>
+            <button id="detail-play" class="btn primary big-play"><span class="btn-ico">▶</span><span data-i18n="开始游戏">开始游戏</span></button>
+            <button id="detail-delete" class="btn primary big-play danger"><span class="btn-ico"><svg class="del-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><span data-i18n="删除游戏">删除游戏</span></button>
           </div>
           <div class="detail-side-tools">
-            <button id="detail-fav" class="btn tool-btn" title="收藏" aria-label="收藏">
+            <button id="detail-fav" class="btn tool-btn" data-i18n-title="收藏" title="收藏" data-i18n-aria="收藏" aria-label="收藏">
               <span class="btn-ico"><svg class="tool-svg star-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.9l2.78 5.63 6.22.9-4.5 4.39 1.06 6.19L12 17.22l-5.56 2.92 1.06-6.19-4.5-4.39 6.22-.9z"></path></svg></span>
             </button>
-            <button id="detail-download" class="btn tool-btn" title="下载素材" aria-label="下载素材">
+            <button id="detail-download" class="btn tool-btn" data-i18n-title="下载素材" title="下载素材" data-i18n-aria="下载素材" aria-label="下载素材">
               <span class="btn-ico"><svg class="tool-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11"></path><path d="M7.5 10L12 14.5 16.5 10"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg></span>
             </button>
-            <button id="detail-config" class="btn tool-btn" title="启动配置" aria-label="设置">
+            <button id="detail-config" class="btn tool-btn" data-i18n-title="启动配置" title="启动配置" data-i18n-aria="设置" aria-label="设置">
               <span class="btn-ico"><svg class="tool-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
             </button>
           </div>
         </div>
         <div class="detail-desc-panel">
-          <div id="detail-desc" class="detail-desc">尚无简介，点击「下载素材」可自动获取并按所选语言翻译。</div>
+          <div id="detail-desc" class="detail-desc" data-i18n="尚无简介，点击「下载素材」可自动获取并按所选语言翻译。">尚无简介，点击「下载素材」可自动获取并按所选语言翻译。</div>
         </div>
       </div>
       <div class="detail-right">
@@ -95,14 +95,14 @@
   <section id="view-store" class="view hidden">
     <div id="store-head">
       <div class="store-tabs">
-        <button class="store-tab active" data-store-tab="retro">怀旧游戏商店</button>
-        <button class="store-tab" data-store-tab="pc">PC 游戏商店</button>
+        <button class="store-tab active" data-store-tab="retro" data-i18n="怀旧游戏商店">怀旧游戏商店</button>
+        <button class="store-tab" data-store-tab="pc" data-i18n="PC 游戏商店">PC 游戏商店</button>
       </div>
       <div class="store-tools">
-        <input id="store-q" type="text" data-input="text" placeholder="搜索游戏名…" autocomplete="off">
+        <input id="store-q" type="text" data-input="text" data-i18n-placeholder="搜索游戏名…" placeholder="搜索游戏名…" autocomplete="off">
       </div>
     </div>
-    <div id="dl-queue-card" class="idle"><div class="dl-ticker-screen idle">暂无下载任务</div></div>
+    <div id="dl-queue-card" class="idle"><div class="dl-ticker-screen idle" data-i18n="暂无下载任务">暂无下载任务</div></div>
     <div id="store-retro" class="store-pane">
       <div id="store-status" class="store-status"></div>
       <div id="store-cats" class="store-cats"></div>
@@ -119,10 +119,10 @@
 
   <section id="view-apps" class="view hidden">
     <div id="apps-head">
-      <div class="apps-title">我的应用</div>
+      <div class="apps-title" data-i18n="我的应用">我的应用</div>
       <div class="apps-tools">
-        <button class="icon-btn" id="btn-apps-import"><span class="btn-ico">＋</span>导入 EXE 应用</button>
-        <button class="icon-btn" id="btn-apps-restore"><span class="btn-ico">↻</span>恢复默认应用</button>
+        <button class="icon-btn" id="btn-apps-import"><span class="btn-ico">＋</span><span data-i18n="导入 EXE 应用">导入 EXE 应用</span></button>
+        <button class="icon-btn" id="btn-apps-restore"><span class="btn-ico">↻</span><span data-i18n="恢复默认应用">恢复默认应用</span></button>
       </div>
     </div>
     <div id="apps-status" class="store-status"></div>
@@ -131,168 +131,168 @@
 
   <section id="view-settings" class="view hidden">
     <div class="settings-head">
-      <h1>设置</h1>
+      <h1 data-i18n="设置">设置</h1>
     </div>
     <div class="settings-layout">
       <aside class="settings-nav">
-        <button class="set-tab active" data-tab="general"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/><rect x="5" y="8" width="6" height="4" rx="1"/><rect x="13" y="13" width="6" height="4" rx="1"/></svg></span>通用</button>
-        <button class="set-tab" data-tab="display"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>显示</button>
-        <button class="set-tab" data-tab="audio"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></span>音频</button>
-        <button class="set-tab" data-tab="controller"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7h9a4.5 4.5 0 0 1 4.3 3.2l1.1 4.6a2.4 2.4 0 0 1-4.1 2.2L15.5 15h-7l-2.3 2a2.4 2.4 0 0 1-4.1-2.2l1.1-4.6A4.5 4.5 0 0 1 7.5 7z"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg></span>控制器</button>
-        <button class="set-tab" data-tab="network"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8.5a15 15 0 0 1 19 0"/><path d="M6 12a10 10 0 0 1 12 0"/><path d="M9.5 15.5a5 5 0 0 1 5 0"/><circle cx="12" cy="19" r="1"/></svg></span>网络</button>
-        <button class="set-tab" data-tab="storage"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 14h18"/><circle cx="7" cy="17" r="1"/></svg></span>存储</button>
-        <button class="set-tab" data-tab="data"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg></span>数据管理</button>
-        <button class="set-tab" data-tab="cores"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg></span>模拟器配置</button>
-        <button class="set-tab" data-tab="power"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M7.5 5.5a8 8 0 1 0 9 0"/></svg></span>系统电源</button>
-        <button class="set-tab" data-tab="about"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="1"/></svg></span>关于</button>
+        <button class="set-tab active" data-tab="general"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/><rect x="5" y="8" width="6" height="4" rx="1"/><rect x="13" y="13" width="6" height="4" rx="1"/></svg></span><span data-i18n="通用">通用</span></button>
+        <button class="set-tab" data-tab="display"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><span data-i18n="显示">显示</span></button>
+        <button class="set-tab" data-tab="audio"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></span><span data-i18n="音频">音频</span></button>
+        <button class="set-tab" data-tab="controller"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7h9a4.5 4.5 0 0 1 4.3 3.2l1.1 4.6a2.4 2.4 0 0 1-4.1 2.2L15.5 15h-7l-2.3 2a2.4 2.4 0 0 1-4.1-2.2l1.1-4.6A4.5 4.5 0 0 1 7.5 7z"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg></span><span data-i18n="控制器">控制器</span></button>
+        <button class="set-tab" data-tab="network"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8.5a15 15 0 0 1 19 0"/><path d="M6 12a10 10 0 0 1 12 0"/><path d="M9.5 15.5a5 5 0 0 1 5 0"/><circle cx="12" cy="19" r="1"/></svg></span><span data-i18n="网络">网络</span></button>
+        <button class="set-tab" data-tab="storage"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 14h18"/><circle cx="7" cy="17" r="1"/></svg></span><span data-i18n="存储">存储</span></button>
+        <button class="set-tab" data-tab="data"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg></span><span data-i18n="数据管理">数据管理</span></button>
+        <button class="set-tab" data-tab="cores"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg></span><span data-i18n="模拟器配置">模拟器配置</span></button>
+        <button class="set-tab" data-tab="power"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M7.5 5.5a8 8 0 1 0 9 0"/></svg></span><span data-i18n="系统电源">系统电源</span></button>
+        <button class="set-tab" data-tab="about"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="1"/></svg></span><span data-i18n="关于">关于</span></button>
       </aside>
       <div class="settings-content">
         <div class="set-panel" data-panel="general">
-          <h2>通用</h2>
+          <h2 data-i18n="通用">通用</h2>
           <div class="set-group">
-            <div class="set-group-title">常规</div>
+            <div class="set-group-title" data-i18n="常规">常规</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">语言</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="语言">语言</div></div>
               <div class="set-row-ctrl"><select id="s-language">
-                <option value="zh-CN">简体中文</option>
+                <option value="zh-CN" data-i18n="简体中文">简体中文</option>
                 <option value="en">English</option>
-                <option value="ja">日本語</option>
-                <option value="zh-TW">繁體中文</option>
+                <option value="ja" data-i18n="日本語">日本語</option>
+                <option value="zh-TW" data-i18n="繁體中文">繁體中文</option>
               </select></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">电池百分比</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="电池百分比">电池百分比</div></div>
               <div class="set-row-ctrl"><select id="s-battery-pct">
-                <option value="outside">图标外</option>
-                <option value="inside">图标内</option>
-                <option value="none">不显示</option>
+                <option value="outside" data-i18n="图标外">图标外</option>
+                <option value="inside" data-i18n="图标内">图标内</option>
+                <option value="none" data-i18n="不显示">不显示</option>
               </select></div>
             </div>
           </div>
 
           <div class="set-group">
-            <div class="set-group-title">日期与时间</div>
+            <div class="set-group-title" data-i18n="日期与时间">日期与时间</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">时区</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="时区">时区</div></div>
               <div class="set-row-ctrl"><select id="s-timezone">
-                <option value="auto">跟随系统</option>
-                <option value="Asia/Shanghai">中国标准时间 (UTC+8)</option>
-                <option value="Asia/Tokyo">日本 / 韩国 (UTC+9)</option>
-                <option value="UTC">协调世界时 (UTC)</option>
-                <option value="Europe/London">伦敦 (UTC+0/+1)</option>
-                <option value="Europe/Berlin">中欧 (UTC+1/+2)</option>
-                <option value="America/New_York">美东 (UTC-5/-4)</option>
-                <option value="America/Los_Angeles">美西 (UTC-8/-7)</option>
-                <option value="Australia/Sydney">悉尼 (UTC+10/+11)</option>
+                <option value="auto" data-i18n="跟随系统">跟随系统</option>
+                <option value="Asia/Shanghai" data-i18n="中国标准时间 (UTC+8)">中国标准时间 (UTC+8)</option>
+                <option value="Asia/Tokyo" data-i18n="日本 / 韩国 (UTC+9)">日本 / 韩国 (UTC+9)</option>
+                <option value="UTC" data-i18n="协调世界时 (UTC)">协调世界时 (UTC)</option>
+                <option value="Europe/London" data-i18n="伦敦 (UTC+0/+1)">伦敦 (UTC+0/+1)</option>
+                <option value="Europe/Berlin" data-i18n="中欧 (UTC+1/+2)">中欧 (UTC+1/+2)</option>
+                <option value="America/New_York" data-i18n="美东 (UTC-5/-4)">美东 (UTC-5/-4)</option>
+                <option value="America/Los_Angeles" data-i18n="美西 (UTC-8/-7)">美西 (UTC-8/-7)</option>
+                <option value="Australia/Sydney" data-i18n="悉尼 (UTC+10/+11)">悉尼 (UTC+10/+11)</option>
               </select></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">24 小时制</div></div>
-              <div class="set-row-ctrl"><select id="s-clock24"><option value="24">开启（24 小时制）</option><option value="12">关闭（12 小时制 AM/PM）</option></select></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="24 小时制">24 小时制</div></div>
+              <div class="set-row-ctrl"><select id="s-clock24"><option value="24" data-i18n="开启（24 小时制）">开启（24 小时制）</option><option value="12" data-i18n="关闭（12 小时制 AM/PM）">关闭（12 小时制 AM/PM）</option></select></div>
             </div>
             <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">时间</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="时间">时间</div></div>
               <div class="time-inputs">
-                <div class="time-step" data-field="year" tabindex="0" role="spinbutton" aria-label="年">
-                  <span class="ts-label">年</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
+                <div class="time-step" data-field="year" tabindex="0" role="spinbutton" data-i18n-aria="年" aria-label="年">
+                  <span class="ts-label" data-i18n="年">年</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
                   <select id="t-year" class="time-src" tabindex="-1"></select>
                 </div>
-                <div class="time-step" data-field="month" tabindex="0" role="spinbutton" aria-label="月">
-                  <span class="ts-label">月</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
+                <div class="time-step" data-field="month" tabindex="0" role="spinbutton" data-i18n-aria="月" aria-label="月">
+                  <span class="ts-label" data-i18n="月">月</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
                   <select id="t-month" class="time-src" tabindex="-1"></select>
                 </div>
-                <div class="time-step" data-field="day" tabindex="0" role="spinbutton" aria-label="日">
-                  <span class="ts-label">日</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
+                <div class="time-step" data-field="day" tabindex="0" role="spinbutton" data-i18n-aria="日" aria-label="日">
+                  <span class="ts-label" data-i18n="日">日</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
                   <select id="t-day" class="time-src" tabindex="-1"></select>
                 </div>
-                <div class="time-step wide" data-field="ampm" tabindex="0" role="spinbutton" aria-label="上下午">
-                  <span class="ts-label">上下午</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
-                  <select id="t-ampm" class="time-src" tabindex="-1"><option value="AM">上午</option><option value="PM">下午</option></select>
+                <div class="time-step wide" data-field="ampm" tabindex="0" role="spinbutton" data-i18n-aria="上下午" aria-label="上下午">
+                  <span class="ts-label" data-i18n="上下午">上下午</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
+                  <select id="t-ampm" class="time-src" tabindex="-1"><option value="AM" data-i18n="上午">上午</option><option value="PM" data-i18n="下午">下午</option></select>
                 </div>
-                <div class="time-step" data-field="hour" tabindex="0" role="spinbutton" aria-label="时">
-                  <span class="ts-label">时</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
+                <div class="time-step" data-field="hour" tabindex="0" role="spinbutton" data-i18n-aria="时" aria-label="时">
+                  <span class="ts-label" data-i18n="时">时</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
                   <select id="t-hour" class="time-src" tabindex="-1"></select>
                 </div>
-                <div class="time-step" data-field="minute" tabindex="0" role="spinbutton" aria-label="分">
-                  <span class="ts-label">分</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
+                <div class="time-step" data-field="minute" tabindex="0" role="spinbutton" data-i18n-aria="分" aria-label="分">
+                  <span class="ts-label" data-i18n="分">分</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
                   <select id="t-minute" class="time-src" tabindex="-1"></select>
                 </div>
-                <div class="time-step" data-field="second" tabindex="0" role="spinbutton" aria-label="秒">
-                  <span class="ts-label">秒</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
+                <div class="time-step" data-field="second" tabindex="0" role="spinbutton" data-i18n-aria="秒" aria-label="秒">
+                  <span class="ts-label" data-i18n="秒">秒</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
                   <select id="t-second" class="time-src" tabindex="-1"></select>
                 </div>
-                <button id="btn-apply-time" class="btn primary">设置时间</button>
+                <button id="btn-apply-time" class="btn primary" data-i18n="设置时间">设置时间</button>
               </div>
             </div>
           </div>
 
           <div class="set-group">
-            <div class="set-group-title">开机启动</div>
+            <div class="set-group-title" data-i18n="开机启动">开机启动</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">启动方式</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="启动方式">启动方式</div></div>
               <div class="set-row-ctrl"><select id="s-autostart">
-                <option value="none">不自动启动</option>
-                <option value="run">登录后自动启动</option>
-                <option value="shell">掌机模式（实验性）</option>
+                <option value="none" data-i18n="不自动启动">不自动启动</option>
+                <option value="run" data-i18n="登录后自动启动">登录后自动启动</option>
+                <option value="shell" data-i18n="掌机模式（实验性）">掌机模式（实验性）</option>
               </select></div>
             </div>
           </div>
         </div>
 
         <div class="set-panel hidden" data-panel="display">
-          <h2>显示</h2>
+          <h2 data-i18n="显示">显示</h2>
           <div class="set-group">
-            <div class="set-group-title">画面</div>
+            <div class="set-group-title" data-i18n="画面">画面</div>
             <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">屏幕亮度</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="屏幕亮度">屏幕亮度</div></div>
               <div class="brightness-bar">
                 <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
                 <div class="bb-track">
                   <div class="bb-fill" id="s-brightness-fill"></div>
                   <div class="bb-ticks"></div>
-                  <input id="s-brightness" type="range" min="0" max="100" step="1" value="80" aria-label="屏幕亮度">
+                  <input id="s-brightness" type="range" min="0" max="100" step="1" value="80" data-i18n-aria="屏幕亮度" aria-label="屏幕亮度">
                 </div>
                 <b id="s-brightness-val">80%</b>
               </div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">显示时钟</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="显示时钟">显示时钟</div></div>
               <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-clock"></label></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">显示电量</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="显示电量">显示电量</div></div>
               <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-battery"></label></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">启动时播放片头动画</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="启动时播放片头动画">启动时播放片头动画</div></div>
               <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-intro"></label></div>
             </div>
           </div>
           <div class="set-group">
-            <div class="set-group-title">游戏库</div>
+            <div class="set-group-title" data-i18n="游戏库">游戏库</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">游戏展示排序</div></div>
-              <div class="set-row-ctrl"><select id="s-sort"><option value="name">名称</option><option value="recent">最近游玩</option><option value="added">添加时间</option><option value="playtime">游玩时长</option></select></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="游戏展示排序">游戏展示排序</div></div>
+              <div class="set-row-ctrl"><select id="s-sort"><option value="name" data-i18n="名称">名称</option><option value="recent" data-i18n="最近游玩">最近游玩</option><option value="added" data-i18n="添加时间">添加时间</option><option value="playtime" data-i18n="游玩时长">游玩时长</option></select></div>
             </div>
           </div>
         </div>
 
         <div class="set-panel hidden" data-panel="audio">
-          <h2>音频</h2>
+          <h2 data-i18n="音频">音频</h2>
           <div class="set-group">
-            <div class="set-group-title">声音输出</div>
+            <div class="set-group-title" data-i18n="声音输出">声音输出</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">声音输出设备</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="声音输出设备">声音输出设备</div></div>
               <div class="set-row-ctrl"><select id="a-device"></select></div>
             </div>
             <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">音量大小</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="音量大小">音量大小</div></div>
               <div class="brightness-bar">
                 <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
                 <div class="bb-track">
                   <div class="bb-fill" id="a-volume-fill"></div>
                   <div class="bb-ticks"></div>
-                  <input id="a-volume" type="range" min="0" max="100" step="1" value="50" aria-label="音量大小">
+                  <input id="a-volume" type="range" min="0" max="100" step="1" value="50" data-i18n-aria="音量大小" aria-label="音量大小">
                 </div>
                 <b id="a-volume-val">50%</b>
               </div>
@@ -301,171 +301,171 @@
         </div>
 
         <div class="set-panel hidden" data-panel="controller">
-          <h2>控制器</h2>
+          <h2 data-i18n="控制器">控制器</h2>
           <div class="set-group">
-            <div class="set-group-title">手柄设置</div>
+            <div class="set-group-title" data-i18n="手柄设置">手柄设置</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">启用手柄导航</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="启用手柄导航">启用手柄导航</div></div>
               <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-controller"></label></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">手柄类型</div></div>
-              <div class="set-row-ctrl"><select id="s-padtype"><option value="xbox">Xbox 手柄</option><option value="playstation">PlayStation 手柄</option><option value="switch">Switch Pro 手柄</option></select></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="手柄类型">手柄类型</div></div>
+              <div class="set-row-ctrl"><select id="s-padtype"><option value="xbox" data-i18n="Xbox 手柄">Xbox 手柄</option><option value="playstation" data-i18n="PlayStation 手柄">PlayStation 手柄</option><option value="switch" data-i18n="Switch Pro 手柄">Switch Pro 手柄</option></select></div>
             </div>
           </div>
           <div class="set-group">
-            <div class="set-group-title">手柄检测</div>
+            <div class="set-group-title" data-i18n="手柄检测">手柄检测</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">按键检测</div></div>
-              <div class="set-row-ctrl"><button id="btn-pad-test" class="btn"><span class="btn-ico">◎</span>开始检测</button></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="按键检测">按键检测</div></div>
+              <div class="set-row-ctrl"><button id="btn-pad-test" class="btn"><span class="btn-ico">◎</span><span data-i18n="开始检测">开始检测</span></button></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">震动检测</div></div>
-              <div class="set-row-ctrl"><button id="btn-vibe-test" class="btn"><span class="btn-ico">≋</span>开始检测</button></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="震动检测">震动检测</div></div>
+              <div class="set-row-ctrl"><button id="btn-vibe-test" class="btn"><span class="btn-ico">≋</span><span data-i18n="开始检测">开始检测</span></button></div>
             </div>
-            <div id="pad-connected" class="status-box">未检测到手柄</div>
+            <div id="pad-connected" class="status-box" data-i18n="未检测到手柄">未检测到手柄</div>
           </div>
           <div class="set-group">
-            <div class="set-group-title">手柄映射</div>
+            <div class="set-group-title" data-i18n="手柄映射">手柄映射</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label">功能按键</div></div>
-              <div class="set-row-ctrl"><button id="btn-key-map" class="btn"><span class="btn-ico">⊞</span>开始配置</button></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="功能按键">功能按键</div></div>
+              <div class="set-row-ctrl"><button id="btn-key-map" class="btn"><span class="btn-ico">⊞</span><span data-i18n="开始配置">开始配置</span></button></div>
             </div>
           </div>
         </div>
 
         <div class="set-panel hidden" data-panel="network">
-          <h2>网络</h2>
+          <h2 data-i18n="网络">网络</h2>
           <div class="set-group">
             <div class="net-group-head">
-              <div class="set-group-title">Wi-Fi 连接</div>
-              <button id="btn-net-scan" class="btn">扫描</button>
+              <div class="set-group-title" data-i18n="Wi-Fi 连接">Wi-Fi 连接</div>
+              <button id="btn-net-scan" class="btn" data-i18n="扫描">扫描</button>
             </div>
-            <div id="net-list" class="net-list"><div class="status-box">正在扫描附近 Wi-Fi…</div></div>
+            <div id="net-list" class="net-list"><div class="status-box" data-i18n="正在扫描附近 Wi-Fi…">正在扫描附近 Wi-Fi…</div></div>
           </div>
           <div class="set-group">
             <div class="net-group-head">
-              <div class="set-group-title">当前网络详情</div>
-              <button id="btn-net-refresh" class="btn">刷新</button>
+              <div class="set-group-title" data-i18n="当前网络详情">当前网络详情</div>
+              <button id="btn-net-refresh" class="btn" data-i18n="刷新">刷新</button>
             </div>
-            <div id="net-info" class="net-details"><div class="status-box">正在读取网络信息…</div></div>
+            <div id="net-info" class="net-details"><div class="status-box" data-i18n="正在读取网络信息…">正在读取网络信息…</div></div>
           </div>
         </div>
 
         <div class="set-panel hidden" data-panel="storage">
-          <h2>存储</h2>
+          <h2 data-i18n="存储">存储</h2>
           <div class="set-group">
             <div class="net-group-head">
-              <div class="set-group-title">存储空间</div>
-              <button id="btn-storage-refresh" class="btn">刷新</button>
+              <div class="set-group-title" data-i18n="存储空间">存储空间</div>
+              <button id="btn-storage-refresh" class="btn" data-i18n="刷新">刷新</button>
             </div>
-            <div id="storage-groups" class="storage-groups">正在读取存储信息…</div>
+            <div id="storage-groups" class="storage-groups" data-i18n="正在读取存储信息…">正在读取存储信息…</div>
           </div>
         </div>
 
         <div class="set-panel hidden" data-panel="data">
-          <h2>数据管理</h2>
+          <h2 data-i18n="数据管理">数据管理</h2>
           <div class="set-group">
-            <div class="set-group-title">存储位置</div>
+            <div class="set-group-title" data-i18n="存储位置">存储位置</div>
             <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">下载位置</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="下载位置">下载位置</div></div>
               <div class="input-row">
                 <input id="s-download-dir" type="text" data-input="dir" readonly>
-                <button id="btn-pick-download" class="btn">选择文件夹</button>
+                <button id="btn-pick-download" class="btn" data-i18n="选择文件夹">选择文件夹</button>
               </div>
             </div>
           </div>
           <div class="set-group">
-            <div class="set-group-title">游戏库配置</div>
+            <div class="set-group-title" data-i18n="游戏库配置">游戏库配置</div>
             <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">备份与恢复</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="备份与恢复">备份与恢复</div></div>
               <div class="settings-actions">
-                <button id="btn-export2" class="btn"><span class="btn-ico">↗</span>导出游戏库</button>
-                <button id="btn-import2" class="btn"><span class="btn-ico">↙</span>导入游戏库</button>
+                <button id="btn-export2" class="btn"><span class="btn-ico">↗</span><span data-i18n="导出游戏库">导出游戏库</span></button>
+                <button id="btn-import2" class="btn"><span class="btn-ico">↙</span><span data-i18n="导入游戏库">导入游戏库</span></button>
               </div>
             </div>
           </div>
           <div class="set-group">
-            <div class="set-group-title">游戏商店数据管理</div>
+            <div class="set-group-title" data-i18n="游戏商店数据管理">游戏商店数据管理</div>
             <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">怀旧游戏商店</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="怀旧游戏商店">怀旧游戏商店</div></div>
               <div class="settings-actions">
-                <button id="btn-retro-rebuild" class="btn"><span class="btn-ico">↻</span>更新游戏库</button>
-                <button id="btn-retro-delete" class="btn danger"><span class="btn-ico">✕</span>删除游戏库</button>
+                <button id="btn-retro-rebuild" class="btn"><span class="btn-ico">↻</span><span data-i18n="更新游戏库">更新游戏库</span></button>
+                <button id="btn-retro-delete" class="btn danger"><span class="btn-ico">✕</span><span data-i18n="删除游戏库">删除游戏库</span></button>
               </div>
             </div>
             <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label">PC 游戏商店</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="PC 游戏商店">PC 游戏商店</div></div>
               <div id="data-pc-accounts" class="pc-accounts"></div>
               <div class="settings-actions">
-                <button id="btn-pc-rebuild" class="btn"><span class="btn-ico">↻</span>更新游戏库</button>
-                <button id="btn-pc-delete" class="btn danger"><span class="btn-ico">✕</span>删除游戏库</button>
+                <button id="btn-pc-rebuild" class="btn"><span class="btn-ico">↻</span><span data-i18n="更新游戏库">更新游戏库</span></button>
+                <button id="btn-pc-delete" class="btn danger"><span class="btn-ico">✕</span><span data-i18n="删除游戏库">删除游戏库</span></button>
               </div>
             </div>
           </div>
         </div>
 
         <div class="set-panel hidden" data-panel="cores">
-          <h2>模拟器配置</h2>
+          <h2 data-i18n="模拟器配置">模拟器配置</h2>
           <div class="set-group">
             <div class="net-group-head">
-              <div class="set-group-title">内核管理</div>
+              <div class="set-group-title" data-i18n="内核管理">内核管理</div>
               <div class="cores-actions">
-                <span id="cores-env" class="core-env-tag">检查中…</span>
-                <button id="cores-refresh" class="btn">刷新</button>
-                <button id="cores-download-common" class="btn primary">一键下载</button>
+                <span id="cores-env" class="core-env-tag" data-i18n="检查中…">检查中…</span>
+                <button id="cores-refresh" class="btn" data-i18n="刷新">刷新</button>
+                <button id="cores-download-common" class="btn primary" data-i18n="一键下载">一键下载</button>
               </div>
             </div>
             <div id="cores-progress" class="cores-progress hidden"><div class="cores-bar-slot"><div id="cores-bar" class="cores-bar"></div></div><span id="cores-pct">0%</span></div>
             <div id="cores-list" class="cores-list"></div>
           </div>
           <div class="set-group">
-            <div class="set-group-title">源站设置</div>
+            <div class="set-group-title" data-i18n="源站设置">源站设置</div>
             <div class="set-row stack">
               <div class="input-row">
                 <input id="ss-url" type="text" data-input="text" placeholder="https://retrogamesnexus.com">
-                <button id="ss-save" class="btn primary">保存源站</button>
+                <button id="ss-save" class="btn primary" data-i18n="保存源站">保存源站</button>
               </div>
             </div>
           </div>
         </div>
 
         <div class="set-panel hidden" data-panel="power">
-          <h2>系统电源</h2>
+          <h2 data-i18n="系统电源">系统电源</h2>
           <div class="set-group">
-            <div class="net-group-head"><div class="set-group-title">电源操作</div></div>
+            <div class="net-group-head"><div class="set-group-title" data-i18n="电源操作">电源操作</div></div>
             <div class="power-actions">
-              <button id="btn-logoff" class="power-btn danger"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M4 19a5 5 0 0 1 10 0"/><path d="M15 11h5M17 8l3 3-3 3"/></svg></span><span class="power-txt"><b>注销</b></span></button>
-              <button id="btn-restart" class="power-btn danger"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-1.8 6"/><path d="M20 4v7h-7"/></svg></span><span class="power-txt"><b>重启</b></span></button>
-              <button id="btn-shutdown" class="power-btn danger"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M7.5 5.5a8 8 0 1 0 9 0"/></svg></span><span class="power-txt"><b>关机</b></span></button>
-              <button id="btn-minimize" class="power-btn"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15h14"/><path d="M5 15V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9"/><path d="M4 20h16"/></svg></span><span class="power-txt"><b>最小化</b></span></button>
-              <button id="btn-exit" class="power-btn"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M9 12h10M16 9l3 3-3 3"/></svg></span><span class="power-txt"><b>退出前端</b></span></button>
+              <button id="btn-logoff" class="power-btn danger"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M4 19a5 5 0 0 1 10 0"/><path d="M15 11h5M17 8l3 3-3 3"/></svg></span><span class="power-txt"><b data-i18n="注销">注销</b></span></button>
+              <button id="btn-restart" class="power-btn danger"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-1.8 6"/><path d="M20 4v7h-7"/></svg></span><span class="power-txt"><b data-i18n="重启">重启</b></span></button>
+              <button id="btn-shutdown" class="power-btn danger"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M7.5 5.5a8 8 0 1 0 9 0"/></svg></span><span class="power-txt"><b data-i18n="关机">关机</b></span></button>
+              <button id="btn-minimize" class="power-btn"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15h14"/><path d="M5 15V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9"/><path d="M4 20h16"/></svg></span><span class="power-txt"><b data-i18n="最小化">最小化</b></span></button>
+              <button id="btn-exit" class="power-btn"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M9 12h10M16 9l3 3-3 3"/></svg></span><span class="power-txt"><b data-i18n="退出前端">退出前端</b></span></button>
             </div>
           </div>
         </div>
 
         <div class="set-panel hidden" data-panel="about">
-          <h2>关于 NebulaX UI</h2>
+          <h2 data-i18n="关于 NebulaX UI">关于 NebulaX UI</h2>
           <div class="set-group">
-            <div class="net-group-head"><div class="set-group-title">应用信息</div></div>
+            <div class="net-group-head"><div class="set-group-title" data-i18n="应用信息">应用信息</div></div>
             <div class="about-hero">
               <div class="about-logo"><img src="assets/logo.png" alt="NebulaX UI"></div>
               <div class="about-intro">
                 <h3>NebulaX UI</h3>
-                <p>面向 Windows 掌机的全屏游戏前端，聚合 Steam / Epic / 本地游戏与模拟器 ROM，支持全手柄操作与在线增量更新。</p>
-                <div class="about-tags"><span>全手柄操控</span><span>便携版</span><span>ROG Ally 适配</span></div>
+                <p data-i18n="面向 Windows 掌机的全屏游戏前端，聚合 Steam / Epic / 本地游戏与模拟器 ROM，支持全手柄操作与在线增量更新。">面向 Windows 掌机的全屏游戏前端，聚合 Steam / Epic / 本地游戏与模拟器 ROM，支持全手柄操作与在线增量更新。</p>
+                <div class="about-tags"><span data-i18n="全手柄操控">全手柄操控</span><span data-i18n="便携版">便携版</span><span data-i18n="ROG Ally 适配">ROG Ally 适配</span></div>
               </div>
             </div>
             <div class="about-info">
-              <div class="about-row"><span>应用版本</span><b id="a-version">—</b></div>
-              <div class="about-row"><span>客户端版本</span><b id="a-client">—</b></div>
-              <div class="about-row"><span>更新渠道</span><b id="a-channel">—</b></div>
-              <div class="about-row"><span>使用许可</span><b>仅限个人研究与非商业使用</b></div>
+              <div class="about-row"><span data-i18n="应用版本">应用版本</span><b id="a-version">—</b></div>
+              <div class="about-row"><span data-i18n="客户端版本">客户端版本</span><b id="a-client">—</b></div>
+              <div class="about-row"><span data-i18n="更新渠道">更新渠道</span><b id="a-channel">—</b></div>
+              <div class="about-row"><span data-i18n="使用许可">使用许可</span><b data-i18n="仅限个人研究与非商业使用">仅限个人研究与非商业使用</b></div>
             </div>
             <div class="about-actions">
-              <button id="about-disclaimer-btn" class="btn"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg></span>免责协议</button>
-              <button id="about-update-settings" class="btn"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/><rect x="5" y="8" width="6" height="4" rx="1"/><rect x="13" y="13" width="6" height="4" rx="1"/></svg></span>更新设置</button>
-              <button id="about-check-update" class="btn primary"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-1.8 6"/><path d="M20 4v7h-7"/></svg></span><span id="about-update-label">检查更新</span></button>
+              <button id="about-disclaimer-btn" class="btn"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span data-i18n="免责协议">免责协议</span></button>
+              <button id="about-update-settings" class="btn"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/><rect x="5" y="8" width="6" height="4" rx="1"/><rect x="13" y="13" width="6" height="4" rx="1"/></svg></span><span data-i18n="更新设置">更新设置</span></button>
+              <button id="about-check-update" class="btn primary"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-1.8 6"/><path d="M20 4v7h-7"/></svg></span><span id="about-update-label" data-i18n="检查更新">检查更新</span></button>
             </div>
             <div id="about-update-note" class="about-update-note hidden"></div>
           </div>
@@ -477,16 +477,16 @@
   <!-- 免责协议弹窗模板 -->
   <template id="disclaimer-tpl">
     <div class="about-disclaimer">
-      <h3>个人研究使用免责协议</h3>
-      <p>使用本软件即表示你已阅读并同意以下条款。本软件由个人开发者为学习、研究与个人娱乐目的制作并免费提供，请仅在合法拥有相关游戏与素材的前提下使用。</p>
-      <p><b>1. 使用性质：</b>本软件及配套内容仅供个人非商业性的学习、研究、测试与娱乐使用，不得用于商业经营、牟利或任何违反法律法规的场景。</p>
-      <p><b>2. 资源版权：</b>软件界面、图标、内置素材以及模拟器内核等可能涉及第三方权利，其著作权、商标权等归各自权利人所有。本软件不提供第三方游戏的版权内容；你所下载、导入或运行的游戏与素材，应由你自行确认已获得合法授权。</p>
-      <p><b>3. 风险自担：</b>本软件按“现状”提供，不附带任何明示或默示担保，包括但不限于适销性、特定用途适用性与不侵权保证。安装、使用或更新本软件导致的系统故障、数据丢失、账号限制及其他直接或间接损失，由使用者自行承担。</p>
-      <p><b>4. 第三方服务：</b>在线素材、游戏索引、ROM 下载与内核更新依赖第三方网站或服务，其可用性、准确性与合法性由对应服务方负责；使用这些功能即表示你同意遵守相应服务条款。</p>
-      <p><b>5. 更新与备份：</b>在线更新会替换本地程序文件，更新前请自行备份游戏库与重要数据。使用修改版或二次分发版本所产生的风险，不在开发者责任范围内。</p>
-      <p><b>6. 协议变更：</b>本协议可随版本更新调整，继续使用本软件即视为接受最新条款；若不同意上述任意条款，请停止使用并删除本软件及其全部副本。</p>
+      <h3 data-i18n="个人研究使用免责协议">个人研究使用免责协议</h3>
+      <p data-i18n="使用本软件即表示你已阅读并同意以下条款。本软件由个人开发者为学习、研究与个人娱乐目的制作并免费提供，请仅在合法拥有相关游戏与素材的前提下使用。">使用本软件即表示你已阅读并同意以下条款。本软件由个人开发者为学习、研究与个人娱乐目的制作并免费提供，请仅在合法拥有相关游戏与素材的前提下使用。</p>
+      <p><b data-i18n="1. 使用性质：">1. 使用性质：</b>本软件及配套内容仅供个人非商业性的学习、研究、测试与娱乐使用，不得用于商业经营、牟利或任何违反法律法规的场景。</p>
+      <p><b data-i18n="2. 资源版权：">2. 资源版权：</b>软件界面、图标、内置素材以及模拟器内核等可能涉及第三方权利，其著作权、商标权等归各自权利人所有。本软件不提供第三方游戏的版权内容；你所下载、导入或运行的游戏与素材，应由你自行确认已获得合法授权。</p>
+      <p><b data-i18n="3. 风险自担：">3. 风险自担：</b>本软件按“现状”提供，不附带任何明示或默示担保，包括但不限于适销性、特定用途适用性与不侵权保证。安装、使用或更新本软件导致的系统故障、数据丢失、账号限制及其他直接或间接损失，由使用者自行承担。</p>
+      <p><b data-i18n="4. 第三方服务：">4. 第三方服务：</b>在线素材、游戏索引、ROM 下载与内核更新依赖第三方网站或服务，其可用性、准确性与合法性由对应服务方负责；使用这些功能即表示你同意遵守相应服务条款。</p>
+      <p><b data-i18n="5. 更新与备份：">5. 更新与备份：</b>在线更新会替换本地程序文件，更新前请自行备份游戏库与重要数据。使用修改版或二次分发版本所产生的风险，不在开发者责任范围内。</p>
+      <p><b data-i18n="6. 协议变更：">6. 协议变更：</b>本协议可随版本更新调整，继续使用本软件即视为接受最新条款；若不同意上述任意条款，请停止使用并删除本软件及其全部副本。</p>
     </div>
-    <div class="settings-actions"><button id="disclaimer-close" class="btn primary">我已阅读</button></div>
+    <div class="settings-actions"><button id="disclaimer-close" class="btn primary" data-i18n="我已阅读">我已阅读</button></div>
   </template>
 
   <!-- 更新设置弹窗模板 -->
@@ -494,15 +494,15 @@
     <div class="u-channel-wrap">
       <div class="u-channel-label">更新渠道 <span class="u-channel-note" id="us-channel-note"></span></div>
       <div class="u-channel-list">
-        <button class="u-channel-btn" data-channel="github"><b>GitHub</b><span>完整包也在此</span></button>
-        <button class="u-channel-btn" data-channel="gitee"><b>Gitee</b><span>默认 · 国内快</span></button>
-        <button class="u-channel-btn" data-channel="custom"><b>自定义</b><span>使用下方 raw 地址</span></button>
+        <button class="u-channel-btn" data-channel="github"><b>GitHub</b><span data-i18n="完整包也在此">完整包也在此</span></button>
+        <button class="u-channel-btn" data-channel="gitee"><b>Gitee</b><span data-i18n="默认 · 国内快">默认 · 国内快</span></button>
+        <button class="u-channel-btn" data-channel="custom"><b data-i18n="自定义">自定义</b><span data-i18n="使用下方 raw 地址">使用下方 raw 地址</span></button>
       </div>
     </div>
-    <label class="u-url-label">自定义更新源（选「自定义」时生效）<input id="us-url" type="text" data-input="text" placeholder="https://raw.githubusercontent.com/用户/仓库/分支"></label>
+    <label class="u-url-label">自定义更新源（选「自定义」时生效）<input id="us-url" type="text" data-input="text" data-i18n-placeholder="https://raw.githubusercontent.com/用户/仓库/分支" placeholder="https://raw.githubusercontent.com/用户/仓库/分支"></label>
     <div class="settings-actions">
-      <button id="us-close" class="btn">关闭</button>
-      <button id="us-save-url" class="btn primary">保存自定义地址</button>
+      <button id="us-close" class="btn" data-i18n="关闭">关闭</button>
+      <button id="us-save-url" class="btn primary" data-i18n="保存自定义地址">保存自定义地址</button>
     </div>
   </template>
 
@@ -510,22 +510,22 @@
     <div class="cat-strip">
       <span class="bump-tag">LB</span>
       <div class="cat-row">
-        <button class="nav-item active" data-view="home" title="全部游戏" aria-label="全部游戏">
+        <button class="nav-item active" data-view="home" data-i18n-title="全部游戏" title="全部游戏" data-i18n-aria="全部游戏" aria-label="全部游戏">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><rect x="13" y="13" width="8" height="8" rx="1"></rect></svg>
         </button>
-        <button class="nav-item" data-view="recent" title="最近游玩" aria-label="最近游玩">
+        <button class="nav-item" data-view="recent" data-i18n-title="最近游玩" title="最近游玩" data-i18n-aria="最近游玩" aria-label="最近游玩">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 6.5V12l4 2.5"></path></svg>
         </button>
-        <button class="nav-item" data-view="favorites" title="收藏" aria-label="收藏">
+        <button class="nav-item" data-view="favorites" data-i18n-title="收藏" title="收藏" data-i18n-aria="收藏" aria-label="收藏">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.6l6.1-.9z"></path></svg>
         </button>
-        <button class="nav-item" data-view="apps" title="我的应用" aria-label="我的应用">
+        <button class="nav-item" data-view="apps" data-i18n-title="我的应用" title="我的应用" data-i18n-aria="我的应用" aria-label="我的应用">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"></rect><path d="M8 21h8M12 18v3"></path><path d="M7.5 11.5l2 2 4-4.5"></path></svg>
         </button>
-        <button class="nav-item" data-view="store" title="游戏商店" aria-label="游戏商店">
+        <button class="nav-item" data-view="store" data-i18n-title="游戏商店" title="游戏商店" data-i18n-aria="游戏商店" aria-label="游戏商店">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.2 12H5.2z"></path><path d="M8.5 8V6.2a3.5 3.5 0 0 1 7 0V8"></path></svg>
         </button>
-        <button class="nav-item" data-view="settings" title="设置" aria-label="设置">
+        <button class="nav-item" data-view="settings" data-i18n-title="设置" title="设置" data-i18n-aria="设置" aria-label="设置">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
         </button>
       </div>
@@ -551,10 +551,11 @@
 </div>
 
 <!-- 启动动画：全屏播放去水印后的片头，播完/跳过后进入主界面 -->
-<div id="intro" class="intro">
+<div id="intro" class="intro hidden">
   <video id="intro-video" autoplay muted playsinline preload="auto"></video>
-  <div id="intro-skip" class="intro-skip">按任意键 / 点击跳过</div>
+  <div id="intro-skip" class="intro-skip" data-i18n="按任意键 / 点击跳过">按任意键 / 点击跳过</div>
 </div>
+<script src="i18n.js"></script>
 <script src="pad-art.js"></script>
 <script src="renderer.js"></script>
 </body>
