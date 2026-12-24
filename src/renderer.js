@@ -12,6 +12,8 @@ let appInfo = {};
 let selected = 0;
 let currentView = 'home';
 let filter = 'all';
+let detailReturnView = 'home';
+let detailReturnSelected = 0;
 let currentGame = null;
 let toastTimer = null;
 
@@ -1172,6 +1174,11 @@ function renderDetailFacts(g) {
 
 function openDetail(g) {
   if (!g) return;
+  // 记录进入详情前的页面与选中位置，供 B 键原路返回
+  if (currentView !== 'detail') {
+    detailReturnView = currentView;
+    detailReturnSelected = selected;
+  }
   currentGame = g;
   const dBg = $('#detail-bg');
   if (dBg) dBg.style.backgroundImage = 'url("media://' + g.id + '/background?t=' + (g.mediaVersion || 0) + '")';
@@ -3750,8 +3757,19 @@ function back() {
     setFocus($('.set-tab.active'));
     return;
   }
-  // B 键只用于关闭弹框/截图放大、退出文本编辑、设置内容区返回左侧菜单；
-  // 页面切换统一由 LB/RB 或底部菜单完成，不自动跳回「全部游戏」
+  // 详情页按 B 返回进入详情前的页面（全部游戏 / 最近游玩 / 游戏收藏），
+  // 并恢复当时选中的封面；其他页面不自动跳回「全部游戏」
+  if (currentView === 'detail') {
+    const target = ['home', 'recent', 'favorites'].includes(detailReturnView) ? detailReturnView : 'home';
+    switchView(target);
+    const cards = $$('#grid .game-card');
+    if (cards.length) {
+      const idx = Math.min(detailReturnSelected, cards.length - 1);
+      setSelected(idx, false);
+      setFocus(cards[idx]);
+    }
+    return;
+  }
 }
 
 // LB/RB 专属：切换底部六个菜单并把手柄焦点高亮落到对应菜单按钮上
