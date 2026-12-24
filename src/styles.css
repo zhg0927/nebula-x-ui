@@ -44,17 +44,11 @@ body {
 .view, #topbar, #bottombar { position: relative; z-index: 2; }
 .hidden { display: none !important; }
 
-/* 顶栏：圆形头像 + 右侧状态，底边一条 1px 细分隔线（窄条设计） */
+/* 顶栏：左侧品牌 LOGO + 右侧状态，底边一条 1px 细分隔线（窄条设计） */
 #topbar { height: 58px; flex: 0 0 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 33px; }
 #topbar::after { content: ''; position: absolute; left: 33px; right: 33px; bottom: 6px; height: 1px; background: rgba(255,255,255,.28); }
 .brand { display: flex; align-items: center; gap: 10px; height: 100%; }
-.avatar-ring {
-  width: 40px; height: 40px; border-radius: 50%;
-  border: 2px solid #505050; background: #e60012;
-  display: flex; align-items: center; justify-content: center; overflow: hidden;
-  box-shadow: 0 2px 10px rgba(0,0,0,.35);
-}
-.brand-logo { width: 30px; height: 30px; object-fit: contain; display: block; }
+.brand-logo { height: 46px; width: auto; display: block; filter: drop-shadow(0 2px 8px rgba(0,0,0,.5)); }
 .brand-ver { font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: .3px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 20px; background: rgba(0,0,0,.18); }
 .brand b { color: var(--accent2); font-weight: 700; }
 .brand-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px rgba(6,251,206,.6); display: inline-block; }
