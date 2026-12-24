@@ -3750,7 +3750,12 @@ function setBatteryStatus(level, charging, unknown) {
 }
 
 function back() {
-  if (editingText() && document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  // 当前在文本输入域：第一次按 B 只退出输入状态（手柄焦点仍停在该输入域，按 A 可重新进入）；
+  // 再按 B 才执行关闭弹窗/返回等原有逻辑
+  if (editingText()) {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    return;
+  }
   if (lightboxOpen()) { closeShotLightbox(); return; }
   if (modalOpen()) { closeModal(); return; }
   if (currentView === 'settings' && settingsZoneOf(focusEl) === 'content') {
@@ -4400,7 +4405,7 @@ function bind() {
     }
     const tag = e.target.tagName;
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) {
-      if (e.key === 'Escape') { e.target.blur(); back(); }
+      if (e.key === 'Escape') { e.target.blur(); e.preventDefault(); }
       return;
     }
     if (e.key === 'Escape') { back(); e.preventDefault(); return; }
