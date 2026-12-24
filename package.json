@@ -34,11 +34,13 @@
     "win": {
       "target": [
         {
-          "target": "msi",
-          "arch": ["x64"]
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
         }
       ],
-      "artifactName": "NebulaX-UI-${version}.${ext}"
+      "artifactName": "NebulaX-UI-${version}-setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -48,18 +50,11 @@
       "createStartMenuShortcut": true,
       "shortcutName": "NebulaX UI",
       "deleteAppDataOnUninstall": false,
-      "installerLanguages": ["zh_CN", "en_US"],
+      "installerLanguages": [
+        "zh_CN",
+        "en_US"
+      ],
       "language": "zh_CN"
-    },
-    "msi": {
-      "oneClick": true,
-      "perMachine": false,
-      "runAfterFinish": false,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "NebulaX UI",
-      "warningsAsErrors": false,
-      "artifactName": "NebulaX-UI-${version}.msi"
     }
   }
 }

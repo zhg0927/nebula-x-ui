@@ -1,7 +1,7 @@
 {
   "version": "0.5.22",
-  "runtimeVersion": "0.4.0",
-  "generatedAt": "2026-12-24T10:20:15.100Z",
+  "runtimeVersion": "0.5.0",
+  "generatedAt": "2026-12-24T11:13:35.248Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "main.js": {
@@ -17,8 +17,8 @@
       "size": 202
     },
     "package.json": {
-      "sha256": "5375c29652cab46ff2fefff320739cb8fd7cabff256528339fa0bec8cecb5d01",
-      "size": 1559
+      "sha256": "e1b4cbc62387d580573562fa58ffbb08ba7fb8230f8f9ae45ea2dd54ac698c90",
+      "size": 1317
     },
     "lib/store.js": {
       "sha256": "761212a5ad8fc323b0bb1c6e6aba5d24f64f52030a74d7227be9f2f6ebcd5710",
@@ -174,10 +174,10 @@
     }
   },
   "pkg": {
-    "version": "0.4.0",
-    "url": "https://github.com/zhg0927/nebula-x-ui/releases/download/v0.4.0/NebulaX-UI-0.4.0-portable.zip",
-    "sha256": "a351249318011bd3db7a4c499cfdb8253225e3ef4cf00b59d0556c76dbc3d2ce",
-    "size": 201121577,
-    "note": "旧版便携 zip 兼容字段（固定 0.4.0），新客户端以 msi 字段为准"
+    "version": "0.5.0",
+    "url": "https://github.com/zhg0927/nebula-x-ui/releases/download/v0.5.0/NebulaX-UI-0.5.0-portable.zip",
+    "sha256": "d2dce64d9a921c1b8a359dbae216f1d112488aa63a06456e7c4227739649224c",
+    "size": 201175056,
+    "note": "完整客户端包（含 NebulaX UI 运行时），仅客户端版本变化时更新"
   }
 }
