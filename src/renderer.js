@@ -2874,10 +2874,17 @@ function setAboutUpdateButton(label, disabled) {
   const lbl = $('#about-update-label');
   if (lbl) lbl.textContent = label;
 }
+function setAboutUpdateNote(text) {
+  const el = $('#about-update-note');
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('hidden', !text);
+}
 function resetAboutUpdate() {
   updateResult = null;
   updateDownloading = false;
   setAboutUpdateButton('检查更新', false);
+  setAboutUpdateNote('');
 }
 
 function renderAboutPanel() {
@@ -2944,6 +2951,7 @@ async function setUpdateChannel(channel) {
 async function aboutCheckUpdate() {
   if (updateResult) { await aboutDownloadUpdate(); return; }
   if (updateDownloading) return;
+  setAboutUpdateNote('');
   setAboutUpdateButton('正在检查', true);
   let r;
   try { r = await api.updateCheck(); }
@@ -2965,6 +2973,7 @@ async function aboutCheckUpdate() {
   }
   updateResult = r;
   setAboutUpdateButton('下载更新并重启生效', false);
+  setAboutUpdateNote('发现新版本！版本号：' + (r.remoteVersion || '—'));
 }
 
 async function aboutDownloadUpdate() {
