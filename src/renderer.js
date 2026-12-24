@@ -3750,7 +3750,8 @@ function back() {
     setFocus($('.set-tab.active'));
     return;
   }
-  if (currentView === 'detail' || currentView === 'settings' || currentView === 'store' || currentView === 'apps') switchView('home');
+  // B 键只用于关闭弹框/截图放大、退出文本编辑、设置内容区返回左侧菜单；
+  // 页面切换统一由 LB/RB 或底部菜单完成，不自动跳回「全部游戏」
 }
 
 // LB/RB 专属：切换底部六个菜单并把手柄焦点高亮落到对应菜单按钮上
