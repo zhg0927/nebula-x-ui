@@ -232,8 +232,13 @@ function updateGpHint() {
       key(padComboLabel('favorite'), t('收藏')) + key(padComboLabel('media'), t('更新资料')) +
       key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('上/下个游戏')) +
       '<span class="gp-view">' + viewName + '</span>'
-    : (currentView === 'store' || currentView === 'apps')
-    ? key(padComboLabel('confirm'), currentView === 'apps' ? t('启动应用') : t('确认')) + key(padComboLabel('cancel'), t('返回')) + '<span class="gp-view">' + viewName + '</span>'
+    : currentView === 'apps'
+    ? key(padComboLabel('confirm'), t('启动应用')) + key(padComboLabel('cancel'), t('返回')) +
+      key(padComboLabel('favorite'), t('导入应用')) + key(padComboLabel('media'), t('删除应用')) +
+      key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) +
+      '<span class="gp-view">' + viewName + '</span>'
+    : currentView === 'store'
+    ? key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + '<span class="gp-view">' + viewName + '</span>'
     : key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + key(padComboLabel('favorite'), t('手动导入游戏')) + key(padComboLabel('media'), t('扫描平台游戏')) + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) + '<span class="gp-view">' + viewName + '</span>';
 }
 
@@ -311,7 +316,7 @@ function focusScope() {
 
 function focusables() {
   const scope = focusScope();
-  let list = $$(FOCUS_SEL).filter(el => scope.contains(el) && isShown(el) && !el.disabled && !el.classList.contains('app-del'));
+  let list = $$(FOCUS_SEL).filter(el => scope.contains(el) && isShown(el) && !el.disabled);
   list = list.filter(el => {
     const rc = el.closest('.radio-card');
     const sr = el.closest('.scan-row');
@@ -349,8 +354,16 @@ function defaultFocus() {
     if (storeUI.tab === 'pc') return $('#pc-cats .store-cat') || $('#store-q') || $('#pc-grid .store-card');
     return $('#store-cats .store-cat') || $('#store-q') || $('#store-grid .store-card');
   }
-  if (currentView === 'apps') return $('#apps-grid .app-card') || $('#btn-apps-import');
+  if (currentView === 'apps') return $('#apps-grid .app-card') || null;
   return $$('#grid .game-card')[selected] || null;
+}
+
+function updateAppsTitle(el) {
+  const title = $('.apps-title');
+  if (!title) return;
+  const id = el && el.dataset ? el.dataset.appId : null;
+  const item = id && appItems.find(a => a.id === id);
+  title.textContent = item ? (item.name || t('未命名应用')) : t('我的应用');
 }
 
 function setFocus(el) {
@@ -363,6 +376,7 @@ function setFocus(el) {
     const idx = $$('#grid .game-card').indexOf(el);
     if (idx >= 0 && idx !== selected) setSelected(idx, false);
   }
+  if (el.classList.contains('app-card')) updateAppsTitle(el);
 }
 
 function center(el, axis) {
@@ -373,13 +387,14 @@ function center(el, axis) {
 function navigate(dir) {
   // 截图放大期间手柄不移动焦点，直接用专用按键切图/关闭
   if (lightboxOpen()) return;
-  // 三个游戏页双焦点：封面行只由左右控制，底部六个菜单只由 LB/RB 控制；
-  // 菜单焦点下按左右回到当前选中的游戏封面，上下不串焦
-  if (isHomeView() && !overlayOpen()) {
-    const cards = $$('#grid .game-card').filter(isShown);
+  // 三个游戏页与我的应用：双焦点；图标行只由左右控制，底部六个菜单只由 LB/RB 控制；
+  // 菜单焦点下按左右回到当前选中的图标，上下不串焦
+  if ((isHomeView() || currentView === 'apps') && !overlayOpen()) {
+    const cards = $$('#grid .game-card, #apps-grid .app-card').filter(isShown);
+    const fallback = isHomeView() ? Math.min(selected, cards.length - 1) : 0;
     if (focusEl && focusEl.closest('#bottombar .nav-item')) {
       if (dir === 'left' || dir === 'right') {
-        const card = cards[Math.min(selected, cards.length - 1)];
+        const card = cards[fallback];
         if (card) setFocus(card);
       }
       return;
@@ -388,7 +403,7 @@ function navigate(dir) {
     if (dir === 'left' || dir === 'right') {
       if (!cards.length) return;
       const i = cards.indexOf(focusEl);
-      if (i < 0) { setFocus(cards[Math.min(selected, cards.length - 1)]); return; }
+      if (i < 0) { setFocus(cards[fallback]); return; }
       const next = (i + (dir === 'right' ? 1 : -1) + cards.length) % cards.length;
       setFocus(cards[next]);
       return;
@@ -1381,11 +1396,12 @@ async function loadApps() {
 
 function renderApps() {
   const grid = $('#apps-grid');
-  const status = $('#apps-status');
   if (!grid) return;
-  if (status) status.textContent = appItems.length ? t('共 ') + appItems.length + t(' 个应用 · 点击卡片直接启动') : '';
+  grid.classList.toggle('empty-state', !appItems.length);
   if (!appItems.length) {
-    grid.innerHTML = '<div class="apps-empty">还没有应用。点击「导入 EXE 应用」选择本机程序，<br>或点「恢复默认应用」自动导入 Steam 与 Epic。</div>';
+    const importKey = '<b data-pad-action="favorite">' + escapeAttr(padComboLabel('favorite')) + '</b>';
+    grid.innerHTML = '<div class="apps-empty">' + t('还没有应用，按 {importKey} 导入应用。', { importKey }) + '</div>';
+    updateAppsTitle(null);
     return;
   }
   const frag = document.createDocumentFragment();
@@ -1393,20 +1409,15 @@ function renderApps() {
     const card = document.createElement('div');
     card.className = 'app-card';
     card.dataset.appId = a.id;
-    const sub = a.args ? (t('启动参数：') + a.args) : (a.exePath || '');
+    card.title = a.name || t('未命名应用');
     card.innerHTML = '<div class="app-icon">' +
       (a.iconUrl ? '<img src="' + escapeAttr(a.iconUrl) + '" alt="">' :
         '<svg class="app-ph-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>') +
-      '</div><div class="app-info"><div class="app-name">' + escapeAttr(a.name || t('未命名应用')) +
-      (a.tag ? '<span class="app-tag">' + escapeAttr(a.tag) + '</span>' : '') +
-      '</div><div class="app-sub" title="' + escapeAttr(a.exePath || '') + '">' + escapeAttr(sub) + '</div></div>' +
-      (a.builtin ? '' : '<button class="app-del" data-app-del="' + escapeAttr(a.id) + '" title="移除">✕</button>');
+      '</div>';
     frag.appendChild(card);
   }
   grid.replaceChildren(frag);
-  if (currentView === 'apps' && !overlayOpen() && focusEl && focusEl.id === 'btn-apps-import' && appItems.length) {
-    setFocus($('#apps-grid .app-card'));
-  }
+  updateAppsTitle(focusEl && focusEl.classList.contains('app-card') && grid.contains(focusEl) ? focusEl : null);
 }
 
 async function startApp(id) {
@@ -1430,14 +1441,27 @@ async function importApps() {
   } catch (e) { toast(t('导入失败：') + e.message); }
 }
 
-async function restoreDefaultApps() {
-  try {
-    const r = await api.appsRestore();
-    if (!r || !r.ok) { toast((r && r.error) || t('恢复默认应用失败')); return; }
-    appItems = r.apps || [];
-    renderApps();
-    toast(r.found ? (t('已检测到 Steam / Epic 默认应用（新增 ') + r.added + t(' 个）')) : t('未在本机检测到 Steam 或 Epic 安装目录'));
-  } catch (e) { toast(t('恢复默认应用失败：') + e.message); }
+// Y 键删除应用：先弹出确认提示，确认后仅从列表移除，不删除本地程序文件
+function deleteFocusedApp() {
+  if (overlayOpen()) return;
+  const card = focusEl && focusEl.classList.contains('app-card') ? focusEl : $('#apps-grid .app-card');
+  if (!card) { toast(t('还没有应用')); return; }
+  const item = appItems.find(a => a.id === card.dataset.appId);
+  if (!item) return;
+  if (item.builtin) { toast(t('内置应用不可删除')); return; }
+  confirmDialog(t('移除应用'), t('仅从「我的应用」列表中移除「') + (item.name || t('未命名应用')) + t('」，不会删除本地程序文件。是否继续？'), async () => {
+    try {
+      const r = await api.appsRemove(item.id);
+      if (r && r.ok) {
+        appItems = r.apps || [];
+        renderApps();
+        const next = $('#apps-grid .app-card');
+        if (next) setFocus(next);
+        else { clearFocus(); updateAppsTitle(null); }
+        toast(t('已移除应用'));
+      } else toast((r && r.error) || t('移除失败'));
+    } catch (e) { toast(t('移除失败') + '：' + e.message); }
+  });
 }
 
 /* ---------- 在线游戏商店 ---------- */
@@ -3752,15 +3776,16 @@ async function detailFavorite() {
   toast(target.favorite ? t('收藏成功') : t('取消收藏'));
 }
 
-// X 键：全部游戏/最近游玩/游戏收藏页为手动导入游戏；详情页仍为收藏
+// X 键：游戏三页手动导入游戏，我的应用导入应用；详情页仍为收藏
 function quickFavorite() {
   if (overlayOpen()) return;
   if (currentView === 'detail') { detailFavorite(); return; }
+  if (currentView === 'apps') { importApps(); return; }
   if (!isHomeView()) return;
   openImport();
 }
 
-// Y 键：全部游戏/最近游玩/游戏收藏页为扫描平台游戏；详情页仍为更新素材
+// Y 键：游戏三页扫描平台游戏，我的应用删除应用（带确认）；详情页仍为更新素材
 function quickDownload() {
   if (overlayOpen()) return;
   if (currentView === 'detail') {
@@ -3768,6 +3793,7 @@ function quickDownload() {
     if (currentGame && !(btn && btn.disabled)) downloadMediaFor(currentGame, 'all', btn);
     return;
   }
+  if (currentView === 'apps') { deleteFocusedApp(); return; }
   if (!isHomeView()) return;
   openPlatformScan();
 }
@@ -4133,21 +4159,8 @@ function bind() {
     b.onclick = () => switchView(b.dataset.view);
   });
 
-  // 我的应用交互
-  $('#btn-apps-import').onclick = importApps;
-  $('#btn-apps-restore').onclick = restoreDefaultApps;
-  $('#apps-grid').onclick = async (e) => {
-    const del = e.target.closest('[data-app-del]');
-    if (del) {
-      e.stopPropagation();
-      const item = appItems.find(a => a.id === del.dataset.appDel);
-      confirmDialog(t('移除应用'), t('仅从「我的应用」列表中移除「') + ((item && item.name) || '') + t('」，不会删除本地程序文件。是否继续？'), async () => {
-        const r = await api.appsRemove(del.dataset.appDel);
-        if (r && r.ok) { appItems = r.apps || []; renderApps(); toast(t('已移除应用')); }
-        else toast((r && r.error) || t('移除失败'));
-      });
-      return;
-    }
+  // 我的应用：点击图标直接启动；导入与删除由手柄 X/Y 触发
+  $('#apps-grid').onclick = (e) => {
     const card = e.target.closest('.app-card');
     if (card) startApp(card.dataset.appId);
   };
