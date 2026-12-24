@@ -108,7 +108,6 @@ contextBridge.exposeInMainWorld('api', {
   updateDownload: (changes) => call('update:download', changes),
   updateApply: (version, files) => call('update:apply', version, files),
   updateDownloadPackage: (clientUpdate) => call('update:download-package', clientUpdate),
-  updateApplyMsi: (version, msiPath) => call('update:apply-msi', version, msiPath),
   updateApplyFull: (version) => call('update:apply-full', version),
   updateGetUrl: () => call('update:get-url'),
   updateGetConfig: () => call('update:get-config'),

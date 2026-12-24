@@ -249,7 +249,7 @@ app.whenReady().then(() => {
         if (r.ok && r.hasUpdate) {
           let msg;
           if (r.clientUpdate) {
-            msg = '发现客户端新版本 ' + r.clientUpdate.version + '（含程序本体，将下载 MSI 覆盖安装）';
+            msg = '发现客户端新版本 ' + r.clientUpdate.version + '（含程序本体）';
           } else {
             const ver = r.versionChanged ? ('（' + r.currentVersion + ' → ' + r.remoteVersion + '）') : '';
             msg = '发现新版本' + ver;
@@ -852,30 +852,6 @@ function restartApp() {
   setTimeout(() => app.exit(0), 300);
 }
 
-// 客户端本体升级：关闭 APP → 自动启动已下载的 MSI 覆盖安装到当前程序目录。
-// 外部 PowerShell 脚本 detached 运行，等待本进程退出后再调 msiexec，
-// 避免 APP 退出时把安装脚本一并终止。
-ipcMain.handle('update:apply-msi', async (_, version, msiPath) => {
-  try {
-    const path = require('path');
-    const exePath = process.execPath;
-    const msi = msiPath || path.join(updater.pendingDir(), 'client-installer.msi');
-    if (!fs.existsSync(msi)) return { ok: false, error: '未找到已下载的 MSI 安装包，请重新下载' };
-    const { ps1Path } = updater.writeMsiInstallScript(msi, version, exePath);
-    const launched = await updater.launchApplyPs1(ps1Path);
-    if (!launched.ok) return { ok: false, error: '启动 MSI 安装脚本失败：' + launched.error };
-    // 释放单实例锁并立即退出，让 MSI 覆盖安装不被占用
-    setTimeout(() => {
-      try { app.releaseSingleInstanceLock(); } catch (e) {}
-      app.exit(0);
-    }, 400);
-    return { ok: true };
-  } catch (e) {
-    return { ok: false, error: e.message };
-  }
-});
-
-// 旧版便携 zip 完整包更新（仅当清单无 msi 字段时作为兜底）
 ipcMain.handle('update:apply-full', async (_, version) => {
   try {
     const exePath = process.execPath;

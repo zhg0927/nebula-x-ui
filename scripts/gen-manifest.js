@@ -4,11 +4,11 @@
 //
 // 版本分两层（关键设计）：
 //   - version（应用版本）：来自 package.json / 参数，随应用代码迭代，走增量更新（files 小文件）
-//   - pkg.version（客户端版本）：来自 client-version.json，只有客户端本体/运行时变化才需要 bump。
-//     客户端版本不变时，应用代码再怎么升版本都不会触发完整包下载。
+//   - pkg.version（运行时版本）：来自 client-version.json，只有 Electron 运行时/EXE 变化才需要 bump。
+//     运行时版本不变时，应用代码再怎么升版本都不会触发完整包下载。
 //
 //   - files: 应用代码文件（走 raw 增量下载，每个文件强制 < 50MB）
-//   - pkg:   完整客户端便携 zip（走 GitHub Release，仅客户端版本变化时更新；v0.5.22 起也支持自动覆盖安装）
+//   - pkg:   完整客户端包（走 Release zip，仅运行时版本变化时更新）
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -66,10 +66,9 @@ if (oversized.length) {
   process.exit(1);
 }
 
-const RELEASE_BASE = 'https://github.com/zhg0927/nebula-x-ui/releases/download';
-
 // 完整客户端包：哈希与大小从 dist 下已打包的 zip 读取。
-// 文件名与 URL 用「客户端版本」而非应用版本——应用升版本不换包、不触发完整包下载。
+// 文件名与 URL 用「运行时版本」而非应用版本——应用升版本不换包、不触发完整包下载。
+const RELEASE_BASE = 'https://github.com/zhg0927/nebula-x-ui/releases/download';
 const zipName = 'NebulaX-UI-' + runtimeVersion + '-portable.zip';
 const zipPath = path.join(root, 'dist', zipName);
 let pkg = {
@@ -77,7 +76,7 @@ let pkg = {
   url: RELEASE_BASE + '/v' + runtimeVersion + '/' + zipName,
   sha256: '',
   size: 0,
-  note: '完整客户端包（含 NebulaX UI 运行时），仅客户端版本变化时更新'
+  note: '完整客户端包（含 NebulaX UI 运行时），仅运行时版本变化时更新'
 };
 if (fs.existsSync(zipPath)) {
   const buf = fs.readFileSync(zipPath);
