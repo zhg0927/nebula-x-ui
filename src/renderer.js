@@ -556,6 +556,20 @@ function navigate(dir) {
   if (!list.length) return;
   if (!focusEl || !list.includes(focusEl)) { setFocus(list[0]); return; }
 
+  // 通用设置页：内容区按从上到下逐项命中，左右键不横跳，到首尾不绕回
+  const generalPanel = currentView === 'settings' && !overlayOpen()
+    ? $('#view-settings .set-panel[data-panel="general"]') : null;
+  if (generalPanel && generalPanel.contains(focusEl)) {
+    if (dir !== 'up' && dir !== 'down') return;
+    const items = list.filter(el => generalPanel.contains(el))
+      .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+    const i = items.indexOf(focusEl);
+    if (i < 0) return;
+    const ni = i + (dir === 'down' ? 1 : -1);
+    if (ni >= 0 && ni < items.length) setFocus(items[ni]);
+    return;
+  }
+
   // 设置页：左侧菜单只上下切换，按 A 确认后才进右侧；右侧内容左右不跨回左侧菜单
   const zone = settingsZoneOf(focusEl);
   if (zone === 'nav') {
