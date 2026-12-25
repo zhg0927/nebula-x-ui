@@ -2502,123 +2502,68 @@ function openSteamKeyModal() {
   setFocus(focusables()[0]);
 }
 
+// Steam 登录：不弹框，直接打开系统浏览器的 Steam 官方登录页，回调成功后自动保存并同步
+async function startSteamLoginDirect() {
+  toast(t('已在系统浏览器打开 Steam 登录页，完成后将自动返回'));
+  let r;
+  try { r = await api.pcSteamLogin(''); }
+  catch (e) { toast(t('Steam 登录失败：') + ((e && e.message) || e)); return; }
+  if (!r || !r.ok) { toast((r && r.error) || t('登录未完成')); return; }
+  toast(t('已登录 Steam：') + (r.name || r.steamid || '') +
+    (r.hasApiKey ? t(' · 已保存 Web API Key') : ''));
+  await loadPcStatus();
+  if (!(storeUI.pc.status && storeUI.pc.status.steam && storeUI.pc.status.steam.hasApiKey)) {
+    toast(t('已登录 Steam，填写 Web API Key 后即可同步游戏库'));
+    openSteamKeyModal();
+    return;
+  }
+  pcSyncLibrary();
+}
+
 function openPcLogin(platform) {
-  const isSteam = platform === 'steam';
-  const label = isSteam ? 'Steam' : 'Epic';
-  const html = isSteam ? `
-    <div class="pc-login-form">
-      <p class="hint">通过系统浏览器打开 Steam 官方页面授权登录，无需输入密码，完成后自动返回。Web API Key 可在登录前填下方，也可登录后在账号卡片点「填写 Web API Key 并同步」单独填写；换账号或登出时自动清除该 Key。</p>
-      <div class="row">
-        <button class="btn primary" id="pc-steam-browser">打开 Steam 登录页面</button>
-        <button class="btn" id="pc-steam-apikey">获取 Web API Key</button>
-        <button class="btn" id="pc-steam-local" style="display:none">使用本机 Steam 账号</button>
-      </div>
-      <p class="hint" style="margin-top:6px">若浏览器未自动跳回，可复制回调页地址栏链接粘贴到下方；或手动填写 SteamID64 与 Web API Key：</p>
-      <label>浏览器回调链接（选填）<input id="pc-steam-callback" type="text" data-input="text" placeholder="http://127.0.0.1:.../steam-callback?openid...."></label>
-      <label>SteamID64<input id="pc-steam-id" type="text" data-input="text" placeholder="7656119xxxxxxxxxx"></label>
-      <label>Web API Key（选填）<input id="pc-steam-key" type="text" data-input="text" placeholder="填写后可读取私密游戏库"></label>
-      <div class="modal-actions"><button class="btn" id="pc-steam-callback-go">用回调链接登录</button><button class="btn primary" id="pc-steam-save">保存账号并同步</button></div>
-    </div>
-  ` : `
+  if (platform === 'steam') { startSteamLoginDirect(); return; }
+  const label = 'Epic';
+  openModal(t('登录 ') + label + t(' 账号'), `
     <div class="pc-login-form">
       <p class="hint">通过系统浏览器打开 Epic 官方页面授权登录，无需输入密码。授权成功后浏览器会显示包含 authorizationCode 的页面，请全选复制并粘贴到下方（整段 JSON 或仅授权码均可）。</p>
       <div class="row"><button class="btn primary" id="pc-epic-browser">打开 Epic 登录页面</button></div>
       <label>授权码 / 页面内容<input id="pc-epic-code" type="text" data-input="text" placeholder="粘贴 authorizationCode 或整段 JSON"></label>
       <div class="modal-actions"><button class="btn primary" id="pc-epic-code-go">使用授权码登录并同步</button></div>
     </div>
-  `;
-  openModal(t('登录 ') + label + t(' 账号'), html, true);
+  `, true);
   const afterLogin = async (r) => {
     if (!r || !r.ok) {
-      toast((r && r.error ? r.error : t('登录未完成')) +
-        (isSteam
-          ? t('（若浏览器已显示登录成功，请复制地址栏链接粘贴到弹窗中）')
-          : t('（请复制授权码或包含 authorizationCode 的页面内容粘贴到弹窗中）')));
+      toast((r && r.error ? r.error : t('登录未完成')) + t('（请复制授权码或包含 authorizationCode 的页面内容粘贴到弹窗中）'));
       return;
     }
     closeModal();
     toast(t('已登录 ') + label + '：' + (r.name || r.accountId || r.steamid || '') +
       (r.hasApiKey ? t(' · 已保存 Web API Key') : ''));
     await loadPcStatus();
-    if (isSteam && !(storeUI.pc.status && storeUI.pc.status.steam && storeUI.pc.status.steam.hasApiKey)) {
-      toast(t('已登录 Steam，填写 Web API Key 后即可同步游戏库'));
-      openSteamKeyModal();
-      return;
-    }
     pcSyncLibrary();
   };
-  if (isSteam) {
-    const steamKey = () => { const el = $('#pc-steam-key'); return el ? el.value.trim() : ''; };
-    $('#pc-steam-apikey').onclick = () => {
-      api.openUrl('https://steamcommunity.com/dev/apikey');
-      toast(t('已在系统浏览器打开 Steam Web API Key 页面，登录后复制 Key 粘贴到下方输入框'));
-    };
-    api.pcLocalSteam().then(local => {
-      const b = $('#pc-steam-local');
-      if (local && b) {
-        b.style.display = '';
-        b.textContent = t('使用本机账号（') + (local.name || local.steamid.slice(-4)) + '）';
-        b.onclick = async () => {
-          const sr = await api.pcSteamSave(local.steamid, steamKey());
-          if (!sr || !sr.ok) { toast((sr && sr.error) || t('保存本机 Steam 账号失败')); return; }
-          await afterLogin({ ok: true, steamid: local.steamid, name: local.name });
-        };
+  $('#pc-epic-browser').onclick = async () => {
+    const b = $('#pc-epic-browser');
+    if (!b || b.disabled) return;
+    const old = b.textContent;
+    b.disabled = true;
+    b.textContent = t('等待浏览器授权…');
+    try {
+      const r = await api.pcEpicLogin();
+      if (r && r.ok && r.manual) {
+        toast(t('已在系统浏览器打开 Epic 登录页；授权后请复制页面中的授权码或整段 JSON 粘贴到下方'));
+      } else {
+        await afterLogin(r);
       }
-    }).catch(() => {});
-    $('#pc-steam-browser').onclick = () => {
-      const b = $('#pc-steam-browser');
-      if (!b || b.disabled) return;
-      const old = b.textContent;
-      b.disabled = true;
-      b.textContent = t('等待浏览器登录…');
-      toast(t('已在系统浏览器打开 Steam 登录页，完成后将自动返回'));
-      api.pcSteamLogin(steamKey()).then(r => {
-        if (b && b.isConnected) { b.disabled = false; b.textContent = old; }
-        afterLogin(r);
-      }).catch(e => {
-        if (b && b.isConnected) { b.disabled = false; b.textContent = old; }
-        toast(t('Steam 登录失败：') + (e && e.message || e));
-      });
-    };
-    $('#pc-steam-callback-go').onclick = async () => {
-      const link = $('#pc-steam-callback').value.trim();
-      if (!link) { toast(t('请先粘贴浏览器回调链接')); return; }
-      let r;
-      try { r = await api.pcSteamCallback(link, steamKey()); }
-      catch (e) { toast(t('回调解析失败：') + (e && e.message || e)); return; }
-      await afterLogin(r);
-    };
-    $('#pc-steam-save').onclick = async () => {
-      const id = $('#pc-steam-id').value.trim();
-      const key = $('#pc-steam-key').value.trim();
-      const r = await api.pcSteamSave(id, key);
-      if (!r || !r.ok) { toast((r && r.error) || t('SteamID64 格式不正确')); return; }
-      await afterLogin({ ok: true, steamid: r.steamid, name: 'Steam ' + r.steamid.slice(-4) });
-    };
-  } else {
-    $('#pc-epic-browser').onclick = async () => {
-      const b = $('#pc-epic-browser');
-      if (!b || b.disabled) return;
-      const old = b.textContent;
-      b.disabled = true;
-      b.textContent = t('等待浏览器授权…');
-      try {
-        const r = await api.pcEpicLogin();
-        if (r && r.ok && r.manual) {
-          toast(t('已在系统浏览器打开 Epic 登录页；授权后请复制页面中的授权码或整段 JSON 粘贴到下方'));
-        } else {
-          await afterLogin(r);
-        }
-      } catch (e) { toast(t('Epic 登录失败：') + (e && e.message || e)); }
-      finally { if (b && b.isConnected) { b.disabled = false; b.textContent = old; } }
-    };
-    $('#pc-epic-code-go').onclick = async () => {
-      const code = $('#pc-epic-code').value.trim();
-      const r = await api.pcEpicCode(code);
-      if (!r || !r.ok) { toast((r && r.error) || t('Epic 授权失败')); return; }
-      await afterLogin(r);
-    };
-  }
+    } catch (e) { toast(t('Epic 登录失败：') + (e && e.message || e)); }
+    finally { if (b && b.isConnected) { b.disabled = false; b.textContent = old; } }
+  };
+  $('#pc-epic-code-go').onclick = async () => {
+    const code = $('#pc-epic-code').value.trim();
+    const r = await api.pcEpicCode(code);
+    if (!r || !r.ok) { toast((r && r.error) || t('Epic 授权失败')); return; }
+    await afterLogin(r);
+  };
   setFocus(focusables()[0]);
 }
 
