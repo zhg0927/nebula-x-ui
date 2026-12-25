@@ -1167,53 +1167,124 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
   width: 220px; min-width: 220px; max-width: 220px; min-height: 38px;
   justify-content: center; text-align: center;
 }
-/* SteamOS 风格手柄映射 */
-.sm-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
-.sm-tab {
-  flex: 1; min-height: 36px; padding: 6px 14px;
-  background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.16); border-radius: 8px;
-  color: var(--muted); font-size: 13px; font-family: inherit; cursor: pointer;
+#view-settings .set-panel[data-panel="controller"] .set-row-val {
+  width: 220px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  text-align: right; font-size: 13px; color: var(--accent2); font-weight: 600;
 }
-.sm-tab:hover { border-color: rgba(147,250,247,.5); color: #fff; }
-.sm-tab.active { background: rgba(19,123,193,.28); border-color: var(--accent2); color: #fff; font-weight: 600; }
-.sm-map { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; }
-.sm-pad {
-  background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.14);
-  border-radius: 12px; padding: 10px; display: flex; align-items: center; justify-content: center;
-  min-width: 0;
+/* SteamOS 风格控制器配置：左侧分类栏 + 右侧绑定行 + 命令选择器 */
+#modal .modal-box.wide.map-modal {
+  width: 1040px; max-width: calc(100vw - 48px); padding: 0;
+  background: #16202c; border: 1px solid #2a475e; border-radius: 14px;
+  overflow: hidden; box-shadow: 0 28px 70px rgba(0,0,0,.72);
 }
-.sm-pad svg { width: 100%; height: auto; max-height: 300px; display: block; }
-.sm-pad .pzi-k { cursor: pointer; }
-.sm-pad .pzi-k:hover .pzi-f { stroke: var(--accent2); }
-.sm-pad .pzi-k.sel .pzi-f { fill: #1a9fff; stroke: #79c0ff; filter: drop-shadow(0 0 6px rgba(26,159,255,.65)); }
-.sm-pad .pzi-k.sel text.pzi-l, .sm-pad .pzi-k.sel .pzi-g { fill: #fff; stroke: #fff; }
-.sm-pad .pzi-k.gp-focus { outline: none; box-shadow: none; filter: none; }
-.sm-pad .pzi-k.gp-focus .pzi-f { stroke: var(--accent2); stroke-width: 2.5; filter: drop-shadow(0 0 6px rgba(147,250,247,.65)); }
-.sm-pad .pzi-k.gp-focus text.pzi-l { fill: #fff; }
-.sm-panel {
-  background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.14);
-  border-radius: 12px; padding: 12px 14px; min-width: 0; display: flex; flex-direction: column; gap: 8px;
+#modal .modal-box.wide.map-modal .modal-head { display: none; }
+#modal .modal-box.wide.map-modal:has(.sm-capture) .modal-head { display: block; margin-bottom: 12px; }
+#modal .modal-box.wide.map-modal .gp-focus {
+  outline: 2px solid #66c0f4 !important; outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(102,192,244,.28) !important; filter: none !important;
 }
-.sm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.sm-head b { font-size: 16px; font-weight: 700; color: #fff; }
-.sm-head span { font-size: 12px; color: var(--accent2); font-weight: 600; }
-.sm-cur { font-size: 12px; color: var(--muted); }
-.sm-cur b { color: #fff; font-weight: 600; }
-.sm-label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .4px; }
-.sm-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.sm-act {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0;
-  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); border-radius: 7px;
-  padding: 7px 9px; color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; text-align: left;
+#modal .sm-shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); height: 560px; max-height: calc(100vh - 100px); }
+#modal .sm-side {
+  background: #101822; border-right: 1px solid #22364a; padding: 16px 10px;
+  display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
 }
-.sm-act:hover { background: rgba(26,159,255,.14); border-color: rgba(121,192,255,.6); }
-.sm-act.active { background: #1a9fff; border-color: #79c0ff; color: #fff; }
-.sm-act small { font-size: 10px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.sm-act.active small { color: rgba(255,255,255,.85); }
-.sm-tools { display: flex; gap: 8px; margin-top: 8px; }
-.sm-tools .btn { flex: 1; min-height: 34px; padding: 5px 10px; font-size: 12px; }
-#modal .modal-box.wide.map-modal { width: 960px; max-width: calc(100vw - 48px); }
-.sm-picker-acts { margin-top: 10px; }
+#modal .sm-side-title { font-size: 12px; font-weight: 700; letter-spacing: .8px; color: #7f97ad; padding: 0 12px 2px; text-transform: uppercase; }
+#modal .sm-side-group { display: flex; flex-direction: column; gap: 4px; }
+#modal .sm-side-divider { height: 1px; background: #22364a; margin: 8px 10px; }
+#modal .sm-side-item {
+  display: flex; align-items: center; gap: 11px; min-height: 40px; padding: 6px 12px;
+  background: transparent; border: 1px solid transparent; border-radius: 6px;
+  color: #b8c6d4; font-size: 14px; font-family: inherit; font-weight: 500; cursor: pointer; text-align: left;
+}
+#modal .sm-side-item:hover { background: rgba(102,192,244,.10); color: #fff; }
+#modal .sm-side-item.active { background: #2a475e; border-color: #3d6a8a; color: #fff; font-weight: 700; }
+#modal .sm-side-ico { width: 20px; height: 20px; flex: 0 0 20px; display: inline-flex; align-items: center; justify-content: center; color: #8fb4d1; }
+#modal .sm-side-item.active .sm-side-ico { color: #66c0f4; }
+#modal .sm-side-ico svg { width: 19px; height: 19px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#modal .sm-side-reset { margin-top: 2px; color: #9fb0c0; }
+#modal .sm-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #1b2838; }
+#modal .sm-main-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 20px 24px 14px; border-bottom: 1px solid #26394c; flex: 0 0 auto;
+}
+#modal .sm-main-titles h3 { margin: 0; font-size: 22px; font-weight: 700; color: #fff; letter-spacing: .2px; }
+#modal .sm-main-titles h3 span { color: #66c0f4; }
+#modal .sm-main-titles p { margin: 4px 0 0; font-size: 12px; color: #8ea6bc; }
+#modal .sm-head-actions { display: flex; gap: 8px; }
+#modal .sm-head-actions .btn { min-height: 34px; padding: 5px 14px; font-size: 13px; border-radius: 6px; background: #2a475e; border-color: #3d6a8a; }
+#modal .sm-head-actions .btn.primary { background: #1a9fff; border-color: #66c0f4; color: #fff; }
+#modal .sm-list { flex: 1 1 auto; overflow-y: auto; padding: 12px 24px 20px; }
+#modal .sm-group-title { font-size: 12px; font-weight: 700; letter-spacing: .5px; color: #7f97ad; margin: 6px 0 10px; }
+#modal .sm-bind-row {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) 42px; align-items: center; gap: 12px;
+  min-height: 52px; padding: 6px 10px; margin-bottom: 6px;
+  background: #24364a; border: 1px solid #2f4a63; border-radius: 7px;
+}
+#modal .sm-bind-row.selected { background: #2a475e; border-color: #4a7ea5; }
+#modal .sm-badge {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 34px; padding: 0 6px;
+  background: #e5e9ef; color: #16202c; border-radius: 5px; font-size: 13px; font-weight: 800; text-align: center;
+}
+#modal .sm-cmd {
+  display: flex; align-items: center; justify-content: space-between; min-height: 38px; padding: 6px 16px;
+  background: #344d64; border: 1px solid #44657f; border-radius: 5px;
+  color: #dbe6f0; font-size: 14px; font-family: inherit; font-weight: 600; cursor: pointer; text-align: left;
+}
+#modal .sm-cmd:hover { background: #40617c; }
+#modal .sm-cmd.selected { background: #fff; border-color: #fff; color: #16202c; }
+#modal .sm-cmd span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#modal .sm-gear {
+  display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px;
+  background: #31485e; border: 1px solid #42617b; border-radius: 5px; color: #b8c6d4; cursor: pointer;
+}
+#modal .sm-gear:hover { background: #40617c; color: #fff; }
+#modal .sm-gear svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+#modal .sm-hintbar {
+  display: flex; align-items: center; gap: 18px; flex: 0 0 auto;
+  padding: 11px 24px; background: #0d1621; border-top: 1px solid #22364a;
+  font-size: 12px; color: #9fb4c8;
+}
+#modal .sm-hint { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+#modal .sm-hint kbd {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px;
+  background: #e5e9ef; color: #16202c; border-radius: 11px; font: 700 11px/1 inherit; font-family: inherit;
+}
+#modal .sm-hint-extra { margin-left: auto; color: #7f97ad; }
+/* 命令选择器 */
+#modal .sm-picker-head { padding-bottom: 12px; }
+#modal .sm-picker-search { padding: 12px 24px 8px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #26394c; }
+#modal .sm-picker-search input {
+  width: 100%; min-height: 38px; padding: 6px 12px; background: #101822; color: #fff;
+  border: 1px solid #395672; border-radius: 6px; font: 14px inherit; font-family: inherit;
+}
+#modal .sm-picker-search input::placeholder { color: #6d859b; }
+#modal .sm-picker-tabs { display: flex; gap: 6px; }
+#modal .sm-picker-tab {
+  min-height: 30px; padding: 4px 14px; background: #24364a; border: 1px solid #33506a; border-radius: 5px;
+  color: #a8bccf; font-size: 12px; font-family: inherit; font-weight: 600; cursor: pointer;
+}
+#modal .sm-picker-tab.active { background: #2a475e; border-color: #66c0f4; color: #fff; }
+#modal .sm-picker-list { flex: 1 1 auto; overflow-y: auto; padding: 10px 24px 20px; display: flex; flex-direction: column; gap: 6px; }
+#modal .sm-cmd-opt {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  min-height: 46px; padding: 6px 14px; background: #24364a; border: 1px solid #2f4a63; border-radius: 6px;
+  color: #dbe6f0; font-size: 14px; font-family: inherit; font-weight: 600; cursor: pointer; text-align: left;
+}
+#modal .sm-cmd-opt:hover { background: #2e4b64; }
+#modal .sm-cmd-opt.active { background: #fff; border-color: #fff; color: #16202c; }
+#modal .sm-opt-ico {
+  display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+  background: rgba(102,192,244,.16); border-radius: 5px; color: #66c0f4; font-size: 15px; font-weight: 700;
+}
+#modal .sm-cmd-opt.active .sm-opt-ico { background: #16202c; color: #fff; }
+#modal .sm-opt-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#modal .sm-cmd-opt small { font-size: 11px; font-weight: 500; color: #8ea6bc; }
+#modal .sm-cmd-opt.active small { color: #4b637a; }
+#modal .sm-remove-opt { margin-top: 8px; border-color: rgba(255,120,120,.28); }
+#modal .sm-remove-opt .sm-opt-ico { background: rgba(255,120,120,.16); color: #ff9ba4; }
+#modal .sm-empty { padding: 20px 0; text-align: center; color: #7f97ad; font-size: 13px; }
+#modal .sm-capture { display: flex; flex-direction: column; gap: 12px; min-height: 320px; justify-content: center; }
+#modal .sm-capture .hint { margin: 0; text-align: center; }
 /* 系统电源 */
 #view-settings .power-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
 #view-settings .power-btn {
