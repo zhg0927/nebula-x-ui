@@ -311,12 +311,17 @@ ipcMain.handle('games:save', (_, games) => {
 ipcMain.handle('settings:get', () => store.getSettings());
 ipcMain.handle('settings:save', (_, settings) => {
   const prev = store.getSettings().downloadDir || '';
+  const prevLang = store.getSettings().language || 'zh-CN';
   store.saveSettings(settings);
   // 下载目录变化：清路径与各模块目录缓存，使新目录立即生效
   if ((settings.downloadDir || '') !== prev) {
     paths.reset();
     storeOnline.resetDirs();
     cores.resetDirs();
+  }
+  // 界面语言变化：后台按新语言重译已同步的 PC 商店游戏名（不重新拉取账号数据）
+  if (settings.language && settings.language !== prevLang) {
+    setImmediate(() => { Promise.resolve(pcStore.relocalizeLibrary()).catch(() => {}); });
   }
   return { ok: true };
 });
