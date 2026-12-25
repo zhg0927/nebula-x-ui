@@ -327,16 +327,24 @@
         <div class="set-panel hidden" data-panel="network">
           <h2 data-i18n="网络">网络</h2>
           <div class="set-group">
-            <div class="net-group-head">
-              <div class="set-group-title" data-i18n="Wi-Fi 连接">Wi-Fi 连接</div>
-              <button id="btn-net-scan" class="btn" data-i18n="扫描">扫描</button>
+            <div class="set-group-title" data-i18n="Wi-Fi 连接">Wi-Fi 连接</div>
+            <div class="set-row">
+              <div class="set-row-info">
+                <div class="row-label" data-i18n="扫描可用网络">扫描可用网络</div>
+                <div class="set-row-desc" data-i18n="扫描附近 Wi-Fi 热点，选择后按 A 连接">扫描附近 Wi-Fi 热点，选择后按 A 连接</div>
+              </div>
+              <div class="set-row-ctrl"><button id="btn-net-scan" class="btn" data-i18n="扫描">扫描</button></div>
             </div>
             <div id="net-list" class="net-list"><div class="status-box" data-i18n="正在扫描附近 Wi-Fi…">正在扫描附近 Wi-Fi…</div></div>
           </div>
           <div class="set-group">
-            <div class="net-group-head">
-              <div class="set-group-title" data-i18n="当前网络详情">当前网络详情</div>
-              <button id="btn-net-refresh" class="btn" data-i18n="刷新">刷新</button>
+            <div class="set-group-title" data-i18n="当前网络详情">当前网络详情</div>
+            <div class="set-row">
+              <div class="set-row-info">
+                <div class="row-label" data-i18n="刷新网络信息">刷新网络信息</div>
+                <div class="set-row-desc" data-i18n="查看 Wi-Fi 与有线连接的 IP、网关与 DNS 等信息">查看 Wi-Fi 与有线连接的 IP、网关与 DNS 等信息</div>
+              </div>
+              <div class="set-row-ctrl"><button id="btn-net-refresh" class="btn" data-i18n="刷新">刷新</button></div>
             </div>
             <div id="net-info" class="net-details"><div class="status-box" data-i18n="正在读取网络信息…">正在读取网络信息…</div></div>
           </div>

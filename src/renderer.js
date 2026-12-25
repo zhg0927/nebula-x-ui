@@ -3911,8 +3911,8 @@ function netDetailRows(pairs) {
 }
 
 function netCard(title, state, rowsHtml, emptyText) {
-  return '<div class="net-card">' +
-    '<div class="net-card-head"><b>' + escapeAttr(title) + '</b>' +
+  return '<div class="net-block">' +
+    '<div class="net-block-head"><b>' + escapeAttr(title) + '</b>' +
     '<span class="net-state ' + (state ? 'on' : 'off') + '">' + (state ? t('已连接') : t('未连接')) + '</span></div>' +
     (state ? rowsHtml : '<div class="net-empty">' + escapeAttr(emptyText) + '</div>') +
     '</div>';

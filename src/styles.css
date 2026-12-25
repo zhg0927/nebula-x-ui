@@ -894,12 +894,14 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 #view-settings .btn.danger { background: rgba(255,60,75,.10); border-color: rgba(255,80,95,.42); color: #ff9ba4; box-shadow: none; }
 #view-settings .btn.danger:hover { background: rgba(255,60,75,.20); }
 #view-settings .settings-actions { margin-top: 10px; gap: 8px; }
-/* 通用 / 数据管理 / 模拟器配置页：下拉框与按钮统一尺寸，右对齐成一列 */
+/* 通用 / 网络 / 数据管理 / 模拟器配置页：下拉框与按钮统一尺寸，右对齐成一列 */
 #view-settings .set-panel[data-panel="general"] .set-row-ctrl,
+#view-settings .set-panel[data-panel="network"] .set-row-ctrl,
 #view-settings .set-panel[data-panel="data"] .set-row-ctrl,
 #view-settings .set-panel[data-panel="cores"] .set-row-ctrl { flex: 0 0 240px; width: 240px; }
 #view-settings .set-panel[data-panel="general"] .set-row-ctrl > select,
 #view-settings .set-panel[data-panel="general"] .set-row-ctrl > .btn,
+#view-settings .set-panel[data-panel="network"] .set-row-ctrl > .btn,
 #view-settings .set-panel[data-panel="data"] .set-row-ctrl > .btn,
 #view-settings .set-panel[data-panel="cores"] .set-row-ctrl > .btn {
   width: 100%; min-width: 0; max-width: none;
@@ -1036,57 +1038,59 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .brightness-bar.win11 .bb-mute-btn.muted .vol-off { display: block; color: #ff9ba4; }
 .brightness-bar.win11.muted .bb-fill { opacity: .35; }
 .brightness-bar.win11.muted .bb-thumb { background: #b6b6b6; }
-/* 网络页：SteamOS 风格 Wi-Fi 连接 + 当前网络详情（回退 v0.5.67，手柄线性焦点优化） */
+/* 网络页：与「通用」一致的行式布局（Wi-Fi 连接 + 当前网络详情） */
 #view-settings .net-group-head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,.18); margin-bottom: 10px;
 }
 #view-settings .net-group-head .set-group-title { padding: 0; border: none; margin: 0; }
 #view-settings .net-group-head .btn { min-height: 30px; padding: 3px 14px; font-size: 12px; }
-#view-settings .net-list { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; scrollbar-width: thin; }
+#view-settings .net-list { display: flex; flex-direction: column; max-height: 200px; overflow-y: auto; scrollbar-width: thin; }
 #view-settings .net-row {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px;
-  background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.14); border-radius: 9px;
-  padding: 8px 14px; color: var(--text); cursor: pointer; text-align: left;
-  font-family: inherit; font-size: 14px; font-weight: 400;
-  transition: border-color .15s, background .15s;
+  display: flex; align-items: center; justify-content: space-between; gap: 22px;
+  width: 100%; min-height: 50px; padding: 10px 2px; background: transparent;
+  border: none; border-bottom: 1px solid rgba(255,255,255,.14); border-radius: 0;
+  color: var(--text); cursor: pointer; text-align: left;
+  font-family: inherit; font-size: 15px; font-weight: 400;
+  transition: background .15s;
 }
-#view-settings .net-row:hover { background: rgba(26,159,255,.12); border-color: rgba(121,192,255,.55); }
-#view-settings .net-row.connected { border-color: var(--accent2); background: rgba(19,123,193,.22); }
-#view-settings .net-sig-ico { width: 22px; height: 18px; flex: 0 0 22px; }
+#view-settings .net-row:hover { background: rgba(255,255,255,.05); }
+#view-settings .net-row.connected { background: rgba(19,123,193,.10); }
+#view-settings .net-sig-ico { width: 22px; height: 18px; flex: 0 0 22px; margin-right: 10px; }
 #view-settings .net-sig-ico rect.on { fill: var(--accent2); }
 #view-settings .net-sig-ico rect.off { fill: rgba(255,255,255,.18); }
-#view-settings .net-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#view-settings .net-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 #view-settings .net-row-name { display: flex; align-items: center; gap: 7px; min-width: 0; }
-#view-settings .net-row-name > span { font-size: 14px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#view-settings .net-row-name > span { font-size: 15px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #view-settings .net-lock { width: 13px; height: 13px; flex: 0 0 13px; fill: var(--muted); color: var(--muted); }
-#view-settings .net-row-meta { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#view-settings .net-row-meta { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #view-settings .net-badge {
-  font-size: 11px; font-weight: 600; color: var(--text); flex: 0 0 auto;
-  border: 1px solid rgba(255,255,255,.24); border-radius: 999px; padding: 3px 12px;
+  flex: 0 0 240px; width: 240px; height: 38px; min-height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 400; color: var(--text);
+  background: rgba(255,255,255,.10); border: 1px solid var(--line); border-radius: 6px;
+  box-sizing: border-box;
 }
-#view-settings .net-row.connected .net-badge { color: #fff; border-color: var(--accent2); background: rgba(19,123,193,.5); }
-#view-settings .net-details { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-#view-settings .net-card {
-  background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.14); border-radius: 10px;
-  padding: 12px 14px; min-width: 0;
+#view-settings .net-row:hover .net-badge { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.34); }
+#view-settings .net-row.connected .net-badge { color: #fff; border: 2px solid var(--accent); background: rgba(255,255,255,.16); }
+#view-settings .net-details { display: block; }
+#view-settings .net-block { padding: 0 2px; }
+#view-settings .net-block + .net-block { margin-top: 8px; }
+#view-settings .net-block-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 38px; padding: 6px 2px; border-bottom: 1px solid rgba(255,255,255,.18);
 }
-#view-settings .net-card-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding-bottom: 8px; margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,.12);
-}
-#view-settings .net-card-head b { font-size: 14px; font-weight: 600; color: #fff; }
-#view-settings .net-state { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; flex: 0 0 auto; }
-#view-settings .net-state.on { color: #fff; background: rgba(19,123,193,.65); border: 1px solid var(--accent2); }
-#view-settings .net-state.off { color: var(--muted); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); }
-#view-settings .net-empty { color: var(--muted); font-size: 12px; padding: 12px 0 4px; line-height: 1.6; }
+#view-settings .net-block-head b { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .6px; }
+#view-settings .net-state { font-size: 12px; font-weight: 400; color: var(--muted); flex: 0 0 auto; }
+#view-settings .net-state.on { color: #6fdc9a; }
+#view-settings .net-empty { color: var(--muted); font-size: 12px; padding: 12px 2px; line-height: 1.6; }
 #view-settings .nd-row {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-  padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 22px;
+  min-height: 40px; padding: 8px 2px; border-bottom: 1px solid rgba(255,255,255,.14); font-size: 14px;
 }
 #view-settings .nd-row:last-child { border-bottom: none; }
-#view-settings .nd-row span { color: var(--muted); flex: 0 0 auto; }
-#view-settings .nd-row b { color: #fff; font-weight: 500; text-align: right; word-break: break-all; min-width: 0; }
+#view-settings .nd-row span { color: #fff; font-size: 15px; flex: 0 0 auto; }
+#view-settings .nd-row b { color: var(--muted); font-size: 14px; font-weight: 400; text-align: right; word-break: break-all; min-width: 0; max-width: 240px; }
 #view-settings .net-list .status-box, #view-settings .net-details .status-box { margin-top: 0; }
 /* 手柄 Wi-Fi 密码虚拟键盘 */
 #modal .vk-box { display: flex; flex-direction: column; gap: 10px; }
