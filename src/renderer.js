@@ -26,6 +26,7 @@ const storeUI = {
   platform: '', q: '', page: 1, pageSize: 15, pages: 1, total: 0,
   items: [], cats: [], coverCache: {}, poll: 0, buildPoll: 0, listKey: '',
   status: null, loading: false, detailItem: null, activeJob: '', pendingEnter: false,
+  gameIdx: { retro: 0, pc: 0 }, // 各市场上次选中的游戏位置，切回时恢复
   pc: {
     platform: '', q: '', installedOnly: false, page: 1, pageSize: 15, pages: 1, total: 0,
     items: [], coverCache: {}, status: null, loading: false,
@@ -411,12 +412,14 @@ function storeReturnToBottomRow(fromEl) {
 function enterStoreContent() {
   if (storeUI.tab === 'study') { setFocus($('#study-back')); return; }
   const cards = storeCards();
-  if (cards.length) setFocus(cards[0]);
-  else storeUI.pendingEnter = true;
+  if (!cards.length) { storeUI.pendingEnter = true; return; }
+  const remembered = storeUI.gameIdx[storeUI.tab] || 0;
+  setFocus(cards[Math.min(remembered, cards.length - 1)]);
 }
 function storeNavigate(dir) {
   const layer = storeFocusLayer();
-  if (layer === 'tabs') return; // 第一层只由 LT/RT 切换，方向键无法进入二/三层
+  // 第一层只由 LT/RT 切换标签；按方向键直接回到第二层游戏区（并恢复上次位置），不会跳到第三层页码区
+  if (layer === 'tabs') { enterStoreContent(); return; }
   if (layer === 'pager') {
     if (dir === 'left' || dir === 'right') {
       const btns = storePagerButtons();
@@ -457,8 +460,9 @@ function defaultFocus() {
   if (currentView === 'settings') return $('.set-tab.active') || $('#view-settings .radio-card');
   if (currentView === 'store') {
     if (storeUI.tab === 'study') return $('#study-back');
-    if (storeUI.tab === 'pc') return $('#pc-grid .store-card');
-    return $('#store-grid .store-card');
+    const cards = storeCards();
+    const i = storeUI.gameIdx[storeUI.tab] || 0;
+    return cards[Math.min(i, cards.length - 1)] || null;
   }
   if (currentView === 'apps') return $('#apps-grid .app-card') || null;
   return $$('#grid .game-card')[selected] || null;
@@ -483,6 +487,10 @@ function setFocus(el) {
     if (idx >= 0 && idx !== selected) setSelected(idx, false);
   }
   if (el.classList.contains('app-card')) updateAppsTitle(el);
+  if (el.classList.contains('store-card') && (storeUI.tab === 'retro' || storeUI.tab === 'pc')) {
+    const i = storeCards().indexOf(el);
+    if (i >= 0) storeUI.gameIdx[storeUI.tab] = i;
+  }
 }
 
 function center(el, axis) {
@@ -1797,7 +1805,11 @@ function refocusStoreGrid(grid) {
   const layer = storeFocusLayer();
   if (storeUI.pendingEnter || (layer !== 'tabs' && (layer !== 'pager' || !focusEl.isConnected))) {
     storeUI.pendingEnter = false;
-    setFocus(grid.firstElementChild);
+    const cards = Array.from(grid.querySelectorAll('.store-card')).filter(isShown);
+    if (cards.length) {
+      const i = storeUI.gameIdx[storeUI.tab] || 0;
+      setFocus(cards[Math.min(i, cards.length - 1)]);
+    }
   }
 }
 
