@@ -325,44 +325,25 @@
         </div>
 
         <div class="set-panel hidden" data-panel="network">
-          <h2 data-i18n="网络和 Internet">网络和 Internet</h2>
-          <div id="net-status" class="w11-status-card"><div class="status-box" data-i18n="正在读取网络信息…">正在读取网络信息…</div></div>
-
-          <div class="w11-net-card">
-            <div class="w11-net-row">
-              <span class="w11-net-ico wifi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 8.5a15 15 0 0 1 19 0"/><path d="M6 12a10 10 0 0 1 12 0"/><path d="M9.5 15.5a5 5 0 0 1 5 0"/><circle cx="12" cy="19" r="1.2"/></svg></span>
-              <div class="w11-net-labels">
-                <b data-i18n="Wi-Fi">Wi-Fi</b>
-                <span id="net-wifi-sub" data-i18n="正在读取…">正在读取…</span>
-              </div>
-              <button id="btn-net-wifi-switch" class="w11-switch" type="button" role="switch" aria-checked="true" data-i18n-aria="Wi-Fi" aria-label="Wi-Fi"><span class="w11-switch-knob"></span></button>
-            </div>
-            <div id="net-wifi-body" class="w11-net-body">
-              <div class="w11-net-subhead">
-                <span data-i18n="可用网络">可用网络</span>
-                <button id="btn-net-scan" class="w11-text-btn" type="button" data-i18n="显示可用网络">显示可用网络</button>
-              </div>
-              <div id="net-list" class="net-list"><div class="status-box" data-i18n="正在扫描附近 Wi-Fi…">正在扫描附近 Wi-Fi…</div></div>
-            </div>
+          <h2 data-i18n="网络">网络</h2>
+          <div class="net-pad-hint">
+            <span><b class="pad-key" data-pad="up"></b><b class="pad-key" data-pad="down"></b><span data-i18n="逐项选择">逐项选择</span></span>
+            <span><b class="pad-key" data-pad="confirm"></b><span data-i18n="连接 / 刷新">连接 / 刷新</span></span>
+            <span><b class="pad-key" data-pad="cancel"></b><span data-i18n="返回">返回</span></span>
           </div>
-
-          <div class="w11-net-card">
-            <div class="w11-net-row">
-              <span class="w11-net-ico eth" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 10V6m5 4V6m5 4V6M12 14v2"/></svg></span>
-              <div class="w11-net-labels">
-                <b data-i18n="以太网">以太网</b>
-                <span id="net-eth-sub" data-i18n="正在读取…">正在读取…</span>
-              </div>
-              <button id="btn-net-eth-props" class="w11-text-btn" type="button" data-i18n="属性">属性</button>
+          <div class="set-group">
+            <div class="net-group-head">
+              <div class="set-group-title" data-i18n="Wi-Fi 连接">Wi-Fi 连接</div>
+              <button id="btn-net-scan" class="btn" data-i18n="扫描">扫描</button>
             </div>
+            <div id="net-list" class="net-list"><div class="status-box" data-i18n="正在扫描附近 Wi-Fi…">正在扫描附近 Wi-Fi…</div></div>
           </div>
-
-          <div class="w11-net-card w11-net-advanced">
-            <div class="w11-net-subhead"><span data-i18n="高级网络设置">高级网络设置</span></div>
-            <div class="w11-net-links">
-              <button id="btn-net-adapters" class="w11-link-btn" type="button"><span data-i18n="适配器选项">适配器选项</span><span class="w11-link-arrow" aria-hidden="true">›</span></button>
-              <button id="btn-net-win-settings" class="w11-link-btn" type="button"><span data-i18n="Windows 网络设置">Windows 网络设置</span><span class="w11-link-arrow" aria-hidden="true">›</span></button>
+          <div class="set-group">
+            <div class="net-group-head">
+              <div class="set-group-title" data-i18n="当前网络详情">当前网络详情</div>
+              <button id="btn-net-refresh" class="btn" data-i18n="刷新">刷新</button>
             </div>
+            <div id="net-info" class="net-details"><div class="status-box" data-i18n="正在读取网络信息…">正在读取网络信息…</div></div>
           </div>
         </div>
 
