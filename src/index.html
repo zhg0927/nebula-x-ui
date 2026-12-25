@@ -274,11 +274,14 @@
             </div>
             <div class="set-row stack">
               <div class="set-row-info"><div class="row-label" data-i18n="音量大小">音量大小</div></div>
-              <div class="brightness-bar">
-                <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-                <div class="bb-track">
+              <div class="brightness-bar win11">
+                <button id="a-mute-btn" class="bb-mute-btn" type="button" data-i18n-title="静音 / 取消静音" title="静音 / 取消静音" data-i18n-aria="静音 / 取消静音" aria-label="静音 / 取消静音">
+                  <svg class="bb-ico vol-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                  <svg class="bb-ico vol-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path><path d="M22 9l-6 6M16 9l6 6"></path></svg>
+                </button>
+                <div class="bb-track" id="a-volume-track">
                   <div class="bb-fill" id="a-volume-fill"></div>
-                  <div class="bb-ticks"></div>
+                  <div class="bb-thumb" id="a-volume-thumb"></div>
                   <input id="a-volume" type="range" min="0" max="100" step="1" value="50" data-i18n-aria="音量大小" aria-label="音量大小">
                 </div>
                 <b id="a-volume-val">50%</b>

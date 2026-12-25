@@ -3780,14 +3780,24 @@ async function applyControllerChange(id) {
 }
 
 let volumeTimer = null;
+let audioMuted = false;
 function updateAudioBar(value) {
   const v = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  const track = $('#a-volume-track');
+  if (track) track.style.setProperty('--pct', String(v / 100));
   const fill = $('#a-volume-fill');
-  if (fill) fill.style.width = v + '%';
+  if (fill && !track) fill.style.width = v + '%';
   const label = $('#a-volume-val');
   if (label) label.textContent = v + '%';
   const slider = $('#a-volume');
   if (slider && String(slider.value) !== String(v)) slider.value = String(v);
+}
+function setAudioMutedUI(muted) {
+  audioMuted = !!muted;
+  const btn = $('#a-mute-btn');
+  if (btn) btn.classList.toggle('muted', audioMuted);
+  const bar = $('#a-volume-track') && $('#a-volume-track').closest('.brightness-bar');
+  if (bar) bar.classList.toggle('muted', audioMuted);
 }
 
 async function refreshAudioInfo() {
@@ -3807,6 +3817,9 @@ async function refreshAudioInfo() {
     if (r.defaultId) sel.value = r.defaultId;
     sel.disabled = devices.length === 0;
     slider.disabled = devices.length === 0;
+    const muteBtn = $('#a-mute-btn');
+    if (muteBtn) muteBtn.disabled = devices.length === 0;
+    setAudioMutedUI(!!r.muted);
     updateAudioBar(r.volume || 0);
   } catch (e) { toast(t('读取音频设备失败：') + e.message); }
 }
@@ -3814,13 +3827,25 @@ async function refreshAudioInfo() {
 async function setAudioVolume(value) {
   const v = Math.max(0, Math.min(100, Number(value) || 0));
   updateAudioBar(v);
+  if (v > 0) setAudioMutedUI(false);
   try {
     const r = await api.audioSetVolume(v);
-    if (!r || !r.ok) {
+    if (r && r.ok) {
+      if (r.volume !== undefined && r.volume !== null) updateAudioBar(r.volume);
+      setAudioMutedUI(!!r.muted);
+    } else {
       toast(t('音量设置失败：') + ((r && r.error) || t('未知错误')));
       await refreshAudioInfo();
     }
   } catch (e) { toast(t('音量设置失败：') + e.message); }
+}
+
+async function toggleAudioMute() {
+  try {
+    const r = await api.audioSetMute(!audioMuted);
+    if (r && r.ok) setAudioMutedUI(!!r.muted);
+    else toast(t('静音设置失败：') + ((r && r.error) || t('未知错误')));
+  } catch (e) { toast(t('静音设置失败：') + e.message); }
 }
 
 async function setAudioDevice(id) {
@@ -4733,6 +4758,8 @@ function bind() {
     setAudioVolume(e.target.value);
   });
   $('#a-device').onchange = (e) => setAudioDevice(e.target.value);
+  const muteBtn = $('#a-mute-btn');
+  if (muteBtn) muteBtn.onclick = toggleAudioMute;
   $('#btn-net-refresh').onclick = refreshNetworkInfo;
   $('#btn-net-scan').onclick = scanNetworks;
   $('#btn-storage-refresh').onclick = refreshStorageInfo;

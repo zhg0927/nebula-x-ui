@@ -774,6 +774,7 @@ ipcMain.handle('display:set-brightness', (_, value) => systempanel.displaySetBri
 ipcMain.handle('audio:info', () => systempanel.audioInfo());
 ipcMain.handle('audio:set-volume', (_, value) => systempanel.audioSetVolume(value));
 ipcMain.handle('audio:set-device', (_, id) => systempanel.audioSetDevice(id));
+ipcMain.handle('audio:set-mute', (_, muted) => systempanel.audioSetMute(!!muted));
 ipcMain.handle('network:info', () => systempanel.networkInfo());
 ipcMain.handle('network:scan', () => systempanel.networkScan());
 ipcMain.handle('network:connect', (_, ssid, password) => systempanel.networkConnect(ssid, password));

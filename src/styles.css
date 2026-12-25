@@ -1028,6 +1028,28 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
   box-shadow: 0 0 0 3px rgba(147,250,247,.35), 0 2px 8px rgba(0,0,0,.6);
 }
 .brightness-bar.win11 .bb-track:has(input:disabled) { opacity: .45; box-shadow: none; }
+/* 音频页：Win11 风格设备下拉与静音按钮 */
+#view-settings .set-panel[data-panel="audio"] .set-row:has(#a-device) { display: block; }
+#view-settings .set-panel[data-panel="audio"] .set-row:has(#a-device) .set-row-info { margin-bottom: 10px; }
+#view-settings .set-panel[data-panel="audio"] .set-row:has(#a-device) .set-row-ctrl { display: block; width: 100%; }
+#view-settings .set-panel[data-panel="audio"] #a-device {
+  width: 100%; min-width: 0; max-width: none; height: 40px; min-height: 40px;
+  font-size: 14px;
+}
+.brightness-bar.win11 .bb-mute-btn {
+  width: 32px; height: 32px; flex: 0 0 32px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: none; border-radius: 6px; cursor: pointer;
+}
+.brightness-bar.win11 .bb-mute-btn:hover { background: rgba(255,255,255,.10); }
+.brightness-bar.win11 .bb-mute-btn.gp-focus {
+  outline: 2px solid var(--accent2); outline-offset: 1px; background: rgba(147,250,247,.14);
+}
+.brightness-bar.win11 .bb-mute-btn .vol-off { display: none; }
+.brightness-bar.win11 .bb-mute-btn.muted .vol-on { display: none; }
+.brightness-bar.win11 .bb-mute-btn.muted .vol-off { display: block; color: #ff9ba4; }
+.brightness-bar.win11.muted .bb-fill { opacity: .35; }
+.brightness-bar.win11.muted .bb-thumb { background: #b6b6b6; }
 /* 网络页：SteamOS 风格 Wi-Fi 连接 + 当前网络详情 */
 #view-settings .net-group-head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
