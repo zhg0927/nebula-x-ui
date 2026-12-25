@@ -690,8 +690,8 @@ ipcMain.handle('pcstore:guard', (_, job, code) => {
 });
 ipcMain.handle('pcstore:downloader-status', () => pcStore.downloaderStatus());
 ipcMain.handle('pcstore:steam-client-status', () => pcStore.steamClientStatus());
-ipcMain.handle('pcstore:steam-client-install', async (_, appId) => {
-  try { return await pcStore.steamClientInstall(appId); }
+ipcMain.handle('pcstore:steam-client-install', async (_, appId, name) => {
+  try { return await pcStore.steamClientInstall(appId, name); }
   catch (e) { return { ok: false, error: e.message }; }
 });
 ipcMain.handle('pcstore:steam-client-open', async () => {

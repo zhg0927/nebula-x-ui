@@ -2272,13 +2272,14 @@ function dlRenderDownloadsModal() {
   }
   box.innerHTML = jobs.map(j => {
     const active = dlActive(j);
-    const tag = j.source === 'retro' ? t('怀旧') : 'PC';
+    const isSteamClient = j.platform === 'steam-client';
+    const tag = j.source === 'retro' ? t('怀旧') : (isSteamClient ? 'Steam' : 'PC');
     return '<div class="pc-dl-item">' +
       '<div class="pc-dl-item-head"><span class="pc-badge ' + (j.source === 'retro' ? 'dl' : 'steam') + '">' + tag + '</span>' +
       '<span class="pc-dl-name">' + escapeAttr(j.name) + '</span>' +
       '<span class="pc-dl-tag ' + escapeAttr(j.phase) + '">' + escapeAttr(dlPhaseName(j)) + '</span></div>' +
       dlBarHtml(j) +
-      (active && j.source === 'pc' ? '<button class="btn sm pc-dl-item-cancel" data-dl-cancel="' + escapeAttr(j.id) + '">取消</button>' : '') +
+      (active && j.source === 'pc' && !isSteamClient ? '<button class="btn sm pc-dl-item-cancel" data-dl-cancel="' + escapeAttr(j.id) + '">取消</button>' : '') +
       '</div>';
   }).join('');
 }
@@ -2618,8 +2619,8 @@ function pcRenderDetailJob() {
     const c = storeUI.pc.steamCreds || {};
     state.innerHTML = '<div class="pc-login-form">' +
       '<p class="hint">' + (c.username
-        ? t('已加密记住上次填写的 Steam 下载凭据，可直接开始下载；也可改用本机已登录的 Steam 客户端免填下载。')
-        : t('可直接用本机已登录的 Steam 客户端下载（免填账号密码）；或填写 Steam 账号密码使用内置下载引擎，凭据加密保存在本机。')) + '</p>' +
+        ? t('已加密记住上次填写的 Steam 下载凭据，可使用内置引擎下载；也可改用本机已登录的 Steam 客户端免填下载。')
+        : t('未检测到本机 Steam 客户端，可填写 Steam 账号密码使用内置下载引擎，凭据加密保存在本机。')) + '</p>' +
       '<label>Steam 账号<input id="pc-dl-user" type="text" data-input="text" autocomplete="off" placeholder="Steam 登录名" value="' + escapeAttr(c.username || '') + '"></label>' +
       '<label>密码<input id="pc-dl-pass" type="password" data-input="text" autocomplete="off" placeholder="加密保存在本机，仅用于内置下载" value="' + escapeAttr(c.password || '') + '"></label>' +
       '<label>Steam Guard 验证码（选填）<input id="pc-dl-guard" type="text" data-input="text" autocomplete="off" placeholder="开启手机令牌时留空，稍后按提示输入"></label>' +
@@ -2647,10 +2648,12 @@ function pcRenderDetailJob() {
       const app = (item.apps || []).find(a => a.source === 'steam' && a.appId);
       if (!app) { toast(t('这款游戏没有 Steam 下载条目')); return; }
       let r;
-      try { r = await api.pcSteamClientInstall(app.appId); }
+      try { r = await api.pcSteamClientInstall(app.appId, item.name); }
       catch (e) { toast(t('唤起 Steam 客户端失败：') + (e && e.message || e)); return; }
       if (r && r.ok) {
-        toast(t('已唤起本机 Steam 客户端下载，完成后回到商店点「加入游戏库」即可'));
+        if (r.job) dlAddJob('pc', { id: r.job, name: item.name, phase: 'queued',
+          step: t('已唤起 Steam 客户端，等待下载开始…'), progress: 0, platform: 'steam-client' });
+        toast(t('已唤起本机 Steam 客户端下载，进度可在下载管理中查看，完成后自动入库'));
         closeModal();
         return;
       }
@@ -2763,22 +2766,40 @@ async function startPcDownload(item, opt) {
     (steamApp && (!epicApp || !(storeUI.pc.status && storeUI.pc.status.epic && storeUI.pc.status.epic.loggedIn)));
   if (pickSteam && !opt.username && storeUI.pc.steamCreds) Object.assign(opt, storeUI.pc.steamCreds);
   if (pickSteam && !opt.username) {
+    // 默认复用本机 Steam 客户端登录态下载，不再弹出填写账号密码的表单
     let cs = null;
     try { cs = await api.pcSteamClientStatus(); } catch (e) { /* ignore */ }
-    if (cs && cs.installed && cs.loggedIn && steamApp) {
-      let r = null;
-      try { r = await api.pcSteamClientInstall(steamApp.appId); } catch (e) { /* ignore */ }
-      if (r && r.ok) {
-        toast(t('已唤起本机 Steam 客户端下载，完成后回到商店点「加入游戏库」即可'));
+    if (cs && cs.installed && steamApp) {
+      if (!cs.loggedIn) {
+        try { await api.pcSteamClientOpen(); } catch (e) { /* ignore */ }
+        toast(t('已打开 Steam 客户端，请登录后重新点击下载，无需填写账号密码'));
         return;
       }
+      let r = null;
+      try { r = await api.pcSteamClientInstall(steamApp.appId, item.name); } catch (e) { /* ignore */ }
+      if (r && r.ok) {
+        const job = { id: r.job, name: item.name, phase: 'queued',
+          step: t('已唤起 Steam 客户端，等待下载开始…'), progress: 0, platform: 'steam-client' };
+        dlAddJob('pc', job);
+        closeModal();
+        toast(t('已唤起本机 Steam 客户端下载，进度可在下载管理中查看，完成后自动入库'));
+        return;
+      }
+      if (r && r.needLogin) {
+        try { await api.pcSteamClientOpen(); } catch (e) { /* ignore */ }
+        toast(t('已打开 Steam 客户端，请登录后重新点击下载，无需填写账号密码'));
+        return;
+      }
+      toast((r && r.error) || t('唤起 Steam 客户端失败'));
+      return;
     }
+    // 未安装 Steam 客户端时，才回退到内置下载引擎的凭据表单
     const j = { id: 'need-auth-' + Date.now(), name: item.name, phase: 'need_steam_auth',
-      step: t('Steam 游戏下载需要 Steam 账号，可使用本机已登录的 Steam 客户端或填写凭据') };
+      step: t('未检测到本机 Steam 客户端，请填写 Steam 账号密码使用内置下载') };
     dlAddJob('pc', j);
     storeUI.pc.activeJob = j.id;
     pcRenderDetailJob();
-    setFocus($('#pc-dl-steam-client') || $('#pc-dl-user'));
+    setFocus($('#pc-dl-user'));
     return;
   }
   if (opt.username && opt.password) {
@@ -2800,7 +2821,7 @@ function openPcDetail(idx) {
     ? t('这款游戏已在游戏库中，可点击「检测并更新资料」重新核对本地安装与游戏资料。')
     : (it.installed
       ? t('本地已检测到安装，点击「加入游戏库」直接入库并下载封面与简介。')
-      : t('点击「下载游戏并入库」将在本界面内直接下载（不会唤起 Steam / Epic 客户端），可实时查看进度，完成后自动加入游戏库。'));
+      : t('点击「下载游戏并入库」将复用本机 Steam 客户端登录状态（Steam 游戏）或使用内置引擎（Epic 游戏）下载，可实时查看进度，完成后自动加入游戏库。'));
   storeUI.pc.detailItem = it;
   storeUI.pc.activeJob = '';
   openModal(it.name || t('游戏详情'), `
