@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d3166"/>
+      <stop offset=".42" stop-color="#111c3d"/>
+      <stop offset="1" stop-color="#070b1b"/>
+    </linearGradient>
+    <radialGradient id="glowCyan" cx=".24" cy=".18" r=".68">
+      <stop offset="0" stop-color="#35c4ff" stop-opacity=".40"/>
+      <stop offset=".5" stop-color="#137bc1" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#137bc1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowPurple" cx=".84" cy=".84" r=".62">
+      <stop offset="0" stop-color="#c05cff" stop-opacity=".38"/>
+      <stop offset=".55" stop-color="#7b3bff" stop-opacity=".10"/>
+      <stop offset="1" stop-color="#7b3bff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coreGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#49b6ff" stop-opacity=".34"/>
+      <stop offset=".68" stop-color="#7c5cff" stop-opacity=".10"/>
+      <stop offset="1" stop-color="#7c5cff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="orbit" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#06fbce"/>
+      <stop offset=".3" stop-color="#2fa8ff"/>
+      <stop offset=".68" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#f472d0"/>
+    </linearGradient>
+    <linearGradient id="metalX" gradientUnits="userSpaceOnUse" x1="214" y1="285" x2="810" y2="739">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".32" stop-color="#e2f2ff"/>
+      <stop offset=".62" stop-color="#93caff"/>
+      <stop offset=".86" stop-color="#9aa3ff"/>
+      <stop offset="1" stop-color="#cf86ff"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".36"/>
+      <stop offset=".32" stop-color="#ffffff" stop-opacity=".07"/>
+      <stop offset=".82" stop-color="#ffffff" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#9fd8ff" stop-opacity=".18"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="11" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="tile"><rect x="24" y="24" width="976" height="976" rx="218"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect x="24" y="24" width="976" height="976" fill="url(#bg)"/>
+    <rect x="24" y="24" width="976" height="976" fill="url(#glowCyan)"/>
+    <rect x="24" y="24" width="976" height="976" fill="url(#glowPurple)"/>
+    <circle cx="512" cy="512" r="380" fill="url(#coreGlow)"/>
+
+    <!-- 星尘 -->
+    <g fill="#d8f4ff">
+      <circle cx="152" cy="214" r="3.2" opacity=".55"/>
+      <circle cx="236" cy="132" r="2.2" opacity=".4"/>
+      <circle cx="838" cy="252" r="2.8" opacity=".45"/>
+      <circle cx="890" cy="614" r="2.4" opacity=".4"/>
+      <circle cx="176" cy="786" r="2.8" opacity=".45"/>
+      <circle cx="712" cy="890" r="2.2" opacity=".35"/>
+      <circle cx="356" cy="886" r="2.6" opacity=".4"/>
+      <circle cx="626" cy="124" r="2.4" opacity=".45"/>
+    </g>
+
+    <!-- 星环（呼应 NebulaX 字标的外圈星轨） -->
+    <g transform="rotate(-32 512 512)" fill="none" stroke-linecap="round">
+      <ellipse cx="512" cy="512" rx="406" ry="242" stroke="url(#orbit)" stroke-width="22"
+               stroke-dasharray="590 450 590 428" stroke-dashoffset="420" opacity=".92" filter="url(#glow)"/>
+      <ellipse cx="512" cy="512" rx="446" ry="272" stroke="url(#orbit)" stroke-width="6"
+               stroke-dasharray="330 700 330 687" stroke-dashoffset="90" opacity=".55"/>
+      <ellipse cx="512" cy="512" rx="366" ry="210" stroke="#9fd8ff" stroke-width="2.5"
+               stroke-dasharray="120 1000" stroke-dashoffset="640" opacity=".45"/>
+    </g>
+
+    <!-- 轨道星芒 -->
+    <g filter="url(#glow)">
+      <path d="M 760 196 L 768 224 L 796 232 L 768 240 L 760 268 L 752 240 L 724 232 L 752 224 Z" fill="#b8f4ff"/>
+      <path d="M 250 812 L 256 832 L 276 838 L 256 844 L 250 864 L 244 844 L 224 838 L 244 832 Z" fill="#e2b8ff"/>
+      <circle cx="834" cy="740" r="8" fill="#06fbce" opacity=".85"/>
+      <circle cx="186" cy="300" r="7" fill="#8ad4ff" opacity=".8"/>
+    </g>
+
+    <!-- NebulaX 星芒 X 徽记 -->
+    <g transform="translate(500 500) skewX(-8) translate(-512 -512)">
+      <path d="M 214 285 L 364 285 L 512 470 L 660 285 L 810 285 L 610 512 L 814 739 L 664 739 L 512 554 L 360 739 L 210 739 L 414 512 Z"
+            transform="translate(0 22)" fill="#000814" opacity=".55" filter="url(#soft)"/>
+      <path d="M 214 285 L 364 285 L 512 470 L 660 285 L 810 285 L 610 512 L 814 739 L 664 739 L 512 554 L 360 739 L 210 739 L 414 512 Z"
+            fill="url(#metalX)" stroke="#f2f8ff" stroke-opacity=".5" stroke-width="3" stroke-linejoin="round"/>
+      <!-- 金属切面高光 -->
+      <path d="M 214 285 L 364 285 L 512 470 L 414 512 Z" fill="#ffffff" opacity=".20"/>
+      <path d="M 660 285 L 810 285 L 610 512 L 512 470 Z" fill="#eaf6ff" opacity=".10"/>
+      <!-- 中心星点 -->
+      <path d="M 512 474 L 520 504 L 550 512 L 520 520 L 512 550 L 504 520 L 474 512 L 504 504 Z"
+            fill="#06fbce" opacity=".9" filter="url(#glow)"/>
+    </g>
+
+    <!-- 顶部镜面微光 -->
+    <path d="M 24 242 Q 512 -40 1000 242 L 1000 24 L 24 24 Z" fill="#ffffff" opacity=".04"/>
+  </g>
+
+  <rect x="25.5" y="25.5" width="973" height="973" rx="216.5" fill="none" stroke="url(#rim)" stroke-width="3"/>
+</svg>

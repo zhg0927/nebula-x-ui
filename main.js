@@ -93,6 +93,7 @@ function createWindow() {
     fullscreen: !size,
     frame: false,
     backgroundColor: '#0d0f14',
+    icon: path.join(__dirname, 'src/assets/icon-1024.png'),
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -458,7 +459,7 @@ async function launchEmulator(game) {
   const startedAt = Date.now();
   emuWin = new BrowserWindow({
     width: 1280, height: 720, fullscreen: true, frame: false,
-    backgroundColor: '#000000', show: false,
+    backgroundColor: '#000000', icon: path.join(__dirname, 'src/assets/icon-1024.png'), show: false,
     webPreferences: {
       preload: path.join(__dirname, 'emu-preload.js'),
       contextIsolation: true, nodeIntegration: false
