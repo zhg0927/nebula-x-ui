@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { app, BrowserWindow, ipcMain, dialog, protocol, globalShortcut, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, protocol, globalShortcut, shell, safeStorage } = require('electron');
 const { exec, execFile, execFileSync } = require('child_process');
 
 // 防止个别异步事件回调异常直接导致整个客户端闪退
@@ -632,7 +632,41 @@ ipcMain.handle('pcstore:epic-code', async (_, code) => {
   try { return await pcStore.loginEpicCode(code); }
   catch (e) { return { ok: false, error: e.message }; }
 });
-ipcMain.handle('pcstore:logout', (_, platform) => pcStore.logout(platform));
+// Steam 内置下载凭据：用系统级加密（Windows DPAPI）保存，不存明文，退出 Steam 账号时一并清除
+const steamCredsFile = () => path.join(store.dataDir(), 'pc-steam-creds.json');
+function readSteamCreds() {
+  try {
+    const d = JSON.parse(fs.readFileSync(steamCredsFile(), 'utf8'));
+    if (!d || !d.user || !d.pass || !safeStorage.isEncryptionAvailable()) return null;
+    const username = safeStorage.decryptString(Buffer.from(d.user, 'base64'));
+    const password = safeStorage.decryptString(Buffer.from(d.pass, 'base64'));
+    return username && password ? { username, password } : null;
+  } catch (e) { return null; }
+}
+function saveSteamCreds(username, password) {
+  if (!username || !password) return { ok: false, error: '账号或密码为空' };
+  if (!safeStorage.isEncryptionAvailable()) return { ok: false, error: '系统加密不可用' };
+  const d = {
+    user: safeStorage.encryptString(String(username)).toString('base64'),
+    pass: safeStorage.encryptString(String(password)).toString('base64')
+  };
+  fs.writeFileSync(steamCredsFile(), JSON.stringify(d), 'utf8');
+  return { ok: true };
+}
+function clearSteamCreds() {
+  try { fs.unlinkSync(steamCredsFile()); } catch (e) { /* ignore */ }
+  return { ok: true };
+}
+ipcMain.handle('pcstore:steam-creds-get', () => readSteamCreds());
+ipcMain.handle('pcstore:steam-creds-save', (_, username, password) => {
+  try { return saveSteamCreds(username, password); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:steam-creds-clear', () => clearSteamCreds());
+ipcMain.handle('pcstore:logout', (_, platform) => {
+  if (platform === 'steam' || !platform) clearSteamCreds();
+  return pcStore.logout(platform);
+});
 ipcMain.handle('pcstore:sync', async () => {
   try { return await pcStore.syncLibrary(); }
   catch (e) { return { ok: false, error: e.message }; }

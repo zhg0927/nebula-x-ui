@@ -2367,7 +2367,19 @@ async function resolvePcCovers(items) {
   }
 }
 
+// 启动时读取本机加密保存的 Steam 下载凭据（仅用于内置 DepotDownloader 下载）
+let pcCredsLoaded = false;
+async function loadPcSteamCreds() {
+  if (pcCredsLoaded) return;
+  pcCredsLoaded = true;
+  try {
+    const c = await api.pcSteamCredsGet();
+    if (c && c.username && c.password) storeUI.pc.steamCreds = c;
+  } catch (e) { /* ignore */ }
+}
+
 async function loadPcStatus() {
+  loadPcSteamCreds();
   try {
     const s = await api.pcStoreStatus();
     storeUI.pc.status = s || null;
@@ -2605,19 +2617,30 @@ function pcRenderDetailJob() {
   if (j.phase === 'need_steam_auth') {
     const c = storeUI.pc.steamCreds || {};
     state.innerHTML = '<div class="pc-login-form">' +
+      '<p class="hint">' + (c.username
+        ? t('已加密记住上次填写的 Steam 下载凭据，可直接开始下载；更换账号或清除后需重新填写。')
+        : t('Steam 游戏直接下载需要 SteamKit2 账号登录（不会唤起 Steam 客户端）；账号密码将加密保存在本机，仅用于内置下载。')) + '</p>' +
       '<label>Steam 账号<input id="pc-dl-user" type="text" data-input="text" autocomplete="off" placeholder="Steam 登录名" value="' + escapeAttr(c.username || '') + '"></label>' +
-      '<label>密码<input id="pc-dl-pass" type="password" data-input="text" autocomplete="off" placeholder="仅用于本次下载，不写入游戏库"></label>' +
+      '<label>密码<input id="pc-dl-pass" type="password" data-input="text" autocomplete="off" placeholder="加密保存在本机，仅用于内置下载" value="' + escapeAttr(c.password || '') + '"></label>' +
       '<label>Steam Guard 验证码（选填）<input id="pc-dl-guard" type="text" data-input="text" autocomplete="off" placeholder="开启手机令牌时留空，稍后按提示输入"></label>' +
       '<label>安装目录（选填）<input id="pc-dl-dir" type="text" data-input="text" placeholder="留空则自动使用下载目录/Games"></label>' +
       '</div>';
-    actions.innerHTML = '<div class="modal-actions"><button class="btn" id="pc-dl-back">返回</button>' +
-      '<button class="btn primary" id="pc-dl-go">开始下载并入库</button></div>';
+    actions.innerHTML = '<div class="modal-actions">' +
+      (c.username ? '<button class="btn" id="pc-dl-creds-clear">' + t('清除已记住凭据') + '</button>' : '') +
+      '<button class="btn" id="pc-dl-back">' + t('返回') + '</button>' +
+      '<button class="btn primary" id="pc-dl-go">' + t('开始下载并入库') + '</button></div>';
     $('#pc-dl-back').onclick = () => {
       storeUI.pc.jobs = storeUI.pc.jobs.filter(x => x.id !== j.id);
       storeUI.dl.jobs = storeUI.dl.jobs.filter(x => x.id !== j.id);
       storeUI.pc.activeJob = '';
       pcRenderDetailJob();
       setFocus(focusables()[0]);
+    };
+    if ($('#pc-dl-creds-clear')) $('#pc-dl-creds-clear').onclick = async () => {
+      storeUI.pc.steamCreds = null;
+      await api.pcSteamCredsClear().catch(() => {});
+      pcRenderDetailJob();
+      setFocus($('#pc-dl-user'));
     };
     $('#pc-dl-go').onclick = () => startPcDownload(item, {
       platform: 'steam', username: $('#pc-dl-user').value.trim(), password: $('#pc-dl-pass').value,
@@ -2711,7 +2734,8 @@ async function startPcDownload(item, opt) {
     toast(t('正在将 ') + item.name + t(' 加入游戏库，请到下载管理中查看'));
     return;
   }
-  // Steam 下载需要 Steam 账号凭据（仅内存暂存，不写入游戏库）
+  // Steam 下载需要 SteamKit2 账号凭据（本机系统级加密保存，仅用于内置下载）
+  await loadPcSteamCreds();
   if (!opt) {
     const steamApp = (item.apps || []).find(a => a.source === 'steam' && a.appId);
     const epicApp = (item.apps || []).find(a => a.source === 'epic' && (a.appName || a.appId));
@@ -2729,6 +2753,7 @@ async function startPcDownload(item, opt) {
   }
   if (opt.username && opt.password) {
     storeUI.pc.steamCreds = { username: opt.username, password: opt.password };
+    api.pcSteamCredsSave(opt.username, opt.password).catch(() => {});
   }
   await pcBeginDownload(item, opt);
 }
