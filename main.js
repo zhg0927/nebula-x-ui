@@ -702,6 +702,15 @@ ipcMain.handle('pcstore:steam-client-open', async () => {
     return { ok: true };
   } catch (e) { return { ok: false, error: e.message }; }
 });
+ipcMain.handle('pcstore:epic-client-status', () => pcStore.epicClientStatus());
+ipcMain.handle('pcstore:epic-client-open', async () => {
+  try { return await pcStore.epicClientOpen(); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:epic-client-install', async (_, app, name) => {
+  try { return await pcStore.epicClientInstall(app, name); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
 ipcMain.handle('pcstore:import-installed', async (_, id) => {
   try { return await pcStore.importInstalled(id, store.getSettings()); }
   catch (e) { return { ok: false, error: e.message }; }

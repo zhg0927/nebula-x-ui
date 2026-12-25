@@ -2274,14 +2274,15 @@ function dlRenderDownloadsModal() {
   }
   box.innerHTML = jobs.map(j => {
     const active = dlActive(j);
-    const isSteamClient = j.platform === 'steam-client';
-    const tag = j.source === 'retro' ? t('怀旧') : (isSteamClient ? 'Steam' : 'PC');
+    const isOfficialClient = j.platform === 'steam-client' || j.platform === 'epic-client';
+    const tag = j.source === 'retro' ? t('怀旧')
+      : (j.platform === 'steam-client' ? 'Steam' : j.platform === 'epic-client' ? 'Epic' : 'PC');
     return '<div class="pc-dl-item">' +
       '<div class="pc-dl-item-head"><span class="pc-badge ' + (j.source === 'retro' ? 'dl' : 'steam') + '">' + tag + '</span>' +
       '<span class="pc-dl-name">' + escapeAttr(j.name) + '</span>' +
       '<span class="pc-dl-tag ' + escapeAttr(j.phase) + '">' + escapeAttr(dlPhaseName(j)) + '</span></div>' +
       dlBarHtml(j) +
-      (active && j.source === 'pc' && !isSteamClient ? '<button class="btn sm pc-dl-item-cancel" data-dl-cancel="' + escapeAttr(j.id) + '">取消</button>' : '') +
+      (active && j.source === 'pc' && !isOfficialClient ? '<button class="btn sm pc-dl-item-cancel" data-dl-cancel="' + escapeAttr(j.id) + '">取消</button>' : '') +
       '</div>';
   }).join('');
 }
@@ -2764,6 +2765,34 @@ async function startPcDownload(item, opt) {
   opt = Object.assign({}, opt || {});
   const steamApp = (item.apps || []).find(a => a.source === 'steam' && a.appId);
   const epicApp = (item.apps || []).find(a => a.source === 'epic' && (a.appName || a.appId));
+  const pickEpic = opt.platform === 'epic' ||
+    (opt.platform !== 'steam' && epicApp && (!steamApp ||
+      (storeUI.pc.status && storeUI.pc.status.epic && storeUI.pc.status.epic.loggedIn)));
+  // Epic 下载：不再使用内置引擎，直接复用本机 Epic 客户端登录态与下载队列
+  if (pickEpic) {
+    let es = null;
+    try { es = await api.pcEpicClientStatus(); } catch (e) { /* ignore */ }
+    if (es && es.installed && epicApp) {
+      if (!es.loggedIn) {
+        toast(t('请先在设置 - 数据管理中登录 Epic 账号，再下载游戏'));
+        return;
+      }
+      let r = null;
+      try { r = await api.pcEpicClientInstall(epicApp, item.name); } catch (e) { /* ignore */ }
+      if (r && r.ok) {
+        const job = { id: r.job, name: item.name, phase: 'queued',
+          step: t('已唤起 Epic 客户端，等待下载开始…'), progress: 0, platform: 'epic-client' };
+        dlAddJob('pc', job);
+        closeModal();
+        toast(t('已唤起本机 Epic 客户端下载，进度可在下载管理中查看，完成后自动入库'));
+        return;
+      }
+      toast((r && r.error) || t('唤起 Epic 客户端失败'));
+      return;
+    }
+    toast((es && es.error) || t('未检测到本机 Epic 客户端，请先安装 Epic Games Launcher'));
+    return;
+  }
   const pickSteam = opt.platform === 'steam' ||
     (steamApp && (!epicApp || !(storeUI.pc.status && storeUI.pc.status.epic && storeUI.pc.status.epic.loggedIn)));
   if (pickSteam && !opt.username && storeUI.pc.steamCreds) Object.assign(opt, storeUI.pc.steamCreds);
@@ -2823,7 +2852,7 @@ function openPcDetail(idx) {
     ? t('这款游戏已在游戏库中，可点击「检测并更新资料」重新核对本地安装与游戏资料。')
     : (it.installed
       ? t('本地已检测到安装，点击「加入游戏库」直接入库并下载封面与简介。')
-      : t('点击「下载游戏并入库」将复用本机 Steam 客户端登录状态（Steam 游戏）或使用内置引擎（Epic 游戏）下载，可实时查看进度，完成后自动加入游戏库。'));
+      : t('点击「下载游戏并入库」将复用本机 Steam 客户端登录状态（Steam 游戏）或本机 Epic 客户端（Epic 游戏）下载，可实时查看进度，完成后自动加入游戏库。'));
   storeUI.pc.detailItem = it;
   storeUI.pc.activeJob = '';
   openModal(it.name || t('游戏详情'), `
