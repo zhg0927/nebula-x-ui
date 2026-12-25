@@ -3700,8 +3700,10 @@ function fmtBytes(n) {
 let brightnessTimer = null;
 function updateBrightnessBar(value) {
   const v = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  const track = $('#s-brightness-track');
+  if (track) track.style.setProperty('--pct', String(v / 100));
   const fill = $('#s-brightness-fill');
-  if (fill) fill.style.width = v + '%';
+  if (fill && !track) fill.style.width = v + '%';
   const label = $('#s-brightness-val');
   if (label) label.textContent = v + '%';
   const slider = $('#s-brightness');

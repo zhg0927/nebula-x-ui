@@ -232,11 +232,11 @@
             <div class="set-group-title" data-i18n="画面">画面</div>
             <div class="set-row stack">
               <div class="set-row-info"><div class="row-label" data-i18n="屏幕亮度">屏幕亮度</div></div>
-              <div class="brightness-bar">
+              <div class="brightness-bar win11">
                 <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
-                <div class="bb-track">
+                <div class="bb-track" id="s-brightness-track">
                   <div class="bb-fill" id="s-brightness-fill"></div>
-                  <div class="bb-ticks"></div>
+                  <div class="bb-thumb" id="s-brightness-thumb"></div>
                   <input id="s-brightness" type="range" min="0" max="100" step="1" value="80" data-i18n-aria="屏幕亮度" aria-label="屏幕亮度">
                 </div>
                 <b id="s-brightness-val">80%</b>

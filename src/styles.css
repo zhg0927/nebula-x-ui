@@ -988,6 +988,46 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .bb-track:has(input.gp-focus) { border-color: var(--accent2); box-shadow: 0 0 0 2px rgba(147,250,247,.35), 0 0 14px rgba(19,123,193,.45); }
 .bb-track:has(input:disabled) { opacity: .5; }
 .brightness-bar b { flex: 0 0 56px; text-align: right; font-size: 20px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+
+/* 屏幕亮度条：参考 Windows 11 快速设置 / 显示设置的细圆轨 + 圆形滑块 */
+.brightness-bar.win11 { gap: 14px; margin-top: 6px; padding: 6px 0; }
+.brightness-bar.win11 .bb-ico {
+  width: 20px; height: 20px; flex: 0 0 20px;
+  stroke: rgba(255,255,255,.92); stroke-width: 1.6;
+}
+.brightness-bar.win11 .bb-track {
+  height: 6px; border: none; border-radius: 999px; overflow: visible;
+  background: rgba(255,255,255,.20); box-shadow: inset 0 1px 2px rgba(0,0,0,.35);
+  transition: box-shadow .15s;
+}
+.brightness-bar.win11 .bb-fill {
+  top: 0; bottom: 0; opacity: 1; border-radius: 999px;
+  width: calc(9px + (100% - 18px) * var(--pct, .8));
+  background: linear-gradient(90deg, #d6eaff, #ffffff);
+}
+.brightness-bar.win11 .bb-ticks { display: none; }
+.brightness-bar.win11 .bb-thumb {
+  position: absolute; top: 50%; left: calc(9px + (100% - 18px) * var(--pct, .8));
+  width: 18px; height: 18px; border-radius: 50%; transform: translate(-50%, -50%);
+  background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.55);
+  pointer-events: none; transition: transform .12s, box-shadow .12s;
+}
+.brightness-bar.win11 .bb-track input[type="range"] {
+  inset: -11px 0; height: auto; opacity: 0; cursor: pointer; z-index: 2;
+}
+.brightness-bar.win11 b {
+  flex: 0 0 48px; font-size: 14px; font-weight: 400; color: rgba(255,255,255,.92);
+}
+.brightness-bar.win11 .bb-track:has(input.gp-focus),
+.brightness-bar.win11 .bb-track:hover {
+  box-shadow: 0 0 0 2px rgba(147,250,247,.55), 0 0 14px rgba(19,123,193,.45);
+}
+.brightness-bar.win11 .bb-track:has(input.gp-focus) .bb-thumb,
+.brightness-bar.win11 .bb-track:hover .bb-thumb {
+  transform: translate(-50%, -50%) scale(1.18);
+  box-shadow: 0 0 0 3px rgba(147,250,247,.35), 0 2px 8px rgba(0,0,0,.6);
+}
+.brightness-bar.win11 .bb-track:has(input:disabled) { opacity: .45; box-shadow: none; }
 /* 网络页：SteamOS 风格 Wi-Fi 连接 + 当前网络详情 */
 #view-settings .net-group-head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
