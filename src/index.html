@@ -448,8 +448,8 @@
               <div class="about-logo"><img src="assets/logo.png" alt="NebulaX UI"></div>
               <div class="about-intro">
                 <h3>NebulaX UI</h3>
-                <p data-i18n="面向 Windows 掌机的全屏游戏前端，聚合 Steam / Epic / 本地游戏与模拟器 ROM，支持全手柄操作与在线增量更新。">面向 Windows 掌机的全屏游戏前端，聚合 Steam / Epic / 本地游戏与模拟器 ROM，支持全手柄操作与在线增量更新。</p>
-                <div class="about-tags"><span data-i18n="全手柄操控">全手柄操控</span><span data-i18n="便携版">便携版</span><span data-i18n="ROG Ally 适配">ROG Ally 适配</span></div>
+                <p data-i18n="NebulaX UI 是一款专为 Windows 掌机打造的全屏游戏前端，以手柄为核心交互方式，把分散在 Steam、Epic、本地程序与模拟器 ROM 中的游戏整合为统一的电视式游戏库。">NebulaX UI 是一款专为 Windows 掌机打造的全屏游戏前端，以手柄为核心交互方式，把分散在 Steam、Epic、本地程序与模拟器 ROM 中的游戏整合为统一的电视式游戏库。</p>
+                <p data-i18n="从浏览封面、下载安装到启动游戏与在线更新，全程无需键鼠；支持一键扫描入库、按当前语言自动匹配素材、多语言界面与便携化部署，开机即可直接开玩。">从浏览封面、下载安装到启动游戏与在线更新，全程无需键鼠；支持一键扫描入库、按当前语言自动匹配素材、多语言界面与便携化部署，开机即可直接开玩。</p>
               </div>
             </div>
             <div class="about-info">
@@ -459,10 +459,10 @@
               <div class="about-row"><span data-i18n="使用许可">使用许可</span><b data-i18n="仅限个人研究与非商业使用">仅限个人研究与非商业使用</b></div>
             </div>
             <div class="about-actions">
-              <button id="about-reset-btn" class="btn danger"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span><span data-i18n="恢复初始设置">恢复初始设置</span></button>
-              <button id="about-disclaimer-btn" class="btn"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span data-i18n="免责协议">免责协议</span></button>
-              <button id="about-update-settings" class="btn"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/><rect x="5" y="8" width="6" height="4" rx="1"/><rect x="13" y="13" width="6" height="4" rx="1"/></svg></span><span data-i18n="更新设置">更新设置</span></button>
               <button id="about-check-update" class="btn primary"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-1.8 6"/><path d="M20 4v7h-7"/></svg></span><span id="about-update-label" data-i18n="检查更新">检查更新</span></button>
+              <button id="about-update-settings" class="btn"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/><rect x="5" y="8" width="6" height="4" rx="1"/><rect x="13" y="13" width="6" height="4" rx="1"/></svg></span><span data-i18n="更新设置">更新设置</span></button>
+              <button id="about-disclaimer-btn" class="btn"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span data-i18n="免责协议">免责协议</span></button>
+              <button id="about-reset-btn" class="btn danger"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span><span data-i18n="恢复初始设置">恢复初始设置</span></button>
             </div>
             <div id="about-update-note" class="about-update-note hidden"></div>
           </div>
@@ -484,7 +484,7 @@
     </div>
     <div class="settings-actions">
       <button id="reset-cancel" class="btn" data-i18n="取消">取消</button>
-      <button id="reset-confirm" class="btn danger" data-i18n="确定恢复">确定恢复</button>
+      <button id="reset-confirm" class="btn danger" data-i18n="确定恢复" disabled>确定恢复</button>
     </div>
   </template>
 

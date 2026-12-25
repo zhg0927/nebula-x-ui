@@ -2960,6 +2960,11 @@ async function loadCoresPanel() {
   });
 }
 
+let resetCountdownTimer = null;
+function clearResetCountdown() {
+  if (resetCountdownTimer) { clearInterval(resetCountdownTimer); resetCountdownTimer = null; }
+}
+
 function openModal(title, html, wide) {
   focusBeforeModal = focusEl;
   $('#modal-title').textContent = title;
@@ -2972,6 +2977,7 @@ function openModal(title, html, wide) {
 }
 
 function closeModal() {
+  clearResetCountdown();
   padTestOpen = false;
   mapDraft = null;
   emuMapDraft = null;
@@ -3309,25 +3315,47 @@ function openDisclaimerModal() {
 function openResetConfirmModal() {
   const tpl = $('#reset-confirm-tpl');
   if (!tpl) return;
+  clearResetCountdown();
   openModal(t('恢复初始设置'), tpl.innerHTML);
   const cancel = $('#reset-cancel');
   if (cancel) cancel.onclick = closeModal;
   const confirm = $('#reset-confirm');
-  if (confirm) confirm.onclick = async () => {
+  if (confirm) {
+    // 危险操作保护：确认按钮需倒计时 5 秒后才可点击/手柄确认
+    let left = 5;
     confirm.disabled = true;
-    confirm.textContent = t('正在恢复…');
-    let r;
-    try { r = await api.resetAll(); } catch (e) { r = { ok: false, error: e.message }; }
-    if (!r || !r.ok) {
-      confirm.disabled = false;
-      confirm.textContent = t('确定恢复');
-      toast(t('恢复初始设置失败：') + ((r && r.error) || t('未知错误')));
-      return;
-    }
-    closeModal();
-    try { sessionStorage.setItem('nx_after_reset', '1'); } catch (e) {}
-    location.reload();
-  };
+    confirm.textContent = t('确定恢复') + '（' + left + 's）';
+    resetCountdownTimer = setInterval(() => {
+      if (!confirm.isConnected || $('#modal').classList.contains('hidden')) {
+        clearResetCountdown();
+        return;
+      }
+      left -= 1;
+      if (left > 0) {
+        confirm.textContent = t('确定恢复') + '（' + left + 's）';
+      } else {
+        clearResetCountdown();
+        confirm.disabled = false;
+        confirm.textContent = t('确定恢复');
+      }
+    }, 1000);
+    confirm.onclick = async () => {
+      if (confirm.disabled) return;
+      confirm.disabled = true;
+      confirm.textContent = t('正在恢复…');
+      let r;
+      try { r = await api.resetAll(); } catch (e) { r = { ok: false, error: e.message }; }
+      if (!r || !r.ok) {
+        confirm.disabled = false;
+        confirm.textContent = t('确定恢复');
+        toast(t('恢复初始设置失败：') + ((r && r.error) || t('未知错误')));
+        return;
+      }
+      closeModal();
+      try { sessionStorage.setItem('nx_after_reset', '1'); } catch (e) {}
+      location.reload();
+    };
+  }
 }
 
 function openUpdateSettingsModal() {
