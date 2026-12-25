@@ -382,6 +382,19 @@
             </div>
           </div>
           <div class="set-group">
+            <div class="set-group-title" data-i18n="已下载游戏入库">已下载游戏入库</div>
+            <div class="set-row stack">
+              <div class="set-row-info">
+                <div class="row-label" data-i18n="扫描并一键入库">扫描并一键入库</div>
+                <div class="set-row-desc" data-i18n="扫描本机已下载的 Steam、Epic 与怀旧游戏，自动去重后加入游戏库">扫描本机已下载的 Steam、Epic 与怀旧游戏，自动去重后加入游戏库</div>
+              </div>
+              <div class="settings-actions">
+                <button id="btn-scan-import" class="btn primary"><span class="btn-ico">＋</span><span data-i18n="开始扫描并入库">开始扫描并入库</span></button>
+              </div>
+              <div id="scan-import-result" class="status-box hidden"></div>
+            </div>
+          </div>
+          <div class="set-group">
             <div class="set-group-title" data-i18n="游戏商店数据管理">游戏商店数据管理</div>
             <div class="set-row stack">
               <div class="set-row-info"><div class="row-label" data-i18n="怀旧游戏商店">怀旧游戏商店</div></div>
@@ -564,10 +577,20 @@
   <div id="toast"></div>
 </div>
 
-<!-- 启动动画：全屏播放去水印后的片头，播完自动进入主界面 -->
-<div id="intro" class="intro hidden">
+<!-- 启动动画：首帧即全屏遮盖主界面，避免先闪一下全部游戏页面再播片头 -->
+<div id="intro" class="intro">
   <video id="intro-video" autoplay muted playsinline preload="auto"></video>
 </div>
+<script>
+(function () {
+  try {
+    if (sessionStorage.getItem('nx_locale_restore') || sessionStorage.getItem('nx_after_reset') === '1') {
+      var el = document.getElementById('intro');
+      if (el) el.classList.add('hidden');
+    }
+  } catch (e) { /* ignore */ }
+})();
+</script>
 <script src="i18n.js"></script>
 <script src="pad-art.js"></script>
 <script src="renderer.js"></script>

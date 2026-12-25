@@ -774,6 +774,13 @@
   "已在系统浏览器打开 Steam Web API Key 页面，请登录同一账号并复制 Key": "Opened the Steam Web API Key page in your browser. Sign in with the same account and copy the key.",
   "已登录 Steam，填写 Web API Key 后即可同步游戏库": "Signed in to Steam. Enter your Web API Key to sync your game library.",
   "Steam 同步遇到问题，可填写或更换 Web API Key 后重试": "Steam sync had an issue. Enter or replace your Web API Key and retry.",
+  "已下载游戏入库": "Import Downloaded Games",
+  "扫描并一键入库": "Scan & Import All",
+  "扫描本机已下载的 Steam、Epic 与怀旧游戏，自动去重后加入游戏库": "Scan downloaded Steam, Epic and retro games on this PC, deduplicate and add them to your library",
+  "开始扫描并入库": "Start Scan & Import",
+  "正在扫描本机已下载的游戏…": "Scanning downloaded games…",
+  "扫描失败：": "Scan failed: ",
+  "已扫描 Steam {steam} 款、Epic {epic} 款、怀旧 {retro} 款，新增入库 {added} 款，已存在 {skipped} 款": "Scanned {steam} Steam, {epic} Epic and {retro} retro games; added {added}, already in library {skipped}",
  },
  "ja": {
   " · 按任意键识别": " · 任意のキーで検出",
@@ -1546,6 +1553,13 @@
   "已在系统浏览器打开 Steam Web API Key 页面，请登录同一账号并复制 Key": "ブラウザで Steam Web API Key ページを開きました。同じアカウントでログインし Key をコピーしてください。",
   "已登录 Steam，填写 Web API Key 后即可同步游戏库": "Steam にログインしました。Web API Key を入力するとゲームライブラリを同期できます。",
   "Steam 同步遇到问题，可填写或更换 Web API Key 后重试": "Steam 同期で問題が発生しました。Web API Key を入力または変更して再試行してください。",
+  "已下载游戏入库": "ダウンロード済みゲームの取り込み",
+  "扫描并一键入库": "スキャンして一括取り込み",
+  "扫描本机已下载的 Steam、Epic 与怀旧游戏，自动去重后加入游戏库": "PC 内のダウンロード済み Steam / Epic / レトロゲームを検索し、重複を除いてライブラリに追加します",
+  "开始扫描并入库": "スキャンして取り込む",
+  "正在扫描本机已下载的游戏…": "ダウンロード済みゲームをスキャン中…",
+  "扫描失败：": "スキャン失敗：",
+  "已扫描 Steam {steam} 款、Epic {epic} 款、怀旧 {retro} 款，新增入库 {added} 款，已存在 {skipped} 款": "Steam {steam} 件、Epic {epic} 件、レトロ {retro} 件をスキャンしました。新規追加 {added} 件、既存 {skipped} 件",
  },
  "zh-TW": {
   " · 按任意键识别": " · 按任意鍵辨識",
@@ -2318,6 +2332,13 @@
   "已在系统浏览器打开 Steam Web API Key 页面，请登录同一账号并复制 Key": "已在系統瀏覽器開啟 Steam Web API Key 頁面，請登入同一帳號並複製 Key。",
   "已登录 Steam，填写 Web API Key 后即可同步游戏库": "已登入 Steam，填寫 Web API Key 後即可同步遊戲庫。",
   "Steam 同步遇到问题，可填写或更换 Web API Key 后重试": "Steam 同步遇到問題，可填寫或更換 Web API Key 後重試。",
+  "已下载游戏入库": "已下載遊戲入庫",
+  "扫描并一键入库": "掃描並一鍵入庫",
+  "扫描本机已下载的 Steam、Epic 与怀旧游戏，自动去重后加入游戏库": "掃描本機已下載的 Steam、Epic 與懷舊遊戲，自動去重後加入遊戲庫",
+  "开始扫描并入库": "開始掃描並入庫",
+  "正在扫描本机已下载的游戏…": "正在掃描本機已下載的遊戲…",
+  "扫描失败：": "掃描失敗：",
+  "已扫描 Steam {steam} 款、Epic {epic} 款、怀旧 {retro} 款，新增入库 {added} 款，已存在 {skipped} 款": "已掃描 Steam {steam} 款、Epic {epic} 款、懷舊 {retro} 款，新增入庫 {added} 款，已存在 {skipped} 款",
  }
 };
 

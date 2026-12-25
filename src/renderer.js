@@ -3106,6 +3106,31 @@ async function importGames() {
   toast(t('已导入 ') + added + t(' 款游戏'));
 }
 
+// 数据管理：扫描本机已下载的 Steam / Epic / 怀旧游戏并一键入库
+async function scanAndImportDownloaded() {
+  const btn = $('#btn-scan-import');
+  const box = $('#scan-import-result');
+  if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
+  if (box) { box.textContent = t('正在扫描本机已下载的游戏…'); box.classList.remove('hidden'); }
+  let r;
+  try { r = await api.pcImportDownloaded(); }
+  catch (e) { r = { ok: false, error: (e && e.message) || t('未知错误') }; }
+  if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); }
+  if (!r || !r.ok) {
+    const msg = t('扫描失败：') + ((r && r.error) || t('未知错误'));
+    if (box) box.textContent = msg;
+    toast(msg);
+    return;
+  }
+  try { games = await api.getGames(); render(); } catch (e) { /* ignore */ }
+  const s = r.scanned || {};
+  const msg = t('已扫描 Steam {steam} 款、Epic {epic} 款、怀旧 {retro} 款，新增入库 {added} 款，已存在 {skipped} 款', {
+    steam: s.steam || 0, epic: s.epic || 0, retro: s.retro || 0, added: r.added || 0, skipped: r.skipped || 0
+  });
+  if (box) box.textContent = msg;
+  toast(msg);
+}
+
 // 数据管理：下载位置
 async function loadDownloadPanel() {
   const input = $('#s-download-dir');
@@ -4409,6 +4434,7 @@ function bind() {
 
   $('#btn-export2').onclick = exportGames;
   $('#btn-import2').onclick = importGames;
+  $('#btn-scan-import').onclick = scanAndImportDownloaded;
   $('#btn-pick-download').onclick = async () => {
     const pick = await api.openFolder();
     if (pick) { $('#s-download-dir').value = pick; await applyDownloadDir(); }
@@ -4689,14 +4715,6 @@ async function init() {
   // 全局界面语言：按所选语言应用所有静态文案与动态模板
   window.I18N.setLang(settings.language || 'zh-CN');
   window.I18N.applyI18n();
-  games = await api.getGames();
-  appInfo = await api.appInfo();
-  // 左上角版本号跟随实际 package.json 版本（与「关于」页应用版本一致）
-  const brandVer = $('#brand-ver');
-  if (brandVer) brandVer.textContent = appInfo.version ? 'v' + appInfo.version : '';
-  applyPadLabels();
-  bind();
-  switchView('home');
   let restore = null;
   let afterReset = false;
   try {
@@ -4705,6 +4723,20 @@ async function init() {
     afterReset = sessionStorage.getItem('nx_after_reset') === '1';
     sessionStorage.removeItem('nx_after_reset');
   } catch (e) { /* ignore */ }
+  // 片头遮罩在 HTML 首帧已铺满；关闭片头、语言切换或恢复初始设置时，
+  // 在渲染游戏列表之前先隐藏，避免闪现主界面或长时间黑屏。
+  const intro = $('#intro');
+  if ((restore && restore.view) || afterReset || settings.showIntro === false) {
+    if (intro) intro.classList.add('hidden');
+  }
+  games = await api.getGames();
+  appInfo = await api.appInfo();
+  // 左上角版本号跟随实际 package.json 版本（与「关于」页应用版本一致）
+  const brandVer = $('#brand-ver');
+  if (brandVer) brandVer.textContent = appInfo.version ? 'v' + appInfo.version : '';
+  applyPadLabels();
+  bind();
+  switchView('home');
   if (restore && restore.view) {
     await switchView(restore.view);
     if (restore.tab) {
@@ -4717,10 +4749,7 @@ async function init() {
   setFocus(defaultFocus());
   // 语言切换或恢复初始设置重载时不重播片头，明确保持启动遮罩隐藏，避免黑屏卡死
   if (!restore && !afterReset) playIntro();
-  else {
-    const intro = $('#intro');
-    if (intro) intro.classList.add('hidden');
-  }
+  else if (intro) intro.classList.add('hidden');
   if (afterReset) toast(t('已恢复初始设置'));
   tick();
   setInterval(tick, 1000);

@@ -706,6 +706,10 @@ ipcMain.handle('pcstore:import-installed', async (_, id) => {
   try { return await pcStore.importInstalled(id, store.getSettings()); }
   catch (e) { return { ok: false, error: e.message }; }
 });
+ipcMain.handle('pcstore:import-downloaded', async () => {
+  try { return await pcStore.importDownloadedGames(); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
 ipcMain.handle('pcstore:progress', (_, job) => pcStore.progress(job));
 ipcMain.handle('pcstore:remove-index', (_, id) => {
   try { return pcStore.removeLibraryItem(id); }

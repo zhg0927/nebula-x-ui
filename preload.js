@@ -67,6 +67,7 @@ contextBridge.exposeInMainWorld('api', {
   pcSteamClientInstall: (appId, name) => call('pcstore:steam-client-install', appId, name),
   pcSteamClientOpen: () => call('pcstore:steam-client-open'),
   pcImportInstalled: (id) => call('pcstore:import-installed', id),
+  pcImportDownloaded: () => call('pcstore:import-downloaded'),
   pcProgress: (job) => call('pcstore:progress', job),
   pcRemoveIndex: (id) => call('pcstore:remove-index', id),
   pcClearLibrary: () => call('pcstore:clear-library'),
