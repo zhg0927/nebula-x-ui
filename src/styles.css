@@ -917,6 +917,14 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 #view-settings .btn.danger { background: rgba(255,60,75,.10); border-color: rgba(255,80,95,.42); color: #ff9ba4; box-shadow: none; }
 #view-settings .btn.danger:hover { background: rgba(255,60,75,.20); }
 #view-settings .settings-actions { margin-top: 10px; gap: 8px; }
+/* 通用页：下拉框与按钮统一尺寸，右对齐成一列 */
+#view-settings .set-panel[data-panel="general"] .set-row-ctrl { flex: 0 0 240px; width: 240px; }
+#view-settings .set-panel[data-panel="general"] .set-row-ctrl > select,
+#view-settings .set-panel[data-panel="general"] .set-row-ctrl > .btn {
+  width: 100%; min-width: 0; max-width: none;
+  height: 38px; min-height: 38px; padding: 0 14px; box-sizing: border-box;
+  font-size: 14px; font-weight: 400; line-height: 1.2; border-radius: 6px;
+}
 #view-settings #data-pc-accounts { margin-top: 0; }
 #view-settings .pc-account .btn.sm { min-height: 28px; padding: 5px 10px; font-size: 11px; }
 /* 蓝色胶囊开关 */
