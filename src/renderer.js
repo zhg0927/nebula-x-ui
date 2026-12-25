@@ -4430,6 +4430,8 @@ function bind() {
     const card = e.target.closest('.store-card');
     if (card) openPcDetail(Number(card.dataset.idx));
   };
+  // 点击商店页的下载进度条，打开与「查看下载队列」一致的下载管理弹框
+  $('#dl-queue-card').onclick = openDownloads;
 
   $('#modal').onclick = (e) => {
     if (e.target === $('#modal')) { closeModal(); return; }
