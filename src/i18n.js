@@ -781,6 +781,7 @@
   "正在扫描本机已下载的游戏…": "Scanning downloaded games…",
   "扫描失败：": "Scan failed: ",
   "已扫描 Steam {steam} 款、Epic {epic} 款、怀旧 {retro} 款，新增入库 {added} 款，已存在 {skipped} 款": "Scanned {steam} Steam, {epic} Epic and {retro} retro games; added {added}, already in library {skipped}",
+  "正在按 {lang} 补充新增游戏的封面与资料，可在下载管理查看进度": "Downloading covers and info in {lang} for newly added games; check Downloads for progress",
  },
  "ja": {
   " · 按任意键识别": " · 任意のキーで検出",
@@ -1560,6 +1561,7 @@
   "正在扫描本机已下载的游戏…": "ダウンロード済みゲームをスキャン中…",
   "扫描失败：": "スキャン失敗：",
   "已扫描 Steam {steam} 款、Epic {epic} 款、怀旧 {retro} 款，新增入库 {added} 款，已存在 {skipped} 款": "Steam {steam} 件、Epic {epic} 件、レトロ {retro} 件をスキャンしました。新規追加 {added} 件、既存 {skipped} 件",
+  "正在按 {lang} 补充新增游戏的封面与资料，可在下载管理查看进度": "追加したゲームのカバーと資料を {lang} で取得中です。進捗はダウンロード管理で確認できます",
  },
  "zh-TW": {
   " · 按任意键识别": " · 按任意鍵辨識",
@@ -2339,6 +2341,7 @@
   "正在扫描本机已下载的游戏…": "正在掃描本機已下載的遊戲…",
   "扫描失败：": "掃描失敗：",
   "已扫描 Steam {steam} 款、Epic {epic} 款、怀旧 {retro} 款，新增入库 {added} 款，已存在 {skipped} 款": "已掃描 Steam {steam} 款、Epic {epic} 款、懷舊 {retro} 款，新增入庫 {added} 款，已存在 {skipped} 款",
+  "正在按 {lang} 补充新增游戏的封面与资料，可在下载管理查看进度": "正在以 {lang} 補充新增遊戲的封面與資料，可至下載管理查看進度",
  }
 };
 

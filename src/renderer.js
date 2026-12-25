@@ -3125,10 +3125,20 @@ async function scanAndImportDownloaded() {
     return;
   }
   try { games = await api.getGames(); render(); } catch (e) { /* ignore */ }
+  // 批量补素材任务纳入下载管理轮询，完成后自动刷新封面与本地化名称
+  if (r.mediaJob) {
+    try {
+      const mj = await api.pcProgress(r.mediaJob);
+      if (mj) { mj.id = r.mediaJob; dlAddJob('pc', mj); }
+    } catch (e) { /* ignore */ }
+  }
   const s = r.scanned || {};
-  const msg = t('已扫描 Steam {steam} 款、Epic {epic} 款、怀旧 {retro} 款，新增入库 {added} 款，已存在 {skipped} 款', {
+  let msg = t('已扫描 Steam {steam} 款、Epic {epic} 款、怀旧 {retro} 款，新增入库 {added} 款，已存在 {skipped} 款', {
     steam: s.steam || 0, epic: s.epic || 0, retro: s.retro || 0, added: r.added || 0, skipped: r.skipped || 0
   });
+  if (r.mediaJob) {
+    msg += ' ' + t('正在按 {lang} 补充新增游戏的封面与资料，可在下载管理查看进度', { lang: r.lang || '' });
+  }
   if (box) box.textContent = msg;
   toast(msg);
 }
