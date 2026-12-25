@@ -689,6 +689,19 @@ ipcMain.handle('pcstore:guard', (_, job, code) => {
   catch (e) { return { ok: false, error: e.message }; }
 });
 ipcMain.handle('pcstore:downloader-status', () => pcStore.downloaderStatus());
+ipcMain.handle('pcstore:steam-client-status', () => pcStore.steamClientStatus());
+ipcMain.handle('pcstore:steam-client-install', async (_, appId) => {
+  try { return await pcStore.steamClientInstall(appId); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('pcstore:steam-client-open', async () => {
+  try {
+    const st = pcStore.steamClientStatus();
+    if (!st.installed) return { ok: false, error: '未检测到本机 Steam 客户端' };
+    await shell.openPath(st.exe);
+    return { ok: true };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
 ipcMain.handle('pcstore:import-installed', async (_, id) => {
   try { return await pcStore.importInstalled(id, store.getSettings()); }
   catch (e) { return { ok: false, error: e.message }; }
