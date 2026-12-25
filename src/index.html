@@ -584,7 +584,8 @@
 <script>
 (function () {
   try {
-    if (sessionStorage.getItem('nx_locale_restore') || sessionStorage.getItem('nx_after_reset') === '1') {
+    if (sessionStorage.getItem('nx_locale_restore') || sessionStorage.getItem('nx_after_reset') === '1' ||
+        localStorage.getItem('nx_show_intro') === '0') {
       var el = document.getElementById('intro');
       if (el) el.classList.add('hidden');
     }

@@ -3607,7 +3607,10 @@ async function setBrightness(value) {
 async function applyDisplayChange(id) {
   if (id === 's-clock') settings.showClock = $('#s-clock').checked;
   else if (id === 's-battery') settings.showBattery = $('#s-battery').checked;
-  else if (id === 's-intro') settings.showIntro = $('#s-intro').checked;
+  else if (id === 's-intro') {
+    settings.showIntro = $('#s-intro').checked;
+    try { localStorage.setItem('nx_show_intro', settings.showIntro ? '1' : '0'); } catch (e) { /* ignore */ }
+  }
   else if (id === 's-sort') settings.sortBy = $('#s-sort').value || 'name';
   else return;
   try {
@@ -4725,6 +4728,7 @@ async function init() {
   } catch (e) { /* ignore */ }
   // 片头遮罩在 HTML 首帧已铺满；关闭片头、语言切换或恢复初始设置时，
   // 在渲染游戏列表之前先隐藏，避免闪现主界面或长时间黑屏。
+  try { localStorage.setItem('nx_show_intro', settings.showIntro === false ? '0' : '1'); } catch (e) { /* ignore */ }
   const intro = $('#intro');
   if ((restore && restore.view) || afterReset || settings.showIntro === false) {
     if (intro) intro.classList.add('hidden');
