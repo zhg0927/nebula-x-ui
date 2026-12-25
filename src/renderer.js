@@ -1210,7 +1210,7 @@ function switchSettingsTab(name, enterContent = false) {
   $$('.set-panel').forEach(p => p.classList.toggle('hidden', p !== panel));
   if (name === 'about') renderAboutPanel();
   if (name === 'cores') loadCoresPanel();
-  if (name === 'data') { loadDownloadPanel(); loadPcStatus(); }
+  if (name === 'data') { syncStoreSourceInput(); loadDownloadPanel(); loadPcStatus(); }
   if (name === 'display') refreshDisplayInfo();
   if (name === 'audio') refreshAudioInfo();
   if (name === 'controller') renderKeyBindings();
@@ -1686,7 +1686,7 @@ function renderStoreStatus() {
     const when = r.builtAt ? new Date(r.builtAt * 1000).toLocaleDateString(localeTag()) : '';
     text = t('在线库 ') + r.count + t(' 款') + (when ? '（' + when + t('更新）') : '');
   } else {
-    text = t('在线库为空 · 请在设置→模拟器配置填入源站地址后更新游戏库');
+    text = t('在线库为空 · 请在设置→数据管理→游戏商店数据管理填入源站地址后更新游戏库');
   }
   box.textContent = text;
   box.classList.toggle('show', !!text);
@@ -1925,7 +1925,7 @@ async function rebuildStoreIndex() {
   // 源站地址以 settings 为准（storeStatus().source 来自索引文件，只在抓取成功后才有）
   const src = String((settings && settings.storeSource) || '').trim().replace(/\/+$/, '');
   if (!src) {
-    toast(t('请先在设置→模拟器配置中配置源站地址'));
+    toast(t('请先在设置→数据管理→游戏商店数据管理中配置源站地址'));
     return;
   }
   confirmDialog(t('更新怀旧游戏库'), t('从源站重新抓取游戏列表并覆盖旧游戏库，可能需要几分钟。是否开始？'), () => {
@@ -2869,10 +2869,13 @@ function coresProgressShow(jobId) {
   tick();
 }
 
-async function loadCoresPanel() {
-  const env = $('#cores-env'), list = $('#cores-list');
+function syncStoreSourceInput() {
   const ssUrl = $('#ss-url');
   if (ssUrl) ssUrl.value = String((settings && settings.storeSource) || '').trim();
+}
+
+async function loadCoresPanel() {
+  const env = $('#cores-env'), list = $('#cores-list');
   if (!env || !list) return;
   let st;
   try { st = await api.coresStatus(); }
@@ -3137,6 +3140,7 @@ async function renderSettings() {
   $('#s-battery-pct').value = settings.batteryPercent || 'outside';
   refreshSystemTimeInputs();
   $('#s-autostart').value = settings.autostart || 'none';
+  syncStoreSourceInput();
   renderKeyBindings();
 }
 
