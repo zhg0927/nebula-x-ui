@@ -643,11 +643,48 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 
 /* ================= 在线游戏商店 ================= */
 #view-store { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 24px 34px 0; }
-#store-head { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; gap: 16px; }
-.store-tabs { display: flex; align-items: center; gap: 8px; }
-.store-tab { background: rgba(255,255,255,.04); border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: background .15s, color .15s, border-color .15s; }
-.store-tab:hover { color: var(--text); border-color: rgba(147,250,247,.6); }
-.store-tab.on { background: rgba(19,123,193,.22); border-color: var(--accent2); color: #fff; }
+#store-head { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; gap: 14px; }
+/* 左右 LT/RT 按键提示：与手柄映射联动，箭头指示切换方向 */
+.store-tab-side { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.store-tab-side.left { justify-content: flex-end; }
+.store-tab-side.right { justify-content: flex-start; }
+.store-tab-arrow { font-size: 26px; line-height: 1; font-weight: 700; color: rgba(147,250,247,.55); transform: translateY(-1px); }
+.store-tab-key {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 28px;
+  padding: 0 10px; border-radius: 7px; border: 1px solid rgba(147,250,247,.45);
+  background: rgba(0,0,0,.38); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 6px rgba(0,0,0,.35);
+  color: var(--accent2); font-size: 13px; font-weight: 800; letter-spacing: .4px;
+}
+/* 三段式商店页签：居中胶囊容器 + 图标 + 选中态青蓝高亮与下划线 */
+.store-tabs {
+  display: flex; align-items: center; gap: 5px; padding: 4px;
+  border-radius: 14px; border: 1px solid var(--line); background: rgba(0,0,0,.28);
+  box-shadow: inset 0 1px 4px rgba(0,0,0,.28);
+}
+.store-tab {
+  position: relative; flex: 0 0 232px; height: 46px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: transparent; border: 1px solid transparent; border-radius: 10px;
+  color: var(--muted); font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit;
+  transition: background .15s, color .15s, border-color .15s, box-shadow .15s;
+}
+.store-tab-ico { display: inline-flex; align-items: center; justify-content: center; opacity: .82; }
+.store-tab-ico svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.store-tab:hover { color: var(--text); background: rgba(255,255,255,.06); }
+.store-tab.on {
+  background: linear-gradient(180deg, rgba(19,123,193,.48), rgba(19,123,193,.24));
+  border-color: rgba(147,250,247,.5); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 3px 14px rgba(0,0,0,.3);
+}
+.store-tab.on .store-tab-ico { opacity: 1; color: var(--accent2); }
+.store-tab.on::after {
+  content: ''; position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%);
+  width: 34px; height: 3px; border-radius: 999px; background: var(--accent2); box-shadow: 0 0 8px rgba(147,250,247,.6);
+}
+.store-tab.gp-focus {
+  outline: none !important;
+  border-color: var(--accent2) !important;
+  box-shadow: 0 0 0 3px rgba(147,250,247,.3), 0 0 18px rgba(147,250,247,.32) !important;
+}
 .store-pane { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .store-status { flex: 0 0 auto; color: #98a1b0; font-size: 12px; font-weight: 600; margin-top: 6px; min-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .store-status.show::before { content: '● '; color: var(--accent2); }
