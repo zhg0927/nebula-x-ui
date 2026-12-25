@@ -4442,12 +4442,28 @@ function padTypeName() {
   return { xbox: 'Xbox', playstation: 'PlayStation', switch: 'Switch Pro' }[settings.padType] || 'Xbox';
 }
 
-// 检测面板状态：已测按键集合、摇杆峰值/回中偏移、多玩家
+// 检测面板状态：已测按键集合、摇杆峰值/回中偏移、多玩家、设备识别
 let padSeen = new Set();
 let padPlayer = 0;
 let padPeak = { ls: 0, rs: 0 };
 let padDrift = { ls: 0, rs: 0 };
 let padRaw = { buttons: [], axes: [] };
+let padDetect = null;
+let padLayoutOverride = 'auto';
+let padDiscovered = new Set();
+let padLastSig = '';
+let padKnownIdx = new Set();
+
+function padCurrentGamepad() {
+  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
+  const p = pads.find(x => x && x.connected !== false);
+  return (pads[padPlayer] || p) || null;
+}
+
+function padActiveProfile() {
+  const pid = padLayoutOverride !== 'auto' ? padLayoutOverride : (padDetect ? padDetect.profileId : 'xbox');
+  return PAD_PROFILES[pid] || PAD_PROFILES.xbox;
+}
 
 function openPadTest() {
   padTestOpen = true;
@@ -4455,40 +4471,66 @@ function openPadTest() {
   padPlayer = 0;
   padPeak = { ls: 0, rs: 0 };
   padDrift = { ls: 0, rs: 0 };
+  padDetect = detectPadProfile(null, settings.padType);
+  padDiscovered = new Set();
+  padLastSig = '';
   openModal(t('手柄按键检测'), `
-    <p class="hint">按下手柄任意按键，图上对应位置会点亮。检测期间手柄按键仅用于检测显示，不会操作其它界面；完成后请点击「关闭检测」退出。</p>
+    <p class="hint">${escapeAttr(t('按下手柄任意按键后自动识别型号，并按该手柄的真实按键布局标红。检测期间手柄按键仅用于检测，不会操作其它界面；完成后请点击「关闭检测」退出。'))}</p>
     <div class="pad-top">
       <div class="pad-slots" id="pad-slots"></div>
-      <span class="pad-dev" id="pad-name">等待手柄 · 按任意键识别</span>
-      <button class="btn sm" id="pad-reset">重置</button>
+      <span class="pad-dev" id="pad-name">${escapeAttr(t('等待手柄 · 按任意键识别'))}</span>
+      <select id="pad-layout" class="pad-layout" aria-label="${escapeAttr(t('手柄布局'))}"></select>
+      <button class="btn sm" id="pad-reset">${escapeAttr(t('重置'))}</button>
     </div>
+    <div class="pad-detect" id="pad-detect"></div>
     <div id="pad-visual" class="pad-visual"></div>
-    <div class="pad-tested">按键 <b id="pad-tested">0</b> / 17 已测</div>
+    <div class="pad-tested">${escapeAttr(t('按键'))} <b id="pad-tested">0</b> / <span id="pad-total">17</span> ${escapeAttr(t('已测'))}</div>
+    <div id="pad-extra" class="pad-extra hidden"></div>
     <div class="pad-panels">
       <div class="pad-panel">
-        <h3>摇杆 <small>圆度与漂移</small></h3>
-        <div class="pad-row"><span>左摇杆</span><b id="pad-ls">—</b></div>
-        <div class="pad-row"><span>圆度误差</span><b id="pad-ls-round">—</b></div>
-        <div class="pad-row"><span>松手偏移</span><b id="pad-ls-drift">—</b></div>
-        <div class="pad-row"><span>右摇杆</span><b id="pad-rs">—</b></div>
-        <div class="pad-row"><span>圆度误差</span><b id="pad-rs-round">—</b></div>
-        <div class="pad-row"><span>松手偏移</span><b id="pad-rs-drift">—</b></div>
+        <h3>${escapeAttr(t('摇杆'))} <small>${escapeAttr(t('圆度与漂移'))}</small></h3>
+        <div class="pad-row"><span>${escapeAttr(t('左摇杆'))}</span><b id="pad-ls">—</b></div>
+        <div class="pad-row"><span>${escapeAttr(t('圆度误差'))}</span><b id="pad-ls-round">—</b></div>
+        <div class="pad-row"><span>${escapeAttr(t('松手偏移'))}</span><b id="pad-ls-drift">—</b></div>
+        <div class="pad-row"><span>${escapeAttr(t('右摇杆'))}</span><b id="pad-rs">—</b></div>
+        <div class="pad-row"><span>${escapeAttr(t('圆度误差'))}</span><b id="pad-rs-round">—</b></div>
+        <div class="pad-row"><span>${escapeAttr(t('松手偏移'))}</span><b id="pad-rs-drift">—</b></div>
       </div>
       <div class="pad-panel">
-        <h3>扳机 <small>压感与行程</small></h3>
-        <div class="pad-row"><span>${escapeAttr(padLabels().lt)} 左扳机</span><b id="pad-lt">—</b></div>
-        <div class="pad-row"><span>最大 / 静止</span><b id="pad-lt-range">—</b></div>
-        <div class="pad-row"><span>${escapeAttr(padLabels().rt)} 右扳机</span><b id="pad-rt">—</b></div>
-        <div class="pad-row"><span>最大 / 静止</span><b id="pad-rt-range">—</b></div>
+        <h3>${escapeAttr(t('扳机'))} <small>${escapeAttr(t('压感与行程'))}</small></h3>
+        <div class="pad-row"><span id="pad-lt-label">${escapeAttr(t('左扳机'))}</span><b id="pad-lt">—</b></div>
+        <div class="pad-row"><span>${escapeAttr(t('最大 / 静止'))}</span><b id="pad-lt-range">—</b></div>
+        <div class="pad-row"><span id="pad-rt-label">${escapeAttr(t('右扳机'))}</span><b id="pad-rt">—</b></div>
+        <div class="pad-row"><span>${escapeAttr(t('最大 / 静止'))}</span><b id="pad-rt-range">—</b></div>
       </div>
     </div>
-    <div class="pad-raw"><div class="pad-raw-title">原始数据 <span>B0–B16 · A0–A3</span></div><div id="pad-raw-data">等待手柄…</div></div>
-    <div class="modal-actions"><button class="btn primary" id="pad-test-close">关闭检测</button></div>
+    <div class="pad-raw"><div class="pad-raw-title">${escapeAttr(t('原始数据'))} <span id="pad-raw-range">B0–B16 · A0–A3</span></div><div id="pad-raw-data">${escapeAttr(t('等待手柄…'))}</div></div>
+    <div class="modal-actions"><button class="btn primary" id="pad-test-close">${escapeAttr(t('关闭检测'))}</button></div>
   `, true);
   renderPadTest();
   $('#pad-test-close').onclick = closeModal;
-  $('#pad-reset').onclick = () => { padSeen = new Set(); padPeak = { ls: 0, rs: 0 }; padDrift = { ls: 0, rs: 0 }; renderPadTest(); toast(t('检测数据已重置')); };
-  $$('#pad-slots button').forEach(b => b.onclick = () => { padPlayer = Number(b.dataset.player); renderPadTest(); });
+  $('#pad-reset').onclick = () => { padSeen = new Set(); padDiscovered = new Set(); padPeak = { ls: 0, rs: 0 }; padDrift = { ls: 0, rs: 0 }; renderPadTest(); toast(t('检测数据已重置')); };
+  $$('#pad-slots button').forEach(b => b.onclick = () => {
+    padPlayer = Number(b.dataset.player);
+    padSeen = new Set(); padDiscovered = new Set(); padLastSig = '';
+    const p = padCurrentGamepad();
+    padDetect = detectPadProfile(p, settings.padType);
+    renderPadTest();
+  });
+  const layout = $('#pad-layout');
+  if (layout) {
+    layout.innerHTML = PAD_PROFILE_LIST.map(x =>
+      '<option value="' + x.id + '">' + escapeAttr(x.label()) + '</option>'
+    ).join('');
+    layout.value = padLayoutOverride;
+    layout.onchange = () => {
+      padLayoutOverride = layout.value || 'auto';
+      padSeen = new Set(); padDiscovered = new Set(); padLastSig = '';
+      const p = padCurrentGamepad();
+      padDetect = detectPadProfile(p, settings.padType);
+      renderPadTest();
+    };
+  }
   setFocus($('#pad-test-close'));
 }
 
@@ -4500,40 +4542,130 @@ function renderPadSlots() {
   ).join('');
 }
 
-function renderPadTest() {
-  const box = $('#pad-visual');
-  if (!box) return;
-  const L = padLabels();
-  const sw = settings.padType === 'switch';
-  box.innerHTML = PAD_ART_SVG;
-  // 面键字母按手柄类型重排：Xbox/PS 上Y右B下A左X，Switch 上X右A下B左Y
-  const facePos = sw ? { top: 'x', right: 'a', bottom: 'b', left: 'y' } : { top: 'y', right: 'b', bottom: 'a', left: 'x' };
-  $$('#pad-visual [data-pos]').forEach(g => {
-    const key = facePos[g.dataset.pos];
-    g.setAttribute('data-p', key);
-    const t = g.querySelector('text.pzi-l');
-    if (t) t.textContent = L[key] || key;
-  });
-  // 其余按键/扳机标签跟随手柄类型
-  const map = { view: 'back', menu: 'start', home: 'home', lb: 'lb', rb: 'rb', lt: 'lt', rt: 'rt' };
-  Object.keys(map).forEach(p => {
-    const g = $('#pad-visual [data-p="' + p + '"]');
-    if (g) {
-      const t = g.querySelector('text.pzi-l');
-      if (t) t.textContent = L[map[p]] || p;
-    }
-  });
-  const clt = $('#pad-visual [data-c="lt"] .pzi-cn');
-  if (clt) clt.textContent = L.lt;
-  const crt = $('#pad-visual [data-c="rt"] .pzi-cn');
-  if (crt) crt.textContent = L.rt;
-  renderPadSlots();
-  updateTestedCount();
+function padMarkSeen(idx) {
+  const key = 'B' + idx;
+  if (!padSeen.has(key)) { padSeen.add(key); updateTestedCount(); }
 }
 
 function updateTestedCount() {
   const el = $('#pad-tested');
   if (el) el.textContent = padSeen.size;
+  const total = $('#pad-total');
+  if (total) total.textContent = padKnownIdx.size || 17;
+}
+
+function renderPadDetectInfo() {
+  const box = $('#pad-detect');
+  if (!box) return;
+  const d = padDetect;
+  const prof = padActiveProfile();
+  const p = padCurrentGamepad();
+  const havePad = !!p;
+  const badge = d && d.standard
+    ? '<span class="pad-badge ok">' + escapeAttr(t('标准映射')) + '</span>'
+    : '<span class="pad-badge warn">' + escapeAttr(t('非标准映射')) + '</span>';
+  const parts = [];
+  if (d && havePad) {
+    parts.push('<b>' + escapeAttr(d.model) + '</b>');
+    parts.push(escapeAttr(d.vendor));
+    if (d.vid && d.pid) parts.push('VID ' + d.vid + ' · PID ' + d.pid);
+    parts.push((d.buttonCount || 0) + ' ' + escapeAttr(t('键')) + ' / ' + (d.axisCount || 0) + ' ' + escapeAttr(t('轴')));
+    if (!/^VID [0-9a-f]{4}$/i.test(d.reason)) parts.push(escapeAttr(d.reason));
+  } else {
+    parts.push('<b>' + escapeAttr(t('等待手柄 · 按任意键识别')) + '</b>');
+  }
+  box.innerHTML = badge + '<span class="pad-detect-text">' + parts.join('<i>·</i>') + '</span>' +
+    '<span class="pad-detect-layout">' + escapeAttr(t('当前布局')) + '：' + escapeAttr(prof.name()) + '</span>';
+}
+
+function renderPadTest() {
+  const box = $('#pad-visual');
+  if (!box) return;
+  const p = padCurrentGamepad();
+  const btnCount = p && p.buttons ? p.buttons.length : 17;
+  const prof = padActiveProfile();
+  const isGeneric = prof.id === 'generic';
+  box.innerHTML = PAD_ART_SVG;
+  padKnownIdx = new Set();
+
+  // 按识别出的手柄布局，把每个 SVG 按键位置绑定到该型号的真实物理索引
+  $$('#pad-visual .pzi-k[data-p]').forEach(g => {
+    const pos = g.dataset.p;
+    const txt = g.querySelector('text.pzi-l');
+    let idx = null, label = '';
+    if (g.dataset.pos && prof.facePos) {
+      idx = prof.facePos[g.dataset.pos];
+      label = prof.faceLabel[g.dataset.pos] || '';
+    } else if (!g.dataset.pos && prof.map) {
+      const key = PAD_ART_ALIAS[pos] || pos;
+      idx = prof.map[pos];
+      label = padLabelText(prof, key);
+    }
+    g.removeAttribute('data-idx');
+    g.classList.toggle('pad-na', isGeneric || idx == null || idx >= btnCount);
+    if (isGeneric || idx == null || idx >= btnCount) {
+      if (txt) txt.textContent = '—';
+    } else {
+      g.setAttribute('data-idx', String(idx));
+      padKnownIdx.add(idx);
+      if (txt) txt.textContent = label;
+    }
+  });
+  const clt = $('#pad-visual [data-c="lt"] .pzi-cn');
+  if (clt) clt.textContent = padLabelText(prof, 'lt');
+  const crt = $('#pad-visual [data-c="rt"] .pzi-cn');
+  if (crt) crt.textContent = padLabelText(prof, 'rt');
+  // 左右扳机由下方行程面板检测，不重复列入扩展按键区
+  if (!isGeneric && prof.map) {
+    ['lt', 'rt'].forEach(k => {
+      const idx = prof.map[k];
+      if (idx != null && idx < btnCount) padKnownIdx.add(idx);
+    });
+  }
+  const ltLabel = $('#pad-lt-label'), rtLabel = $('#pad-rt-label');
+  if (ltLabel) ltLabel.textContent = padLabelText(prof, 'lt') + ' ' + t('左扳机');
+  if (rtLabel) rtLabel.textContent = padLabelText(prof, 'rt') + ' ' + t('右扳机');
+  const rawRange = $('#pad-raw-range');
+  if (rawRange) rawRange.textContent = 'B0–B' + Math.max(0, btnCount - 1) + ' · A0–A' + Math.max(0, (p && p.axes ? p.axes.length : 4) - 1);
+
+  renderPadExtra(btnCount);
+  renderPadSlots();
+  renderPadDetectInfo();
+  updateTestedCount();
+}
+
+function renderPadExtra(btnCount) {
+  const box = $('#pad-extra');
+  if (!box) return;
+  const prof = padActiveProfile();
+  const isGeneric = prof.id === 'generic';
+  const items = [];
+  if (isGeneric) {
+    for (let i = 0; i < btnCount; i++) items.push({ idx: i, label: 'B' + i });
+  } else {
+    // 该型号已知的 B17+ 扩展键（仅显示浏览器实际暴露的编号）
+    const used = new Set();
+    (prof.extra || []).forEach(e => {
+      if (e.idx < btnCount && !used.has(e.idx)) { items.push({ idx: e.idx, label: padResolveExtraLabel(e) }); used.add(e.idx); }
+    });
+    // 其余未映射到图形的按键自动列出，避免「数据有反应但不标红」
+    for (let i = 0; i < btnCount; i++) {
+      if (!padKnownIdx.has(i) && !used.has(i)) { items.push({ idx: i, label: 'B' + i }); used.add(i); }
+    }
+    padDiscovered.forEach(i => {
+      if (i < btnCount && !used.has(i)) { items.push({ idx: i, label: 'B' + i }); used.add(i); }
+    });
+  }
+  items.sort((a, b) => a.idx - b.idx);
+  items.forEach(it => padKnownIdx.add(it.idx));
+  if (!items.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  box.classList.remove('hidden');
+  const title = isGeneric
+    ? t('非标准映射：按设备原始编号显示，按下任意键都会在此标红')
+    : t('扩展按键（标准 17 键以外）');
+  box.innerHTML = '<div class="pad-extra-title">' + escapeAttr(title) + '</div><div class="pad-extra-keys">' +
+    items.map(it => '<span class="pad-extra-key" data-idx="' + it.idx + '"><b>B' + it.idx + '</b><span>' + escapeAttr(it.label) + '</span></span>').join('') +
+    '</div>';
 }
 
 function setNum(id, val) {
@@ -4543,25 +4675,42 @@ function setNum(id, val) {
 
 function updatePadTest(p) {
   if (!padTestOpen || !p) return;
+  const btnCount = p.buttons ? p.buttons.length : 0;
+  const sig = String(p.id || '') + '|' + String(p.mapping || '') + '|' + btnCount + '|' + padLayoutOverride + '|' + padPlayer;
+  if (sig !== padLastSig) {
+    padLastSig = sig;
+    padDetect = detectPadProfile(p, settings.padType);
+    padSeen = new Set();
+    padDiscovered = new Set();
+    renderPadTest();
+  }
   padRaw = { buttons: p.buttons.map(b => b.value || (b.pressed ? 1 : 0)), axes: (p.axes || []).slice() };
+  const d = padDetect;
   const name = $('#pad-name');
-  if (name) name.textContent = (p.id || t('手柄 P') + (padPlayer + 1)) + t(' · 按任意键识别');
-  const ctl = $('#pad-visual [data-c]');
-  if (ctl) ctl.classList.add('on');
+  if (name && d) name.textContent = d.model + ' · ' + d.vendor + (d.standard ? '' : ' · ' + t('非标准映射'));
 
-  // 按键点亮 + 已测标记
-  $$('#pad-visual .pzi-k[data-p]').forEach(el => {
-    const key = el.getAttribute('data-p');
-    const id = PAD_ART_ALIAS[key] || key;
-    const b = PAD_BUTTONS.find(x => x.pad === id);
-    if (!b) return;
-    const btn = p.buttons[b.idx];
+  // 按识别出的手柄型号，把每个按下的物理索引点亮到对应图形位置
+  $$('#pad-visual .pzi-k[data-idx]').forEach(el => {
+    const idx = Number(el.dataset.idx);
+    const btn = p.buttons[idx];
     const on = !!(btn && (btn.pressed || btn.value > 0.5));
     el.classList.toggle('on', on);
-    if (on) {
-      if (!padSeen.has(id)) { padSeen.add(id); updateTestedCount(); }
-      el.classList.add('ok');
-    }
+    if (on) { padMarkSeen(idx); el.classList.add('ok'); }
+  });
+
+  // 发现图形与已知扩展键之外的按键：立即追加编号格并标红，保证数据有反应就一定可见
+  let added = false;
+  padRaw.buttons.forEach((v, i) => {
+    if (v > 0.5 && !padKnownIdx.has(i)) { padDiscovered.add(i); added = true; }
+  });
+  if (added) { renderPadExtra(btnCount); updateTestedCount(); }
+
+  $$('#pad-extra .pad-extra-key[data-idx]').forEach(el => {
+    const idx = Number(el.dataset.idx);
+    const btn = p.buttons[idx];
+    const on = !!(btn && (btn.pressed || btn.value > 0.5));
+    el.classList.toggle('on', on);
+    if (on) { padMarkSeen(idx); el.classList.add('ok'); }
   });
 
   // 摇杆：位置点移动 + 圆度/回中偏移统计
@@ -4584,16 +4733,19 @@ function updatePadTest(p) {
     if (cv) cv.textContent = x.toFixed(2) + ', ' + y.toFixed(2);
   });
 
-  // 扳机：压感行程填充 + 最大/静止
+  // 扳机：压感行程填充 + 最大/静止；非标准映射只显示原始数值，不套用位置图形
+  const prof = padActiveProfile();
+  const trigOk = prof.id !== 'generic' && prof.map.lt === 6 && prof.map.rt === 7;
   const trig = parseFloat($('#pad-visual svg')?.getAttribute('data-trig')) || 28.2;
   [['lt', 6], ['rt', 7]].forEach(([tag, idx]) => {
     const raw = p.buttons[idx] ? (p.buttons[idx].value || 0) : 0;
-    const tf = $('#pad-visual [data-t="' + tag + '"]');
+    const tf = trigOk ? $('#pad-visual [data-t="' + tag + '"]') : null;
     if (tf) tf.style.transform = 'translateY(' + (-raw * trig).toFixed(2) + 'px)';
     const pct = Math.round(raw * 100);
     setNum('pad-' + tag, pct + '%');
-    const call = $('#pad-visual [data-c="' + tag + '"]');
+    const call = trigOk ? $('#pad-visual [data-c="' + tag + '"]') : null;
     if (call) call.classList.toggle('on', raw > 0.05);
+    if (trigOk && raw > 0.05 && padKnownIdx.has(idx)) padMarkSeen(idx);
     const cv = $('#pad-visual [data-v="' + tag + '"]');
     if (cv) cv.textContent = pct + '%';
   });
@@ -4601,10 +4753,12 @@ function updatePadTest(p) {
   setNum('pad-lt-range', ltIdle);
   setNum('pad-rt-range', padRaw.buttons[7] == null ? '—' : Math.round(padRaw.buttons[7] * 100) + '%');
 
-  // 原始数据
+  // 原始数据：当前按下的索引同步标红
   const rawBox = $('#pad-raw-data');
   if (rawBox) {
-    const bs = padRaw.buttons.map((v, i) => '<span>B' + i + ' <b>' + Math.round(v * 100) + '</b></span>').join('');
+    const bs = padRaw.buttons.map((v, i) =>
+      '<span class="' + (v > 0.5 ? 'on' : '') + '">B' + i + ' <b>' + Math.round(v * 100) + '</b></span>'
+    ).join('');
     const as = padRaw.axes.map((v, i) => '<span>A' + i + ' <b>' + v.toFixed(2) + '</b></span>').join('');
     rawBox.innerHTML = '<div class="pad-raw-line">' + bs + '</div><div class="pad-raw-line">' + as + '</div>';
   }
@@ -4654,7 +4808,7 @@ function gamepadTick(ts) {
   // 不驱动主界面导航/确认/返回，也不触发收藏/素材/切标签/系统快捷键等任何动作。
   // 同步按键状态，避免关闭检测后残留按键被当作"新按下"误触发；关闭后自动恢复正常。
   if (padTestOpen) {
-    const target = pads[padPlayer] && pads[padPlayer].connected ? pads[padPlayer] : p;
+    const target = padCurrentGamepad();
     if (target) updatePadTest(target);
     else {
       const nm = $('#pad-name');
