@@ -99,6 +99,10 @@ contextBridge.exposeInMainWorld('api', {
   networkInfo: () => call('network:info'),
   networkScan: () => call('network:scan'),
   networkConnect: (ssid, password) => call('network:connect', ssid, password),
+  networkDisconnect: () => call('network:disconnect'),
+  networkForget: (ssid) => call('network:forget', ssid),
+  networkSetWifi: (enabled) => call('network:set-wifi', enabled),
+  networkOpenSystem: (page) => call('network:open-system', page),
   storageInfo: () => call('storage:info'),
 
   exitApp: () => call('app:exit'),

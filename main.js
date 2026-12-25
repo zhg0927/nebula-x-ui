@@ -778,6 +778,23 @@ ipcMain.handle('audio:set-mute', (_, muted) => systempanel.audioSetMute(!!muted)
 ipcMain.handle('network:info', () => systempanel.networkInfo());
 ipcMain.handle('network:scan', () => systempanel.networkScan());
 ipcMain.handle('network:connect', (_, ssid, password) => systempanel.networkConnect(ssid, password));
+ipcMain.handle('network:disconnect', () => systempanel.networkDisconnect());
+ipcMain.handle('network:forget', (_, ssid) => systempanel.networkForget(ssid));
+ipcMain.handle('network:set-wifi', (_, enabled) => systempanel.networkSetWifi(!!enabled));
+ipcMain.handle('network:open-system', (_, page) => {
+  const map = {
+    status: 'ms-settings:network-status',
+    wifi: 'ms-settings:network-wifi',
+    ethernet: 'ms-settings:network-ethernet',
+    adapters: 'ncpa.cpl'
+  };
+  const target = map[page] || map.status;
+  try {
+    if (target === 'ncpa.cpl') exec('ncpa.cpl', { windowsHide: false });
+    else shell.openExternal(target);
+    return { ok: true };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
 ipcMain.handle('storage:info', () => systempanel.storageInfo());
 
 ipcMain.handle('app:exit', () => app.quit());
