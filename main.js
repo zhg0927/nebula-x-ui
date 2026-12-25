@@ -297,7 +297,11 @@ app.whenReady().then(() => {
   });
 });
 
-app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('will-quit', () => {
+  globalShortcut.unregisterAll();
+  // 若亮度采用 Gamma 软件兜底，退出时恢复默认曲线，避免系统画面残留偏暗
+  try { systempanel.displayRestore(); } catch (e) { /* ignore */ }
+});
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
@@ -998,6 +1002,7 @@ ipcMain.handle('update:download-package', async (_, clientUpdate) => {
 // 比依赖外部脚本拼字符串重启可靠得多（单实例锁已释放，新实例一定能起来）。
 function restartApp() {
   try { app.releaseSingleInstanceLock(); } catch (e) {}
+  try { systempanel.displayRestore(); } catch (e) { /* ignore */ }
   try { app.relaunch({ args: process.argv.slice(1) }); } catch (e) {}
   // 用 exit 而非 quit：跳过 will-quit 里可能存在的拦截，确保立即退出
   setTimeout(() => app.exit(0), 300);

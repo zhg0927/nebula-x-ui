@@ -3731,7 +3731,10 @@ async function setBrightness(value) {
   updateBrightnessBar(v);
   try {
     const r = await api.displaySetBrightness(v);
-    if (!r || !r.ok) {
+    if (r && r.ok) {
+      // 以硬件读回值为准（自适应亮度等策略可能钳制设定值）
+      if (r.brightness !== undefined && r.brightness !== null) updateBrightnessBar(r.brightness);
+    } else {
       toast(t('亮度调节失败：') + ((r && r.error) || t('设备不支持')));
       await refreshDisplayInfo();
     }
