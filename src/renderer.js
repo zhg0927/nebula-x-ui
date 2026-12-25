@@ -2245,6 +2245,8 @@ function dlStartPoll() {
           if (st.phase !== prev) changed = true;
           if (st.phase === 'done' && prev !== 'done') {
             try { games = await api.getGames(); } catch (e) { /* ignore */ }
+            // 下载完成后素材与按所选语言翻译的名称已落库，立即刷新主游戏列表与详情页
+            render();
             if (j.source === 'pc') { loadPcStatus(); loadPcList(); }
             else { loadStoreStatus(); loadStoreCats(); loadStoreList(); }
             changed = true;
@@ -2257,9 +2259,9 @@ function dlStartPoll() {
     dlRenderDownloadsModal();
     if (changed) renderPcAccounts();
     renderDlQueueCard();
-    storeUI.dl.pollTimer = setTimeout(tick, 1200);
+    storeUI.dl.pollTimer = setTimeout(tick, 500);
   };
-  storeUI.dl.pollTimer = setTimeout(tick, 500);
+  storeUI.dl.pollTimer = setTimeout(tick, 300);
 }
 function dlRenderDownloadsModal() {
   const box = $('#dl-downloads-list');
