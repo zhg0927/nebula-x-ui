@@ -198,14 +198,14 @@ function bindings() {
 
 // 模拟器手柄映射：功能与 RetroArch/EJS 输入位编号对齐 8 位牛（仅运行模拟器游戏时生效）
 const EMU_ACTION_META = [
-  { id: 'emuA', name: 'A', bit: 8 }, { id: 'emuB', name: 'B', bit: 0 },
-  { id: 'emuX', name: 'X', bit: 9 }, { id: 'emuY', name: 'Y', bit: 1 },
-  { id: 'emuSelect', name: t('选择'), bit: 2 }, { id: 'emuStart', name: t('开始'), bit: 3 },
-  { id: 'emuUp', name: t('上'), bit: 4 }, { id: 'emuDown', name: t('下'), bit: 5 },
-  { id: 'emuLeft', name: t('左'), bit: 6 }, { id: 'emuRight', name: t('右'), bit: 7 },
-  { id: 'emuL', name: 'L', bit: 10 }, { id: 'emuR', name: 'R', bit: 11 },
-  { id: 'emuL2', name: 'L2', bit: 12 }, { id: 'emuR2', name: 'R2', bit: 13 },
-  { id: 'emuL3', name: 'L3', bit: 14 }, { id: 'emuR3', name: 'R3', bit: 15 }
+  { id: 'emuA', name: 'A', bit: 8, group: t('模拟器功能'), ico: 'A' }, { id: 'emuB', name: 'B', bit: 0, group: t('模拟器功能'), ico: 'B' },
+  { id: 'emuX', name: 'X', bit: 9, group: t('模拟器功能'), ico: 'X' }, { id: 'emuY', name: 'Y', bit: 1, group: t('模拟器功能'), ico: 'Y' },
+  { id: 'emuSelect', name: t('选择'), bit: 2, group: t('模拟器功能'), ico: '≡' }, { id: 'emuStart', name: t('开始'), bit: 3, group: t('模拟器功能'), ico: '▶' },
+  { id: 'emuUp', name: t('上'), bit: 4, group: t('模拟器功能'), ico: '↑' }, { id: 'emuDown', name: t('下'), bit: 5, group: t('模拟器功能'), ico: '↓' },
+  { id: 'emuLeft', name: t('左'), bit: 6, group: t('模拟器功能'), ico: '←' }, { id: 'emuRight', name: t('右'), bit: 7, group: t('模拟器功能'), ico: '→' },
+  { id: 'emuL', name: 'L', bit: 10, group: t('模拟器功能'), ico: 'L' }, { id: 'emuR', name: 'R', bit: 11, group: t('模拟器功能'), ico: 'R' },
+  { id: 'emuL2', name: 'L2', bit: 12, group: t('模拟器功能'), ico: 'L2' }, { id: 'emuR2', name: 'R2', bit: 13, group: t('模拟器功能'), ico: 'R2' },
+  { id: 'emuL3', name: 'L3', bit: 14, group: t('模拟器功能'), ico: 'L3' }, { id: 'emuR3', name: 'R3', bit: 15, group: t('模拟器功能'), ico: 'R3' }
 ];
 const DEFAULT_EMU_BINDINGS = {
   emuA: ['a'], emuB: ['b'], emuX: ['x'], emuY: ['y'],

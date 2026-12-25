@@ -41,19 +41,20 @@
     window.EJS_language = cfg.language || 'zh-CN';
     window.EJS_volume = 0.8;
     window.EJS_defaultOptions = {};
-    // 模拟器手柄映射：沿用 8 位牛的 RetroArch/EJS 输入位编号，直接写内核输入位，
-    // 仅在本模拟器窗口生效，不影响前端的功能按键映射。
-    const PAD_BUTTONS = [
-      { pad: 'a', idx: 0 }, { pad: 'b', idx: 1 }, { pad: 'x', idx: 2 }, { pad: 'y', idx: 3 },
-      { pad: 'lb', idx: 4 }, { pad: 'rb', idx: 5 }, { pad: 'lt', idx: 6 }, { pad: 'rt', idx: 7 },
-      { pad: 'back', idx: 8 }, { pad: 'start', idx: 9 }, { pad: 'l3', idx: 10 }, { pad: 'r3', idx: 11 },
-      { pad: 'up', idx: 12 }, { pad: 'down', idx: 13 }, { pad: 'left', idx: 14 }, { pad: 'right', idx: 15 }
-    ];
+    // 模拟器手柄映射：沿用 8 位牛的 RetroArch/EJS 输入位编号，
+    // 把 NebulaX「模拟器手柄」配置注入 EJS 原生控制设置（controls[0][id].value2），
+    // 由 EJS 自身的 GamepadHandler 统一处理游戏输入与内置「控制设置」的按键映射，
+    // 不再调用 gamepad.terminate() 停掉 EJS 手柄轮询（否则内置按键映射无法识别手柄）。
     const EMU_ID = {
       emuB: 0, emuY: 1, emuSelect: 2, emuStart: 3,
       emuUp: 4, emuDown: 5, emuLeft: 6, emuRight: 7,
       emuA: 8, emuX: 9, emuL: 10, emuR: 11,
       emuL2: 12, emuR2: 13, emuL3: 14, emuR3: 15
+    };
+    // 前端逻辑按键 -> 标准 Gamepad 按钮索引（与 EJS GamepadHandler.buttonLabels 一致）
+    const PAD_KEY_IDX = {
+      a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7,
+      back: 8, start: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15
     };
     const DEFAULT_EMU_BINDINGS = {
       emuA: ['a'], emuB: ['b'], emuX: ['x'], emuY: ['y'],
@@ -64,60 +65,38 @@
     };
     const emuBindings = Object.assign({}, DEFAULT_EMU_BINDINGS, cfg.emuBindings || {});
     const emuActions = Object.keys(EMU_ID);
-    const lastEmuPad = {};
-    let emuPadHooked = false;
+    let emuBindingsApplied = false;
 
-    function emuPadLoop() {
+    function applyEmuBindings() {
       const emu = window.EJS_emulator;
-      const gm = emu && emu.started && emu.gameManager;
-      if (emu && emu.gamepad && !emuPadHooked) {
-        emuPadHooked = true;
-        // 停掉 EJS 自带手柄轮询，避免与自定义映射重复触发
-        if (typeof emu.gamepad.terminate === 'function') emu.gamepad.terminate();
-      }
-      const paused = !gm || (emu && emu.settingsMenu && emu.settingsMenu.style.display !== 'none') || window.__niuPaused;
-      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
-      const p = paused ? null : pads.find(x => x && x.connected);
-      const pressed = new Set();
-      if (p) {
-        PAD_BUTTONS.forEach(b => {
-          const btn = p.buttons[b.idx];
-          if (btn && (btn.pressed || btn.value > 0.5)) pressed.add(b.pad);
-        });
-        const x = p.axes[0] || 0, y = p.axes[1] || 0;
-        if (x < -0.6) pressed.add('left');
-        if (x > 0.6) pressed.add('right');
-        if (y < -0.6) pressed.add('up');
-        if (y > 0.6) pressed.add('down');
-      }
-      emuActions.forEach(act => {
-        const down = (emuBindings[act] || []).some(k => pressed.has(k)) ? 1 : 0;
-        if (lastEmuPad[act] === down) return;
-        lastEmuPad[act] = down;
-        if (down || gm) {
-          try { gm.simulateInput(0, EMU_ID[act], down); } catch (e) {}
-        }
+      if (!emu || !emu.settingsLoaded || !emu.controls || !emu.controls[0]) return false;
+      Object.keys(EMU_ID).forEach(act => {
+        const keys = emuBindings[act] || [];
+        const idx = PAD_KEY_IDX[keys[0]];
+        if (idx === undefined) return;
+        const entry = emu.controls[0][EMU_ID[act]] || (emu.controls[0][EMU_ID[act]] = {});
+        entry.value2 = idx;
       });
-      requestAnimationFrame(emuPadLoop);
+      if (typeof emu.checkGamepadInputs === 'function') emu.checkGamepadInputs();
+      if (typeof emu.saveSettings === 'function') emu.saveSettings();
+      emuBindingsApplied = true;
+      return true;
     }
     window.addEventListener('blur', () => {
+      const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
+      if (!gm) return;
       emuActions.forEach(act => {
-        if (!lastEmuPad[act]) return;
-        lastEmuPad[act] = 0;
-        try {
-          const gm = window.EJS_emulator && window.EJS_emulator.gameManager;
-          if (gm) gm.simulateInput(0, EMU_ID[act], 0);
-        } catch (e) {}
+        try { gm.simulateInput(0, EMU_ID[act], 0); } catch (e) {}
       });
     });
-    requestAnimationFrame(emuPadLoop);
 
     // 退出游戏后自动关闭模拟器窗口，返回游戏前端。
     // EmulatorJS 点菜单「退出」时会 callEvent("exit")；用 EJS_ready 钩子在实例就绪时注册，轮询兜底。
     let exitHooked = false;
     const hookExit = () => {
-      if (exitHooked) return;
       const emu = window.EJS_emulator;
+      if (!emuBindingsApplied) applyEmuBindings();
+      if (exitHooked) return;
       if (!emu || typeof emu.on !== 'function') return;
       exitHooked = true;
       emu.on('exit', () => {
@@ -144,8 +123,9 @@
     let hides = 0;
     const t = setInterval(() => {
       hides++;
-      hookExit(); // 兜底：确保实例就绪后注册退出钩子
-      if (window.EJS_emulator || hides > 120) { $('#loading').classList.add('hide'); $('#bar').style.width='100%'; clearInterval(t); }
+      hookExit(); // 兜底：确保实例就绪后注册退出钩子并注入模拟器按键映射
+      if (window.EJS_emulator || hides > 120) { $('#loading').classList.add('hide'); $('#bar').style.width='100%'; }
+      if (emuBindingsApplied || hides > 120) clearInterval(t);
     }, 500);
   };
   $('#ebtn').onclick = () => { if (window.emuApi && window.emuApi.close) window.emuApi.close(); else window.close(); };
