@@ -2520,51 +2520,27 @@ async function startSteamLoginDirect() {
   pcSyncLibrary();
 }
 
+// Epic 登录：不弹框，打开内置浏览器窗口完成官方授权，自动读取授权码并同步游戏库
+let epicLoginBusy = false;
+async function startEpicLoginDirect() {
+  if (epicLoginBusy) return;
+  epicLoginBusy = true;
+  toast(t('已打开内置 Epic 登录窗口，完成授权后自动登录'));
+  let r;
+  try { r = await api.pcEpicLogin(); }
+  catch (e) { toast(t('Epic 登录失败：') + ((e && e.message) || e)); return; }
+  finally { epicLoginBusy = false; }
+  if (r && r.canceled) { toast(t('已取消 Epic 登录')); return; }
+  if (!r || !r.ok) { toast((r && r.error) || t('登录未完成')); return; }
+  toast(t('已登录 Epic：') + (r.name || r.accountId || '') +
+    (r.hasApiKey ? t(' · 已保存 Web API Key') : ''));
+  await loadPcStatus();
+  pcSyncLibrary();
+}
+
 function openPcLogin(platform) {
   if (platform === 'steam') { startSteamLoginDirect(); return; }
-  const label = 'Epic';
-  openModal(t('登录 ') + label + t(' 账号'), `
-    <div class="pc-login-form">
-      <p class="hint">通过系统浏览器打开 Epic 官方页面授权登录，无需输入密码。授权成功后浏览器会显示包含 authorizationCode 的页面，请全选复制并粘贴到下方（整段 JSON 或仅授权码均可）。</p>
-      <div class="row"><button class="btn primary" id="pc-epic-browser">打开 Epic 登录页面</button></div>
-      <label>授权码 / 页面内容<input id="pc-epic-code" type="text" data-input="text" placeholder="粘贴 authorizationCode 或整段 JSON"></label>
-      <div class="modal-actions"><button class="btn primary" id="pc-epic-code-go">使用授权码登录并同步</button></div>
-    </div>
-  `, true);
-  const afterLogin = async (r) => {
-    if (!r || !r.ok) {
-      toast((r && r.error ? r.error : t('登录未完成')) + t('（请复制授权码或包含 authorizationCode 的页面内容粘贴到弹窗中）'));
-      return;
-    }
-    closeModal();
-    toast(t('已登录 ') + label + '：' + (r.name || r.accountId || r.steamid || '') +
-      (r.hasApiKey ? t(' · 已保存 Web API Key') : ''));
-    await loadPcStatus();
-    pcSyncLibrary();
-  };
-  $('#pc-epic-browser').onclick = async () => {
-    const b = $('#pc-epic-browser');
-    if (!b || b.disabled) return;
-    const old = b.textContent;
-    b.disabled = true;
-    b.textContent = t('等待浏览器授权…');
-    try {
-      const r = await api.pcEpicLogin();
-      if (r && r.ok && r.manual) {
-        toast(t('已在系统浏览器打开 Epic 登录页；授权后请复制页面中的授权码或整段 JSON 粘贴到下方'));
-      } else {
-        await afterLogin(r);
-      }
-    } catch (e) { toast(t('Epic 登录失败：') + (e && e.message || e)); }
-    finally { if (b && b.isConnected) { b.disabled = false; b.textContent = old; } }
-  };
-  $('#pc-epic-code-go').onclick = async () => {
-    const code = $('#pc-epic-code').value.trim();
-    const r = await api.pcEpicCode(code);
-    if (!r || !r.ok) { toast((r && r.error) || t('Epic 授权失败')); return; }
-    await afterLogin(r);
-  };
-  setFocus(focusables()[0]);
+  startEpicLoginDirect();
 }
 
 async function pcSyncLibrary() {
