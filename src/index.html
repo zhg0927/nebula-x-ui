@@ -326,11 +326,6 @@
 
         <div class="set-panel hidden" data-panel="network">
           <h2 data-i18n="网络">网络</h2>
-          <div class="net-pad-hint">
-            <span><b class="pad-key" data-pad="up"></b><b class="pad-key" data-pad="down"></b><span data-i18n="逐项选择">逐项选择</span></span>
-            <span><b class="pad-key" data-pad="confirm"></b><span data-i18n="连接 / 刷新">连接 / 刷新</span></span>
-            <span><b class="pad-key" data-pad="cancel"></b><span data-i18n="返回">返回</span></span>
-          </div>
           <div class="set-group">
             <div class="net-group-head">
               <div class="set-group-title" data-i18n="Wi-Fi 连接">Wi-Fi 连接</div>
@@ -350,10 +345,7 @@
         <div class="set-panel hidden" data-panel="storage">
           <h2 data-i18n="存储">存储</h2>
           <div class="set-group">
-            <div class="net-group-head">
-              <div class="set-group-title" data-i18n="存储空间">存储空间</div>
-              <button id="btn-storage-refresh" class="btn" data-i18n="刷新">刷新</button>
-            </div>
+            <div class="set-group-title" data-i18n="存储空间">存储空间</div>
             <div id="storage-groups" class="storage-groups" data-i18n="正在读取存储信息…">正在读取存储信息…</div>
           </div>
         </div>
@@ -362,58 +354,79 @@
           <h2 data-i18n="数据管理">数据管理</h2>
           <div class="set-group">
             <div class="set-group-title" data-i18n="存储位置">存储位置</div>
-            <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label" data-i18n="下载位置">下载位置</div></div>
-              <div class="input-row">
-                <input id="s-download-dir" type="text" data-input="dir" readonly>
-                <button id="btn-pick-download" class="btn" data-i18n="选择文件夹">选择文件夹</button>
+            <div class="set-row">
+              <div class="set-row-info">
+                <div class="row-label" data-i18n="下载位置">下载位置</div>
+                <div id="s-download-dir" class="set-row-desc path-text" data-i18n="正在读取…">正在读取…</div>
               </div>
+              <div class="set-row-ctrl"><button id="btn-pick-download" class="btn" data-i18n="选择文件夹">选择文件夹</button></div>
             </div>
           </div>
           <div class="set-group">
             <div class="set-group-title" data-i18n="游戏库配置">游戏库配置</div>
-            <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label" data-i18n="备份与恢复">备份与恢复</div></div>
-              <div class="settings-actions">
-                <button id="btn-export2" class="btn"><span class="btn-ico">↗</span><span data-i18n="导出游戏库">导出游戏库</span></button>
-                <button id="btn-import2" class="btn"><span class="btn-ico">↙</span><span data-i18n="导入游戏库">导入游戏库</span></button>
+            <div class="set-row">
+              <div class="set-row-info">
+                <div class="row-label" data-i18n="导出游戏库">导出游戏库</div>
+                <div class="set-row-desc" data-i18n="将本地游戏库备份为文件">将本地游戏库备份为文件</div>
               </div>
+              <div class="set-row-ctrl"><button id="btn-export2" class="btn" data-i18n="导出游戏库">导出游戏库</button></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info">
+                <div class="row-label" data-i18n="导入游戏库">导入游戏库</div>
+                <div class="set-row-desc" data-i18n="从备份文件恢复本地游戏库">从备份文件恢复本地游戏库</div>
+              </div>
+              <div class="set-row-ctrl"><button id="btn-import2" class="btn" data-i18n="导入游戏库">导入游戏库</button></div>
             </div>
           </div>
           <div class="set-group">
             <div class="set-group-title" data-i18n="已下载游戏入库">已下载游戏入库</div>
-            <div class="set-row stack">
+            <div class="set-row">
               <div class="set-row-info">
                 <div class="row-label" data-i18n="扫描并一键入库">扫描并一键入库</div>
                 <div class="set-row-desc" data-i18n="扫描本机已下载的 Steam、Epic 与怀旧游戏，自动去重后加入游戏库">扫描本机已下载的 Steam、Epic 与怀旧游戏，自动去重后加入游戏库</div>
               </div>
-              <div class="settings-actions">
-                <button id="btn-scan-import" class="btn primary"><span class="btn-ico">＋</span><span data-i18n="开始扫描并入库">开始扫描并入库</span></button>
-              </div>
-              <div id="scan-import-result" class="status-box hidden"></div>
+              <div class="set-row-ctrl"><button id="btn-scan-import" class="btn primary" data-i18n="开始扫描并入库">开始扫描并入库</button></div>
             </div>
+            <div id="scan-import-result" class="status-box hidden"></div>
           </div>
           <div class="set-group">
             <div class="set-group-title" data-i18n="游戏商店数据管理">游戏商店数据管理</div>
-            <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label" data-i18n="怀旧游戏商店">怀旧游戏商店</div></div>
-              <div class="set-row-info"><div class="set-row-desc" data-i18n="源站设置">源站设置</div></div>
-              <div class="input-row">
-                <input id="ss-url" type="text" data-input="text" placeholder="https://retrogamesnexus.com">
-                <button id="ss-save" class="btn primary" data-i18n="保存源站">保存源站</button>
+            <div class="set-row">
+              <div class="set-row-info">
+                <div class="row-label" data-i18n="怀旧游戏商店源站">怀旧游戏商店源站</div>
+                <div id="ss-url-desc" class="set-row-desc path-text" data-i18n="未设置">未设置</div>
               </div>
-              <div class="settings-actions">
-                <button id="btn-retro-rebuild" class="btn"><span class="btn-ico">↻</span><span data-i18n="更新游戏库">更新游戏库</span></button>
-                <button id="btn-retro-delete" class="btn danger"><span class="btn-ico">✕</span><span data-i18n="删除游戏库">删除游戏库</span></button>
-              </div>
+              <div class="set-row-ctrl"><button id="btn-edit-source" class="btn" data-i18n="设置源站">设置源站</button></div>
             </div>
-            <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label" data-i18n="PC 游戏商店">PC 游戏商店</div></div>
-              <div id="data-pc-accounts" class="pc-accounts"></div>
-              <div class="settings-actions">
-                <button id="btn-pc-rebuild" class="btn"><span class="btn-ico">↻</span><span data-i18n="更新游戏库">更新游戏库</span></button>
-                <button id="btn-pc-delete" class="btn danger"><span class="btn-ico">✕</span><span data-i18n="删除游戏库">删除游戏库</span></button>
+            <div class="set-row">
+              <div class="set-row-info">
+                <div class="row-label" data-i18n="怀旧游戏商店">怀旧游戏商店</div>
+                <div class="set-row-desc" data-i18n="从源站重新抓取游戏列表">从源站重新抓取游戏列表</div>
               </div>
+              <div class="set-row-ctrl"><button id="btn-retro-rebuild" class="btn" data-i18n="更新游戏库">更新游戏库</button></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info">
+                <div class="row-label" data-i18n="删除怀旧游戏库">删除怀旧游戏库</div>
+                <div class="set-row-desc" data-i18n="清除已抓取的怀旧游戏索引与缓存">清除已抓取的怀旧游戏索引与缓存</div>
+              </div>
+              <div class="set-row-ctrl"><button id="btn-retro-delete" class="btn danger" data-i18n="删除游戏库">删除游戏库</button></div>
+            </div>
+            <div id="data-pc-accounts" class="pc-accounts"></div>
+            <div class="set-row">
+              <div class="set-row-info">
+                <div class="row-label" data-i18n="PC 游戏商店">PC 游戏商店</div>
+                <div class="set-row-desc" data-i18n="同步 Steam / Epic 账号下的游戏">同步 Steam / Epic 账号下的游戏</div>
+              </div>
+              <div class="set-row-ctrl"><button id="btn-pc-rebuild" class="btn" data-i18n="更新游戏库">更新游戏库</button></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info">
+                <div class="row-label" data-i18n="删除 PC 游戏库">删除 PC 游戏库</div>
+                <div class="set-row-desc" data-i18n="清除已同步的 PC 游戏列表">清除已同步的 PC 游戏列表</div>
+              </div>
+              <div class="set-row-ctrl"><button id="btn-pc-delete" class="btn danger" data-i18n="删除游戏库">删除游戏库</button></div>
             </div>
           </div>
         </div>
@@ -421,13 +434,20 @@
         <div class="set-panel hidden" data-panel="cores">
           <h2 data-i18n="模拟器配置">模拟器配置</h2>
           <div class="set-group">
-            <div class="net-group-head">
-              <div class="set-group-title" data-i18n="内核管理">内核管理</div>
-              <div class="cores-actions">
-                <span id="cores-env" class="core-env-tag" data-i18n="检查中…">检查中…</span>
-                <button id="cores-refresh" class="btn" data-i18n="刷新">刷新</button>
-                <button id="cores-download-common" class="btn primary" data-i18n="一键下载">一键下载</button>
+            <div class="set-group-title" data-i18n="内核管理">内核管理</div>
+            <div class="set-row">
+              <div class="set-row-info">
+                <div class="row-label" data-i18n="运行环境">运行环境</div>
+                <div id="cores-env" class="set-row-desc core-env-tag" data-i18n="检查中…">检查中…</div>
               </div>
+              <div class="set-row-ctrl"><button id="cores-refresh" class="btn" data-i18n="刷新">刷新</button></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info">
+                <div class="row-label" data-i18n="常用内核">常用内核</div>
+                <div class="set-row-desc" data-i18n="一键下载所有常用平台的内核">一键下载所有常用平台的内核</div>
+              </div>
+              <div class="set-row-ctrl"><button id="cores-download-common" class="btn primary" data-i18n="一键下载">一键下载</button></div>
             </div>
             <div id="cores-progress" class="cores-progress hidden"><div class="cores-bar-slot"><div id="cores-bar" class="cores-bar"></div></div><span id="cores-pct">0%</span></div>
             <div id="cores-list" class="cores-list"></div>
@@ -449,7 +469,10 @@
         </div>
 
         <div class="set-panel hidden" data-panel="about">
-          <h2 data-i18n="关于 NebulaX UI">关于 NebulaX UI</h2>
+          <div class="about-head">
+            <h2 data-i18n="关于 NebulaX UI">关于 NebulaX UI</h2>
+            <button id="about-reset-btn" class="btn danger about-reset-mini"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span><span data-i18n="恢复初始设置">恢复初始设置</span></button>
+          </div>
           <div class="set-group">
             <div class="net-group-head"><div class="set-group-title" data-i18n="应用信息">应用信息</div></div>
             <div class="about-hero">
@@ -470,7 +493,6 @@
               <button id="about-check-update" class="btn primary"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-1.8 6"/><path d="M20 4v7h-7"/></svg></span><span id="about-update-label" data-i18n="检查更新">检查更新</span></button>
               <button id="about-update-settings" class="btn"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/><rect x="5" y="8" width="6" height="4" rx="1"/><rect x="13" y="13" width="6" height="4" rx="1"/></svg></span><span data-i18n="更新设置">更新设置</span></button>
               <button id="about-disclaimer-btn" class="btn"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg></span><span data-i18n="免责协议">免责协议</span></button>
-              <button id="about-reset-btn" class="btn danger"><span class="about-btn-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span><span data-i18n="恢复初始设置">恢复初始设置</span></button>
             </div>
             <div id="about-update-note" class="about-update-note hidden"></div>
           </div>

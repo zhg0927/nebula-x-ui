@@ -547,9 +547,9 @@ function navigate(dir) {
   // 手柄 Wi-Fi 虚拟键盘：网格内按严格方向移动，不绕回
   if (modalOpen() && vkState && $('#modal .vk-grid')) { vkNavigate(dir); return; }
 
-  // 通用设置 / 网络设置页：内容区按从上到下逐项命中，左右键不横跳，到首尾不绕回
+  // 通用 / 网络 / 数据管理 / 模拟器配置页：内容区按从上到下逐项命中，左右键不横跳，到首尾不绕回
   const linearPanels = currentView === 'settings' && !overlayOpen()
-    ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="network"]') : [];
+    ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="network"], #view-settings .set-panel[data-panel="data"], #view-settings .set-panel[data-panel="cores"]') : [];
   const linearPanel = linearPanels.find(p => p.contains(focusEl));
   if (linearPanel) {
     if (dir !== 'up' && dir !== 'down') return;
@@ -677,7 +677,6 @@ async function activatePathInput(input, kind) {
     input.value = p;
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
-    if (input.id === 's-download-dir') await applyDownloadDir();
     setFocus(input);
   } catch (e) { toast(t('打开选择窗口失败：') + (e.message || t('未知错误'))); }
 }
@@ -1912,12 +1911,30 @@ async function startStoreDownload(item) {
   toast(t('正在下载 ') + (item.title || item.slug) + t(' 游戏，请到下载队列查看进度'));
 }
 
+function openStoreSourceModal() {
+  const cur = String((settings && settings.storeSource) || '').trim();
+  openModal(t('源站设置'), `
+    <p class="hint">${escapeAttr(t('设置怀旧游戏商店源站地址，留空则显示为空'))}</p>
+    <label class="u-url-label">${escapeAttr(t('源站地址'))}<input id="ss-url" type="text" data-input="text" placeholder="https://retrogamesnexus.com" value="${escapeAttr(cur)}"></label>
+    <div class="settings-actions">
+      <button class="btn" id="ss-cancel">${escapeAttr(t('取消'))}</button>
+      <button class="btn primary" id="ss-save">${escapeAttr(t('保存源站'))}</button>
+    </div>
+  `);
+  $('#ss-cancel').onclick = closeModal;
+  $('#ss-save').onclick = saveStoreSource;
+  const input = $('#ss-url');
+  if (input) input.onkeydown = (e) => { if (e.key === 'Enter') saveStoreSource(); };
+}
+
 async function saveStoreSource() {
   const input = $('#ss-url');
   if (!input) return;
   settings.storeSource = input.value.trim();
   try {
     await api.saveSettings(settings);
+    closeModal();
+    syncStoreSourceInput();
     toast(settings.storeSource ? t('源站已保存，可在商店点「更新游戏库」开始抓取') : t('已清空源站，在线库将显示为空'));
     loadStoreStatus();
   } catch (e) {
@@ -2322,27 +2339,26 @@ function renderPcAccounts() {
   if (!box) return;
   const s = storeUI.pc.status || {};
   const st = s.steam || {}, ep = s.epic || {};
-  const card = (id, label, info, loggedIn) => {
+  const row = (id, label, info, loggedIn) => {
     const div = document.createElement('div');
-    div.className = 'pc-account';
+    div.className = 'set-row pc-account';
     const state = loggedIn
-      ? '<span class="pc-logo"><span class="pc-badge ' + id + '">' + label + '</span>' +
-        '<span class="pc-state">' + escapeAttr(info.name || (id === 'steam' ? t('Steam 账号') : t('Epic 账号'))) + '</span></span>'
-      : '<span class="pc-logo"><span class="pc-badge ' + id + '">' + label + '</span>' +
-        '<span class="pc-state">未登录</span></span>';
+      ? escapeAttr(info.name || (id === 'steam' ? t('Steam 账号') : t('Epic 账号')))
+      : t('未登录');
     const btns = loggedIn
-      ? '<div class="pc-btns">' +
-        (id === 'steam'
-          ? '<button class="btn sm ' + (st.hasApiKey ? '' : 'primary') + '" data-pc-steam-key>' +
+      ? (id === 'steam'
+          ? '<button class="btn ' + (st.hasApiKey ? '' : 'primary') + '" data-pc-steam-key>' +
             (st.hasApiKey ? t('设置 Web API Key') : t('填写 Web API Key 并同步')) + '</button>'
           : '') +
-        '<button class="btn sm" data-pc-login="' + id + '">' + t('切换账号') + '</button>' +
-        '<button class="btn sm" data-pc-logout="' + id + '">' + t('退出') + '</button></div>'
-      : '<div class="pc-btns"><button class="btn sm primary" data-pc-login="' + id + t('">登录 ') + label + '</button></div>';
-    div.innerHTML = state + btns;
+        '<button class="btn" data-pc-login="' + id + '">' + t('切换账号') + '</button>' +
+        '<button class="btn danger" data-pc-logout="' + id + '">' + t('退出') + '</button>'
+      : '<button class="btn primary" data-pc-login="' + id + '">' + t('登录 ') + label + '</button>';
+    div.innerHTML = '<div class="set-row-info"><div class="row-label">' + label + t(' 账号') + '</div>' +
+      '<div class="set-row-desc">' + state + '</div></div>' +
+      '<div class="set-row-ctrl pc-actions">' + btns + '</div>';
     return div;
   };
-  box.replaceChildren(card('steam', 'Steam', st, !!st.loggedIn), card('epic', 'Epic', ep, !!ep.loggedIn));
+  box.replaceChildren(row('steam', 'Steam', st, !!st.loggedIn), row('epic', 'Epic', ep, !!ep.loggedIn));
 }
 
 function renderPcPager() {
@@ -2906,8 +2922,12 @@ function coresProgressShow(jobId) {
 }
 
 function syncStoreSourceInput() {
-  const ssUrl = $('#ss-url');
-  if (ssUrl) ssUrl.value = String((settings && settings.storeSource) || '').trim();
+  const desc = $('#ss-url-desc');
+  if (desc) {
+    const src = String((settings && settings.storeSource) || '').trim();
+    desc.textContent = src || t('未设置');
+    desc.title = src || '';
+  }
 }
 
 async function loadCoresPanel() {
@@ -2919,7 +2939,7 @@ async function loadCoresPanel() {
   if (st && st.runtime) {
     const ok = !!st.runtime.ok;
     env.textContent = ok ? t('运行环境正常 · ') + (st.version || '—') : t('运行环境异常');
-    env.className = 'core-env-tag ' + (ok ? 'ok' : 'err');
+    env.className = 'set-row-desc core-env-tag ' + (ok ? 'ok' : 'err');
     if (!ok) toast(t('运行环境缺少文件，请重新安装应用'));
   }
   if (!st || !st.platforms) { list.innerHTML = ''; return; }
@@ -2932,12 +2952,12 @@ async function loadCoresPanel() {
     const badgeText = ready ? t('已安装') : partial ? t('待补齐') : t('未下载');
     const sub = ready && active.version ? active.version : p.id;
     const opts = p.cores.map(c => '<option value="' + escapeAttr(c.id) + '"' + (c.id === p.default ? ' selected' : '') + '>' + escapeAttr(c.id) + (c.exists ? ' ✓' : '') + '</option>').join('');
-    html += '<div class="core-row' + (ready ? ' ready' : '') + '">'
-      + '<div class="core-head">'
-      + '<div class="core-info"><b>' + escapeAttr(p.name) + '</b><span>' + escapeAttr(sub) + '</span></div>'
-      + '<span class="core-badge ' + badge + '">' + badgeText + '</span>'
+    html += '<div class="set-row core-row' + (ready ? ' ready' : '') + '">'
+      + '<div class="set-row-info">'
+      + '<div class="row-label">' + escapeAttr(p.name) + '<span class="core-badge ' + badge + '">' + badgeText + '</span></div>'
+      + '<div class="set-row-desc">' + escapeAttr(sub) + '</div>'
       + '</div>'
-      + '<div class="core-body">'
+      + '<div class="set-row-ctrl core-ctrl">'
       + '<select class="core-sel" data-pid="' + escapeAttr(p.id) + '">' + opts + '</select>'
       + '<button class="btn core-dl" data-core="' + escapeAttr(active ? active.id : '') + '" data-force="1">' + (ready ? t('更新') : (partial ? t('补齐') : t('下载'))) + '</button>'
       + '</div>'
@@ -3186,22 +3206,22 @@ async function scanAndImportDownloaded() {
 
 // 数据管理：下载位置
 async function loadDownloadPanel() {
-  const input = $('#s-download-dir');
+  const el = $('#s-download-dir');
+  let dir = '';
   try {
     const info = await api.pathsInfo();
-    if (input && info && info.dir) input.value = info.dir;
+    if (info && info.dir) dir = info.dir;
   } catch (e) {
-    if (input) input.value = settings.downloadDir || '';
+    dir = settings.downloadDir || '';
   }
+  if (el) { el.textContent = dir || t('默认目录'); el.title = dir || ''; }
 }
 
-async function applyDownloadDir() {
-  const input = $('#s-download-dir');
-  const dir = input ? input.value.trim() : '';
-  settings.downloadDir = dir;
+async function applyDownloadDir(dir) {
+  settings.downloadDir = String(dir || '').trim();
   await api.saveSettings(settings);
   await api.pathsReset();
-  toast(dir ? t('下载目录已应用，旧文件会自动复制过去') : t('已恢复默认下载目录'));
+  toast(settings.downloadDir ? t('下载目录已应用，旧文件会自动复制过去') : t('已恢复默认下载目录'));
   await loadDownloadPanel();
 }
 
@@ -4766,7 +4786,7 @@ function bind() {
   $('#btn-scan-import').onclick = scanAndImportDownloaded;
   $('#btn-pick-download').onclick = async () => {
     const pick = await api.openFolder();
-    if (pick) { $('#s-download-dir').value = pick; await applyDownloadDir(); }
+    if (pick) await applyDownloadDir(pick);
   };
 
   document.querySelectorAll('.nav-item').forEach(b => {
@@ -4793,9 +4813,7 @@ function bind() {
   $('#btn-retro-delete').onclick = () => deleteStoreLibrary(false);
   $('#btn-pc-rebuild').onclick = () => pcSyncLibrary();
   $('#btn-pc-delete').onclick = () => deleteStoreLibrary(true);
-  $('#ss-save').onclick = saveStoreSource;
-  const ssInput = $('#ss-url');
-  if (ssInput) ssInput.onkeydown = (e) => { if (e.key === 'Enter') saveStoreSource(); };
+  $('#btn-edit-source').onclick = openStoreSourceModal;
   $('#store-pager').onclick = (e) => {
     const b = e.target.closest('[data-pg]');
     if (!b || b.disabled) return;
@@ -4924,7 +4942,6 @@ function bind() {
   if (muteBtn) muteBtn.onclick = toggleAudioMute;
   $('#btn-net-refresh').onclick = refreshNetworkInfo;
   $('#btn-net-scan').onclick = () => scanNetworks(true);
-  $('#btn-storage-refresh').onclick = refreshStorageInfo;
   $('#btn-minimize').onclick = () => {
     api.minimizeApp();
     toast(t('已最小化，点击任务栏图标或按 Ctrl+Alt+F 回到前端'));

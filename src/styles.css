@@ -692,12 +692,6 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .store-pane { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .store-status { flex: 0 0 auto; color: #98a1b0; font-size: 12px; font-weight: 600; margin-top: 6px; min-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .store-status.show::before { content: '● '; color: var(--accent2); }
-.pc-accounts { flex: 0 0 auto; display: flex; gap: 10px; margin-top: 6px; }
-.pc-account { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); }
-.pc-account .pc-logo { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: #fff; }
-.pc-account .pc-state { font-size: 11px; font-weight: 600; color: var(--muted); }
-.pc-account .pc-btns { display: flex; gap: 6px; }
-.pc-account .btn.sm { min-height: 28px; padding: 5px 10px; font-size: 11px; }
 .pc-badge { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 700; }
 .pc-badge.steam { background: #2a475e; color: #c7d5e0; }
 .pc-badge.epic { background: #2b2f38; color: #e6e9f0; border: 1px solid rgba(255,255,255,.14); }
@@ -806,8 +800,7 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .apps-empty { color: var(--muted); font-size: 16px; font-weight: 400; text-align: center; line-height: 1.7; }
 
 /* ================= 模拟器内核设置 ================= */
-#view-settings .cores-actions { display: flex; align-items: center; gap: 8px; }
-#view-settings .core-env-tag { font-size: 11px; color: var(--muted); white-space: nowrap; margin-right: 4px; }
+#view-settings .core-env-tag { font-size: 12px; color: var(--muted); }
 #view-settings .core-env-tag.ok { color: #6fdc9a; }
 #view-settings .core-env-tag.err { color: #ff9ba4; }
 #view-settings .cores-progress { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; background: rgba(0,0,0,.24); border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; }
@@ -815,41 +808,22 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 #view-settings .cores-bar-slot { flex: 1; height: 5px; background: rgba(0,0,0,.35); border-radius: 4px; overflow: hidden; }
 #view-settings .cores-bar { height: 100%; width: 0; background: var(--accent2); transition: width .3s; }
 #view-settings .cores-progress #cores-pct { font-size: 12px; color: var(--accent2); min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
-#view-settings .cores-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-#view-settings .core-row {
-  display: flex; flex-direction: column; gap: 10px;
-  background: rgba(0,0,0,.24); border: 1px solid rgba(255,255,255,.14); border-radius: 10px;
-  padding: 12px 14px;
-}
-#view-settings .core-row.ready { border-color: rgba(111,220,154,.34); }
-#view-settings .core-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-#view-settings .core-info { min-width: 0; display: flex; align-items: baseline; gap: 8px; }
-#view-settings .core-info b { font-size: 14px; font-weight: 400; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#view-settings .core-info span { font-size: 11px; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#view-settings .core-badge { flex: 0 0 auto; font-size: 11px; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--muted); }
+#view-settings .cores-list { display: block; }
+#view-settings .core-row { align-items: flex-start; }
+#view-settings .core-badge { display: inline-block; margin-left: 8px; vertical-align: 1px; font-size: 11px; font-weight: 400; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--muted); }
 #view-settings .core-badge.ok { background: rgba(111,220,154,.16); color: #6fdc9a; }
 #view-settings .core-badge.partial { background: rgba(255,212,59,.15); color: #ffd43b; }
 #view-settings .core-badge.missing { background: rgba(255,155,164,.14); color: #ff9ba4; }
-#view-settings .core-body { display: flex; align-items: center; gap: 8px; }
-#view-settings .core-sel {
-  flex: 1 1 auto; min-width: 0; min-height: 34px; padding: 5px 8px;
-  background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 7px;
-  color: var(--text); font-size: 12px; font-family: inherit;
+#view-settings .core-ctrl { flex-direction: column; align-items: stretch; gap: 8px; }
+#view-settings .core-sel,
+#view-settings .core-dl {
+  width: 100%; min-width: 0; max-width: none; height: 38px; min-height: 38px;
+  padding: 0 14px; box-sizing: border-box; border-radius: 6px;
+  font-size: 14px; font-weight: 400; line-height: 1.2; font-family: inherit;
 }
-#view-settings .core-dl { flex: 0 0 auto; min-width: 72px; min-height: 34px; font-size: 12px; padding: 5px 12px; }
+#view-settings .core-sel { background: rgba(0,0,0,.28); border: 1px solid var(--line); color: var(--text); cursor: pointer; }
+#view-settings .core-dl { display: flex; align-items: center; justify-content: center; }
 .core-dl:disabled { opacity: .5; cursor: default; }
-
-/* 数据管理：下载位置设置 */
-/* 数据管理：下载位置与游戏库配置管理并列同款卡片 */
-.data-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.data-card { display: flex; flex-direction: column; min-width: 0; background: rgba(0,0,0,.22); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-.data-card .dl-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 6px; }
-.data-card .hint { margin: 0 0 10px; }
-.data-card .input-row input { min-width: 0; }
-.data-card .settings-actions { margin-top: 4px; }
-.data-card .status-box { margin-top: auto; padding-top: 10px; word-break: break-all; line-height: 1.9; }
-.data-card .status-box b { color: var(--accent2); font-weight: 700; }
-.data-card .status-box .dl-sub { color: var(--muted); font-size: 11px; }
 
 /* ===== 设置页：与首页一致的 Switch 灰底 + 行式排布 ===== */
 #view-settings { padding: 0; background: transparent; }
@@ -920,16 +894,27 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 #view-settings .btn.danger { background: rgba(255,60,75,.10); border-color: rgba(255,80,95,.42); color: #ff9ba4; box-shadow: none; }
 #view-settings .btn.danger:hover { background: rgba(255,60,75,.20); }
 #view-settings .settings-actions { margin-top: 10px; gap: 8px; }
-/* 通用页：下拉框与按钮统一尺寸，右对齐成一列 */
-#view-settings .set-panel[data-panel="general"] .set-row-ctrl { flex: 0 0 240px; width: 240px; }
+/* 通用 / 数据管理 / 模拟器配置页：下拉框与按钮统一尺寸，右对齐成一列 */
+#view-settings .set-panel[data-panel="general"] .set-row-ctrl,
+#view-settings .set-panel[data-panel="data"] .set-row-ctrl,
+#view-settings .set-panel[data-panel="cores"] .set-row-ctrl { flex: 0 0 240px; width: 240px; }
 #view-settings .set-panel[data-panel="general"] .set-row-ctrl > select,
-#view-settings .set-panel[data-panel="general"] .set-row-ctrl > .btn {
+#view-settings .set-panel[data-panel="general"] .set-row-ctrl > .btn,
+#view-settings .set-panel[data-panel="data"] .set-row-ctrl > .btn,
+#view-settings .set-panel[data-panel="cores"] .set-row-ctrl > .btn {
   width: 100%; min-width: 0; max-width: none;
   height: 38px; min-height: 38px; padding: 0 14px; box-sizing: border-box;
   font-size: 14px; font-weight: 400; line-height: 1.2; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
 }
-#view-settings #data-pc-accounts { margin-top: 0; }
-#view-settings .pc-account .btn.sm { min-height: 28px; padding: 5px 10px; font-size: 11px; }
+#view-settings .path-text { word-break: break-all; line-height: 1.5; }
+#view-settings #data-pc-accounts { display: block; margin-top: 0; }
+#view-settings #data-pc-accounts .pc-account { align-items: flex-start; }
+#view-settings .pc-actions { flex-direction: column; align-items: stretch; gap: 8px; }
+#view-settings .pc-actions .btn {
+  width: 100%; min-width: 0; max-width: none; height: 38px; min-height: 38px;
+  padding: 0 14px; box-sizing: border-box; font-size: 14px; font-weight: 400;
+}
 /* 蓝色胶囊开关 */
 #view-settings .set-row .check { display: inline-flex; align-items: center; margin: 0; cursor: pointer; }
 #view-settings .set-row input[type="checkbox"] {
@@ -1103,10 +1088,6 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 #view-settings .nd-row span { color: var(--muted); flex: 0 0 auto; }
 #view-settings .nd-row b { color: #fff; font-weight: 500; text-align: right; word-break: break-all; min-width: 0; }
 #view-settings .net-list .status-box, #view-settings .net-details .status-box { margin-top: 0; }
-/* 网络页手柄按键提示 */
-#view-settings .net-pad-hint { display: flex; align-items: center; gap: 18px; margin: -2px 0 14px; font-size: 12px; color: var(--muted); }
-#view-settings .net-pad-hint > span { display: inline-flex; align-items: center; gap: 5px; }
-#view-settings .net-pad-hint .pad-key { margin-left: 0; }
 /* 手柄 Wi-Fi 密码虚拟键盘 */
 #modal .vk-box { display: flex; flex-direction: column; gap: 10px; }
 #modal .vk-hint { margin: 0 0 2px; font-size: 13px; color: var(--muted); }
@@ -1152,11 +1133,6 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 #view-settings .input-row input[type="text"] {
   background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 6px;
   color: var(--text); font-size: 14px; font-weight: 400; min-height: 36px; padding: 6px 12px;
-}
-#view-settings .data-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-#view-settings .data-card {
-  background: transparent; border: 1px solid rgba(255,255,255,.14); border-radius: 6px;
-  padding: 12px 14px;
 }
 /* 控制器页右侧控件统一宽度与高度对齐 */
 #view-settings .set-panel[data-panel="controller"] .set-row-ctrl { flex: 0 0 220px; width: 220px; justify-content: flex-end; }
@@ -1233,6 +1209,15 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 }
 #view-settings .power-txt b { font-size: 14px; font-weight: 400; color: #fff; }
 /* 关于 */
+#view-settings .about-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+#view-settings .about-head h2 { margin: 0; }
+#view-settings .about-reset-mini {
+  min-height: 30px; height: 30px; padding: 0 12px; flex: 0 0 auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 400;
+}
+#view-settings .about-reset-mini .about-btn-ico { width: 14px; height: 14px; }
+#view-settings .about-reset-mini .about-btn-ico svg { width: 14px; height: 14px; }
 #view-settings .about-hero {
   background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,.18);
   border-radius: 0; padding: 0 0 12px; margin-bottom: 12px;
@@ -1251,7 +1236,7 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 #view-settings .about-row span, #view-settings .about-meta span,
 #view-settings .about-row b, #view-settings .about-meta b { font-weight: 400; }
 #view-settings .about-actions {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
   margin: 4px 0 0;
 }
 #view-settings .about-actions .btn {
