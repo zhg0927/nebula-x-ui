@@ -67,26 +67,25 @@ if (oversized.length) {
   process.exit(1);
 }
 
-// 完整客户端包：哈希与大小从 dist 下已打包的 zip 读取。
-// 文件名与 URL 用「运行时版本」而非应用版本——应用升版本不换包、不触发完整包下载。
+// 完整客户端包：纯净版 MSI，由 GitHub Release 分发。
+// 注意：自动更新器的完整包更新流程仅支持 zip 覆盖安装，不处理 MSI；
+// 因此 pkg.url 留空，避免旧客户端把 MSI 当 zip 解压，MSI 信息单独放在 installer 字段。
 const RELEASE_BASE = 'https://github.com/zhg0927/nebula-x-ui/releases/download';
-const zipName = 'NebulaX-UI-' + runtimeVersion + '-portable.zip';
-const zipPath = path.join(root, 'dist', zipName);
-let pkg = {
+const msiName = 'NebulaX-UI-' + runtimeVersion + '.msi';
+// 不在清单中记录 MSI 自身哈希：manifest.json 会打包进 MSI，自引用会导致每次打包哈希变化。
+// MSI 的 SHA256 在 GitHub Release 说明中公布。
+const installer = {
+  name: msiName,
+  url: RELEASE_BASE + '/v' + runtimeVersion + '/' + msiName
+};
+
+const pkg = {
   version: runtimeVersion,
-  url: RELEASE_BASE + '/v' + runtimeVersion + '/' + zipName,
+  url: '',
   sha256: '',
   size: 0,
-  note: '完整客户端包（含 NebulaX UI 运行时），仅运行时版本变化时更新'
+  note: '完整客户端请从 GitHub Release v' + runtimeVersion + ' 下载 ' + msiName + ' 安装；自动更新仅推送增量文件'
 };
-if (fs.existsSync(zipPath)) {
-  const buf = fs.readFileSync(zipPath);
-  pkg.sha256 = crypto.createHash('sha256').update(buf).digest('hex');
-  pkg.size = buf.length;
-  console.log('pkg zip found:', zipPath, 'size:', buf.length);
-} else {
-  console.warn('[warn] zip not found yet, pkg.sha256 留空（打包后请重新运行本脚本）:', zipPath);
-}
 
 const manifest = {
   version,
@@ -94,7 +93,8 @@ const manifest = {
   generatedAt: new Date().toISOString(),
   note: 'NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成',
   files,
-  pkg
+  pkg,
+  installer
 };
 
 const out = path.join(root, 'manifest.json');

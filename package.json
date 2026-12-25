@@ -2,10 +2,12 @@
   "name": "nebulax-ui",
   "version": "0.5.78",
   "description": "NebulaX UI - fullscreen game frontend for Windows handhelds",
+  "author": "NebulaX UI",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build:win": "electron-builder --win nsis"
+    "build:win": "electron-builder --win msi",
+    "build:msi": "electron-builder --win msi"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -18,37 +20,47 @@
       "output": "dist"
     },
     "files": [
-      "**/*",
-      "!dist/**",
-      "!_*/**",
-      "!preview_*.png",
-      "!*.log"
+      "main.js",
+      "preload.js",
+      "emu-preload.js",
+      "package.json",
+      "client-version.json",
+      "manifest.json",
+      "lib/**/*",
+      "src/**/*",
+      "ejs/**/*",
+      "tools/**/*",
+      "!**/*.miora",
+      "!**/*.log",
+      "!**/*.bak",
+      "!**/*.png.bak"
+    ],
+    "extraFiles": [
+      {
+        "from": "client-version.json",
+        "to": "client-version.json"
+      }
     ],
     "win": {
       "icon": "src/assets/icon.ico",
       "target": [
         {
-          "target": "nsis",
+          "target": "msi",
           "arch": [
             "x64"
           ]
         }
       ],
-      "artifactName": "NebulaX-UI-${version}-setup.${ext}"
+      "artifactName": "NebulaX-UI-${version}.${ext}"
     },
-    "nsis": {
-      "oneClick": false,
+    "msi": {
+      "oneClick": true,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
+      "runAfterFinish": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "NebulaX UI",
-      "deleteAppDataOnUninstall": false,
-      "installerLanguages": [
-        "zh_CN",
-        "en_US"
-      ],
-      "language": "zh_CN"
+      "warningsAsErrors": false
     }
   }
 }

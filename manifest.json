@@ -1,7 +1,7 @@
 {
   "version": "0.5.78",
-  "runtimeVersion": "0.5.0",
-  "generatedAt": "2026-12-25T11:26:54.566Z",
+  "runtimeVersion": "0.5.78",
+  "generatedAt": "2026-12-25T11:48:01.575Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "main.js": {
@@ -17,8 +17,8 @@
       "size": 379
     },
     "package.json": {
-      "sha256": "593ca65bedbbfb92715d9f4e8932125f000146a06b5917cb7426a6ae688002ee",
-      "size": 1189
+      "sha256": "05bc834909058134b21a698da663a7a52e4b4b982b2057ae298497c1a8fedb93",
+      "size": 1447
     },
     "lib/store.js": {
       "sha256": "761212a5ad8fc323b0bb1c6e6aba5d24f64f52030a74d7227be9f2f6ebcd5710",
@@ -194,10 +194,14 @@
     }
   },
   "pkg": {
-    "version": "0.5.0",
-    "url": "https://github.com/zhg0927/nebula-x-ui/releases/download/v0.5.0/NebulaX-UI-0.5.0-portable.zip",
+    "version": "0.5.78",
+    "url": "",
     "sha256": "",
     "size": 0,
-    "note": "完整客户端包（含 NebulaX UI 运行时），仅运行时版本变化时更新"
+    "note": "完整客户端请从 GitHub Release v0.5.78 下载 NebulaX-UI-0.5.78.msi 安装；自动更新仅推送增量文件"
+  },
+  "installer": {
+    "name": "NebulaX-UI-0.5.78.msi",
+    "url": "https://github.com/zhg0927/nebula-x-ui/releases/download/v0.5.78/NebulaX-UI-0.5.78.msi"
   }
 }
