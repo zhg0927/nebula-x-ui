@@ -539,19 +539,6 @@ function navigate(dir) {
     focusEl.dispatchEvent(new Event('change', { bubbles: true }));
     return;
   }
-  // 时间步进器：左右键增减当前字段，上下键在字段间切换（到边界时交回常规导航）
-  if (focusEl && focusEl.matches('.time-step')) {
-    if (dir === 'left' || dir === 'right') {
-      stepTimeField(focusEl, dir === 'right' ? 1 : -1);
-      return;
-    }
-    if (dir === 'up' || dir === 'down') {
-      const steps = $$('.time-inputs .time-step');
-      const i = steps.indexOf(focusEl);
-      const ni = i + (dir === 'down' ? 1 : -1);
-      if (ni >= 0 && ni < steps.length) { setFocus(steps[ni]); return; }
-    }
-  }
   let list = focusables();
   if (!list.length) return;
   if (!focusEl || !list.includes(focusEl)) { setFocus(list[0]); return; }
@@ -652,7 +639,6 @@ function activate() {
     return;
   }
   if (focusEl.tagName === 'SELECT') { openPicker(focusEl); return; }
-  if (focusEl.matches('.time-step')) { setFocus($('#btn-apply-time')); return; }
   if (focusEl.dataset && focusEl.dataset.k && focusEl.closest('#sm-pad')) {
     smSelectedKey = focusEl.dataset.k;
     renderKeyBindings();
@@ -3505,150 +3491,155 @@ function daysInMonth(year, month) {
   return new Date(year, month, 0).getDate();
 }
 
-function syncStepDisplays() {
-  $$('.time-step').forEach(step => {
-    const sel = $('#t-' + step.dataset.field);
-    const val = sel && sel.options[sel.selectedIndex];
-    const out = step.querySelector('.ts-val');
-    if (out && val) out.textContent = val.textContent;
-  });
-}
-
-function stepTimeField(step, delta) {
-  const sel = $('#t-' + step.dataset.field);
-  if (!sel || !sel.options.length) return;
-  const opts = Array.from(sel.options);
-  const field = step.dataset.field;
-  const wrap = !['year', 'month', 'day'].includes(field);
-  const idx = sel.selectedIndex;
-  let next = idx + delta;
-  if (wrap) next = (next + opts.length) % opts.length;
-  else next = Math.max(0, Math.min(opts.length - 1, next));
-  if (next === idx) return;
-  sel.value = opts[next].value;
-  if (field === 'year' || field === 'month') syncDayOptions();
-  syncStepDisplays();
-}
-
-function syncDayOptions() {
-  const year = $('#t-year'), month = $('#t-month'), day = $('#t-day');
-  if (!year || !month || !day) return;
-  const prev = day.value;
-  const max = daysInMonth(parseInt(year.value, 10) || new Date().getFullYear(), parseInt(month.value, 10) || 1);
-  day.length = 0;
-  for (let i = 1; i <= max; i++) day.add(new Option(pad2(i), String(i)));
-  if (prev && +prev <= max) day.value = prev;
-  syncStepDisplays();
-}
-
-function fillTimeSelects() {
-  const year = $('#t-year'), month = $('#t-month'), day = $('#t-day');
-  const hour = $('#t-hour'), minute = $('#t-minute'), second = $('#t-second');
-  if (!year || !month || !day || !hour || !minute || !second) return;
-  if (hour.dataset.ready) return;
-  const curYear = new Date().getFullYear();
-  for (let y = curYear - 30; y <= curYear + 30; y++) year.add(new Option(String(y), String(y)));
-  for (let i = 1; i <= 12; i++) {
-    month.add(new Option(pad2(i), String(i)));
-    hour.add(new Option(pad2(i), String(i)));
-  }
-  for (let i = 0; i < 60; i++) {
-    minute.add(new Option(pad2(i), String(i)));
-    second.add(new Option(pad2(i), String(i)));
-  }
-  syncDayOptions();
-  hour.dataset.ready = '1';
-}
-
-function timeStepHtml(field, label, wide = false) {
-  return '<div class="time-step' + (wide ? ' wide' : '') + '" data-field="' + field + '" tabindex="0" role="spinbutton" aria-label="' + escapeAttr(t(label)) + '">' +
-    '<span class="ts-label">' + escapeAttr(t(label)) + '</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span></div>';
-}
-
-function openTimeAdjustModal(mode) {
-  const isDate = mode === 'date';
-  const steps = isDate
-    ? timeStepHtml('year', '年') + timeStepHtml('month', '月') + timeStepHtml('day', '日')
-    : timeStepHtml('ampm', '上下午', true) + timeStepHtml('hour', '时') + timeStepHtml('minute', '分') + timeStepHtml('second', '秒');
-  // 所有隐藏 select 常驻弹框，供步进、日期联动与未展示字段的取值复用
-  const sources = '<div class="time-src-wrap">' +
-    '<select id="t-year" class="time-src" tabindex="-1"></select>' +
-    '<select id="t-month" class="time-src" tabindex="-1"></select>' +
-    '<select id="t-day" class="time-src" tabindex="-1"></select>' +
-    '<select id="t-ampm" class="time-src" tabindex="-1"><option value="AM">' + escapeAttr(t('上午')) + '</option><option value="PM">' + escapeAttr(t('下午')) + '</option></select>' +
-    '<select id="t-hour" class="time-src" tabindex="-1"></select>' +
-    '<select id="t-minute" class="time-src" tabindex="-1"></select>' +
-    '<select id="t-second" class="time-src" tabindex="-1"></select>' +
-    '</div>';
-  openModal(t(isDate ? '调整日期' : '调整时间'),
-    '<div class="time-modal">' +
-      '<div class="time-inputs">' + steps +
-        '<button id="btn-apply-time" class="btn primary" data-mode="' + mode + '">' + escapeAttr(t(isDate ? '设置日期' : '设置时间')) + '</button>' +
-      '</div>' + sources +
-    '</div>');
-  refreshSystemTimeInputs();
-}
-
-async function refreshSystemTimeInputs() {
-  fillTimeSelects();
-  if (!$('#t-year') || !$('#t-hour')) return;
-  try {
-    const info = await api.systemTimeInfo();
-    if (!$('#t-year')) return;
-    $('#t-year').value = String(info.year);
-    $('#t-month').value = String(info.month);
-    syncDayOptions();
-    $('#t-day').value = String(info.day);
-    $('#t-ampm').value = info.hour >= 12 ? 'PM' : 'AM';
-    $('#t-hour').value = String(info.hour % 12 || 12);
-    $('#t-minute').value = String(info.minute);
-    $('#t-second').value = String(info.second);
-    syncStepDisplays();
-  } catch (e) {
-    // 读取失败时保留已选值，避免打断弹框
-  }
-}
-
+// ===== 手柄数字键盘式日期/时间调整：方向键选键、A 输入，自动跳到下一字段 =====
+let timePad = null;
 let timeApplying = false;
-async function applyManualTime(mode) {
-  if (timeApplying) return;
+
+function timePadLoadNow() {
+  const info = timePad.now;
+  timePad.ampm = info.hour >= 12 ? 'PM' : 'AM';
+  timePad.buffer = '';
+  timePad.idx = 0;
+  if (timePad.mode === 'date') {
+    timePad.slots = [
+      { key: 'year', label: t('年'), len: 4, value: String(info.year) },
+      { key: 'month', label: t('月'), len: 2, value: pad2(info.month) },
+      { key: 'day', label: t('日'), len: 2, value: pad2(info.day) }
+    ];
+  } else {
+    timePad.slots = [
+      { key: 'hour', label: t('时'), len: 2, value: pad2(timePad.use24 ? info.hour : (info.hour % 12 || 12)) },
+      { key: 'minute', label: t('分'), len: 2, value: pad2(info.minute) },
+      { key: 'second', label: t('秒'), len: 2, value: pad2(info.second) }
+    ];
+  }
+}
+
+function timePadCommitBuffer() {
+  if (!timePad || !timePad.buffer) return;
+  const s = timePad.slots[timePad.idx];
+  s.value = timePad.buffer.padStart(s.len, '0');
+  timePad.buffer = '';
+}
+
+function timePadInput(k) {
+  if (!timePad) return;
+  if (k === 'RESET') { timePadLoadNow(); renderTimePad(); return; }
+  if (k === 'AMPM') { timePad.ampm = timePad.ampm === 'AM' ? 'PM' : 'AM'; renderTimePad(); return; }
+  if (k === 'NEXT') {
+    timePadCommitBuffer();
+    timePad.idx = (timePad.idx + 1) % timePad.slots.length;
+    renderTimePad();
+    return;
+  }
+  if (k === 'BACK') {
+    const s = timePad.slots[timePad.idx];
+    if (timePad.buffer) {
+      timePad.buffer = timePad.buffer.slice(0, -1);
+      if (!timePad.buffer) s.value = s.value.slice(0, -1);
+    } else {
+      s.value = s.value.slice(0, -1);
+      timePad.buffer = s.value;
+    }
+    renderTimePad();
+    return;
+  }
+  if (!/^[0-9]$/.test(k)) return;
+  const s = timePad.slots[timePad.idx];
+  if (timePad.buffer.length >= s.len) timePadCommitBuffer();
+  timePad.buffer += k;
+  if (timePad.buffer.length >= s.len) {
+    timePadCommitBuffer();
+    timePad.idx = Math.min(timePad.idx + 1, timePad.slots.length - 1);
+  }
+  renderTimePad();
+}
+
+function renderTimePad() {
+  const disp = $('#time-pad-display');
+  if (!disp || !timePad) return;
+  const isDate = timePad.mode === 'date';
+  disp.innerHTML = timePad.slots.map((s, i) => {
+    const shown = (i === timePad.idx && timePad.buffer) ? timePad.buffer : s.value;
+    return '<div class="tp-slot' + (i === timePad.idx ? ' active' : '') + '" data-tp-slot="' + i + '">' +
+      '<span class="tp-slot-label">' + escapeAttr(s.label) + '</span>' +
+      '<span class="tp-slot-val">' + escapeAttr(shown.padStart(s.len, '0')) + '</span>' +
+      '</div>';
+  }).join('<span class="tp-sep">' + (isDate ? '/' : ':') + '</span>');
+  const ampmBtn = $('#btn-time-ampm');
+  if (ampmBtn) ampmBtn.textContent = timePad.ampm === 'PM' ? t('下午') : t('上午');
+}
+
+function timePadKeyHtml() {
+  return ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'RESET', '0', 'BACK'].map(k => {
+    const label = k === 'RESET' ? t('重置') : k === 'BACK' ? '⌫ ' + t('退格') : k;
+    const cls = k === 'RESET' || k === 'BACK' ? 'tv-key fn' : 'tv-key';
+    return '<button class="' + cls + '" data-tp="' + k + '">' + escapeAttr(label) + '</button>';
+  }).join('');
+}
+
+function timePadHintHtml() {
+  const key = (action, label) => '<span><span class="pad-key">' + escapeAttr(padComboLabel(action)) + '</span>' + escapeAttr(t(label)) + '</span>';
+  return '<div class="time-pad-hint">' +
+    '<span><span class="pad-key">' + escapeAttr(padComboLabel('up') + padComboLabel('down') + padComboLabel('left') + padComboLabel('right')) + '</span>' + escapeAttr(t('选择')) + '</span>' +
+    key('confirm', '确认') + key('cancel', '返回') +
+    '</div>';
+}
+
+async function openTimeAdjustModal(mode) {
+  let info = null;
+  try { info = await api.systemTimeInfo(); } catch (e) { /* 读取失败用本地时间兜底 */ }
+  if (!info) {
+    const d = new Date();
+    info = { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes(), second: d.getSeconds() };
+  }
   const isDate = mode === 'date';
+  timePad = { mode, now: info, use24: settings.clock24 !== false, slots: [], idx: 0, buffer: '', ampm: 'AM' };
+  timePadLoadNow();
+  const actions =
+    (!isDate && !timePad.use24 ? '<button class="btn" id="btn-time-ampm" data-tp="AMPM">' + escapeAttr(timePad.ampm === 'PM' ? t('下午') : t('上午')) + '</button>' : '') +
+    '<button class="btn" data-tp="NEXT">' + escapeAttr(t('切换字段')) + '</button>' +
+    '<button class="btn primary" id="btn-apply-time">' + escapeAttr(t(isDate ? '设置日期' : '设置时间')) + '</button>' +
+    '<button class="btn" id="btn-cancel-time">' + escapeAttr(t('取消')) + '</button>';
+  openModal(t(isDate ? '调整日期' : '调整时间'),
+    '<div class="time-pad">' +
+      '<div class="time-pad-display" id="time-pad-display"></div>' +
+      '<div class="time-pad-keypad">' + timePadKeyHtml() + '</div>' +
+      '<div class="time-pad-actions">' + actions + '</div>' +
+      timePadHintHtml() +
+    '</div>');
+  renderTimePad();
+}
+
+async function applyManualTime() {
+  if (timeApplying || !timePad) return;
+  timePadCommitBuffer();
+  const isDate = timePad.mode === 'date';
+  const vals = Object.fromEntries(timePad.slots.map(s => [s.key, parseInt(s.value, 10)]));
+  if (isDate) {
+    const { year, month, day } = vals;
+    if (![year, month, day].every(Number.isFinite) || year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) {
+      toast(t('请选择有效的日期与时间')); return;
+    }
+  } else {
+    const { hour, minute, second } = vals;
+    if (![hour, minute, second].every(Number.isFinite) || hour < (timePad.use24 ? 0 : 1) || hour > (timePad.use24 ? 23 : 12) || minute < 0 || minute > 59 || second < 0 || second > 59) {
+      toast(t('请选择有效的日期与时间')); return;
+    }
+  }
+  let current = null;
+  try { current = await api.systemTimeInfo(); } catch (e) { /* 失败则用弹框打开时的系统时间兜底 */ }
+  const base = current || timePad.now;
+  const parts = { year: base.year, month: base.month, day: base.day, hour: base.hour, minute: base.minute, second: base.second };
+  if (isDate) {
+    parts.year = vals.year; parts.month = vals.month; parts.day = vals.day;
+  } else {
+    parts.hour = timePad.use24 ? vals.hour : (vals.hour % 12) + (timePad.ampm === 'PM' ? 12 : 0);
+    parts.minute = vals.minute; parts.second = vals.second;
+  }
   const btn = $('#btn-apply-time');
   if (btn) { btn.disabled = true; btn.textContent = t('正在等待 UAC 确认…'); }
   timeApplying = true;
-  let current = null;
-  try { current = await api.systemTimeInfo(); } catch (e) { /* 失败则用弹框内已选值兜底 */ }
-  let parts = current
-    ? { year: current.year, month: current.month, day: current.day, hour: current.hour, minute: current.minute, second: current.second }
-    : {
-        year: parseInt($('#t-year').value, 10), month: parseInt($('#t-month').value, 10), day: parseInt($('#t-day').value, 10),
-        hour: (parseInt($('#t-hour').value, 10) % 12) + ($('#t-ampm').value === 'PM' ? 12 : 0),
-        minute: parseInt($('#t-minute').value, 10), second: parseInt($('#t-second').value, 10)
-      };
-  if (isDate) {
-    const year = parseInt($('#t-year').value, 10);
-    const month = parseInt($('#t-month').value, 10);
-    const day = parseInt($('#t-day').value, 10);
-    if (![year, month, day].every(Number.isFinite) || day > daysInMonth(year, month)) {
-      toast(t('请选择有效的日期与时间'));
-      if (btn) { btn.disabled = false; btn.textContent = t('设置日期'); }
-      timeApplying = false;
-      return;
-    }
-    parts = Object.assign({}, parts, { year, month, day });
-  } else {
-    const h12 = parseInt($('#t-hour').value, 10);
-    const ampm = $('#t-ampm').value;
-    const minute = parseInt($('#t-minute').value, 10);
-    const second = parseInt($('#t-second').value, 10);
-    if (![h12, minute, second].every(Number.isFinite)) {
-      toast(t('请选择有效的日期与时间'));
-      if (btn) { btn.disabled = false; btn.textContent = t('设置时间'); }
-      timeApplying = false;
-      return;
-    }
-    parts = Object.assign({}, parts, { hour: (h12 % 12) + (ampm === 'PM' ? 12 : 0), minute, second });
-  }
   toast(t('请在弹出的 UAC 窗口点击“是”，等待系统时间更新…'));
   let r;
   try {
@@ -3665,7 +3656,6 @@ async function applyManualTime(mode) {
     tick();
   } else {
     toast(t('修改系统时间失败') + (r && r.error ? '：' + r.error : t('，请确认已批准 UAC 提权')));
-    await refreshSystemTimeInputs();
     tick();
   }
 }
@@ -4665,13 +4655,10 @@ function bind() {
   $('#btn-adjust-date').onclick = () => openTimeAdjustModal('date');
   $('#btn-adjust-time').onclick = () => openTimeAdjustModal('time');
   $('#modal-body').onclick = (e) => {
-    const apply = e.target.closest('#btn-apply-time');
-    if (apply) { applyManualTime(apply.dataset.mode || 'time'); return; }
-    const step = e.target.closest('.time-step');
-    if (!step) return;
-    setFocus(step);
-    if (e.target.closest('.ts-up')) stepTimeField(step, 1);
-    else if (e.target.closest('.ts-down')) stepTimeField(step, -1);
+    if (e.target.closest('#btn-apply-time')) { applyManualTime(); return; }
+    if (e.target.closest('#btn-cancel-time')) { closeModal(); return; }
+    const tp = e.target.closest('[data-tp]');
+    if (tp) { timePadInput(tp.dataset.tp); return; }
   };
   $('#cores-refresh').onclick = loadCoresPanel;
   $('#cores-download-common').onclick = async () => {
