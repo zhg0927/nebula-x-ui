@@ -817,7 +817,9 @@ function setActiveMapDraft(b) { if (mapTab === 'emu') emuMapDraft = b; else mapD
 function smModalOpen() { return !!(mapDraft && $('#sm-modal .sm-shell')); }
 function smApplyHintLabels() {
   const L = padLabels();
-  const b = mapDraft ? activeMapBindings() : bindings();
+  // 底部提示条固定对应「前端功能」操作集（X 移除 / Y 监听 / A 选择 / B 返回），
+  // 切到「模拟器手柄」时不能去查 emuBindings，否则徽章为空。
+  const b = bindings();
   $$('.sm-hintbar kbd[data-pad]').forEach(el => {
     el.textContent = (b[el.dataset.pad] || []).map(id => L[id] || (id || '').toUpperCase()).join('+');
   });
