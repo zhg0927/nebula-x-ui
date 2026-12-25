@@ -203,39 +203,13 @@
               <div class="set-row-info"><div class="row-label" data-i18n="24 小时制">24 小时制</div></div>
               <div class="set-row-ctrl"><select id="s-clock24"><option value="24" data-i18n="开启（24 小时制）">开启（24 小时制）</option><option value="12" data-i18n="关闭（12 小时制 AM/PM）">关闭（12 小时制 AM/PM）</option></select></div>
             </div>
-            <div class="set-row stack">
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="日期">日期</div></div>
+              <div class="set-row-ctrl"><button id="btn-adjust-date" class="btn" data-i18n="调整日期">调整日期</button></div>
+            </div>
+            <div class="set-row">
               <div class="set-row-info"><div class="row-label" data-i18n="时间">时间</div></div>
-              <div class="time-inputs">
-                <div class="time-step" data-field="year" tabindex="0" role="spinbutton" data-i18n-aria="年" aria-label="年">
-                  <span class="ts-label" data-i18n="年">年</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
-                  <select id="t-year" class="time-src" tabindex="-1"></select>
-                </div>
-                <div class="time-step" data-field="month" tabindex="0" role="spinbutton" data-i18n-aria="月" aria-label="月">
-                  <span class="ts-label" data-i18n="月">月</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
-                  <select id="t-month" class="time-src" tabindex="-1"></select>
-                </div>
-                <div class="time-step" data-field="day" tabindex="0" role="spinbutton" data-i18n-aria="日" aria-label="日">
-                  <span class="ts-label" data-i18n="日">日</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
-                  <select id="t-day" class="time-src" tabindex="-1"></select>
-                </div>
-                <div class="time-step wide" data-field="ampm" tabindex="0" role="spinbutton" data-i18n-aria="上下午" aria-label="上下午">
-                  <span class="ts-label" data-i18n="上下午">上下午</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
-                  <select id="t-ampm" class="time-src" tabindex="-1"><option value="AM" data-i18n="上午">上午</option><option value="PM" data-i18n="下午">下午</option></select>
-                </div>
-                <div class="time-step" data-field="hour" tabindex="0" role="spinbutton" data-i18n-aria="时" aria-label="时">
-                  <span class="ts-label" data-i18n="时">时</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
-                  <select id="t-hour" class="time-src" tabindex="-1"></select>
-                </div>
-                <div class="time-step" data-field="minute" tabindex="0" role="spinbutton" data-i18n-aria="分" aria-label="分">
-                  <span class="ts-label" data-i18n="分">分</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
-                  <select id="t-minute" class="time-src" tabindex="-1"></select>
-                </div>
-                <div class="time-step" data-field="second" tabindex="0" role="spinbutton" data-i18n-aria="秒" aria-label="秒">
-                  <span class="ts-label" data-i18n="秒">秒</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span>
-                  <select id="t-second" class="time-src" tabindex="-1"></select>
-                </div>
-                <button id="btn-apply-time" class="btn primary" data-i18n="设置时间">设置时间</button>
-              </div>
+              <div class="set-row-ctrl"><button id="btn-adjust-time" class="btn" data-i18n="调整时间">调整时间</button></div>
             </div>
           </div>
 

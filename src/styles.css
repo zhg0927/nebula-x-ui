@@ -442,11 +442,13 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .time-step.gp-focus { border-color: var(--accent2); }
 .time-step.gp-focus .ts-up { border-bottom-color: var(--accent2); }
 .time-step.gp-focus .ts-down { border-top-color: var(--accent2); }
-.time-step .time-src { display: none; }
+.time-step .time-src, .time-src-wrap { display: none; }
 .time-inputs #btn-apply-time {
   min-height: 62px; padding: 0 18px; flex: 0 0 auto; white-space: nowrap;
   font-size: 14px; font-weight: 600; margin-left: 2px;
 }
+.time-modal .time-inputs { justify-content: center; }
+.time-modal .time-hint { margin-bottom: 14px; font-size: 12px; color: var(--muted); text-align: center; }
 .general-divider { height: 1px; background: var(--line); margin: 18px 0 14px; }
 .general-sub { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
 .power-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }

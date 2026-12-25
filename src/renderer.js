@@ -3204,7 +3204,6 @@ async function renderSettings() {
   $('#s-timezone').value = settings.timeZone || 'auto';
   $('#s-clock24').value = settings.clock24 === false ? '12' : '24';
   $('#s-battery-pct').value = settings.batteryPercent || 'outside';
-  refreshSystemTimeInputs();
   $('#s-autostart').value = settings.autostart || 'none';
   syncStoreSourceInput();
   renderKeyBindings();
@@ -3547,10 +3546,41 @@ function fillTimeSelects() {
   hour.dataset.ready = '1';
 }
 
+function timeStepHtml(field, label, wide = false) {
+  return '<div class="time-step' + (wide ? ' wide' : '') + '" data-field="' + field + '" tabindex="0" role="spinbutton" aria-label="' + escapeAttr(t(label)) + '">' +
+    '<span class="ts-label">' + escapeAttr(t(label)) + '</span><span class="ts-up"></span><span class="ts-val"></span><span class="ts-down"></span></div>';
+}
+
+function openTimeAdjustModal(mode) {
+  const isDate = mode === 'date';
+  const steps = isDate
+    ? timeStepHtml('year', '年') + timeStepHtml('month', '月') + timeStepHtml('day', '日')
+    : timeStepHtml('ampm', '上下午', true) + timeStepHtml('hour', '时') + timeStepHtml('minute', '分') + timeStepHtml('second', '秒');
+  // 所有隐藏 select 常驻弹框，供步进、日期联动与未展示字段的取值复用
+  const sources = '<div class="time-src-wrap">' +
+    '<select id="t-year" class="time-src" tabindex="-1"></select>' +
+    '<select id="t-month" class="time-src" tabindex="-1"></select>' +
+    '<select id="t-day" class="time-src" tabindex="-1"></select>' +
+    '<select id="t-ampm" class="time-src" tabindex="-1"><option value="AM">' + escapeAttr(t('上午')) + '</option><option value="PM">' + escapeAttr(t('下午')) + '</option></select>' +
+    '<select id="t-hour" class="time-src" tabindex="-1"></select>' +
+    '<select id="t-minute" class="time-src" tabindex="-1"></select>' +
+    '<select id="t-second" class="time-src" tabindex="-1"></select>' +
+    '</div>';
+  openModal(t(isDate ? '调整日期' : '调整时间'),
+    '<div class="time-modal">' +
+      '<div class="time-inputs">' + steps +
+        '<button id="btn-apply-time" class="btn primary" data-mode="' + mode + '">' + escapeAttr(t(isDate ? '设置日期' : '设置时间')) + '</button>' +
+      '</div>' + sources +
+    '</div>');
+  refreshSystemTimeInputs();
+}
+
 async function refreshSystemTimeInputs() {
   fillTimeSelects();
+  if (!$('#t-year') || !$('#t-hour')) return;
   try {
     const info = await api.systemTimeInfo();
+    if (!$('#t-year')) return;
     $('#t-year').value = String(info.year);
     $('#t-month').value = String(info.month);
     syncDayOptions();
@@ -3561,25 +3591,50 @@ async function refreshSystemTimeInputs() {
     $('#t-second').value = String(info.second);
     syncStepDisplays();
   } catch (e) {
-    // 读取失败时保留已选值，避免打断设置页
+    // 读取失败时保留已选值，避免打断弹框
   }
 }
 
-async function applyManualTime() {
-  const year = parseInt($('#t-year').value, 10);
-  const month = parseInt($('#t-month').value, 10);
-  const day = parseInt($('#t-day').value, 10);
-  const h12 = parseInt($('#t-hour').value, 10);
-  const ampm = $('#t-ampm').value;
-  const minute = parseInt($('#t-minute').value, 10);
-  const second = parseInt($('#t-second').value, 10);
-  if (![year, month, day, h12, minute, second].every(Number.isFinite) || day > daysInMonth(year, month)) {
-    toast(t('请选择有效的日期与时间')); return;
-  }
-  const hour = (h12 % 12) + (ampm === 'PM' ? 12 : 0);
-  const parts = { year, month, day, hour, minute, second };
+let timeApplying = false;
+async function applyManualTime(mode) {
+  if (timeApplying) return;
+  const isDate = mode === 'date';
   const btn = $('#btn-apply-time');
   if (btn) { btn.disabled = true; btn.textContent = t('正在等待 UAC 确认…'); }
+  timeApplying = true;
+  let current = null;
+  try { current = await api.systemTimeInfo(); } catch (e) { /* 失败则用弹框内已选值兜底 */ }
+  let parts = current
+    ? { year: current.year, month: current.month, day: current.day, hour: current.hour, minute: current.minute, second: current.second }
+    : {
+        year: parseInt($('#t-year').value, 10), month: parseInt($('#t-month').value, 10), day: parseInt($('#t-day').value, 10),
+        hour: (parseInt($('#t-hour').value, 10) % 12) + ($('#t-ampm').value === 'PM' ? 12 : 0),
+        minute: parseInt($('#t-minute').value, 10), second: parseInt($('#t-second').value, 10)
+      };
+  if (isDate) {
+    const year = parseInt($('#t-year').value, 10);
+    const month = parseInt($('#t-month').value, 10);
+    const day = parseInt($('#t-day').value, 10);
+    if (![year, month, day].every(Number.isFinite) || day > daysInMonth(year, month)) {
+      toast(t('请选择有效的日期与时间'));
+      if (btn) { btn.disabled = false; btn.textContent = t('设置日期'); }
+      timeApplying = false;
+      return;
+    }
+    parts = Object.assign({}, parts, { year, month, day });
+  } else {
+    const h12 = parseInt($('#t-hour').value, 10);
+    const ampm = $('#t-ampm').value;
+    const minute = parseInt($('#t-minute').value, 10);
+    const second = parseInt($('#t-second').value, 10);
+    if (![h12, minute, second].every(Number.isFinite)) {
+      toast(t('请选择有效的日期与时间'));
+      if (btn) { btn.disabled = false; btn.textContent = t('设置时间'); }
+      timeApplying = false;
+      return;
+    }
+    parts = Object.assign({}, parts, { hour: (h12 % 12) + (ampm === 'PM' ? 12 : 0), minute, second });
+  }
   toast(t('请在弹出的 UAC 窗口点击“是”，等待系统时间更新…'));
   let r;
   try {
@@ -3587,12 +3642,18 @@ async function applyManualTime() {
   } catch (e) {
     r = { ok: false, error: (e && e.message) || t('调用失败') };
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = t('设置时间'); }
+    if (btn) { btn.disabled = false; btn.textContent = t(isDate ? '设置日期' : '设置时间'); }
+    timeApplying = false;
   }
-  if (r && r.ok) toast(t('Windows 系统时间已更新'));
-  else toast(t('修改系统时间失败') + (r && r.error ? '：' + r.error : t('，请确认已批准 UAC 提权')));
-  await refreshSystemTimeInputs();
-  tick();
+  if (r && r.ok) {
+    toast(t('Windows 系统时间已更新'));
+    closeModal();
+    tick();
+  } else {
+    toast(t('修改系统时间失败') + (r && r.error ? '：' + r.error : t('，请确认已批准 UAC 提权')));
+    await refreshSystemTimeInputs();
+    tick();
+  }
 }
 
 // ===== 显示 / 音频 / 网络 / 存储 =====
@@ -4587,10 +4648,11 @@ function bind() {
     if (el) el.onchange = () => applyGeneralChange(id);
   });
   $$('.set-tab').forEach(t => { t.onclick = () => switchSettingsTab(t.dataset.tab); });
-  $('#btn-apply-time').onclick = applyManualTime;
-  $('#t-year').onchange = syncDayOptions;
-  $('#t-month').onchange = syncDayOptions;
-  $('#view-settings .time-inputs').onclick = (e) => {
+  $('#btn-adjust-date').onclick = () => openTimeAdjustModal('date');
+  $('#btn-adjust-time').onclick = () => openTimeAdjustModal('time');
+  $('#modal-body').onclick = (e) => {
+    const apply = e.target.closest('#btn-apply-time');
+    if (apply) { applyManualTime(apply.dataset.mode || 'time'); return; }
     const step = e.target.closest('.time-step');
     if (!step) return;
     setFocus(step);
