@@ -316,6 +316,7 @@ ipcMain.handle('settings:get', () => store.getSettings());
 ipcMain.handle('settings:save', (_, settings) => {
   const prev = store.getSettings().downloadDir || '';
   const prevLang = store.getSettings().language || 'zh-CN';
+  const prevEmuBindings = JSON.stringify(store.getSettings().emuBindings || {});
   store.saveSettings(settings);
   // 下载目录变化：清路径与各模块目录缓存，使新目录立即生效
   if ((settings.downloadDir || '') !== prev) {
@@ -326,6 +327,10 @@ ipcMain.handle('settings:save', (_, settings) => {
   // 界面语言变化：后台按新语言重译已同步的 PC 商店游戏名（不重新拉取账号数据）
   if (settings.language && settings.language !== prevLang) {
     setImmediate(() => { Promise.resolve(pcStore.relocalizeLibrary()).catch(() => {}); });
+  }
+  // UI 修改「模拟器手柄」后，实时推送给正在运行的模拟器窗口
+  if (emuWin && !emuWin.isDestroyed() && JSON.stringify(settings.emuBindings || {}) !== prevEmuBindings) {
+    emuWin.webContents.send('emu:bindings-changed', settings.emuBindings || {});
   }
   return { ok: true };
 });
@@ -494,6 +499,20 @@ async function launchEmulator(game) {
 }
 
 ipcMain.on('emu:close', () => { if (emuWin && !emuWin.isDestroyed()) emuWin.close(); });
+
+// 模拟器内置「控制设置」改动手柄映射 -> 同步到 UI「设置 → 控制器 → 控制器设置 → 模拟器手柄」
+ipcMain.on('emu:sync-bindings', (_, bindings) => {
+  if (!bindings || typeof bindings !== 'object') return;
+  const s = store.getSettings();
+  const merged = Object.assign({}, s.emuBindings || {});
+  Object.keys(bindings).forEach(k => {
+    if (Array.isArray(bindings[k])) merged[k] = bindings[k].filter(x => typeof x === 'string');
+  });
+  if (JSON.stringify(merged) === JSON.stringify(s.emuBindings || {})) return;
+  s.emuBindings = merged;
+  store.saveSettings(s);
+  if (win && !win.isDestroyed()) win.webContents.send('emu:bindings-updated', merged);
+});
 
 ipcMain.handle('game:launch', async (_, game) => {
   if (!game || !game.exePath) return { ok: false, error: '未配置启动路径' };

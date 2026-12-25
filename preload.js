@@ -133,5 +133,6 @@ contextBridge.exposeInMainWorld('api', {
 
   onPackageProgress: (cb) => ipcRenderer.on('update:pkg-progress', (_, payload) => cb(payload)),
   onGameExited: (cb) => ipcRenderer.on('game:exited', (_, payload) => cb(payload)),
-  onToast: (cb) => ipcRenderer.on('app:toast', (_, payload) => cb(payload))
+  onToast: (cb) => ipcRenderer.on('app:toast', (_, payload) => cb(payload)),
+  onEmuBindingsUpdated: (cb) => ipcRenderer.on('emu:bindings-updated', (_, payload) => cb(payload))
 });

@@ -5585,6 +5585,13 @@ async function init() {
     render();
     toast(p.error ? t('游戏启动异常：') + p.error : t('游戏已关闭，本次游玩约 ') + p.minutes + t(' 分钟'));
   });
+  if (api.onEmuBindingsUpdated) api.onEmuBindingsUpdated(ekb => {
+    if (!ekb) return;
+    settings.emuBindings = Object.assign({}, DEFAULT_EMU_BINDINGS, ekb);
+    if (emuMapDraft) emuMapDraft = cloneBindings(emuBindings());
+    if (smModalOpen()) renderMapModal();
+    toast(t('模拟器手柄映射已同步'));
+  });
   requestAnimationFrame(gamepadLoop);
 }
 
