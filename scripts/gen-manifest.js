@@ -38,8 +38,9 @@ const FILES = [
   'app-version.json',
   'main.js', 'preload.js', 'emu-preload.js',
   'lib/store.js', 'lib/media.js', 'lib/launcher.js', 'lib/autostart.js', 'lib/systemtime.js', 'lib/systempanel.js', 'lib/updater.js', 'lib/scan-platforms.js', 'lib/store-online.js', 'lib/pc-store.js', 'lib/pc-downloader.js', 'lib/cores.js', 'lib/paths.js', 'lib/apps.js',
-  'src/index.html', 'src/renderer.js', 'src/styles.css', 'src/i18n.js', 'src/pad-art.js', 'src/pad-profiles.js', 'src/emu.html',
+  'src/index.html', 'src/renderer.js', 'src/styles.css', 'src/nebula-theme.css', 'src/i18n.js', 'src/pad-art.js', 'src/pad-profiles.js', 'src/emu.html',
   'src/assets/logo.png', 'src/assets/controller.png', 'src/assets/intro.mp4', 'src/assets/fonts/SwichFont.ttf',
+  'src/assets/wallpaper-nebula.jpg',
   'src/assets/icon.svg', 'src/assets/icon-1024.png', 'src/assets/icon-256.png', 'src/assets/icon.ico',
   'ejs/loader.js', 'ejs/emulator.min.js', 'ejs/emulator.min.css', 'ejs/emulator.css',
   'ejs/compression/extract7z.js', 'ejs/compression/extractzip.js', 'ejs/compression/libunrar.js', 'ejs/compression/libunrar.wasm',
@@ -51,6 +52,19 @@ const FILES = [
 // 不能直接改 resources/app/package.json（electron-builder 会重写，且把它列入清单会导致安装版误报更新）。
 fs.writeFileSync(path.join(root, 'app-version.json'),
   JSON.stringify({ version }, null, 2).replace(/\r\n/g, '\n') + '\n', 'utf8');
+
+// 自动纳入 nebula-x 设计图标集（48 个 64px 透明 PNG，总计约 200KB）
+const iconDir = path.join(root, 'src/assets/nx-icons');
+if (fs.existsSync(iconDir)) {
+  for (const group of fs.readdirSync(iconDir)) {
+    const gdir = path.join(iconDir, group);
+    if (!fs.statSync(gdir).isDirectory()) continue;
+    for (const name of fs.readdirSync(gdir)) {
+      if (!name.toLowerCase().endsWith('.png')) continue;
+      FILES.push('src/assets/nx-icons/' + group + '/' + name);
+    }
+  }
+}
 
 const files = {};
 const oversized = [];

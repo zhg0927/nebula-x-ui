@@ -226,10 +226,22 @@ function bindingMatches(action, pressedSet) {
   return combo.every(id => pressedSet.has(id));
 }
 
+const HINT_KEY_ICONS = {
+  A: 'btn-a.png', B: 'btn-b.png', X: 'btn-x.png', Y: 'btn-y.png',
+  LB: 'lb.png', RB: 'rb.png', LT: 'lt.png', RT: 'rt.png'
+};
+function hintKeyHtml(txt) {
+  return String(txt || '').split('/').map(part => {
+    const p = part.trim();
+    const ico = HINT_KEY_ICONS[p.toUpperCase()];
+    return ico ? '<img src="assets/nx-icons/controller/' + ico + '" alt="">' : escapeAttr(p);
+  }).join('');
+}
+
 function updateGpHint() {
   const hint = $('#gp-hint');
   if (!hint) return;
-  const key = (txt, label) => '<span class="gp-key">' + txt + '</span><span>' + label + '</span>';
+  const key = (txt, label) => '<span class="gp-key">' + hintKeyHtml(txt) + '</span><span>' + label + '</span>';
   const viewName = { home: t('全部游戏'), recent: t('最近游玩'), favorites: t('游戏收藏'), apps: t('我的应用'), store: t('游戏商店'), settings: t('设置'), detail: t('游戏详情') }[currentView] || t('全部游戏');
   hint.innerHTML = currentView === 'settings'
     ? key(padComboLabel('up') + '/' + padComboLabel('down'), t('选分类')) + key(padComboLabel('confirm'), t('进入内容')) + key(padComboLabel('cancel'), t('返回分类/退出')) + '<span class="gp-view">' + viewName + '</span>'
@@ -1512,7 +1524,7 @@ function setSelected(i, rerender = true) {
 }
 
 function render() {
-  const titles = { all: t('全部游戏'), recent: t('最近游玩'), favorites: t('我的收藏') };
+  const titles = { all: t('全部游戏'), recent: t('最近游玩'), favorites: t('游戏收藏') };
   $('#lib-title').textContent = titles[filter] || t('全部游戏');
   renderGrid();
 }
@@ -1528,6 +1540,7 @@ function switchView(view) {
   $('#view-store').classList.toggle('hidden', view !== 'store');
   $('#view-apps').classList.toggle('hidden', view !== 'apps');
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view || (view === 'detail' && b.dataset.view === 'home')));
+  document.querySelectorAll('.nx-cat').forEach(b => b.classList.toggle('active', b.dataset.view === view));
 
   if (view === 'home' || view === 'recent' || view === 'favorites') {
     filter = view === 'home' ? 'all' : view;

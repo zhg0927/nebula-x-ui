@@ -5,6 +5,7 @@
 <title>NebulaX UI</title>
 <link rel="icon" type="image/png" href="assets/icon-256.png">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="nebula-theme.css">
 </head>
 <body>
 <div id="app">
@@ -13,27 +14,22 @@
 
   <header id="topbar">
     <div class="brand">
+      <span id="status-clock" class="status-chip status-clock" data-i18n-title="当前时间" title="当前时间">
+        <span class="chip-text">--:--</span>
+      </span>
+      <span class="nx-mode-badge"><img src="assets/nx-icons/status/gamepad.png" alt="" aria-hidden="true"><span data-i18n="野兽模式">野兽模式</span></span>
       <img src="assets/logo.png" alt="NebulaX UI" class="brand-logo">
       <span class="brand-ver" id="brand-ver"></span>
     </div>
     <div class="top-right">
+      <img class="nx-status-ico" src="assets/nx-icons/status/wifi.png" alt="" aria-hidden="true">
+      <img class="nx-status-ico" src="assets/nx-icons/status/bluetooth.png" alt="" aria-hidden="true">
+      <img class="nx-status-ico" src="assets/nx-icons/status/gamepad.png" alt="" aria-hidden="true">
       <span id="status-battery" class="status-chip status-battery" data-i18n-title="电池电量" title="电池电量">
-        <svg class="battery-ico" viewBox="0 0 26 14" aria-hidden="true">
-          <rect class="battery-body" x="0.75" y="0.75" width="21" height="12.5" rx="3"></rect>
-          <rect class="battery-level" x="2.5" y="2.5" width="17.5" height="9" rx="1.5"></rect>
-          <path class="battery-cap" d="M23.2 4.6 h1.6 a1.1 1.1 0 0 1 1.1 1.1 v2.6 a1.1 1.1 0 0 1 -1.1 1.1 h-1.6 z"></path>
-          <path class="battery-bolt" d="M10 2.2 L7.6 7.2 H10 L8.8 11.8 L12.6 6.4 H10.2 L11.6 2.2 Z"></path>
-          <text class="battery-in-text" x="11.25" y="10.2" text-anchor="middle">--%</text>
-        </svg>
+        <img class="nx-battery-ico" src="assets/nx-icons/status/battery.png" alt="" aria-hidden="true">
         <span class="chip-text">--%</span>
       </span>
-      <span id="status-clock" class="status-chip status-clock" data-i18n-title="当前时间" title="当前时间">
-        <span class="chip-text">--:--</span>
-      </span>
-      <svg class="wifi-ico" viewBox="0 0 24 20" aria-hidden="true">
-        <path d="M2 6.6a15.6 15.6 0 0 1 20 0M5.4 10.4a10.6 10.6 0 0 1 13.2 0M8.8 14.2a5.4 5.4 0 0 1 6.4 0"></path>
-        <circle cx="12" cy="17.6" r="1.6"></circle>
-      </svg>
+      <span class="nx-cpu-chip"><img class="nx-status-ico" src="assets/nx-icons/status/temperature.png" alt="" aria-hidden="true"></span>
     </div>
   </header>
 
@@ -45,8 +41,23 @@
         <div id="hero-desc"></div>
       </div>
       <div id="hero-logo-wrap"><img id="hero-logo" alt=""></div>
-      <div id="library-head">
+      <div class="nx-hero-row">
         <div class="lib-title" id="lib-title" data-i18n="全部游戏">全部游戏</div>
+        <div id="library-head">
+          <button class="nx-round-btn" id="nx-search-btn" onclick="openTvSearch()" data-i18n-title="搜索" title="搜索" aria-label="搜索">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-search-ico"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
+          </button>
+          <button class="nx-round-btn" id="nx-filter-btn" onclick="switchView('settings');switchSettingsTab('general')" data-i18n-title="排序与筛选" title="排序与筛选" aria-label="排序与筛选">
+            <img src="assets/nx-icons/system/more.png" alt="" aria-hidden="true">
+          </button>
+        </div>
+      </div>
+      <div class="nx-cats">
+        <button class="nx-cat active" data-view="home" data-i18n="全部游戏">全部游戏</button>
+        <button class="nx-cat" data-view="recent" data-i18n="最近游玩">最近游玩</button>
+        <button class="nx-cat" data-view="favorites" data-i18n="收藏">收藏</button>
+        <button class="nx-cat" data-view="apps" data-i18n="我的应用">应用</button>
+        <button class="nx-cat" data-view="store" data-i18n="游戏商店">商店</button>
       </div>
     </div>
     <div id="grid"></div>
@@ -89,6 +100,7 @@
   </section>
 
   <section id="view-store" class="view hidden">
+    <div class="store-page-title" data-i18n="游戏商店">游戏商店</div>
     <div id="store-head">
       <div class="store-tab-side left" aria-hidden="true">
         <span class="store-tab-arrow">‹</span>
@@ -568,21 +580,27 @@
       <div class="cat-row">
         <button class="nav-item active" data-view="home" data-i18n-title="全部游戏" title="全部游戏" data-i18n-aria="全部游戏" aria-label="全部游戏">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><rect x="13" y="13" width="8" height="8" rx="1"></rect></svg>
+          <span class="nav-label" data-i18n="游戏库">游戏库</span>
         </button>
         <button class="nav-item" data-view="recent" data-i18n-title="最近游玩" title="最近游玩" data-i18n-aria="最近游玩" aria-label="最近游玩">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 6.5V12l4 2.5"></path></svg>
+          <span class="nav-label" data-i18n="最近">最近</span>
         </button>
         <button class="nav-item" data-view="favorites" data-i18n-title="收藏" title="收藏" data-i18n-aria="收藏" aria-label="收藏">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.6l6.1-.9z"></path></svg>
+          <span class="nav-label" data-i18n="收藏">收藏</span>
         </button>
         <button class="nav-item" data-view="apps" data-i18n-title="我的应用" title="我的应用" data-i18n-aria="我的应用" aria-label="我的应用">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"></rect><path d="M8 21h8M12 18v3"></path><path d="M7.5 11.5l2 2 4-4.5"></path></svg>
+          <span class="nav-label" data-i18n="应用">应用</span>
         </button>
         <button class="nav-item" data-view="store" data-i18n-title="游戏商店" title="游戏商店" data-i18n-aria="游戏商店" aria-label="游戏商店">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.2 12H5.2z"></path><path d="M8.5 8V6.2a3.5 3.5 0 0 1 7 0V8"></path></svg>
+          <span class="nav-label" data-i18n="商店">商店</span>
         </button>
         <button class="nav-item" data-view="settings" data-i18n-title="设置" title="设置" data-i18n-aria="设置" aria-label="设置">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          <span class="nav-label" data-i18n="设置">设置</span>
         </button>
       </div>
       <span class="bump-tag">RB</span>
