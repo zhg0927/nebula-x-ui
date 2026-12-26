@@ -37,6 +37,19 @@ if (fs.existsSync(legacyDataDir) && path.resolve(legacyDataDir) !== path.resolve
   console.log('[migrate] legacy data from', legacyDataDir);
 }
 
+// 应用版本优先取随增量更新下发的 app-version.json；
+// packaged package.json 不会被增量更新覆盖，仅作为兜底（即完整客户端包版本）。
+function appVersion() {
+  try {
+    const f = path.join(app.getAppPath(), 'app-version.json');
+    if (fs.existsSync(f)) {
+      const v = (JSON.parse(fs.readFileSync(f, 'utf8')).version || '').trim();
+      if (v) return v;
+    }
+  } catch (e) { /* ignore */ }
+  return app.getVersion();
+}
+
 const paths = require('./lib/paths');
 const store = require('./lib/store');
 const media = require('./lib/media');
@@ -265,7 +278,7 @@ app.whenReady().then(() => {
   if (app.isPackaged && !process.env.HF_DEBUG) {
     setTimeout(async () => {
       try {
-        const r = await updater.checkForUpdate(updateUrl(), app.getVersion());
+        const r = await updater.checkForUpdate(updateUrl(), appVersion());
         if (r.ok && r.hasUpdate) {
           let msg;
           if (r.clientUpdate) {
@@ -965,7 +978,7 @@ ipcMain.handle('app:info', () => ({
   execPath: process.execPath,
   userData: store.dataDir(),
   downloadDir: paths.root(),
-  version: app.getVersion(),
+  version: appVersion(),
   clientVersion: updater.localClientVersion(),
   chrome: process.versions.chrome || '',
   node: process.versions.node || '',
@@ -1024,7 +1037,7 @@ function saveUpdateUrl(url) {
 }
 
 ipcMain.handle('update:check', async () => {
-  return updater.checkForUpdate(updateUrl(), app.getVersion());
+  return updater.checkForUpdate(updateUrl(), appVersion());
 });
 ipcMain.handle('update:download', async (_, changes) => {
   return updater.downloadUpdate(updateUrl(), changes || []);

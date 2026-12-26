@@ -35,6 +35,7 @@ if (!runtimeVersion) runtimeVersion = version;
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 const FILES = [
+  'app-version.json',
   'main.js', 'preload.js', 'emu-preload.js',
   'lib/store.js', 'lib/media.js', 'lib/launcher.js', 'lib/autostart.js', 'lib/systemtime.js', 'lib/systempanel.js', 'lib/updater.js', 'lib/scan-platforms.js', 'lib/store-online.js', 'lib/pc-store.js', 'lib/pc-downloader.js', 'lib/cores.js', 'lib/paths.js', 'lib/apps.js',
   'src/index.html', 'src/renderer.js', 'src/styles.css', 'src/i18n.js', 'src/pad-art.js', 'src/pad-profiles.js', 'src/emu.html',
@@ -45,6 +46,11 @@ const FILES = [
   'ejs/localization/zh-CN.json',
   'tools/legendary.exe.part1', 'tools/legendary.exe.part2', 'tools/legendary.exe.part3'
 ];
+
+// 独立应用版本文件：随增量更新下发，供 UI 显示与更新版本比对。
+// 不能直接改 resources/app/package.json（electron-builder 会重写，且把它列入清单会导致安装版误报更新）。
+fs.writeFileSync(path.join(root, 'app-version.json'),
+  JSON.stringify({ version }, null, 2).replace(/\r\n/g, '\n') + '\n', 'utf8');
 
 const files = {};
 const oversized = [];
