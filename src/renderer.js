@@ -4184,10 +4184,11 @@ async function refreshAudioInfo() {
       ? devices.map(d => '<option value="' + escapeAttr(d.id) + '">' + escapeAttr(d.name || (t('输出设备 ') + String(d.id || '').slice(0, 8))) + '</option>').join('')
       : '<option value="">未检测到声音输出设备</option>';
     if (r.defaultId) sel.value = r.defaultId;
+    const hasAudio = devices.length > 0 || !!r.defaultId;
     sel.disabled = devices.length === 0;
-    slider.disabled = devices.length === 0;
+    slider.disabled = !hasAudio;
     const muteBtn = $('#a-mute-btn');
-    if (muteBtn) muteBtn.disabled = devices.length === 0;
+    if (muteBtn) muteBtn.disabled = !hasAudio;
     setAudioMutedUI(!!r.muted);
     updateAudioBar(r.volume || 0);
   } catch (e) { toast(t('读取音频设备失败：') + e.message); }
