@@ -270,9 +270,10 @@ app.whenReady().then(() => {
           let msg;
           if (r.clientUpdate) {
             msg = '发现客户端新版本 ' + r.clientUpdate.version + '（含程序本体）';
+          } else if (r.versionChanged) {
+            msg = '发现新版本（' + r.currentVersion + ' → ' + r.remoteVersion + '）';
           } else {
-            const ver = r.versionChanged ? ('（' + r.currentVersion + ' → ' + r.remoteVersion + '）') : '';
-            msg = '发现新版本' + ver;
+            msg = '检测到本地文件与云端不一致';
           }
           toast(msg + '，请在 设置 → 在线更新 中下载');
         }
@@ -1068,7 +1069,14 @@ ipcMain.handle('update:apply', async (_, version, files) => {
   try {
     // 主进程内直接覆盖差异文件：无需等待进程退出，不受文件占用影响。
     // 即使随后重启失败，更新也已落地，用户手动重开即为新版本。
-    const res = updater.applyFilesNow(files || [], version);
+    const res = updater.applyFilesNow(files || [], version, process.execPath);
+    if (res.elevated) {
+      // 安装目录受保护：弹出 UAC，由提权脚本在进程退出后复制并重启
+      const launched = await updater.launchElevated(res.elevatedScript);
+      if (!launched.ok) return { ok: false, error: '启动提权更新失败：' + launched.error };
+      setTimeout(() => app.quit(), 400);
+      return { ok: true, elevated: true };
+    }
     if (!res.ok) return { ok: false, error: '应用更新失败：' + res.errors.join('；') };
     // 用 Electron 官方 API 重启，稳定可靠
     restartApp();

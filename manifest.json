@@ -1,12 +1,12 @@
 {
   "version": "0.5.78",
   "runtimeVersion": "0.5.78",
-  "generatedAt": "2026-12-26T04:47:16.954Z",
+  "generatedAt": "2026-12-26T13:36:27.958Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "main.js": {
-      "sha256": "ac7d3ffe0175ff8fcd0d06f8c6467beb6d9b0d66107f6b731a01fc79c16aec12",
-      "size": 46811
+      "sha256": "1299554ad44d3f2da9d14b6ea660e3affe82473742452d1116c740f4b68a7704",
+      "size": 47254
     },
     "preload.js": {
       "sha256": "8fc937754cca98046bb50e9dd881e23129ec58159753eecd580fe636298c28c9",
@@ -15,10 +15,6 @@
     "emu-preload.js": {
       "sha256": "c8a6d9a2856081810e879ddc985449886056fcbf2f677ae67dfb8a65f1f10a2a",
       "size": 379
-    },
-    "package.json": {
-      "sha256": "a1e06339eda7e795a30a692546e6f246ff2001d8c2589dae8140cc1f282b2de0",
-      "size": 1466
     },
     "lib/store.js": {
       "sha256": "761212a5ad8fc323b0bb1c6e6aba5d24f64f52030a74d7227be9f2f6ebcd5710",
@@ -45,8 +41,8 @@
       "size": 39834
     },
     "lib/updater.js": {
-      "sha256": "56086580cf42d986eaa9a0bbaa6e4dca87ec91e0bbf4549745555751447fe025",
-      "size": 25964
+      "sha256": "06ea58f022c5b23c4c1ad395f5fef898a1c4a5dc431c18b9bf293e82a0c5913b",
+      "size": 30420
     },
     "lib/scan-platforms.js": {
       "sha256": "60f3139b4910cd06c07f6d51d8c2e25898c6b2ffe1f41dc8067bfc99e7f24387",
@@ -81,16 +77,16 @@
       "size": 47171
     },
     "src/renderer.js": {
-      "sha256": "43f6b3724404d8b44f89a682bf6daf55f3f8b1664a68e3657b16e9aaaa26150b",
-      "size": 247139
+      "sha256": "4ea270e479521c4465b93be77edcf5510a9f78242ef3712decbb8d92ad459fbe",
+      "size": 247430
     },
     "src/styles.css": {
       "sha256": "f293d04cc78a7088b6d00c26a0a243656a3da1d1350e6a1c2907f0c660617023",
       "size": 98640
     },
     "src/i18n.js": {
-      "sha256": "efc83c9bc6a759b28d3bc7a7d313b7c4d3d967e794181555852961d6552a4a7a",
-      "size": 176359
+      "sha256": "d2bb6fb18c82c175241b5129c1dd21e40c821a9be54be639f434918f76e887f2",
+      "size": 177230
     },
     "src/pad-art.js": {
       "sha256": "b01b0479e9992f31e3cdabd8ed604a9badb11c477ce3a718869efabf16e4c2b7",
@@ -183,14 +179,6 @@
     "tools/legendary.exe.part3": {
       "sha256": "65aecfc791d1986377e37734f54bacc1895bcb292ce50a8e60f7cef59fd89779",
       "size": 5071492
-    },
-    "scripts/restore-shell.ps1": {
-      "sha256": "54bfdd11beb4a8a81143d069d3035b3846e3574296f7cc6f95bd07b5fa73f83f",
-      "size": 489
-    },
-    "scripts/restore-shell.vbs": {
-      "sha256": "549f8ad0e7421b963953114bd2fa49c494ed69b95ba8a1000512235b48f8ba99",
-      "size": 343
     }
   },
   "pkg": {

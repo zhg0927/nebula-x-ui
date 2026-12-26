@@ -3784,7 +3784,9 @@ async function aboutCheckUpdate() {
   }
   updateResult = r;
   setAboutUpdateButton(t('下载更新并重启生效'), false);
-  setAboutUpdateNote(t('发现新版本！版本号：') + (r.remoteVersion || '—'));
+  setAboutUpdateNote(r.versionChanged
+    ? (t('发现新版本！版本号：') + (r.remoteVersion || '—'))
+    : (t('检测到本地文件与云端不一致，点击修复') + (r.remoteVersion ? '（v' + r.remoteVersion + '）' : '')));
 }
 
 async function aboutDownloadUpdate() {
@@ -3818,6 +3820,10 @@ async function applyUpdate() {
   confirmDialog(t('安装更新'), t('将安装') + (isFull ? t('完整客户端包') : t('更新')) + t('并重启应用，请确保已保存当前工作。确定继续？'), async () => {
     toast(t('正在安装更新并重启…'));
     const r = isFull ? await api.updateApplyFull(version) : await api.updateApply(version, updateResult.changes.map(c => c.path));
+    if (r && r.elevated) {
+      toast(t('已请求管理员权限安装更新，请在 UAC 弹窗点击「是」'));
+      return;
+    }
     if (!r || !r.ok) {
       updateDownloading = false;
       setAboutUpdateButton(t('下载更新并重启生效'), false);

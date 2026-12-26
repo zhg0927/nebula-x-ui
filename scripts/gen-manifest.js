@@ -9,6 +9,11 @@
 //
 //   - files: 应用代码文件（走 raw 增量下载，每个文件强制 < 50MB）
 //   - pkg:   完整客户端包（走 Release zip，仅运行时版本变化时更新）
+//
+// 注意：package.json 不能进入 files —— electron-builder 打包时会重写 resources/app/package.json
+// （剥离 devDependencies/scripts/build 等开发字段），若按源项目哈希比对，任何 MSI 安装版都会
+// 被判定为「有差异」，从而一直提示有更新并在安装时尝试覆盖 package.json。
+// 同理 scripts/restore-shell.* 由 lib/autostart.js 动态生成到用户数据目录，不属于安装目录文件。
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -30,7 +35,7 @@ if (!runtimeVersion) runtimeVersion = version;
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 const FILES = [
-  'main.js', 'preload.js', 'emu-preload.js', 'package.json',
+  'main.js', 'preload.js', 'emu-preload.js',
   'lib/store.js', 'lib/media.js', 'lib/launcher.js', 'lib/autostart.js', 'lib/systemtime.js', 'lib/systempanel.js', 'lib/updater.js', 'lib/scan-platforms.js', 'lib/store-online.js', 'lib/pc-store.js', 'lib/pc-downloader.js', 'lib/cores.js', 'lib/paths.js', 'lib/apps.js',
   'src/index.html', 'src/renderer.js', 'src/styles.css', 'src/i18n.js', 'src/pad-art.js', 'src/pad-profiles.js', 'src/emu.html',
   'src/assets/logo.png', 'src/assets/controller.png', 'src/assets/intro.mp4', 'src/assets/fonts/SwichFont.ttf',
@@ -38,8 +43,7 @@ const FILES = [
   'ejs/loader.js', 'ejs/emulator.min.js', 'ejs/emulator.min.css', 'ejs/emulator.css',
   'ejs/compression/extract7z.js', 'ejs/compression/extractzip.js', 'ejs/compression/libunrar.js', 'ejs/compression/libunrar.wasm',
   'ejs/localization/zh-CN.json',
-  'tools/legendary.exe.part1', 'tools/legendary.exe.part2', 'tools/legendary.exe.part3',
-  'scripts/restore-shell.ps1', 'scripts/restore-shell.vbs'
+  'tools/legendary.exe.part1', 'tools/legendary.exe.part2', 'tools/legendary.exe.part3'
 ];
 
 const files = {};
