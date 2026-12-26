@@ -830,6 +830,7 @@ ipcMain.handle('network:open-system', (_, page) => {
   } catch (e) { return { ok: false, error: e.message }; }
 });
 ipcMain.handle('storage:info', () => systempanel.storageInfo());
+ipcMain.handle('system:temp', () => systempanel.systemTemp());
 
 ipcMain.handle('app:exit', () => app.quit());
 ipcMain.handle('app:taskmgr', () => {

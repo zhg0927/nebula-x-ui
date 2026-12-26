@@ -104,6 +104,7 @@ contextBridge.exposeInMainWorld('api', {
   networkSetWifi: (enabled) => call('network:set-wifi', enabled),
   networkOpenSystem: (page) => call('network:open-system', page),
   storageInfo: () => call('storage:info'),
+  systemTemp: () => call('system:temp'),
 
   exitApp: () => call('app:exit'),
   shutdown: () => call('app:shutdown'),

@@ -12,6 +12,8 @@ let appInfo = {};
 let selected = 0;
 let currentView = 'home';
 let filter = 'all';
+let homeCategory = 'all';
+const HOME_CATS = ['all', 'installed', 'cloud', 'indie', 'arpg'];
 let detailReturnView = 'home';
 let detailReturnSelected = 0;
 let currentGame = null;
@@ -226,15 +228,17 @@ function bindingMatches(action, pressedSet) {
   return combo.every(id => pressedSet.has(id));
 }
 
-const HINT_KEY_ICONS = {
-  A: 'btn-a.png', B: 'btn-b.png', X: 'btn-x.png', Y: 'btn-y.png',
-  LB: 'lb.png', RB: 'rb.png', LT: 'lt.png', RT: 'rt.png'
+const HINT_KEY_COLORS = {
+  A: '#9B5CFF', B: '#22D3EE', X: '#A855F7', Y: '#FACC15',
+  LB: '#8B5CF6', RB: '#8B5CF6', LT: '#7C6BFF', RT: '#7C6BFF'
 };
 function hintKeyHtml(txt) {
   return String(txt || '').split('/').map(part => {
     const p = part.trim();
-    const ico = HINT_KEY_ICONS[p.toUpperCase()];
-    return ico ? '<img src="assets/nx-icons/controller/' + ico + '" alt="">' : escapeAttr(p);
+    const u = p.toUpperCase();
+    return HINT_KEY_COLORS[u]
+      ? '<span class="nx-pad-key" style="--pk:' + HINT_KEY_COLORS[u] + '">' + escapeAttr(p) + '</span>'
+      : escapeAttr(p);
   }).join('');
 }
 
@@ -265,7 +269,9 @@ function updateGpHint() {
     ? key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + key(padComboLabel('media'), t('删除游戏')) + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) + '<span class="gp-view">' + viewName + '</span>'
     : currentView === 'favorites'
     ? key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + key(padComboLabel('media'), t('取消收藏')) + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) + '<span class="gp-view">' + viewName + '</span>'
-    : key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + key(padComboLabel('favorite'), t('手动导入游戏')) + key(padComboLabel('media'), t('扫描平台游戏')) + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) + '<span class="gp-view">' + viewName + '</span>';
+    : key(padComboLabel('confirm'), t('开始游戏')) + key(padComboLabel('cancel'), t('返回')) +
+      key(padComboLabel('favorite'), t('排序')) + key(padComboLabel('media'), t('搜索')) +
+      key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换分类'));
 }
 
 // 把当前手柄类型与自定义按键映射转成提示文字（例如 Xbox 的 LB / B）
@@ -308,8 +314,60 @@ function applyPadLabels() {
   smApplyHintLabels();
 }
 
+// 游戏库分类筛选：按真实字段（安装路径 / 云端平台 / 类型标签）匹配设计图五个分类
+function matchHomeCategory(g, cat) {
+  if (cat === 'all') return true;
+  const plat = String(g.platformId || g.platform || '').toLowerCase();
+  const src = String(g.source || '').toLowerCase();
+  const genres = Array.isArray(g.genres) ? g.genres.join(' ').toLowerCase() : '';
+  if (cat === 'installed') return !!(g.exePath || g.foundPath || g.romPath || g.installed);
+  if (cat === 'cloud') return /steam|epic|pcstore|cloud/i.test(src + ' ' + plat) || !!g.appId;
+  if (cat === 'indie') return /indie|独立|itch/i.test(genres + ' ' + plat + ' ' + src);
+  if (cat === 'arpg') return /arpg|action[ -]?rpg|role[ -]?playing|动作角色|角色扮演|rpg/i.test(genres);
+  return true;
+}
+
+function setHomeCategory(cat) {
+  if (!HOME_CATS.includes(cat)) return;
+  homeCategory = cat;
+  selected = 0;
+  document.querySelectorAll('.nx-cat').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+  render();
+  const card = $('#grid .game-card.selected');
+  if (card) setFocus(card);
+}
+
+function openHomeSort() {
+  if (overlayOpen()) return;
+  const opts = [
+    ['name', t('按名称')], ['recent', t('最近游玩')], ['added', t('添加时间')], ['playtime', t('游玩时长')]
+  ];
+  const cur = settings.sortBy || 'name';
+  openModal(t('排序'), `
+    <p class="hint">${escapeAttr(t('选择游戏库的排序方式'))}</p>
+    <div class="sort-opts">
+      ${opts.map(([v, label]) => '<button class="btn' + (v === cur ? ' primary' : '') + '" data-sort="' + v + '">' + escapeAttr(label) + '</button>').join('')}
+    </div>
+    <div class="modal-actions"><button class="btn" id="sort-close">${escapeAttr(t('关闭'))}</button></div>
+  `);
+  $$('#modal-body [data-sort]').forEach(b => {
+    b.onclick = async () => {
+      settings.sortBy = b.dataset.sort;
+      const sel = $('#s-sort');
+      if (sel) sel.value = settings.sortBy;
+      await api.saveSettings(settings);
+      closeModal();
+      render();
+      toast(t('排序已更新'));
+    };
+  });
+  const closeBtn = $('#sort-close');
+  if (closeBtn) closeBtn.onclick = closeModal;
+}
+
 function visibleGames() {
   let list = games.slice();
+  if (currentView === 'home' && homeCategory !== 'all') list = list.filter(g => matchHomeCategory(g, homeCategory));
   if (filter === 'favorites') list = list.filter(g => g.favorite);
   if (filter === 'recent') list = list.filter(g => g.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed);
   const sort = settings.sortBy || 'name';
@@ -620,10 +678,25 @@ function navigate(dir) {
       if (dir === 'left' || dir === 'right') {
         const card = cards[fallback];
         if (card) setFocus(card);
+        return;
+      }
+      const navs = $$('#bottombar .nav-item').filter(isShown);
+      const i = navs.indexOf(focusEl);
+      if (dir === 'up' && i > 0) { setFocus(navs[i - 1]); return; }
+      if (dir === 'down') {
+        if (i >= 0 && i < navs.length - 1) { setFocus(navs[i + 1]); return; }
+        const card = cards[fallback];
+        if (card) setFocus(card);
+        return;
       }
       return;
     }
-    if (dir === 'up' || dir === 'down') return;
+    if (dir === 'up') {
+      const nav = document.querySelector('#bottombar .nav-item.active');
+      if (nav) setFocus(nav);
+      return;
+    }
+    if (dir === 'down') return;
     if (dir === 'left' || dir === 'right') {
       if (!cards.length) return;
       const i = cards.indexOf(focusEl);
@@ -1445,7 +1518,9 @@ function renderGrid() {
   if (!list.length) {
     const empty = document.createElement('div');
     empty.className = 'empty';
-    empty.innerHTML = emptyLibraryHint(true);
+    empty.innerHTML = (currentView === 'home' && homeCategory !== 'all' && games.length)
+      ? t('当前分类暂无符合条件的游戏。')
+      : emptyLibraryHint(true);
     grid.appendChild(empty);
     renderHero();
     return;
@@ -1524,8 +1599,9 @@ function setSelected(i, rerender = true) {
 }
 
 function render() {
-  const titles = { all: t('全部游戏'), recent: t('最近游玩'), favorites: t('游戏收藏') };
-  $('#lib-title').textContent = titles[filter] || t('全部游戏');
+  const titles = { all: t('我的游戏库'), recent: t('最近游玩'), favorites: t('游戏收藏') };
+  $('#lib-title').textContent = titles[filter] || t('我的游戏库');
+  document.querySelectorAll('.nx-cat').forEach(b => b.classList.toggle('active', b.dataset.cat === homeCategory));
   renderGrid();
 }
 
@@ -1540,7 +1616,7 @@ function switchView(view) {
   $('#view-store').classList.toggle('hidden', view !== 'store');
   $('#view-apps').classList.toggle('hidden', view !== 'apps');
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view || (view === 'detail' && b.dataset.view === 'home')));
-  document.querySelectorAll('.nx-cat').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  document.querySelectorAll('.nx-cat').forEach(b => b.classList.toggle('active', b.dataset.cat === homeCategory));
 
   if (view === 'home' || view === 'recent' || view === 'favorites') {
     filter = view === 'home' ? 'all' : view;
@@ -4180,7 +4256,6 @@ function setAudioMutedUI(muted) {
   if (btn) btn.classList.toggle('muted', audioMuted);
   const bar = $('#a-volume-track') && $('#a-volume-track').closest('.brightness-bar');
   if (bar) bar.classList.toggle('muted', audioMuted);
-  setStatusBarIcon('sb-audio', audioMuted ? 'mute' : 'volume');
 }
 
 async function refreshAudioInfo() {
@@ -4654,17 +4729,28 @@ async function refreshStatusBarIcons() {
     if (pad) {
       const hasBattery = typeof pad.batteryLevel === 'number' && pad.batteryLevel >= 0;
       setStatusBarIcon('sb-pad', hasBattery ? 'pad-battery' : 'pad-connected');
-      if (padEl) padEl.title = hasBattery ? ('手柄电量 ' + Math.round(pad.batteryLevel * 100) + '%') : (pad.id || '手柄已连接');
+      if (padEl) { padEl.classList.remove('is-idle'); padEl.title = hasBattery ? ('手柄电量 ' + Math.round(pad.batteryLevel * 100) + '%') : (pad.id || '手柄已连接'); }
     } else {
-      setStatusBarIcon('sb-pad', null, true);
+      setStatusBarIcon('sb-pad', 'pad-connected');
+      if (padEl) { padEl.classList.add('is-idle'); padEl.title = '手柄未连接'; }
     }
   } catch (_) {}
 
-  // 静音状态
+  // CPU 温度：读到真实值才显示 "CPU 62°C"，读不到只保留芯片图标
   try {
-    if (window.api && api.audioInfo) {
-      const a = await api.audioInfo();
-      if (a && a.ok) setAudioMutedUI(!!a.muted);
+    if (window.api && api.systemTemp) {
+      const r = await api.systemTemp();
+      const chip = $('.nx-cpu-chip');
+      if (chip && r && r.ok && Number(r.celsius) >= 0) {
+        const c = Math.round(Number(r.celsius));
+        const txt = chip.querySelector('.chip-text');
+        if (txt) txt.textContent = c + '°C';
+        chip.classList.add('has-temp');
+        chip.classList.toggle('is-warm', c >= 50 && c <= 70);
+        chip.classList.toggle('is-hot', c > 70);
+      } else if (chip) {
+        chip.classList.remove('has-temp', 'is-warm', 'is-hot');
+      }
     }
   } catch (_) {}
 }
@@ -4744,6 +4830,11 @@ function back() {
 // LB/RB 专属：切换底部六个菜单并把手柄焦点高亮落到对应菜单按钮上
 function cycleTab(delta) {
   if (overlayOpen()) return;
+  if (currentView === 'home') {
+    const i = HOME_CATS.indexOf(homeCategory);
+    setHomeCategory(HOME_CATS[(i + delta + HOME_CATS.length) % HOME_CATS.length]);
+    return;
+  }
   const tabs = ['home', 'recent', 'favorites', 'apps', 'store', 'settings'];
   let i = tabs.indexOf(currentView);
   if (i < 0) i = 0;
@@ -5313,8 +5404,8 @@ function gamepadTick(ts) {
     if (fire('confirm')) activate();
     if (fire('cancel')) back();
 
-    if (fire('favorite')) { if (vkState && modalOpen()) vkPress('BKSP'); else quickFavorite(); }
-    if (fire('media')) { if (vkState && modalOpen()) vkPress('SYM'); else quickDownload(); }
+    if (fire('favorite')) { if (vkState && modalOpen()) vkPress('BKSP'); else if (currentView === 'home' && !overlayOpen()) openHomeSort(); else quickFavorite(); }
+    if (fire('media')) { if (vkState && modalOpen()) vkPress('SYM'); else if (currentView === 'home' && !overlayOpen()) openTvSearch(); else quickDownload(); }
     if (fire('prevTab')) {
       if (currentView === 'detail') stepDetailGame(-1);
       else cycleTab(-1);
@@ -5373,6 +5464,9 @@ function bind() {
 
   document.querySelectorAll('.nav-item').forEach(b => {
     b.onclick = () => switchView(b.dataset.view);
+  });
+  document.querySelectorAll('.nx-cat').forEach(b => {
+    b.onclick = () => setHomeCategory(b.dataset.cat);
   });
 
   // 我的应用：点击图标直接启动；导入与删除由手柄 X/Y 触发

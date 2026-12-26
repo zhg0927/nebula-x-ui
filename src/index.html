@@ -17,7 +17,7 @@
       <span id="status-clock" class="status-chip status-clock" data-i18n-title="当前时间" title="当前时间">
         <span class="chip-text">--:--</span>
       </span>
-      <span class="nx-mode-badge"><img id="sb-mode" src="assets/nx-icons/statusbar/mode-beast.png" alt="" aria-hidden="true"><span data-i18n="野兽模式">野兽模式</span></span>
+      <span class="nx-mode-badge"><img id="sb-mode" src="assets/nx-icons/statusbar/pad-connected.png" alt="" aria-hidden="true"><span data-i18n="野兽模式">野兽模式</span></span>
       <img src="assets/logo.png" alt="NebulaX UI" class="brand-logo">
       <span class="brand-ver" id="brand-ver"></span>
     </div>
@@ -25,12 +25,11 @@
       <img id="sb-wifi" class="nx-status-ico" src="assets/nx-icons/statusbar/wifi-strong.png" alt="" aria-hidden="true">
       <img id="sb-bluetooth" class="nx-status-ico" src="assets/nx-icons/statusbar/bluetooth.png" alt="" aria-hidden="true">
       <img id="sb-pad" class="nx-status-ico" src="assets/nx-icons/statusbar/pad-connected.png" alt="" aria-hidden="true">
-      <img id="sb-audio" class="nx-status-ico" src="assets/nx-icons/statusbar/volume.png" alt="" aria-hidden="true">
       <span id="status-battery" class="status-chip status-battery" data-i18n-title="电池电量" title="电池电量">
         <img id="sb-battery" class="nx-battery-ico" src="assets/nx-icons/statusbar/battery-full.png" alt="" aria-hidden="true">
         <span class="chip-text">--%</span>
       </span>
-      <span class="nx-cpu-chip"><img id="sb-temp" class="nx-status-ico" src="assets/nx-icons/statusbar/thermometer.png" alt="" aria-hidden="true"><span class="chip-text">--°C</span></span>
+      <span class="nx-cpu-chip"><img id="sb-temp" class="nx-status-ico" src="assets/nx-icons/statusbar/cpu.png" alt="" aria-hidden="true"><span class="nx-cpu-label"><span data-i18n="CPU">CPU</span> <span class="chip-text">--°C</span></span></span>
     </div>
   </header>
 
@@ -48,17 +47,22 @@
           <button class="nx-round-btn" id="nx-search-btn" onclick="openTvSearch()" data-i18n-title="搜索" title="搜索" aria-label="搜索">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-search-ico"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
           </button>
-          <button class="nx-round-btn" id="nx-filter-btn" onclick="switchView('settings');switchSettingsTab('general')" data-i18n-title="排序与筛选" title="排序与筛选" aria-label="排序与筛选">
-            <img src="assets/nx-icons/system/more.png" alt="" aria-hidden="true">
+          <button class="nx-round-btn" id="nx-filter-btn" onclick="openHomeSort()" data-i18n-title="排序与筛选" title="排序与筛选" aria-label="排序与筛选">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-filter-ico">
+              <path d="M3 7h18M3 12h18M3 17h18"/>
+              <circle cx="9" cy="7" r="2.4"/>
+              <circle cx="16" cy="12" r="2.4"/>
+              <circle cx="8" cy="17" r="2.4"/>
+            </svg>
           </button>
         </div>
       </div>
       <div class="nx-cats">
-        <button class="nx-cat active" data-view="home" data-i18n="全部游戏">全部游戏</button>
-        <button class="nx-cat" data-view="recent" data-i18n="最近游玩">最近游玩</button>
-        <button class="nx-cat" data-view="favorites" data-i18n="收藏">收藏</button>
-        <button class="nx-cat" data-view="apps" data-i18n="我的应用">应用</button>
-        <button class="nx-cat" data-view="store" data-i18n="游戏商店">商店</button>
+        <button class="nx-cat active" data-cat="all" data-i18n="全部游戏">全部游戏</button>
+        <button class="nx-cat" data-cat="installed" data-i18n="已安装">已安装</button>
+        <button class="nx-cat" data-cat="cloud" data-i18n="云端">云端</button>
+        <button class="nx-cat" data-cat="indie" data-i18n="独立游戏">独立游戏</button>
+        <button class="nx-cat" data-cat="arpg" data-i18n="动作角色扮演">动作角色扮演</button>
       </div>
     </div>
     <div id="grid"></div>
