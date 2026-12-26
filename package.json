@@ -16,6 +16,7 @@
   "build": {
     "appId": "com.nebulax.ui",
     "productName": "NebulaX UI",
+    "asar": false,
     "directories": {
       "output": "dist"
     },

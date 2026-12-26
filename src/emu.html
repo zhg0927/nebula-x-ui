@@ -42,16 +42,18 @@
     window.EJS_volume = 0.8;
     window.EJS_defaultOptions = {};
     // 模拟器手柄映射双向同步：
-    // EJS 自带 GamepadHandler 统一处理游戏输入与内置「控制设置」按键映射（不能 terminate），
-    // 映射数据写入 EJS 原生 controls[0][id].value2，与 UI「设置 → 控制器 → 控制器设置 → 模拟器手柄」
-    // 共用 settings.emuBindings：EJS 改动 -> 回写 UI，UI 改动 -> 实时写入 EJS。
+    // EJS 自带 GamepadHandler 统一处理游戏输入与内置「控制设置」按键映射（不能 terminate）。
+    // UI「设置 → 控制器 → 控制器设置 → 模拟器手柄」(settings.emuBindings) 为唯一真源：
+    // 进入模拟器时按 UI 绑定注入 EJS 原生 controls[0][id].value2（EJS 原生标签字符串），
+    // 用户在 EJS 内置「控制设置」改键时再回写 UI，避免 EJS 每游戏独立存档反向覆盖 UI 设置。
     const EMU_ID = {
       emuB: 0, emuY: 1, emuSelect: 2, emuStart: 3,
       emuUp: 4, emuDown: 5, emuLeft: 6, emuRight: 7,
       emuA: 8, emuX: 9, emuL: 10, emuR: 11,
       emuL2: 12, emuR2: 13, emuL3: 14, emuR3: 15
     };
-    // 标准 Gamepad 按钮索引 -> EJS GamepadHandler.buttonLabels
+    // 标准 Gamepad 按钮索引 -> EJS GamepadHandler.buttonLabels（必须写标签字符串，
+    // 数字虽然也能被 gamepadEvent 的 t.index 匹配，但 EJS 设置界面会错误显示成「按钮 0/1…」）
     const EJS_LABELS = {
       0: 'BUTTON_1', 1: 'BUTTON_2', 2: 'BUTTON_3', 3: 'BUTTON_4',
       4: 'LEFT_TOP_SHOULDER', 5: 'RIGHT_TOP_SHOULDER',
@@ -93,75 +95,101 @@
           else if (s.indexOf('BUTTON ') === 0) idx = +s.slice(7);
         }
       }
-      return Number.isInteger(idx) ? (IDX_PAD_KEY[idx] || null) : null;
+      return Number.isInteger(idx) && idx >= 0 && idx <= 15 ? (IDX_PAD_KEY[idx] || null) : null;
     }
+    // 只读取当前内核方案存在的控制项，避免把该方案不支持的键以 [] 回写 UI 导致绑定丢失
     function readEjsBindings(emu) {
       const c = emu && emu.controls && emu.controls[0];
+      if (!c) return null;
       const used = new Set();
-      return emuActions.reduce((o, act) => {
-        const key = c && c[EMU_ID[act]] ? ejsValue2ToKey(c[EMU_ID[act]].value2) : null;
-        if (key && !used.has(key)) { used.add(key); o[act] = [key]; }
-        else o[act] = [];
-        return o;
-      }, {});
+      const out = {};
+      let any = false;
+      emuActions.forEach(act => {
+        const id = EMU_ID[act];
+        if (!c[id]) return;
+        any = true;
+        const key = ejsValue2ToKey(c[id].value2);
+        if (key && !used.has(key)) { used.add(key); out[act] = [key]; }
+        else out[act] = [];
+      });
+      return any ? out : null;
     }
     function applyEjsBindings(emu, bindings) {
       const c = emu && emu.controls && emu.controls[0];
       if (!c) return false;
+      // EJS 每个功能位只支持单键，重复的物理键按功能顺序只保留首次，避免一次按键触发两个功能位
+      const usedIdx = new Set();
       emuActions.forEach(act => {
+        const id = EMU_ID[act];
+        if (!c[id]) return; // 当前内核方案裁剪掉的功能位，不要强行加回
         const key = (bindings[act] || [])[0];
         const idx = PAD_KEY_IDX[key];
-        const entry = c[EMU_ID[act]] || (c[EMU_ID[act]] = {});
-        entry.value2 = idx === undefined ? '' : idx;
+        if (idx === undefined || usedIdx.has(idx)) c[id].value2 = '';
+        else { usedIdx.add(idx); c[id].value2 = EJS_LABELS[idx]; }
       });
       if (typeof emu.checkGamepadInputs === 'function') emu.checkGamepadInputs();
-      if (typeof emu.saveSettings === 'function') emu.saveSettings();
       return true;
     }
-    // EJS 当前游戏是否已有存档的控制设置（有则先以模拟器映射为准导入 UI）
-    function hasEjsSavedControls(emu) {
-      try {
-        if (!emu || typeof emu.getLocalStorageKey !== 'function') return false;
-        const raw = localStorage.getItem(emu.getLocalStorageKey());
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        const c = parsed && parsed.controlSettings && parsed.controlSettings[0];
-        return !!(c && EMU_ID && emuActions.some(act => c[EMU_ID[act]] && c[EMU_ID[act]].value2 !== undefined));
-      } catch (e) { return false; }
+    // EJS 的 connected 事件可能漏填 gamepadSelection（手柄 index 非 0 或连接时序），
+    // 而 gamepadEvent 开头要求 indexOf(...) >= 0 才处理真实按键，这里做兜底。
+    function ensureGamepadSelection(emu) {
+      const gp = emu && emu.gamepad;
+      if (!gp || !Array.isArray(gp.gamepads) || !Array.isArray(emu.gamepadSelection)) return;
+      const pad = gp.gamepads.find(p => p && p.id);
+      if (!pad) return;
+      const cur = emu.gamepadSelection[0];
+      const valid = gp.gamepads.some(p => p && (p.id + '_' + p.index) === cur);
+      if (!valid) {
+        emu.gamepadSelection[0] = pad.id + '_' + pad.index;
+        if (typeof emu.updateGamepadLabels === 'function') emu.updateGamepadLabels();
+      }
     }
+    let desiredBindings = normalizeBindings(cfg.emuBindings || DEFAULT_EMU_BINDINGS);
     let bootSynced = false;
+    let startedSynced = false;
     let lastSnapshot = '';
 
     function syncOnBoot(emu) {
-      if (bootSynced || !emu || !emu.settingsLoaded || !emu.controls || !emu.controls[0]) return false;
-      bootSynced = true;
-      if (hasEjsSavedControls(emu)) {
-        // 模拟器已有按键映射：先同步到 UI「模拟器手柄」
-        const b = readEjsBindings(emu);
-        lastSnapshot = JSON.stringify(b);
-        if (window.emuApi && window.emuApi.syncBindings) window.emuApi.syncBindings(b);
-      } else {
-        // 模拟器尚无映射存档：把 UI「模拟器手柄」注入 EJS 控制设置
-        const b = normalizeBindings(cfg.emuBindings || DEFAULT_EMU_BINDINGS);
-        applyEjsBindings(emu, b);
-        lastSnapshot = JSON.stringify(b);
+      if (!emu || !emu.settingsLoaded || !emu.controls || !emu.controls[0]) return false;
+      ensureGamepadSelection(emu);
+      if (!bootSynced) {
+        bootSynced = true;
+        applyEjsBindings(emu, desiredBindings);
+        lastSnapshot = JSON.stringify(readEjsBindings(emu) || desiredBindings);
       }
-      setInterval(() => {
-        const cur = readEjsBindings(window.EJS_emulator);
-        const snap = JSON.stringify(cur);
-        if (snap === lastSnapshot) return;
-        lastSnapshot = snap;
-        if (window.emuApi && window.emuApi.syncBindings) window.emuApi.syncBindings(cur);
-      }, 200);
-      return true;
+      // EJS 的 saveSettings() 要求 started 才落盘，游戏真正启动后再注入并保存一次
+      if (emu.started && !startedSynced) {
+        startedSynced = true;
+        applyEjsBindings(emu, desiredBindings);
+        if (typeof emu.saveSettings === 'function') emu.saveSettings();
+        lastSnapshot = JSON.stringify(readEjsBindings(emu) || desiredBindings);
+      }
+      return startedSynced;
     }
-    // UI 改动「模拟器手柄」时实时写回 EJS 控制设置
+    // 轮询：兜底手柄选中 + 捕获 EJS 内置「控制设置」的主动改键（回写 UI）
+    setInterval(() => {
+      const emu = window.EJS_emulator;
+      if (!emu || !emu.settingsLoaded) return;
+      ensureGamepadSelection(emu);
+      if (!syncOnBoot(emu)) return;
+      const cur = readEjsBindings(emu);
+      if (!cur) return;
+      const snap = JSON.stringify(cur);
+      if (snap === lastSnapshot) return;
+      lastSnapshot = snap;
+      desiredBindings = Object.assign({}, desiredBindings, cur);
+      if (window.emuApi && window.emuApi.syncBindings) window.emuApi.syncBindings(cur);
+    }, 200);
+    // UI 改动「模拟器手柄」时实时写回 EJS 控制设置并持久化
     if (window.emuApi && window.emuApi.onBindingsChanged) {
       window.emuApi.onBindingsChanged(next => {
-        const b = normalizeBindings(next || DEFAULT_EMU_BINDINGS);
-        lastSnapshot = JSON.stringify(b);
+        desiredBindings = normalizeBindings(next || DEFAULT_EMU_BINDINGS);
         const emu = window.EJS_emulator;
-        if (emu && emu.settingsLoaded && emu.controls && emu.controls[0]) applyEjsBindings(emu, b);
+        if (emu && emu.settingsLoaded && emu.controls && emu.controls[0]) {
+          applyEjsBindings(emu, desiredBindings);
+          if (emu.started && typeof emu.saveSettings === 'function') emu.saveSettings();
+          lastSnapshot = JSON.stringify(readEjsBindings(emu) || desiredBindings);
+        }
       });
     }
     window.addEventListener('blur', () => {
