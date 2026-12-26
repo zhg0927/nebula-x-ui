@@ -1071,9 +1071,14 @@ ipcMain.handle('update:apply', async (_, version, files) => {
     // 即使随后重启失败，更新也已落地，用户手动重开即为新版本。
     const res = updater.applyFilesNow(files || [], version, process.execPath);
     if (res.elevated) {
-      // 安装目录受保护：弹出 UAC，由提权脚本在进程退出后复制并重启
-      const launched = await updater.launchElevated(res.elevatedScript);
-      if (!launched.ok) return { ok: false, error: '启动提权更新失败：' + launched.error };
+      // 安装目录受保护：轮询确认 UAC 已批准且提权脚本已启动后才退出，
+      // 取消/超时则保持应用运行并把错误回报给界面，避免「提示后直接退出且未更新」。
+      const launched = await updater.launchElevated(res.elevated);
+      if (!launched.ok) {
+        try { fs.writeFileSync(res.elevated.marker, 'FAILED:ELEVATED', 'utf8'); } catch (e) {}
+        return { ok: false, error: launched.error || '未获得管理员权限，更新未安装' };
+      }
+      try { fs.writeFileSync(res.elevated.marker, 'ELEVATED', 'utf8'); } catch (e) {}
       setTimeout(() => app.quit(), 400);
       return { ok: true, elevated: true };
     }
