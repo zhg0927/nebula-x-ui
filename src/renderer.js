@@ -13,7 +13,11 @@ let selected = 0;
 let currentView = 'home';
 let filter = 'all';
 let homeCategory = 'all';
+let favCategory = 'all';
 const HOME_CATS = ['all', 'installed', 'cloud', 'indie', 'arpg'];
+const FAV_CATS = [
+  ['all', '全部'], ['action', '动作'], ['rpg', '角色扮演'], ['indie', '独立']
+];
 let detailReturnView = 'home';
 let detailReturnSelected = 0;
 let currentGame = null;
@@ -248,30 +252,14 @@ function updateGpHint() {
   const key = (txt, label) => '<span class="gp-key">' + hintKeyHtml(txt) + '</span><span>' + label + '</span>';
   const viewName = { home: t('全部游戏'), recent: t('最近游玩'), favorites: t('游戏收藏'), apps: t('我的应用'), store: t('游戏商店'), settings: t('设置'), detail: t('游戏详情') }[currentView] || t('全部游戏');
   hint.innerHTML = currentView === 'settings'
-    ? key(padComboLabel('up') + '/' + padComboLabel('down'), t('选分类')) + key(padComboLabel('confirm'), t('进入内容')) + key(padComboLabel('cancel'), t('返回分类/退出')) + '<span class="gp-view">' + viewName + '</span>'
+    ? key('A', t('确认')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换分类'))
     : currentView === 'detail'
-    ? key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) +
-      key(padComboLabel('favorite'), t('收藏')) + key(padComboLabel('media'), t('更新资料')) +
-      key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('上/下个游戏')) +
-      '<span class="gp-view">' + viewName + '</span>'
+    ? key('A', t('开始游戏')) + key('B', t('返回')) + key('X', t('收藏')) + key('Y', t('更多'))
     : currentView === 'apps'
-    ? key(padComboLabel('confirm'), t('启动应用')) + key(padComboLabel('cancel'), t('返回')) +
-      key(padComboLabel('favorite'), t('导入应用')) + key(padComboLabel('media'), t('删除应用')) +
-      key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) +
-      '<span class="gp-view">' + viewName + '</span>'
+    ? key('A', t('开始游戏')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换分类'))
     : currentView === 'store'
-    ? key(padComboLabel('prevStoreTab') + '/' + padComboLabel('nextStoreTab'), t('切换商店')) +
-      (storeUI.tab === 'study'
-        ? key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回'))
-        : key(padComboLabel('favorite'), t('搜索游戏')) + key(padComboLabel('media'), t('更新游戏库'))) +
-      '<span class="gp-view">' + viewName + '</span>'
-    : currentView === 'recent'
-    ? key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + key(padComboLabel('media'), t('删除游戏')) + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) + '<span class="gp-view">' + viewName + '</span>'
-    : currentView === 'favorites'
-    ? key(padComboLabel('confirm'), t('确认')) + key(padComboLabel('cancel'), t('返回')) + key(padComboLabel('media'), t('取消收藏')) + key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换')) + '<span class="gp-view">' + viewName + '</span>'
-    : key(padComboLabel('confirm'), t('开始游戏')) + key(padComboLabel('cancel'), t('返回')) +
-      key(padComboLabel('favorite'), t('排序')) + key(padComboLabel('media'), t('搜索')) +
-      key(padComboLabel('prevTab') + '/' + padComboLabel('nextTab'), t('切换分类'));
+    ? key('A', t('购买')) + key('B', t('返回')) + key('X', t('愿望单')) + key('Y', t('搜索'))
+    : key('A', t('开始游戏')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换分类'));
 }
 
 // 把当前手柄类型与自定义按键映射转成提示文字（例如 Xbox 的 LB / B）
@@ -368,7 +356,13 @@ function openHomeSort() {
 function visibleGames() {
   let list = games.slice();
   if (currentView === 'home' && homeCategory !== 'all') list = list.filter(g => matchHomeCategory(g, homeCategory));
-  if (filter === 'favorites') list = list.filter(g => g.favorite);
+  if (filter === 'favorites') {
+    list = list.filter(g => g.favorite);
+    const genreText = g => (Array.isArray(g.genres) ? g.genres.join(' ') : String(g.genres || ''));
+    if (favCategory === 'action') list = list.filter(g => /动作|action/i.test(genreText(g) + ' ' + (g.platform || '')));
+    if (favCategory === 'rpg') list = list.filter(g => /角色扮演|rpg|arpg/i.test(genreText(g)));
+    if (favCategory === 'indie') list = list.filter(g => /独立|indie/i.test(genreText(g) + ' ' + (g.platform || '') + ' ' + (g.source || '')));
+  }
   if (filter === 'recent') list = list.filter(g => g.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed);
   const sort = settings.sortBy || 'name';
   if (sort === 'name') list.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'zh-CN'));
@@ -542,10 +536,19 @@ function defaultFocus() {
 function updateAppsTitle(el) {
   const title = $('.apps-title');
   if (!title) return;
-  const id = el && el.dataset ? el.dataset.appId : null;
-  const item = id && appItems.find(a => a.id === id);
-  title.textContent = item ? (item.name || t('未命名应用')) : t('我的应用');
+  title.textContent = t('我的应用');
 }
+
+const APP_FALLBACK_ICONS = [
+  [/浏览器|browser|edge|chrome|firefox/i, 'browser.png'],
+  [/播放|video|player|pot|vlc/i, 'play.png'],
+  [/串流|stream|moonlight|sunshine/i, 'stream.png'],
+  [/模拟|emu|retro|steam/i, 'emulator.png'],
+  [/文件|folder|explorer/i, 'folder.png'],
+  [/截图|shot|image|相册/i, 'screenshot.png'],
+  [/商店|store/i, 'store.png'],
+  [/设置|setting|config/i, 'settings.png']
+];
 
 function setFocus(el) {
   if (!el || !isShown(el)) return;
@@ -554,8 +557,12 @@ function setFocus(el) {
   el.classList.add('gp-focus');
   el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (el.classList.contains('game-card')) {
-    const idx = $$('#grid .game-card').indexOf(el);
-    if (idx >= 0 && idx !== selected) setSelected(idx, false);
+    const grid = document.querySelector('#grid');
+    const isRecentRow = grid && grid.classList.contains('recent-mode') && !el.classList.contains('recent-hero');
+    if (!isRecentRow) {
+      const idx = $$('#grid .game-card').indexOf(el);
+      if (idx >= 0 && idx !== selected) setSelected(idx, false);
+    }
   }
   if (el.classList.contains('app-card')) updateAppsTitle(el);
   if (el.classList.contains('store-card') && (storeUI.tab === 'retro' || storeUI.tab === 'pc')) {
@@ -669,18 +676,23 @@ function navigate(dir) {
     storeNavigate(dir);
     return;
   }
-  // 三个游戏页与我的应用：双焦点；图标行只由左右控制，底部六个菜单只由 LB/RB 控制；
-  // 菜单焦点下按左右回到当前选中的图标，上下不串焦
+  // 游戏库各页与我的应用：按设计图网格做二维焦点导航
+  // 左侧主导航只由上下切换，按 A 确认；方向键上下可从卡片进入左侧导航
   if ((isHomeView() || currentView === 'apps') && !overlayOpen()) {
     const cards = $$('#grid .game-card, #apps-grid .app-card').filter(isShown);
     const fallback = isHomeView() ? Math.min(selected, cards.length - 1) : 0;
-    if (focusEl && focusEl.closest('#bottombar .nav-item')) {
+    const navs = $$('#bottombar .nav-item, #bottombar .nx-sub-item').filter(isShown);
+    const navActive = document.querySelector('#bottombar .nav-item.active, #bottombar .nx-sub-item.active');
+    const gridEl = document.querySelector('#grid, #apps-grid');
+    const cols = gridEl ? getComputedStyle(gridEl).gridTemplateColumns.split(' ').filter(Boolean).length : 1;
+    const isRecent = filter === 'recent' && document.querySelector('#grid.recent-mode');
+    const inNav = !!(focusEl && focusEl.closest('#bottombar .cat-strip'));
+    if (inNav) {
       if (dir === 'left' || dir === 'right') {
         const card = cards[fallback];
         if (card) setFocus(card);
         return;
       }
-      const navs = $$('#bottombar .nav-item').filter(isShown);
       const i = navs.indexOf(focusEl);
       if (dir === 'up' && i > 0) { setFocus(navs[i - 1]); return; }
       if (dir === 'down') {
@@ -692,19 +704,53 @@ function navigate(dir) {
       return;
     }
     if (dir === 'up') {
-      const nav = document.querySelector('#bottombar .nav-item.active');
-      if (nav) setFocus(nav);
+      if (navActive) setFocus(navActive);
+      return;
+    }
+    if (!cards.length) return;
+    const i = cards.indexOf(focusEl);
+    if (i < 0) { setFocus(cards[fallback]); return; }
+    if (isRecent) {
+      // 最近游玩：左侧大卡 + 右侧 4 行，右/下进入行列表，左回到大卡
+      if (i === 0) {
+        if (dir === 'right' || dir === 'down') setFocus(cards[Math.min(1, cards.length - 1)]);
+        return;
+      }
+      if (dir === 'left') { setFocus(cards[0]); return; }
+      if (dir === 'up' || dir === 'down') {
+        const ni = i + (dir === 'down' ? 1 : -1);
+        setFocus(cards[Math.max(1, Math.min(cards.length - 1, ni))]);
+      }
+      return;
+    }
+    if (cols > 1) {
+      const row = Math.floor(i / cols), col = i % cols;
+      const lastRow = Math.floor((cards.length - 1) / cols);
+      let ni = i;
+      if (dir === 'left') ni = col > 0 ? i - 1 : i;
+      else if (dir === 'right') ni = col < cols - 1 && i + 1 < cards.length ? i + 1 : i;
+      else if (dir === 'up') ni = row > 0 ? i - cols : i;
+      else if (dir === 'down') ni = row < lastRow ? Math.min(i + cols, cards.length - 1) : i;
+      if (ni !== i) setFocus(cards[ni]);
       return;
     }
     if (dir === 'down') return;
+    const next = (i + (dir === 'right' ? 1 : -1) + cards.length) % cards.length;
+    setFocus(cards[next]);
+    return;
+  }
+  // 设置模式：左侧主导航与快捷子项只上下切换，按 A 确认后进入设置分类
+  if (currentView === 'settings' && !overlayOpen() && focusEl && focusEl.closest('#bottombar .cat-strip')) {
+    const navs = $$('#bottombar .nav-item, #bottombar .nx-sub-item').filter(isShown);
+    const i = navs.indexOf(focusEl);
     if (dir === 'left' || dir === 'right') {
-      if (!cards.length) return;
-      const i = cards.indexOf(focusEl);
-      if (i < 0) { setFocus(cards[fallback]); return; }
-      const next = (i + (dir === 'right' ? 1 : -1) + cards.length) % cards.length;
-      setFocus(cards[next]);
+      const tab = document.querySelector('.set-tab.active');
+      if (tab) setFocus(tab);
       return;
     }
+    const ni = i + (dir === 'down' ? 1 : -1);
+    if (ni >= 0 && ni < navs.length) setFocus(navs[ni]);
+    return;
   }
   // 手柄左右键直接调节亮度/音量滑块，上下键仍可移出
   if (focusEl && focusEl.matches('input[type="range"]') && (dir === 'left' || dir === 'right')) {
@@ -794,10 +840,28 @@ function activate() {
   }
   if (focusEl.classList.contains('game-card')) {
     const idx = $$('#grid .game-card').indexOf(focusEl);
-    if (idx >= 0) {
-      setSelected(idx, false);
-      openDetail(visibleGames()[selected]);
+    if (idx < 0) return;
+    const grid = document.querySelector('#grid');
+    if (grid && grid.classList.contains('recent-mode')) {
+      if (focusEl.classList.contains('recent-hero')) {
+        launchGame(visibleGames()[selected]);
+      } else {
+        setSelected(idx, false);
+        renderGrid();
+        const hero = document.querySelector('#grid .recent-hero');
+        if (hero) setFocus(hero);
+      }
+      return;
     }
+    setSelected(idx, false);
+    openDetail(visibleGames()[selected]);
+    return;
+  }
+  if (focusEl.classList.contains('nx-sub-item')) {
+    switchView('settings');
+    switchSettingsTab(focusEl.dataset.jumpTab, true);
+    const first = settingsContentFocusables()[0];
+    if (first) setFocus(first);
     return;
   }
   if (focusEl.classList.contains('store-card')) {
@@ -1507,12 +1571,95 @@ function emptyLibraryHint(forHero) {
   return forHero ? addTip : t('这里还没有游戏，') + addTip;
 }
 
+function recentAgo(ts) {
+  if (!ts) return '';
+  const d = Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+  if (d === 0) return t('今天');
+  if (d === 1) return t('昨天');
+  return t('{n} 天前', { n: d });
+}
+
+function recentPct(g, maxPlay) {
+  if (typeof g.progress === 'number' && g.progress >= 0) return Math.min(100, Math.round(g.progress));
+  return Math.max(0, Math.min(100, Math.round(((g.playtimeMinutes || 0) / maxPlay) * 100)));
+}
+
+function makeCoverNodes(g) {
+  const coverWrap = document.createElement('div');
+  coverWrap.className = 'cover-wrap';
+  const img = document.createElement('img');
+  img.className = 'cover';
+  img.src = mediaUrl(g, 'cover');
+  const ph = document.createElement('div');
+  ph.className = 'cover-ph';
+  ph.textContent = (g.name || '?').slice(0, 1).toUpperCase();
+  ph.style.display = 'none';
+  img.onerror = () => { img.remove(); ph.style.display = 'flex'; };
+  coverWrap.appendChild(img);
+  coverWrap.appendChild(ph);
+  return coverWrap;
+}
+
+function renderRecentMode(grid, list) {
+  const maxPlay = Math.max(1, ...list.map(g => g.playtimeMinutes || 0));
+  list.forEach((g, i) => {
+    const card = document.createElement('div');
+    card.className = 'game-card ' + (i === selected ? 'recent-hero selected' : 'recent-row');
+    card.appendChild(makeCoverNodes(g));
+    if (i === selected) {
+      const pct = recentPct(g, maxPlay);
+      const shade = document.createElement('div');
+      shade.className = 'recent-hero-shade';
+      const body = document.createElement('div');
+      body.className = 'recent-hero-body';
+      body.innerHTML =
+        '<div class=recent-hero-left>' +
+          '<div class=recent-hero-title>' + escapeAttr(g.name || t('未命名')) + '</div>' +
+          '<button class=recent-play-btn type=button data-i18n=继续游玩>继续游玩</button>' +
+        '</div>' +
+        '<div class=recent-hero-stat>' +
+          '<div class=lbl data-i18n=上次游玩>上次游玩</div>' +
+          '<div class=big>' + escapeAttr(fmtMinutes(g.playtimeMinutes)) + '</div>' +
+          '<div class=recent-progress><i style=width: + pct + %></i></div>' +
+          '<div class=recent-foot><span>' + escapeAttr(t('已游玩') + ' ' + fmtMinutes(g.playtimeMinutes)) + '</span><span>' + pct + '%</span></div>' +
+        '</div>';
+      card.appendChild(shade);
+      card.appendChild(body);
+      const playBtn = body.querySelector('.recent-play-btn');
+      playBtn.onclick = (e) => { e.stopPropagation(); launchGame(g); };
+      card.onclick = () => { setSelected(i, false); setFocus(card); launchGame(g); };
+    } else {
+      const pct = recentPct(g, maxPlay);
+      const name = document.createElement('div');
+      name.className = 'name';
+      name.textContent = g.name || t('未命名');
+      const meta = document.createElement('div');
+      meta.className = 'recent-row-meta';
+      meta.textContent = t('上次游玩：') + recentAgo(g.lastPlayed);
+      const bar = document.createElement('div');
+      bar.className = 'recent-row-bar recent-progress';
+      bar.innerHTML = '<i style="width:' + pct + '%"></i>';
+      const pctEl = document.createElement('div');
+      pctEl.className = 'recent-row-pct';
+      pctEl.textContent = pct + '%';
+      card.appendChild(name);
+      card.appendChild(meta);
+      card.appendChild(bar);
+      card.appendChild(pctEl);
+      card.onclick = () => { setSelected(i, false); renderGrid(); const hero = document.querySelector('#grid .recent-hero'); if (hero) setFocus(hero); };
+    }
+    grid.appendChild(card);
+  });
+}
+
 function renderGrid() {
-  const grid = $('#grid');
+  const grid = document.querySelector('#grid');
   const list = visibleGames();
   const hadCardFocus = !!(focusEl && focusEl.classList.contains('game-card'));
   grid.innerHTML = '';
   grid.classList.toggle('empty-state', !list.length);
+  grid.classList.toggle('recent-mode', filter === 'recent' && !!list.length);
+  grid.classList.toggle('favorites-mode', filter === 'favorites' && !!list.length);
   if (selected >= list.length) selected = Math.max(0, list.length - 1);
 
   if (!list.length) {
@@ -1526,63 +1673,27 @@ function renderGrid() {
     return;
   }
 
-  list.forEach((g, i) => {
-    const card = document.createElement('div');
-    card.className = 'game-card' + (i === selected ? ' selected' : '');
-
-    const coverWrap = document.createElement('div');
-    coverWrap.className = 'cover-wrap';
-
-    const img = document.createElement('img');
-    img.className = 'cover';
-    img.src = mediaUrl(g, 'cover');
-    const ph = document.createElement('div');
-    ph.className = 'cover-ph';
-    ph.textContent = (g.name || '?').slice(0, 1).toUpperCase();
-    ph.style.display = 'none';
-    img.onerror = () => {
-      img.remove();
-      ph.style.display = 'flex';
-    };
-
-    coverWrap.appendChild(img);
-    coverWrap.appendChild(ph);
-    // 主机类型徽标（封面左上角）
-    const badge = platformBadge(g);
-    if (badge) {
-      const tag = document.createElement('div');
-      tag.className = 'plat-badge';
-      tag.style.setProperty('--b-c1', badge.c1);
-      tag.style.setProperty('--b-c2', badge.c2);
-      tag.title = badge.label;
-      // 缩写与中文名相同/已包含时只显示一段，避免 "PC PC"、"GBA GBA" 重复
-      const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9\u4e00-\u9fa5]/g, '');
-      const dup = norm(badge.short) === norm(badge.label) || norm(badge.label).indexOf(norm(badge.short)) >= 0;
-      if (dup) {
-        tag.classList.add('single');
-        tag.innerHTML = '<span class="pb-label">' + escapeAttr(badge.label) + '</span>';
-      } else {
-        tag.innerHTML = '<span class="pb-ico">' + escapeAttr(badge.short) + '</span><span class="pb-label">' + escapeAttr(badge.label) + '</span>';
+  if (filter === 'recent') { renderRecentMode(grid, list); }
+  else {
+    list.forEach((g, i) => {
+      const card = document.createElement('div');
+      card.className = 'game-card' + (i === selected ? ' selected' : '');
+      card.appendChild(makeCoverNodes(g));
+      const name = document.createElement('div');
+      name.className = 'name';
+      name.textContent = g.name || t('未命名');
+      card.appendChild(name);
+      if (g.favorite) {
+        const star = document.createElement('div');
+        star.className = 'fav-star';
+        star.textContent = '♥';
+        star.title = t('已收藏');
+        card.querySelector('.cover-wrap').appendChild(star);
       }
-      coverWrap.appendChild(tag);
-    }
-
-    const name = document.createElement('div');
-    name.className = 'name';
-    name.textContent = g.name || t('未命名');
-
-    card.appendChild(coverWrap);
-    card.appendChild(name);
-    if (g.favorite) {
-      const star = document.createElement('div');
-      star.className = 'fav-star';
-      star.textContent = '★';
-      star.title = t('已收藏');
-      coverWrap.appendChild(star);
-    }
-    card.onclick = () => { setSelected(i, false); setFocus(card); openDetail(g); };
-    grid.appendChild(card);
-  });
+      card.onclick = () => { setSelected(i, false); setFocus(card); openDetail(g); };
+      grid.appendChild(card);
+    });
+  }
 
   const active = grid.children[selected];
   if (active && active.scrollIntoView) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
@@ -1601,8 +1712,39 @@ function setSelected(i, rerender = true) {
 function render() {
   const titles = { all: t('我的游戏库'), recent: t('最近游玩'), favorites: t('游戏收藏') };
   $('#lib-title').textContent = titles[filter] || t('我的游戏库');
-  document.querySelectorAll('.nx-cat').forEach(b => b.classList.toggle('active', b.dataset.cat === homeCategory));
+  const hero = document.querySelector('#hero');
+  if (hero) hero.classList.toggle('recent-mode', filter === 'recent');
+  const cats = document.querySelector('.nx-cats');
+  if (cats) {
+    if (filter === 'favorites') {
+      cats.classList.add('fav-cats');
+      cats.innerHTML = FAV_CATS.map(([id, label]) =>
+        '<button class="nx-cat' + (id === favCategory ? ' active' : '') + '" data-fav-cat="' + id + '">' + escapeAttr(t(label)) + '</button>'
+      ).join('');
+      cats.querySelectorAll('[data-fav-cat]').forEach(b => {
+        b.onclick = () => setFavCategory(b.dataset.favCat);
+      });
+    } else {
+      cats.classList.remove('fav-cats');
+      cats.innerHTML = HOME_CATS.map((id, idx) =>
+        '<button class="nx-cat' + (id === homeCategory ? ' active' : '') + '" data-cat="' + id + '">' +
+        escapeAttr(t(['全部游戏', '已安装', '云端', '独立游戏', '动作角色扮演'][idx])) + '</button>'
+      ).join('');
+      cats.querySelectorAll('[data-cat]').forEach(b => {
+        b.onclick = () => setHomeCategory(b.dataset.cat);
+      });
+    }
+  }
   renderGrid();
+}
+
+function setFavCategory(cat) {
+  if (!FAV_CATS.some(([id]) => id === cat)) return;
+  favCategory = cat;
+  selected = 0;
+  render();
+  const card = document.querySelector('#grid .game-card.selected');
+  if (card) setFocus(card);
 }
 
 function switchView(view) {
@@ -1611,6 +1753,7 @@ function switchView(view) {
   currentView = view;
   $('#view-home').classList.toggle('hidden', view === 'settings' || view === 'detail' || view === 'store' || view === 'apps');
   $('#app').classList.toggle('detail-mode', view === 'detail');
+  $('#app').classList.toggle('settings-mode', view === 'settings');
   $('#view-detail').classList.toggle('hidden', view !== 'detail');
   $('#view-settings').classList.toggle('hidden', view !== 'settings');
   $('#view-store').classList.toggle('hidden', view !== 'store');
@@ -1623,7 +1766,11 @@ function switchView(view) {
     selected = 0;
     render();
   }
-  if (view === 'settings') renderSettings();
+  if (view === 'settings') {
+    renderSettings();
+    const activeTab = document.querySelector('.set-tab.active');
+    $$('#bottombar .nx-sub-item').forEach(b => b.classList.toggle('active', !!activeTab && b.dataset.jumpTab === activeTab.dataset.tab));
+  }
   if (view === 'store') renderStore();
   if (view === 'apps') loadApps();
   updateGpHint();
@@ -1635,6 +1782,7 @@ function switchSettingsTab(name, enterContent = false) {
   const panel = document.querySelector('.set-panel[data-panel="' + name + '"]');
   if (!tab || !panel) return;
   $$('.set-tab').forEach(t => t.classList.toggle('active', t === tab));
+  $$('#bottombar .nx-sub-item').forEach(b => b.classList.toggle('active', b.dataset.jumpTab === name));
   $$('.set-panel').forEach(p => p.classList.toggle('hidden', p !== panel));
   if (name === 'about') renderAboutPanel();
   if (name === 'cores') loadCoresPanel();
@@ -1967,10 +2115,11 @@ function renderApps() {
     card.className = 'app-card';
     card.dataset.appId = a.id;
     card.title = a.name || t('未命名应用');
-    card.innerHTML = '<div class="app-icon">' +
-      (a.iconUrl ? '<img src="' + escapeAttr(a.iconUrl) + '" alt="">' :
-        '<svg class="app-ph-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>') +
-      '</div>';
+    const hit = APP_FALLBACK_ICONS.find(([re]) => re.test(a.name || ''));
+    const fallback = hit ? '<img src="assets/nx-icons/nav/' + hit[1] + '" alt="">' :
+      '<svg class="app-ph-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+    card.innerHTML = '<div class="app-icon">' + (a.iconUrl ? '<img src="' + escapeAttr(a.iconUrl) + '" alt="">' : fallback) + '</div>' +
+      '<div class="app-name">' + escapeAttr(a.name || t('未命名应用')) + '</div>';
     frag.appendChild(card);
   }
   grid.replaceChildren(frag);
@@ -2171,6 +2320,7 @@ async function loadStoreList(force = false) {
   storeUI.page = Math.max(1, Math.min(storeUI.pages, (r && r.page) || 1));
 
   await resolveStoreCovers(storeUI.items);
+  renderStoreFeatured();
   renderStorePager();
 
   if (!storeUI.items.length) {
@@ -2445,6 +2595,36 @@ function ensureStudyBrowser() {
     if (urlEl) urlEl.textContent = STUDY_URL;
     wv.src = STUDY_URL;
   }
+}
+
+function renderStoreFeatured() {
+  const isPc = storeUI.tab === 'pc';
+  const box = document.querySelector(isPc ? '#pc-featured' : '#store-featured');
+  if (!box) return;
+  const items = isPc ? (storeUI.pc.items || []) : (storeUI.items || []);
+  box.innerHTML = '';
+  box.style.gridTemplateColumns = '';
+  if (!items.length) return;
+  items.slice(0, 3).forEach((it, i) => {
+    const el = document.createElement('div');
+    el.className = 'store-feat';
+    const cover = isPc ? (storeUI.pc.coverCache[it.cover] || '') : storeCoverUrl(it);
+    if (cover) el.innerHTML = '<img src="' + escapeAttr(cover) + '" alt="">';
+    const title = document.createElement('div');
+    title.className = 'store-feat-title';
+    title.textContent = it.name || it.title || t('未命名');
+    el.appendChild(title);
+    if (i === 0) {
+      const badge = document.createElement('div');
+      badge.className = 'store-feat-badge';
+      badge.textContent = isPc ? (it.sources || []).map(s => s === 'steam' ? 'Steam' : 'Epic').join(' / ') : (it.year || '');
+      if (badge.textContent) el.appendChild(badge);
+    }
+    el.onclick = () => isPc ? openPcDetail(i) : openStoreDetail(i);
+    box.appendChild(el);
+  });
+  if (box.children.length === 2) box.style.gridTemplateColumns = '1fr 1fr';
+  else box.style.gridTemplateColumns = '';
 }
 
 function renderStore() {
@@ -2907,6 +3087,7 @@ async function loadPcList(force = false) {
     frag.appendChild(card);
   });
   grid.replaceChildren(frag);
+  renderStoreFeatured();
   refocusStoreGrid(grid);
 }
 
@@ -4835,6 +5016,12 @@ function cycleTab(delta) {
     setHomeCategory(HOME_CATS[(i + delta + HOME_CATS.length) % HOME_CATS.length]);
     return;
   }
+  if (currentView === 'favorites' && FAV_CATS.length) {
+    const ids = FAV_CATS.map(([id]) => id);
+    const i = ids.indexOf(favCategory);
+    setFavCategory(ids[(i + delta + ids.length) % ids.length]);
+    return;
+  }
   const tabs = ['home', 'recent', 'favorites', 'apps', 'store', 'settings'];
   let i = tabs.indexOf(currentView);
   if (i < 0) i = 0;
@@ -5465,8 +5652,11 @@ function bind() {
   document.querySelectorAll('.nav-item').forEach(b => {
     b.onclick = () => switchView(b.dataset.view);
   });
+  document.querySelectorAll('.nx-sub-item').forEach(b => {
+    b.onclick = () => { switchView('settings'); switchSettingsTab(b.dataset.jumpTab, true); };
+  });
   document.querySelectorAll('.nx-cat').forEach(b => {
-    b.onclick = () => setHomeCategory(b.dataset.cat);
+    b.onclick = () => b.dataset.favCat ? setFavCategory(b.dataset.favCat) : setHomeCategory(b.dataset.cat);
   });
 
   // 我的应用：点击图标直接启动；导入与删除由手柄 X/Y 触发

@@ -6,6 +6,7 @@
 <link rel="icon" type="image/png" href="assets/icon-256.png">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="nebula-theme.css">
+<link rel="stylesheet" href="nebula-pages.css">
 </head>
 <body>
 <div id="app">
@@ -70,42 +71,55 @@
 
   <section id="view-detail" class="view hidden">
     <div id="detail-bg"></div>
-    <div class="detail-body">
-      <div class="detail-main">
-        <h1 id="detail-name"></h1>
-        <div class="detail-media">
-          <div class="detail-cover-wrap"><img id="detail-cover" alt=""><div id="detail-cover-ph" class="detail-cover-ph"></div></div>
-          <div class="detail-cover-actions">
-            <button id="detail-play" class="btn primary big-play"><span class="btn-ico">▶</span><span data-i18n="开始游戏">开始游戏</span></button>
-            <button id="detail-delete" class="btn primary big-play danger"><span class="btn-ico"><svg class="del-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><span data-i18n="删除游戏">删除游戏</span></button>
-          </div>
-          <div class="detail-side-tools">
-            <button id="detail-fav" class="btn tool-btn" data-i18n-title="收藏" title="收藏" data-i18n-aria="收藏" aria-label="收藏">
-              <span class="btn-ico"><svg class="tool-svg star-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.9l2.78 5.63 6.22.9-4.5 4.39 1.06 6.19L12 17.22l-5.56 2.92 1.06-6.19-4.5-4.39 6.22-.9z"></path></svg></span>
-            </button>
-            <button id="detail-download" class="btn tool-btn" data-i18n-title="下载素材" title="下载素材" data-i18n-aria="下载素材" aria-label="下载素材">
-              <span class="btn-ico"><svg class="tool-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11"></path><path d="M7.5 10L12 14.5 16.5 10"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg></span>
-            </button>
-            <button id="detail-config" class="btn tool-btn" data-i18n-title="启动配置" title="启动配置" data-i18n-aria="设置" aria-label="设置">
-              <span class="btn-ico"><svg class="tool-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
-            </button>
-          </div>
-        </div>
-        <div class="detail-desc-panel">
-          <div id="detail-desc" class="detail-desc" data-i18n="尚无简介，点击「下载素材」可自动获取并按所选语言翻译。">尚无简介，点击「下载素材」可自动获取并按所选语言翻译。</div>
-        </div>
+    <div class="nx-hero-row">
+      <div class="lib-title" data-i18n="我的游戏库">我的游戏库</div>
+      <div id="library-head">
+        <button class="nx-round-btn" onclick="openTvSearch()" data-i18n-title="搜索" title="搜索" aria-label="搜索">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-search-ico"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
+        </button>
+        <button class="nx-round-btn" onclick="openHomeSort()" data-i18n-title="排序与筛选" title="排序与筛选" aria-label="排序与筛选">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-filter-ico"><path d="M3 7h18M3 12h18M3 17h18"/><circle cx="9" cy="7" r="2.4"/><circle cx="16" cy="12" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>
+        </button>
       </div>
-      <div class="detail-right">
-        <img id="detail-logo" alt="">
-        <div id="detail-meta" class="meta-row"></div>
-        <div id="detail-facts" class="detail-facts"></div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-cover-col">
+        <div class="detail-cover-wrap"><img id="detail-cover" alt=""><div id="detail-cover-ph" class="detail-cover-ph"></div></div>
+      </div>
+      <div class="detail-info-panel">
+        <div class="detail-info-top">
+          <div class="detail-info-text">
+            <h1 id="detail-name"></h1>
+            <div id="detail-meta" class="meta-row"></div>
+            <div id="detail-desc" class="detail-desc" data-i18n="尚无简介，点击「下载素材」可自动获取并按所选语言翻译。">尚无简介，点击「下载素材」可自动获取并按所选语言翻译。</div>
+          </div>
+          <img id="detail-logo" alt="">
+        </div>
+        <div class="detail-cover-actions">
+          <button id="detail-play" class="btn primary big-play"><span class="btn-ico">▶</span><span data-i18n="开始游戏">开始游戏</span></button>
+          <button id="detail-download" class="btn"><span class="btn-ico"><svg class="tool-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11"></path><path d="M7.5 10L12 14.5 16.5 10"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg></span><span data-i18n="下载素材">下载素材</span></button>
+          <button id="detail-fav" class="btn"><span class="btn-ico"><svg class="tool-svg star-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.9l2.78 5.63 6.22.9-4.5 4.39 1.06 6.19L12 17.22l-5.56 2.92 1.06-6.19-4.5-4.39 6.22-.9z"></path></svg></span><span data-i18n="加入收藏">加入收藏</span></button>
+          <button id="detail-config" class="btn"><span class="btn-ico"><svg class="tool-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l-.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l-.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l-.15-.09a2 2 0 0 0-.73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></span><span data-i18n="启动配置">启动配置</span></button>
+          <button id="detail-delete" class="btn danger"><span class="btn-ico"><svg class="del-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span><span data-i18n="删除游戏">删除游戏</span></button>
+        </div>
         <div id="detail-shots" class="detail-shots"></div>
+        <div id="detail-facts" class="detail-facts"></div>
       </div>
     </div>
   </section>
 
   <section id="view-store" class="view hidden">
-    <div class="store-page-title" data-i18n="游戏商店">游戏商店</div>
+    <div class="nx-hero-row">
+      <div class="store-page-title" data-i18n="游戏商店">游戏商店</div>
+      <div id="library-head">
+        <button class="nx-round-btn" onclick="openTvSearch()" data-i18n-title="搜索" title="搜索" aria-label="搜索">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-search-ico"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
+        </button>
+        <button class="nx-round-btn" onclick="openHomeSort()" data-i18n-title="排序与筛选" title="排序与筛选" aria-label="排序与筛选">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-filter-ico"><path d="M3 7h18M3 12h18M3 17h18"/><circle cx="9" cy="7" r="2.4"/><circle cx="16" cy="12" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>
+        </button>
+      </div>
+    </div>
     <div id="store-head">
       <div class="store-tab-side left" aria-hidden="true">
         <span class="store-tab-arrow">‹</span>
@@ -132,12 +146,16 @@
     </div>
     <div id="dl-queue-card" class="idle"><div class="dl-ticker-screen idle" data-i18n="暂无下载任务">暂无下载任务</div></div>
     <div id="store-retro" class="store-pane">
+      <div id="store-featured" class="store-featured"></div>
       <div id="store-status" class="store-status"></div>
+      <div class="store-section-title" data-i18n="热销榜">热销榜</div>
       <div id="store-grid"></div>
       <div id="store-pager" class="store-pager"></div>
     </div>
     <div id="store-pc" class="store-pane hidden">
+      <div id="pc-featured" class="store-featured"></div>
       <div id="pc-status" class="store-status"></div>
+      <div class="store-section-title" data-i18n="热销榜">热销榜</div>
       <div id="pc-grid"></div>
       <div id="pc-pager" class="store-pager"></div>
     </div>
@@ -154,8 +172,16 @@
   </section>
 
   <section id="view-apps" class="view hidden">
-    <div id="apps-head">
+    <div id="apps-head" class="nx-hero-row">
       <div class="apps-title" data-i18n="我的应用">我的应用</div>
+      <div id="library-head">
+        <button class="nx-round-btn" onclick="openTvSearch()" data-i18n-title="搜索" title="搜索" aria-label="搜索">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-search-ico"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
+        </button>
+        <button class="nx-round-btn" onclick="importApps()" data-i18n-title="排序与筛选" title="排序与筛选" aria-label="排序与筛选">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-filter-ico"><path d="M3 7h18M3 12h18M3 17h18"/><circle cx="9" cy="7" r="2.4"/><circle cx="16" cy="12" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>
+        </button>
+      </div>
     </div>
     <div id="apps-grid"></div>
   </section>
@@ -246,6 +272,8 @@
 
         <div class="set-panel hidden" data-panel="display">
           <h2 data-i18n="显示">显示</h2>
+          <div class="nx-set-split">
+            <div class="set-main">
           <div class="set-group">
             <div class="set-group-title" data-i18n="画面">画面</div>
             <div class="set-row stack">
@@ -280,10 +308,15 @@
               <div class="set-row-ctrl"><select id="s-sort"><option value="name" data-i18n="名称">名称</option><option value="recent" data-i18n="最近游玩">最近游玩</option><option value="added" data-i18n="添加时间">添加时间</option><option value="playtime" data-i18n="游玩时长">游玩时长</option></select></div>
             </div>
           </div>
+            </div>
+            <div class="nx-set-preview"><div class="nx-set-preview-screen"></div><div class="nx-set-preview-cap" data-i18n="画面预览">画面预览</div></div>
+          </div>
         </div>
 
         <div class="set-panel hidden" data-panel="audio">
           <h2 data-i18n="音频">音频</h2>
+          <div class="nx-set-split">
+            <div class="set-main">
           <div class="set-group">
             <div class="set-group-title" data-i18n="声音输出">声音输出</div>
             <div class="set-row">
@@ -305,6 +338,9 @@
                 <b id="a-volume-val">50%</b>
               </div>
             </div>
+          </div>
+            </div>
+            <div class="nx-set-preview"><div class="nx-set-preview-screen"></div><div class="nx-set-preview-cap" data-i18n="音频可视化">音频可视化</div></div>
           </div>
         </div>
 
@@ -607,6 +643,13 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
           <span class="nav-label" data-i18n="设置">设置</span>
         </button>
+      </div>
+      <div class="nx-nav-sub" id="nx-nav-sub">
+        <button class="nx-sub-item" data-jump-tab="display"><span class="nx-sub-ico"></span><span data-i18n="显示">显示</span><span class="nx-sub-arrow">›</span></button>
+        <button class="nx-sub-item" data-jump-tab="audio"><span class="nx-sub-ico"></span><span data-i18n="音频">音频</span></button>
+        <button class="nx-sub-item" data-jump-tab="controller"><span class="nx-sub-ico"></span><span data-i18n="控制器">控制器</span></button>
+        <button class="nx-sub-item" data-jump-tab="power"><span class="nx-sub-ico"></span><span data-i18n="系统电源">系统电源</span></button>
+        <button class="nx-sub-item" data-jump-tab="about"><span class="nx-sub-ico"></span><span data-i18n="关于">关于</span></button>
       </div>
       <span class="bump-tag">RB</span>
     </div>

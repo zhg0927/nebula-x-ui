@@ -38,7 +38,7 @@ const FILES = [
   'app-version.json',
   'main.js', 'preload.js', 'emu-preload.js',
   'lib/store.js', 'lib/media.js', 'lib/launcher.js', 'lib/autostart.js', 'lib/systemtime.js', 'lib/systempanel.js', 'lib/updater.js', 'lib/scan-platforms.js', 'lib/store-online.js', 'lib/pc-store.js', 'lib/pc-downloader.js', 'lib/cores.js', 'lib/paths.js', 'lib/apps.js',
-  'src/index.html', 'src/renderer.js', 'src/styles.css', 'src/nebula-theme.css', 'src/i18n.js', 'src/pad-art.js', 'src/pad-profiles.js', 'src/emu.html',
+  'src/index.html', 'src/renderer.js', 'src/styles.css', 'src/nebula-theme.css', 'src/nebula-pages.css', 'src/i18n.js', 'src/pad-art.js', 'src/pad-profiles.js', 'src/emu.html',
   'src/assets/logo.png', 'src/assets/controller.png', 'src/assets/intro.mp4', 'src/assets/fonts/SwichFont.ttf',
   'src/assets/wallpaper-nebula.jpg',
   'src/assets/icon.svg', 'src/assets/icon-1024.png', 'src/assets/icon-256.png', 'src/assets/icon.ico',
