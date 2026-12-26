@@ -4180,6 +4180,7 @@ function setAudioMutedUI(muted) {
   if (btn) btn.classList.toggle('muted', audioMuted);
   const bar = $('#a-volume-track') && $('#a-volume-track').closest('.brightness-bar');
   if (bar) bar.classList.toggle('muted', audioMuted);
+  setStatusBarIcon('sb-audio', audioMuted ? 'mute' : 'volume');
 }
 
 async function refreshAudioInfo() {
@@ -4615,6 +4616,59 @@ function openVibrateTest() {
   $('#vibe-test-close').onclick = closeModal;
 }
 
+// 顶部状态栏图标（nebula-x statusbar 套图）：按真实状态切换变体
+const SB_ICON_DIR = 'assets/nx-icons/statusbar/';
+function setStatusBarIcon(id, name, hidden, dir) {
+  const img = $('#' + id);
+  if (!img) return;
+  if (hidden) { img.classList.add('is-hidden'); return; }
+  img.classList.remove('is-hidden');
+  const src = (dir || SB_ICON_DIR) + name + '.png';
+  if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+}
+
+async function refreshStatusBarIcons() {
+  // 网络：Wi-Fi 强/弱/断开，有线时显示有线图标
+  try {
+    const r = netInfoCache || (window.api && api.networkInfo ? await api.networkInfo() : null);
+    if (r && r.ok) {
+      const w = r.wifi || {};
+      const e = r.ethernet || {};
+      if (w.connected) {
+        setStatusBarIcon('sb-wifi', (Number(w.signal) || 0) >= 60 ? 'wifi-strong' : 'wifi-weak');
+      } else if (e.connected) {
+        setStatusBarIcon('sb-wifi', 'network', false, 'assets/nx-icons/system/');
+      } else {
+        setStatusBarIcon('sb-wifi', 'wifi-off');
+      }
+      const wifiEl = $('#sb-wifi');
+      if (wifiEl) wifiEl.title = w.connected ? (w.ssid + ' (' + (w.signal || 0) + '%)') : (e.connected ? '有线网络' : 'Wi-Fi 未连接');
+    }
+  } catch (_) {}
+
+  // 手柄：已连接 / 带电量
+  try {
+    const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+    const pad = pads[0];
+    const padEl = $('#sb-pad');
+    if (pad) {
+      const hasBattery = typeof pad.batteryLevel === 'number' && pad.batteryLevel >= 0;
+      setStatusBarIcon('sb-pad', hasBattery ? 'pad-battery' : 'pad-connected');
+      if (padEl) padEl.title = hasBattery ? ('手柄电量 ' + Math.round(pad.batteryLevel * 100) + '%') : (pad.id || '手柄已连接');
+    } else {
+      setStatusBarIcon('sb-pad', null, true);
+    }
+  } catch (_) {}
+
+  // 静音状态
+  try {
+    if (window.api && api.audioInfo) {
+      const a = await api.audioInfo();
+      if (a && a.ok) setAudioMutedUI(!!a.muted);
+    }
+  } catch (_) {}
+}
+
 function tick() {
   const d = displayNow();
   const clock = $('#status-clock');
@@ -4643,13 +4697,14 @@ function setBatteryStatus(level, charging, unknown) {
   const inner = el.querySelector('.battery-in-text');
   if (outer) outer.textContent = txt;
   if (inner) inner.textContent = txt;
+  el.classList.toggle('is-charging', !!charging);
+  el.classList.toggle('is-low', !charging && !unknown && level <= 0.2);
+  setStatusBarIcon('sb-battery', unknown ? 'battery-full' : (charging ? 'battery-charging' : (level <= 0.2 ? 'battery-low' : 'battery-full')));
   if (unknown) {
     if (fill) fill.setAttribute('width', '0');
     return;
   }
   if (fill) fill.setAttribute('width', Math.max(0.01, 17.5 * Math.min(1, Math.max(0, level))).toFixed(1));
-  el.classList.toggle('is-charging', !!charging);
-  el.classList.toggle('is-low', !charging && level <= 0.2);
 }
 
 function back() {
@@ -5627,6 +5682,10 @@ async function init() {
   if (afterReset) toast(t('已恢复初始设置'));
   tick();
   setInterval(tick, 1000);
+  refreshStatusBarIcons();
+  setInterval(refreshStatusBarIcons, 60000);
+  window.addEventListener('gamepadconnected', refreshStatusBarIcons);
+  window.addEventListener('gamepaddisconnected', refreshStatusBarIcons);
   api.onToast(p => toast(p.message));
   api.onGameExited(async (p) => {
     games = await api.getGames();

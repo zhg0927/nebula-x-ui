@@ -19,6 +19,8 @@
   --accent3: #FF4FD8;
   --cyan: #3BE8FF;
   --fav-star: #FF4FD8;
+  --nx-warning: #FFC24B;
+  --nx-danger: #FF4D6D;
   --nx-grad-nebula: linear-gradient(135deg, #9B5CFF 0%, #3BE8FF 100%);
   --nx-grad-focus: linear-gradient(90deg, rgba(155, 92, 255, .95), rgba(59, 232, 255, .95));
   --nx-blur: blur(18px) saturate(140%);
@@ -92,12 +94,17 @@ body {
   color: #E8DFFF;
   font-size: 12px; font-weight: 600;
 }
-#topbar .nx-mode-badge img { width: 15px; height: 15px; object-fit: contain; display: block; }
-#topbar .top-right { display: flex; align-items: center; gap: 14px; }
-#topbar .nx-status-ico { width: 18px; height: 18px; object-fit: contain; display: block; opacity: .92; }
-#topbar .nx-cpu-chip { display: none; }
+#topbar .nx-mode-badge img { width: 20px; height: 20px; object-fit: contain; display: block; }
+#topbar .top-right { display: flex; align-items: center; gap: 16px; }
+#topbar .nx-status-ico { width: 24px; height: 24px; object-fit: contain; display: block; opacity: .95; }
+#topbar .nx-status-ico.is-hidden { display: none; }
+#topbar .nx-cpu-chip { display: none; align-items: center; gap: 5px; font-family: var(--nx-font-num); font-size: 14px; font-weight: 700; color: var(--nx-text-dim); }
+#topbar .nx-cpu-chip.is-warm .chip-text { color: var(--nx-warning); }
+#topbar .nx-cpu-chip.is-hot .chip-text { color: var(--nx-danger); }
 #topbar .status-battery { gap: 6px; font-size: 14px; font-weight: 700; font-family: var(--nx-font-num); }
-#topbar .nx-battery-ico { width: 24px; height: 16px; object-fit: contain; display: block; }
+#topbar .status-battery.is-low .chip-text { color: var(--nx-danger); }
+#topbar .status-battery.is-charging .chip-text { color: var(--cyan); }
+#topbar .nx-battery-ico { width: 26px; height: 26px; object-fit: contain; display: block; }
 #topbar .battery-ico, #topbar .wifi-ico { display: none; }
 #topbar .status-battery.pct-inside .chip-text,
 #topbar .status-battery.pct-none .chip-text { display: inline; }
@@ -677,14 +684,14 @@ body {
   opacity: .9;
 }
 #view-settings .set-tab[data-tab="general"]   { --tab-ico: url("assets/nx-icons/nav/settings.png"); }
-#view-settings .set-tab[data-tab="display"]   { --tab-ico: url("assets/nx-icons/status/brightness.png"); }
-#view-settings .set-tab[data-tab="audio"]     { --tab-ico: url("assets/nx-icons/status/volume.png"); }
+#view-settings .set-tab[data-tab="display"]   { --tab-ico: url("assets/nx-icons/statusbar/brightness.png"); }
+#view-settings .set-tab[data-tab="audio"]     { --tab-ico: url("assets/nx-icons/statusbar/volume.png"); }
 #view-settings .set-tab[data-tab="controller"]{ --tab-ico: url("assets/nx-icons/controller/dpad.png"); }
 #view-settings .set-tab[data-tab="network"]   { --tab-ico: url("assets/nx-icons/system/network.png"); }
 #view-settings .set-tab[data-tab="storage"]   { --tab-ico: url("assets/nx-icons/system/disk.png"); }
 #view-settings .set-tab[data-tab="data"]      { --tab-ico: url("assets/nx-icons/system/cloud.png"); }
 #view-settings .set-tab[data-tab="cores"]     { --tab-ico: url("assets/nx-icons/nav/emulator.png"); }
-#view-settings .set-tab[data-tab="power"]     { --tab-ico: url("assets/nx-icons/status/temperature.png"); }
+#view-settings .set-tab[data-tab="power"]     { --tab-ico: url("assets/nx-icons/statusbar/thermometer.png"); }
 #view-settings .set-tab[data-tab="about"]     { --tab-ico: url("assets/nx-icons/status/clock.png"); }
 #view-settings .set-tab.active .tab-ico::before { filter: brightness(.35) saturate(.4); }
 
