@@ -3542,13 +3542,17 @@ function renderEmuPanel() {
   $$('#emu-rows .emu-row').forEach(b => {
     b.onclick = () => activateCore(b.dataset.pid, b.dataset.core, b.dataset.state);
   });
-  const downloadBtn = $('#emu-scan');
-  if (downloadBtn) downloadBtn.onclick = async () => {
-    coreJobTarget = null;
-    const r = await api.coresDownloadMany([], false);
-    if (r && r.job) { toast(t('开始下载常用内核')); coresProgressShow(r.job); }
-    else toast(t('下载失败：') + ((r && r.error) || t('未知错误')));
-  };
+  const commonBtn = $('#cores-download-common');
+  if (commonBtn) commonBtn.onclick = () => downloadCoreList([], t('开始下载常用内核'));
+  const catBtn = $('#cores-download-cat');
+  if (catBtn) catBtn.onclick = () => downloadCoreList(plat.cores.map(c => c.id), t('开始下载本类别内核'));
+}
+
+async function downloadCoreList(list, msg) {
+  coreJobTarget = null;
+  const r = await api.coresDownloadMany(list, false);
+  if (r && r.job) { toast(msg); coresProgressShow(r.job); }
+  else toast(t('下载失败：') + ((r && r.error) || t('未知错误')));
 }
 
 async function activateCore(pid, core, state) {

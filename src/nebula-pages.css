@@ -571,8 +571,20 @@
   display: flex; flex-direction: column; justify-content: center;
 }
 
-/* 14 模拟器配置：左模拟器列表 + 右当前模拟器详情（设计图 14） */
-#view-settings .set-panel[data-panel="cores"] h2 { font-size: 40px; margin-bottom: 14px; }
+/* 14 模拟器配置：左核心类别 + 右当前核心 / 其他可下载核心（设计图 14） */
+#view-settings .set-panel[data-panel="cores"] .cores-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 14px;
+}
+#view-settings .set-panel[data-panel="cores"] .cores-head h2 { font-size: 40px; margin-bottom: 0; flex: 0 0 auto; }
+#view-settings .set-panel[data-panel="cores"] .cores-head-btn {
+  min-height: 40px; flex: 0 0 auto; padding: 0 20px;
+  border: none; border-radius: 999px;
+  background: linear-gradient(100deg, #9B5CFF 0%, #FF4FD8 100%);
+  color: #FFFFFF; font-size: 15px; font-weight: 800; font-family: inherit; cursor: pointer;
+  box-shadow: 0 0 18px rgba(155, 92, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+#view-settings .set-panel[data-panel="cores"] .cores-head-btn:hover { filter: brightness(1.08); }
 #view-settings .set-panel[data-panel="cores"] .cores-layout {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
