@@ -806,9 +806,9 @@ function navigate(dir) {
   // SteamOS 风格按键配置弹窗：侧栏/绑定行/命令选择器独立导航
   if (smModalOpen()) { smNavigate(dir); return; }
 
-  // 通用 / 显示 / 音频 / 数据管理页：内容区按从上到下逐项命中，左右键不横跳，到首尾不绕回
+  // 通用 / 显示 / 音频 / 控制器 / 数据管理页：内容区按从上到下逐项命中，左右键不横跳，到首尾不绕回
   const linearPanels = currentView === 'settings' && !overlayOpen()
-    ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="display"], #view-settings .set-panel[data-panel="audio"], #view-settings .set-panel[data-panel="data"]') : [];
+    ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="display"], #view-settings .set-panel[data-panel="audio"], #view-settings .set-panel[data-panel="controller"], #view-settings .set-panel[data-panel="data"]') : [];
   const linearPanel = linearPanels.find(p => p.contains(focusEl));
   if (linearPanel) {
     // 胶囊组：上下键整组算一行；刷新率左右键仅移动候选焦点，按 A 才真正切换；输出设备左右键即时切换
@@ -4052,6 +4052,10 @@ async function renderSettings() {
   $('#s-controller').checked = !!settings.controller;
   $('#s-sort').value = settings.sortBy || 'name';
   $('#s-padtype').value = settings.padType || 'xbox';
+  const vib = $('#s-vibration');
+  if (vib) vib.value = settings.vibration || 'high';
+  const gyro = $('#s-gyro');
+  if (gyro) gyro.checked = !!settings.gyro;
   $('#s-language').value = settings.language || 'zh-CN';
   $('#s-timezone').value = settings.timeZone || 'auto';
   $('#s-clock24').value = settings.clock24 === false ? '12' : '24';
@@ -4265,8 +4269,11 @@ function resetAboutUpdate() {
 
 async function renderAboutPanel() {
   resetAboutUpdate();
-  const appTag = appInfo.version ? 'NebulaOS ' + appInfo.version : '';
-  setUText('#a-version', appTag || '—');
+  if (!appInfo.version && api.appInfo) {
+    try { appInfo = await api.appInfo(); } catch (e) { /* 保留占位 */ }
+  }
+  const appTag = appInfo.version ? 'NebulaX UI V' + String(appInfo.version).replace(/^v/i, '') : 'NebulaX UI V—';
+  setUText('#a-version', appTag);
   setUText('#a-client', appInfo.clientVersion ? 'v' + appInfo.clientVersion : '—');
   await Promise.all([
     (async () => {
@@ -4281,9 +4288,6 @@ async function renderAboutPanel() {
       try {
         const d = await api.deviceInfo ? await api.deviceInfo() : null;
         if (!d || !d.ok) return;
-        const osShort = (d.os || '').replace(/^Microsoft\s+/i, '').replace(/\s+64\s*位$/i, '').trim();
-        const ver = [osShort, appTag].filter(Boolean).join(' · ');
-        setUText('#a-version', ver || '—');
         setUText('#a-cpu', d.cpu || '—');
         setUText('#a-gpu', d.gpu || '—');
         setUText('#a-memory', d.memory || '—');
@@ -4953,6 +4957,8 @@ async function applyDisplayChange(id) {
 async function applyControllerChange(id) {
   if (id === 's-controller') settings.controller = $('#s-controller').checked;
   else if (id === 's-padtype') settings.padType = $('#s-padtype').value || 'xbox';
+  else if (id === 's-vibration') settings.vibration = $('#s-vibration').value || 'high';
+  else if (id === 's-gyro') settings.gyro = $('#s-gyro').checked;
   else return;
   try {
     await api.saveSettings(settings);
@@ -6566,7 +6572,6 @@ function bind() {
   $('#about-update-settings').onclick = openUpdateSettingsModal;
   $('#btn-pad-test').onclick = openPadTest;
   $('#btn-vibe-test').onclick = openVibrateTest;
-  $('#btn-key-map').onclick = openKeyMapping;
   $('#s-brightness').addEventListener('input', (e) => {
     updateBrightnessBar(e.target.value);
     clearTimeout(brightnessTimer);
@@ -6580,7 +6585,7 @@ function bind() {
     const el = $('#' + id);
     if (el) el.onchange = () => applyDisplayChange(id);
   });
-  ['s-controller', 's-padtype'].forEach(id => {
+  ['s-controller', 's-padtype', 's-vibration', 's-gyro'].forEach(id => {
     const el = $('#' + id);
     if (el) el.onchange = () => applyControllerChange(id);
   });

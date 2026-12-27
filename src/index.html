@@ -389,44 +389,38 @@
 
         <div class="set-panel hidden" data-panel="controller">
           <h2 data-i18n="控制器">控制器</h2>
-          <div class="nx-pad-layout">
-            <div class="nx-pad-hero"><img src="assets/nx-controller-panel.png" alt="Controller"></div>
-            <div class="nx-pad-params">
-              <div class="nx-disp-block">
-                <div class="nx-disp-slider-head"><span data-i18n="摇杆死区">摇杆死区</span><b>8%</b></div>
-                <div class="brightness-bar win11 nx-slider-only"><div class="bb-track"><div class="bb-fill" style="width:8%"></div><div class="bb-thumb" style="left:8%"></div><input type="range" min="0" max="30" value="8" data-i18n-aria="摇杆死区" aria-label="摇杆死区"></div></div>
-              </div>
-              <div class="nx-disp-block">
-                <div class="nx-disp-slider-head"><span data-i18n="扳机行程">扳机行程</span><b>70%</b></div>
-                <div class="brightness-bar win11 nx-slider-only"><div class="bb-track"><div class="bb-fill" style="width:70%"></div><div class="bb-thumb" style="left:70%"></div><input type="range" min="0" max="100" value="70" data-i18n-aria="扳机行程" aria-label="扳机行程"></div></div>
-              </div>
-              <div class="nx-pad-row"><span data-i18n="震动强度">震动强度</span><div class="nx-pill-row"><button class="nx-pill" type="button" data-i18n="低">低</button><button class="nx-pill" type="button" data-i18n="中">中</button><button class="nx-pill active" type="button" data-i18n="高">高</button></div></div>
-              <div class="nx-pad-row"><span data-i18n="陀螺仪开关">陀螺仪开关</span><span class="nx-pad-right"><em data-i18n="关">关</em><label class="check"><input type="checkbox" class="nx-demo-toggle"></label></span></div>
-              <div class="nx-pad-row"><span data-i18n="背键映射">背键映射</span><button id="btn-key-map" class="nx-val-btn" type="button">M1 / M2 <i>›</i></button></div>
+          <div class="set-group">
+            <div class="set-group-title" data-i18n="手柄设置">手柄设置</div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="启用手柄导航">启用手柄导航</div></div>
+              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-controller"></label></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="手柄名称">手柄名称</div></div>
+              <div class="set-row-ctrl"><div id="pad-connected" class="set-row-val" data-i18n="未检测到手柄">未检测到手柄</div></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="手柄类型">手柄类型</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><select id="s-padtype"><option value="xbox" data-i18n="Xbox 手柄">Xbox 手柄</option><option value="playstation" data-i18n="PlayStation 手柄">PlayStation 手柄</option><option value="switch" data-i18n="Switch Pro 手柄">Switch Pro 手柄</option></select><span class="nx-chev">›</span></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="震动强度">震动强度</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><select id="s-vibration"><option value="low" data-i18n="低">低</option><option value="mid" data-i18n="中">中</option><option value="high" selected data-i18n="高">高</option></select><span class="nx-chev">›</span></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="陀螺仪开关">陀螺仪开关</div></div>
+              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-gyro" class="nx-demo-toggle"></label></div>
             </div>
           </div>
-          <button id="btn-pad-test" class="nx-pad-calibrate" type="button" data-i18n="校准摇杆">校准摇杆</button>
-          <div class="nx-extra-wrap">
-            <button class="nx-extra-toggle" data-extra="controller" data-i18n="更多设置">更多设置</button>
-            <div class="nx-extra hidden" id="nx-extra-controller">
-              <div class="set-group">
-                <div class="set-row">
-                  <div class="set-row-info"><div class="row-label" data-i18n="启用手柄导航">启用手柄导航</div></div>
-                  <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-controller"></label></div>
-                </div>
-                <div class="set-row">
-                  <div class="set-row-info"><div class="row-label" data-i18n="手柄名称">手柄名称</div></div>
-                  <div class="set-row-ctrl"><div id="pad-connected" class="set-row-val" data-i18n="未检测到手柄">未检测到手柄</div></div>
-                </div>
-                <div class="set-row">
-                  <div class="set-row-info"><div class="row-label" data-i18n="手柄类型">手柄类型</div></div>
-                  <div class="set-row-ctrl"><select id="s-padtype"><option value="xbox" data-i18n="Xbox 手柄">Xbox 手柄</option><option value="playstation" data-i18n="PlayStation 手柄">PlayStation 手柄</option><option value="switch" data-i18n="Switch Pro 手柄">Switch Pro 手柄</option></select></div>
-                </div>
-                <div class="set-row">
-                  <div class="set-row-info"><div class="row-label" data-i18n="震动检测">震动检测</div></div>
-                  <div class="set-row-ctrl"><button id="btn-vibe-test" class="btn"><span class="btn-ico">≋</span><span data-i18n="开始检测">开始检测</span></button></div>
-                </div>
-              </div>
+          <div class="set-group">
+            <div class="set-group-title" data-i18n="手柄检测">手柄检测</div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="摇杆检测">摇杆检测</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><button id="btn-pad-test" class="nx-val-btn" type="button"><span data-i18n="开始检测">开始检测</span></button><span class="nx-chev">›</span></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="震动检测">震动检测</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><button id="btn-vibe-test" class="nx-val-btn" type="button"><span data-i18n="开始检测">开始检测</span></button><span class="nx-chev">›</span></div>
             </div>
           </div>
         </div>
