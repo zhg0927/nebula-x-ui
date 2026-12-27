@@ -4,63 +4,10 @@
    只覆盖视觉与网格骨架，完整保留原有 DOM ID 与交互逻辑
    ========================================================================== */
 
-/* ---------- 设置模式：左侧主导航展开快捷子项（对齐设计图 07~16 左栏） ---------- */
-#app.settings-mode #bottombar .cat-strip {
-  padding: 14px 12px;
-  gap: 4px;
-  justify-content: flex-start;
-}
-#app.settings-mode #bottombar .cat-row { gap: 4px; }
-#app.settings-mode #bottombar .nav-item {
-  height: 36px; min-height: 36px;
-  font-size: 16px;
-  padding: 0 12px;
-  gap: 10px;
-}
-#app.settings-mode #bottombar .nav-item::before { width: 22px; height: 22px; flex-basis: 22px; }
-#bottombar .nx-nav-sub { display: none; flex-direction: column; gap: 4px; width: 100%; margin-top: 6px; }
-#app.settings-mode #bottombar .nx-nav-sub { display: flex; }
-#bottombar .nx-sub-item {
-  width: 100%; height: 36px; min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  color: #C9C1E8;
-  display: flex; align-items: center; gap: 10px;
-  font-family: var(--nx-font-cn);
-  font-size: 16px; font-weight: 600;
-  cursor: pointer;
-  transition: background .18s, color .18s, box-shadow .18s;
-}
-#bottombar .nx-sub-item:hover { background: rgba(155, 92, 255, .14); color: #fff; }
-#bottombar .nx-sub-item .nx-sub-ico {
-  width: 22px; height: 22px; flex: 0 0 22px;
-  background: var(--sub-ico) center / contain no-repeat;
-  opacity: .85;
-}
-#bottombar .nx-sub-item[data-jump-tab="display"]    { --sub-ico: url("assets/nx-icons/statusbar/brightness.png"); }
-#bottombar .nx-sub-item[data-jump-tab="audio"]      { --sub-ico: url("assets/nx-icons/statusbar/volume.png"); }
-#bottombar .nx-sub-item[data-jump-tab="controller"] { --sub-ico: url("assets/nx-icons/statusbar/pad-connected.png"); }
-#bottombar .nx-sub-item[data-jump-tab="power"]      { --sub-ico: url("assets/nx-icons/statusbar/thermometer.png"); }
-#bottombar .nx-sub-item[data-jump-tab="about"]      { --sub-ico: url("assets/nx-icons/status/clock.png"); }
-#bottombar .nx-sub-item .nx-sub-arrow { display: none; margin-left: auto; opacity: .65; font-size: 18px; }
-#bottombar .nx-sub-item.active {
-  background: rgba(155, 92, 255, .24);
-  border-color: rgba(155, 92, 255, .55);
-  color: #FFFFFF;
-  font-weight: 800;
-}
-#bottombar .nx-sub-item.active .nx-sub-arrow { display: inline; }
-#bottombar .nx-sub-item.gp-focus,
-#bottombar .nav-item.gp-focus {
-  outline: none !important;
-  background: var(--nx-grad-nebula);
-  color: #FFFFFF;
-  font-weight: 800;
-  box-shadow: 0 0 18px rgba(155, 92, 255, .5), 0 0 0 2px rgba(59, 232, 255, .8) !important;
-}
-#bottombar .nx-sub-item.gp-focus .nx-sub-ico { filter: brightness(0) invert(1); }
+/* ---------- 左侧主导航固定 6 项：设置模式不展开快捷子项 ---------- */
+#bottombar .nx-nav-sub,
+#app.settings-mode #bottombar .nx-nav-sub { display: none !important; }
+#bottombar .nx-sub-item { display: none !important; }
 
 /* ---------- 02 最近游玩 ---------- */
 #hero.recent-mode .nx-cats { display: none; }

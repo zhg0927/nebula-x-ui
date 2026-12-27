@@ -4917,23 +4917,22 @@ async function refreshStatusBarIcons() {
     }
   } catch (_) {}
 
-  // CPU 温度：读到真实值才显示 "CPU 62°C"，读不到只保留芯片图标
-  try {
-    if (window.api && api.systemTemp) {
-      const r = await api.systemTemp();
-      const chip = $('.nx-cpu-chip');
-      if (chip && r && r.ok && Number(r.celsius) >= 0) {
-        const c = Math.round(Number(r.celsius));
-        const txt = chip.querySelector('.chip-text');
-        if (txt) txt.textContent = c + '°C';
-        chip.classList.add('has-temp');
-        chip.classList.toggle('is-warm', c >= 50 && c <= 70);
-        chip.classList.toggle('is-hot', c > 70);
-      } else if (chip) {
-        chip.classList.remove('has-temp', 'is-warm', 'is-hot');
+  // CPU 温度：与 UI 设计图保持一致，始终显示 "CPU XX°C"；读不到真实温度时显示 "--°C"，不伪造数值
+  const chip = $('.nx-cpu-chip');
+  if (chip) {
+    let c = null;
+    try {
+      if (window.api && api.systemTemp) {
+        const r = await api.systemTemp();
+        if (r && r.ok && Number(r.celsius) >= 0) c = Math.round(Number(r.celsius));
       }
-    }
-  } catch (_) {}
+    } catch (_) {}
+    const txt = chip.querySelector('.chip-text');
+    if (txt) txt.textContent = c === null ? '--°C' : c + '°C';
+    chip.classList.add('has-temp');
+    chip.classList.toggle('is-warm', c !== null && c >= 50 && c <= 70);
+    chip.classList.toggle('is-hot', c !== null && c > 70);
+  }
 }
 
 function tick() {

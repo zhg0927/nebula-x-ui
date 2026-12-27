@@ -80,34 +80,33 @@ body {
 #topbar .brand-logo, #topbar .brand-ver { display: none; }
 #topbar .status-clock {
   font-family: var(--nx-font-num);
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 800;
   letter-spacing: .6px;
   color: #F2F0FF;
 }
 #topbar .nx-mode-badge {
   display: inline-flex; align-items: center; gap: 8px;
-  height: 32px; padding: 0 14px 0 10px;
+  height: 38px; padding: 0 16px 0 12px;
   border-radius: 999px;
   background: rgba(155, 92, 255, .24);
   border: 1px solid rgba(155, 92, 255, .55);
   color: #E8DFFF;
-  font-size: 15px; font-weight: 700;
+  font-size: 16px; font-weight: 700;
 }
-#topbar .nx-mode-badge img { width: 26px; height: 26px; object-fit: contain; display: block; }
+#topbar .nx-mode-badge img { width: 32px; height: 32px; object-fit: contain; display: block; }
 #topbar .top-right { display: flex; align-items: center; gap: 18px; }
-#topbar .nx-status-ico { width: 26px; height: 26px; object-fit: contain; display: block; opacity: .95; }
+#topbar .nx-status-ico { width: 32px; height: 32px; object-fit: contain; display: block; opacity: .95; }
 #topbar .nx-status-ico.is-hidden { display: none; }
 #topbar .nx-status-ico.is-idle { opacity: .5; }
-#topbar .nx-cpu-chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--nx-font-num); font-size: 16px; font-weight: 700; color: #E8DFFF; }
-#topbar .nx-cpu-chip .nx-cpu-label { display: none; }
-#topbar .nx-cpu-chip.has-temp .nx-cpu-label { display: inline; }
+#topbar .nx-cpu-chip { display: inline-flex; align-items: center; gap: 8px; font-family: var(--nx-font-num); font-size: 18px; font-weight: 700; color: #E8DFFF; }
+#topbar .nx-cpu-chip .nx-cpu-label { display: inline; }
 #topbar .nx-cpu-chip.is-warm .nx-cpu-label { color: var(--nx-warning); }
 #topbar .nx-cpu-chip.is-hot .nx-cpu-label { color: var(--nx-danger); }
-#topbar .status-battery { gap: 6px; font-size: 17px; font-weight: 700; font-family: var(--nx-font-num); }
+#topbar .status-battery { gap: 8px; font-size: 19px; font-weight: 700; font-family: var(--nx-font-num); }
 #topbar .status-battery.is-low .chip-text { color: var(--nx-danger); }
 #topbar .status-battery.is-charging .chip-text { color: var(--cyan); }
-#topbar .nx-battery-ico { width: 26px; height: 26px; object-fit: contain; display: block; }
+#topbar .nx-battery-ico { width: 32px; height: 32px; object-fit: contain; display: block; }
 #topbar .battery-ico, #topbar .wifi-ico { display: none; }
 #topbar .status-battery.pct-inside .chip-text,
 #topbar .status-battery.pct-none .chip-text { display: inline; }
