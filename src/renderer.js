@@ -252,14 +252,14 @@ function updateGpHint() {
   const key = (txt, label) => '<span class="gp-key">' + hintKeyHtml(txt) + '</span><span>' + label + '</span>';
   const viewName = { home: t('全部游戏'), recent: t('最近游玩'), favorites: t('游戏收藏'), apps: t('我的应用'), store: t('游戏商店'), settings: t('设置'), detail: t('游戏详情') }[currentView] || t('全部游戏');
   hint.innerHTML = currentView === 'settings'
-    ? key('A', t('确认')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换分类'))
+    ? key('A', t('确认')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换菜单'))
     : currentView === 'detail'
     ? key('A', t('开始游戏')) + key('B', t('返回')) + key('X', t('收藏')) + key('Y', t('更多'))
     : currentView === 'apps'
-    ? key('A', t('开始游戏')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换分类'))
+    ? key('A', t('开始游戏')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换菜单'))
     : currentView === 'store'
     ? key('A', t('购买')) + key('B', t('返回')) + key('X', t('愿望单')) + key('Y', t('搜索'))
-    : key('A', t('开始游戏')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换分类'));
+    : key('A', t('开始游戏')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换菜单'));
 }
 
 // 把当前手柄类型与自定义按键映射转成提示文字（例如 Xbox 的 LB / B）

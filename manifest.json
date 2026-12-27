@@ -1,11 +1,11 @@
 {
-  "version": "0.5.94",
+  "version": "0.5.95",
   "runtimeVersion": "0.5.78",
-  "generatedAt": "2026-12-27T02:35:58.755Z",
+  "generatedAt": "2026-12-27T03:23:52.193Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "b7c2a207b9b669e677f3e27a156dbe2568a1efdf94ac465e434f46f35e804757",
+      "sha256": "5fc16efc92fc2c341a578ec74601c635eb4a8e83362533e937e37e8f70e1e848",
       "size": 26
     },
     "main.js": {
@@ -81,7 +81,7 @@
       "size": 52358
     },
     "src/renderer.js": {
-      "sha256": "bddd4522f8201eded1558024d88e0a3e9a86ee3a6f55599a117ec03b1aee03b9",
+      "sha256": "ca4a9917caf4ef63880385aa8e1628dd56459477b161a5ac7b98cf5ae839121b",
       "size": 262201
     },
     "src/styles.css": {
@@ -93,8 +93,8 @@
       "size": 38464
     },
     "src/nebula-pages.css": {
-      "sha256": "eae9b1c27eb0c56b0272998f8c4813df1f32abc276caf4558f2c224e3dacc81b",
-      "size": 22356
+      "sha256": "4a33fbd73d218dd66898e5f5bae1bf0054cd909f9319f77c9677c07a4cdf177e",
+      "size": 28932
     },
     "src/i18n.js": {
       "sha256": "d2bb6fb18c82c175241b5129c1dd21e40c821a9be54be639f434918f76e887f2",
@@ -131,6 +131,10 @@
     "src/assets/wallpaper-nebula.jpg": {
       "sha256": "b4c61989c832cc17e48b3f7db0807d73321f10783693afac2deb399e081085c6",
       "size": 147671
+    },
+    "src/assets/nx-controller-hero.png": {
+      "sha256": "381a9e16eb9cdea8f81ee5e5fee230bf18b15a57392dc10850a9bb5f78fdc0a9",
+      "size": 455352
     },
     "src/assets/icon.svg": {
       "sha256": "52306312d4f8e35e77a8bb628941bf3d35daa2f7a6047b298b332126c633d28b",
