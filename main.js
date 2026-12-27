@@ -805,6 +805,11 @@ ipcMain.handle('systemtime:apply-ntp', async () => {
 // ---------- 显示 / 音频 / 网络 / 存储 ----------
 ipcMain.handle('display:info', () => systempanel.displayInfo());
 ipcMain.handle('display:set-brightness', (_, value) => systempanel.displaySetBrightness(value));
+ipcMain.handle('display:modes', () => systempanel.displayModes());
+ipcMain.handle('display:set-mode', (_, w, h, hz) => systempanel.displaySetMode(w, h, hz));
+ipcMain.handle('display:set-color', (_, opts) => systempanel.displaySetColor(opts || {}));
+ipcMain.handle('display:hdr', (_, enable) => systempanel.displayHdr(enable));
+ipcMain.handle('display:vrr', (_, enable, elevated) => systempanel.displayVrr(enable, !!elevated));
 ipcMain.handle('audio:info', () => systempanel.audioInfo());
 ipcMain.handle('audio:set-volume', (_, value) => systempanel.audioSetVolume(value));
 ipcMain.handle('audio:set-device', (_, id) => systempanel.audioSetDevice(id));

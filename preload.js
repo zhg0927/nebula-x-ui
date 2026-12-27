@@ -92,6 +92,11 @@ contextBridge.exposeInMainWorld('api', {
 
   displayInfo: () => call('display:info'),
   displaySetBrightness: (value) => call('display:set-brightness', value),
+  displayModes: () => call('display:modes'),
+  displaySetMode: (w, h, hz) => call('display:set-mode', w, h, hz),
+  displaySetColor: (opts) => call('display:set-color', opts),
+  displayHdr: (enable) => call('display:hdr', enable),
+  displayVrr: (enable, elevated) => call('display:vrr', enable, elevated),
   audioInfo: () => call('audio:info'),
   audioSetVolume: (value) => call('audio:set-volume', value),
   audioSetDevice: (id) => call('audio:set-device', id),

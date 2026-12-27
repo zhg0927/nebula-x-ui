@@ -272,62 +272,52 @@
 
         <div class="set-panel hidden" data-panel="display">
           <h2 data-i18n="显示">显示</h2>
-          <div class="nx-set-split">
-            <div class="set-main">
-              <div class="nx-disp-block">
-                <div class="nx-disp-slider-head"><span data-i18n="亮度">亮度</span><b id="s-brightness-val">80%</b></div>
-                <div class="brightness-bar win11 nx-slider-only">
-                  <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
-                  <div class="bb-track" id="s-brightness-track">
-                    <div class="bb-fill" id="s-brightness-fill"></div>
-                    <div class="bb-thumb" id="s-brightness-thumb"></div>
-                    <input id="s-brightness" type="range" min="0" max="100" step="1" value="80" data-i18n-aria="屏幕亮度" aria-label="屏幕亮度">
-                  </div>
-                </div>
-              </div>
-              <div class="nx-disp-block">
-                <div class="nx-disp-block-title" data-i18n="刷新率">刷新率</div>
-                <div class="nx-pill-row">
-                  <button class="nx-pill" type="button">60 Hz</button>
-                  <button class="nx-pill active" type="button">120 Hz</button>
-                  <button class="nx-pill" type="button">144 Hz</button>
-                </div>
-              </div>
-              <div class="nx-tile-grid">
-                <div class="nx-tile"><span data-i18n="分辨率">分辨率</span><div class="nx-tile-val">1920×1080 <i>›</i></div></div>
-                <div class="nx-tile"><span data-i18n="色彩模式">色彩模式</span><div class="nx-tile-val"><em data-i18n="鲜艳">鲜艳</em> <i>›</i></div></div>
-                <div class="nx-tile"><span data-i18n="HDR">HDR</span><label class="check"><input type="checkbox" class="nx-demo-toggle"></label></div>
-                <div class="nx-tile"><span data-i18n="护眼模式">护眼模式</span><label class="check"><input type="checkbox" class="nx-demo-toggle"></label></div>
-                <div class="nx-tile"><span data-i18n="界面缩放">界面缩放</span><div class="nx-tile-val">100% <i>›</i></div></div>
-                <div class="nx-tile"><span data-i18n="可变刷新率">可变刷新率</span><label class="check"><input type="checkbox" class="nx-demo-toggle" checked></label></div>
-              </div>
-              <div class="nx-extra-wrap">
-                <button class="nx-extra-toggle" data-extra="display" data-i18n="更多设置">更多设置</button>
-                <div class="nx-extra hidden" id="nx-extra-display">
-                  <div class="set-group">
-                    <div class="set-row">
-                      <div class="set-row-info"><div class="row-label" data-i18n="显示时钟">显示时钟</div></div>
-                      <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-clock"></label></div>
-                    </div>
-                    <div class="set-row">
-                      <div class="set-row-info"><div class="row-label" data-i18n="显示电量">显示电量</div></div>
-                      <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-battery"></label></div>
-                    </div>
-                    <div class="set-row">
-                      <div class="set-row-info"><div class="row-label" data-i18n="启动时播放片头动画">启动时播放片头动画</div></div>
-                      <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-intro"></label></div>
-                    </div>
-                    <div class="set-row">
-                      <div class="set-row-info"><div class="row-label" data-i18n="游戏展示排序">游戏展示排序</div></div>
-                      <div class="set-row-ctrl"><select id="s-sort"><option value="name" data-i18n="名称">名称</option><option value="recent" data-i18n="最近游玩">最近游玩</option><option value="added" data-i18n="添加时间">添加时间</option><option value="playtime" data-i18n="游玩时长">游玩时长</option></select></div>
-                    </div>
-                  </div>
+          <div class="set-main">
+            <div class="nx-disp-block">
+              <div class="nx-disp-slider-head"><span data-i18n="亮度">亮度</span><b id="s-brightness-val">80%</b></div>
+              <div class="brightness-bar win11 nx-slider-only">
+                <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+                <div class="bb-track" id="s-brightness-track">
+                  <div class="bb-fill" id="s-brightness-fill"></div>
+                  <div class="bb-thumb" id="s-brightness-thumb"></div>
+                  <input id="s-brightness" type="range" min="0" max="100" step="1" value="80" data-i18n-aria="屏幕亮度" aria-label="屏幕亮度">
                 </div>
               </div>
             </div>
-            <div class="nx-set-preview"><div class="nx-set-preview-screen"></div><div class="nx-set-preview-cap" data-i18n="画面预览">画面预览</div></div>
+            <div class="nx-disp-block">
+              <div class="nx-disp-block-title" data-i18n="刷新率">刷新率</div>
+              <div class="nx-pill-row" id="nx-refresh-pills"></div>
+            </div>
+            <div class="nx-tile-grid">
+              <label class="nx-tile"><span data-i18n="分辨率">分辨率</span><div class="nx-tile-val"><select id="nx-resolution" class="nx-tile-select" data-i18n-aria="分辨率" aria-label="分辨率"></select><i>›</i></div></label>
+              <label class="nx-tile"><span data-i18n="色彩模式">色彩模式</span><div class="nx-tile-val"><select id="nx-color-mode" class="nx-tile-select" data-i18n-aria="色彩模式" aria-label="色彩模式"><option value="standard" data-i18n="标准">标准</option><option value="vivid" data-i18n="鲜艳">鲜艳</option><option value="warm" data-i18n="暖色">暖色</option><option value="cool" data-i18n="冷色">冷色</option></select><i>›</i></div></label>
+              <label class="nx-tile"><span data-i18n="HDR">HDR</span><label class="check"><input type="checkbox" id="nx-hdr-toggle"></label></label>
+              <label class="nx-tile"><span data-i18n="护眼模式">护眼模式</span><label class="check"><input type="checkbox" id="nx-eye-care"></label></label>
+              <label class="nx-tile"><span data-i18n="界面缩放">界面缩放</span><div class="nx-tile-val"><select id="nx-ui-scale" class="nx-tile-select" data-i18n-aria="界面缩放" aria-label="界面缩放"><option value="85">85%</option><option value="100">100%</option><option value="115">115%</option><option value="125">125%</option></select><i>›</i></div></label>
+              <label class="nx-tile"><span data-i18n="可变刷新率">可变刷新率</span><label class="check"><input type="checkbox" id="nx-vrr-toggle"></label></label>
+            </div>
+            <div class="set-group nx-display-extra">
+              <div class="set-group-title" data-i18n="界面与提示">界面与提示</div>
+              <div class="set-row">
+                <div class="set-row-info"><div class="row-label" data-i18n="显示时钟">显示时钟</div></div>
+                <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-clock"></label></div>
+              </div>
+              <div class="set-row">
+                <div class="set-row-info"><div class="row-label" data-i18n="显示电量">显示电量</div></div>
+                <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-battery"></label></div>
+              </div>
+              <div class="set-row">
+                <div class="set-row-info"><div class="row-label" data-i18n="启动时播放片头动画">启动时播放片头动画</div></div>
+                <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-intro"></label></div>
+              </div>
+              <div class="set-row">
+                <div class="set-row-info"><div class="row-label" data-i18n="游戏展示排序">游戏展示排序</div></div>
+                <div class="set-row-ctrl nx-value-ctrl"><select id="s-sort"><option value="name" data-i18n="名称">名称</option><option value="recent" data-i18n="最近游玩">最近游玩</option><option value="added" data-i18n="添加时间">添加时间</option><option value="playtime" data-i18n="游玩时长">游玩时长</option></select><span class="nx-chev">›</span></div>
+              </div>
+            </div>
           </div>
         </div>
+
 
         <div class="set-panel hidden" data-panel="audio">
           <h2 data-i18n="音频">音频</h2>

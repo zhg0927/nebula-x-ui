@@ -1032,7 +1032,25 @@
   "未检测到磁盘": "No disk detected",
   "已用": "Used",
   "可释放空间": "Reclaimable Space",
+  "标准": "Standard",
+  "暖色": "Warm",
+  "冷色": "Cool",
+  "刷新率已切换": "Refresh rate updated",
+  "分辨率已切换": "Resolution updated",
+  "色彩模式已切换": "Color mode updated",
+  "色彩模式设置失败": "Failed to set color mode",
+  "护眼模式已切换": "Eye comfort updated",
+  "护眼模式设置失败": "Failed to set eye comfort",
+  "HDR 已切换": "HDR updated",
+  "HDR 设置失败": "Failed to set HDR",
+  "界面缩放已更新": "UI scale updated",
+  "动态刷新率已更新（重启后生效）": "Dynamic refresh rate updated (restart required)",
+  "动态刷新率设置失败": "Failed to set dynamic refresh rate",
+  "当前显示器不支持动态刷新率": "Dynamic refresh rate is not supported by this display",
+  "当前显示器不支持 HDR": "HDR is not supported by this display",
+  "切换失败：": "Switch failed: ",
 
+  "当前显示设备不支持软件色彩调节": "Software color adjustment is not supported by this display",
  },
  "ja": {
   " · 按任意键识别": " · 任意のキーで検出",
@@ -2005,6 +2023,8 @@
  "已恢复默认配置": "既定の設定に戻しました",
  "选择操作集": "アクションセットを選択",
 
+
+  "当前显示设备不支持软件色彩调节": "このディスプレイはソフトウェア色彩調整に対応していません",
  },
  "zh-TW": {
   " · 按任意键识别": " · 按任意鍵辨識",
@@ -2992,8 +3012,8 @@
  "全部": "全部",
  "返回": "返回",
  "选择操作集": "選擇操作集",
+ "当前显示设备不支持软件色彩调节": "此顯示裝置不支援軟體色彩調整",
  }
-
 };
 
   function normalize(lang) {

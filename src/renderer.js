@@ -4018,6 +4018,59 @@ function bindDesignSettingsControls() {
   if (eqReset) eqReset.onclick = () => {
     $$('.nx-eq-sliders input[type="range"]').forEach(r => { r.value = 50; });
   };
+  // 显示页：色彩模式 / 护眼 / HDR / 界面缩放 / 动态刷新率
+  const colorMode = $('#nx-color-mode');
+  if (colorMode) colorMode.onchange = async () => {
+    settings.colorMode = colorMode.value;
+    try { await api.saveSettings(settings); } catch (e) { /* ignore */ }
+    const r = await applyDisplayColor();
+    if (r && r.ok === false) toast(t('色彩模式设置失败：') + ((r.error && r.error.indexOf('Gamma') >= 0) ? t('当前显示设备不支持软件色彩调节') : (r.error || t('设备不支持'))));
+    else toast(t('色彩模式已切换'));
+  };
+  const eyeCare = $('#nx-eye-care');
+  if (eyeCare) eyeCare.onchange = async () => {
+    settings.eyeCare = eyeCare.checked;
+    try { await api.saveSettings(settings); } catch (e) { /* ignore */ }
+    const r = await applyDisplayColor();
+    if (r && r.ok === false) toast(t('护眼模式设置失败：') + ((r.error && r.error.indexOf('Gamma') >= 0) ? t('当前显示设备不支持软件色彩调节') : (r.error || t('设备不支持'))));
+    else toast(t('护眼模式已切换'));
+  };
+  const hdrToggle = $('#nx-hdr-toggle');
+  if (hdrToggle) hdrToggle.onchange = async () => {
+    try {
+      const r = await api.displayHdr(hdrToggle.checked);
+      if (r && r.ok) {
+        settings.hdr = hdrToggle.checked;
+        await api.saveSettings(settings);
+        toast(t('HDR 已切换'));
+      } else {
+        hdrToggle.checked = !hdrToggle.checked;
+        toast(t('HDR 设置失败：') + ((r && r.error) || t('当前显示器不支持')));
+      }
+    } catch (e) { hdrToggle.checked = !hdrToggle.checked; toast(t('HDR 设置失败：') + e.message); }
+  };
+  const vrrToggle = $('#nx-vrr-toggle');
+  if (vrrToggle) vrrToggle.onchange = async () => {
+    try {
+      let r = await api.displayVrr(vrrToggle.checked, false);
+      if (r && r.elevated) r = await api.displayVrr(vrrToggle.checked, true);
+      if (r && r.ok) {
+        settings.vrr = vrrToggle.checked;
+        await api.saveSettings(settings);
+        toast(t('动态刷新率已更新（重启后生效）'));
+      } else {
+        vrrToggle.checked = !vrrToggle.checked;
+        toast(t('动态刷新率设置失败：') + ((r && r.error) || t('不支持')));
+      }
+    } catch (e) { vrrToggle.checked = !vrrToggle.checked; toast(t('动态刷新率设置失败：') + e.message); }
+  };
+  const uiScale = $('#nx-ui-scale');
+  if (uiScale) uiScale.onchange = async () => {
+    settings.uiScale = Number(uiScale.value) || 100;
+    try { await api.saveSettings(settings); } catch (e) { /* ignore */ }
+    fitScreen();
+    toast(t('界面缩放已更新'));
+  };
   // 数据管理：清理缓存 / 导出系统日志
   const clearBtn = $('#nx-clear-cache');
   if (clearBtn) clearBtn.onclick = async () => {
@@ -4589,6 +4642,101 @@ function updateBrightnessBar(value) {
   if (slider && String(slider.value) !== String(v)) slider.value = String(v);
 }
 
+let displayBrightnessMethod = '';
+let displayModesCache = null;
+
+async function applyDisplayColor() {
+  if (!api.displaySetColor) return null;
+  const slider = $('#s-brightness');
+  const bright = displayBrightnessMethod === 'gamma' ? (Number(slider && slider.value) || 100) : 100;
+  return api.displaySetColor({
+    preset: settings.colorMode || 'standard',
+    eyeCare: !!settings.eyeCare,
+    brightness: bright
+  });
+}
+
+async function refreshDisplayModes() {
+  try {
+    const r = api.displayModes ? await api.displayModes() : null;
+    if (!r || !r.ok || !Array.isArray(r.modes) || !r.modes.length) return;
+    displayModesCache = r.modes;
+    const cur = r.current || {};
+    const hzSet = [], resSet = [];
+    r.modes.forEach(m => {
+      if (!hzSet.includes(m.hz)) hzSet.push(m.hz);
+      const key = m.w + 'x' + m.h;
+      if (!resSet.includes(key)) resSet.push(key);
+    });
+    hzSet.sort((a, b) => a - b);
+    const pills = $('#nx-refresh-pills');
+    if (pills) {
+      pills.innerHTML = hzSet.map(hz => '<button class="nx-pill' + (hz === cur.hz ? ' active' : '') + '" type="button" data-hz="' + hz + '">' + hz + ' Hz</button>').join('');
+      pills.querySelectorAll('.nx-pill').forEach(b => {
+        b.onclick = async () => {
+          const hz = Number(b.dataset.hz);
+          const mode = r.modes.find(m => m.hz === hz && m.w === cur.w && m.h === cur.h) || r.modes.find(m => m.hz === hz);
+          if (!mode) return;
+          const res = await api.displaySetMode(mode.w, mode.h, mode.hz);
+          if (res && res.ok) {
+            pills.querySelectorAll('.nx-pill').forEach(x => x.classList.toggle('active', x === b));
+            toast(t('刷新率已切换'));
+            setTimeout(refreshDisplayInfo, 1200);
+          } else toast(t('切换失败：') + ((res && res.error) || t('当前显示器不支持')));
+        };
+      });
+    }
+    const resSel = $('#nx-resolution');
+    if (resSel) {
+      resSel.innerHTML = resSet.map(k => '<option value="' + k + '">' + k + '</option>').join('');
+      resSel.value = cur.w + 'x' + cur.h;
+      resSel.onchange = async () => {
+        const parts = resSel.value.split('x').map(Number);
+        const mode = r.modes.find(m => m.w === parts[0] && m.h === parts[1] && m.hz === cur.hz) || r.modes.find(m => m.w === parts[0] && m.h === parts[1]);
+        if (!mode) return;
+        const res = await api.displaySetMode(mode.w, mode.h, mode.hz);
+        if (res && res.ok) { toast(t('分辨率已切换')); setTimeout(refreshDisplayInfo, 1200); }
+        else toast(t('切换失败：') + ((res && res.error) || t('当前显示器不支持')));
+      };
+    }
+    const vrr = $('#nx-vrr-toggle');
+    if (vrr) {
+      const supported = (Number(r.maxHz) || 0) >= 120;
+      vrr.disabled = !supported;
+      vrr.closest('.nx-tile').classList.toggle('disabled', !supported);
+      vrr.title = supported ? '' : t('当前显示器不支持动态刷新率');
+    }
+  } catch (e) { /* ignore */ }
+}
+
+async function refreshDisplayFeatures() {
+  try {
+    if (api.displayHdr) {
+      const h = await api.displayHdr();
+      const hdr = $('#nx-hdr-toggle');
+      if (hdr && h) {
+        hdr.disabled = !h.supported;
+        hdr.checked = !!h.enabled;
+        hdr.closest('.nx-tile').classList.toggle('disabled', !h.supported);
+        hdr.title = h.supported ? '' : t('当前显示器不支持 HDR');
+        settings.hdr = !!h.enabled;
+      }
+    }
+    if (api.displayVrr) {
+      const v = await api.displayVrr();
+      const vrr = $('#nx-vrr-toggle');
+      if (vrr && v && !vrr.disabled) vrr.checked = !!v.vrr;
+    }
+  } catch (e) { /* ignore */ }
+  const color = $('#nx-color-mode');
+  if (color) color.value = settings.colorMode || 'standard';
+  const eye = $('#nx-eye-care');
+  if (eye) eye.checked = !!settings.eyeCare;
+  const scale = $('#nx-ui-scale');
+  if (scale) scale.value = String(settings.uiScale || 100);
+  await applyDisplayColor();
+}
+
 async function refreshDisplayInfo() {
   const slider = $('#s-brightness');
   if (!slider) return;
@@ -4596,15 +4744,19 @@ async function refreshDisplayInfo() {
     const r = await api.displayInfo();
     if (r && r.ok && r.supported) {
       slider.disabled = false;
+      displayBrightnessMethod = r.method || '';
       updateBrightnessBar(r.brightness);
     } else {
       slider.disabled = true;
+      displayBrightnessMethod = '';
       toast(t('当前设备不支持亮度调节：') + ((r && r.error) || t('未找到可用背光接口')));
     }
   } catch (e) {
     slider.disabled = true;
+    displayBrightnessMethod = '';
     toast(t('读取亮度失败：') + e.message);
   }
+  await Promise.all([refreshDisplayModes(), refreshDisplayFeatures()]);
 }
 
 async function setBrightness(value) {
@@ -4615,6 +4767,7 @@ async function setBrightness(value) {
     if (r && r.ok) {
       // 以硬件读回值为准（自适应亮度等策略可能钳制设定值）
       if (r.brightness !== undefined && r.brightness !== null) updateBrightnessBar(r.brightness);
+      if (displayBrightnessMethod === 'gamma') await applyDisplayColor();
     } else {
       toast(t('亮度调节失败：') + ((r && r.error) || t('设备不支持')));
       await refreshDisplayInfo();
@@ -5999,7 +6152,8 @@ function fitScreen() {
   const DESIGN_H = 720;
   const w = window.innerWidth || DESIGN_W;
   const h = window.innerHeight || DESIGN_H;
-  const s = Math.min(w / DESIGN_W, h / DESIGN_H);
+  const uiScale = Math.max(75, Math.min(150, Number(settings && settings.uiScale) || 100)) / 100;
+  const s = Math.min(w / DESIGN_W, h / DESIGN_H) * uiScale;
   const app = document.getElementById('app');
   const root = document.documentElement.style;
 
