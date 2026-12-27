@@ -13,13 +13,13 @@
 #hero.recent-mode .nx-cats { display: none; }
 #grid.recent-mode {
   display: grid;
-  grid-template-columns: 476px 460px;
+  grid-template-columns: 456px 440px;
   grid-template-rows: repeat(4, 76px);
   gap: 10px 22px;
   justify-content: space-between;
   align-content: start;
   align-items: start;
-  padding: 18px 0 0 0;
+  padding: 18px 14px 12px 18px;
   overflow: hidden;
 }
 #grid.recent-mode .game-card.recent-hero {
@@ -155,7 +155,7 @@
   gap: 20px 18px;
   justify-content: space-between;
   align-content: start;
-  padding: 20px 0 0 0;
+  padding: 20px 14px 10px 14px;
   overflow: hidden;
 }
 #grid.favorites-mode .game-card { transform: none; }

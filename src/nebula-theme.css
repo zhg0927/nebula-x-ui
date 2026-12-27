@@ -374,7 +374,8 @@ body {
   --cover-h: 225px;
   flex: 1; min-height: 0;
   overflow-x: auto; overflow-y: hidden;
-  padding: 24px 12px 8px 0;
+  /* 留出选中卡片放大与霓虹光晕空间，避免首卡左边框被裁 */
+  padding: 26px 18px 12px 18px;
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: 1fr;
