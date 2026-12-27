@@ -3020,9 +3020,21 @@
   }
   function getLang() { return currentLang; }
   const CJK = /[\u4e00-\u9fff]/;
-  const seenNodes = new WeakSet();
+  let seenNodes = new WeakSet();
+  const origText = new WeakMap();
+  const localizedNodes = new Set();
+  let lastAppliedLang = null;
   let applying = false;
   let observer = null;
+
+  // 切回简体中文时，还原动态节点最初的中文字文案
+  function restoreDynamicNodes() {
+    localizedNodes.forEach(node => {
+      const orig = origText.get(node);
+      if (orig !== undefined && node.isConnected) node.nodeValue = orig;
+    });
+    localizedNodes.clear();
+  }
 
   // 动态插入的弹窗/模板里仍有中文文本节点，按词典自动本地化
   function localizeNodes(scope) {
@@ -3043,7 +3055,10 @@
         const full = node.nodeValue;
         const trimmed = full.trim();
         const rep = dict[trimmed];
-        if (rep !== undefined) node.nodeValue = full.replace(trimmed, rep);
+        if (rep !== undefined) {
+          if (!origText.has(node)) { origText.set(node, full); localizedNodes.add(node); }
+          node.nodeValue = full.replace(trimmed, rep);
+        }
       }
     } catch (e) { /* ignore */ }
     finally { applying = false; }
@@ -3052,6 +3067,12 @@
   function applyI18n(root) {
     const scope = root || (typeof document !== 'undefined' ? document : null);
     if (!scope || !scope.querySelectorAll) return;
+    // 语言切换时清空已本地化节点缓存，使动态插入的文案也能随语言来回切换
+    if (scope === document && lastAppliedLang !== currentLang) {
+      if (currentLang === 'zh-CN') restoreDynamicNodes();
+      seenNodes = new WeakSet();
+      lastAppliedLang = currentLang;
+    }
     applying = true;
     try {
       scope.querySelectorAll('[data-i18n]').forEach(el => {

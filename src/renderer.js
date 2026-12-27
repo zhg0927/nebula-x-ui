@@ -4038,6 +4038,33 @@ function bindDesignSettingsControls() {
   if (hib) hib.onclick = () => { if (api.hibernate) api.hibernate(); };
 }
 
+// 原地切换界面语言：重译静态节点与当前视图的动态文案，不重载页面
+function applyLanguageLive() {
+  window.I18N.setLang(settings.language || 'zh-CN');
+  window.I18N.applyI18n();
+  applyPadLabels();
+  tick();
+  if (currentView === 'home' || currentView === 'recent' || currentView === 'favorites') {
+    render();
+  } else if (currentView === 'settings') {
+    const tab = $('.set-tab.active');
+    const name = tab && tab.dataset.tab;
+    if (name === 'about') renderAboutPanel();
+    else if (name === 'cores') loadCoresPanel();
+    else if (name === 'data') { syncStoreSourceInput(); loadDownloadPanel(); loadPcStatus(); }
+    else if (name === 'display') refreshDisplayInfo();
+    else if (name === 'audio') refreshAudioInfo();
+    else if (name === 'controller') renderKeyBindings();
+    else if (name === 'storage') refreshStorageInfo();
+    else if (name === 'power') refreshPowerPanel();
+  } else if (currentView === 'store') {
+    renderStore();
+  } else if (currentView === 'apps') {
+    renderApps();
+  }
+  toast(t('语言已切换'));
+}
+
 // 通用页五项配置：选择后立即保存并生效
 const GENERAL_AUTO_KEYS = ['s-language', 's-battery-pct', 's-timezone', 's-clock24', 's-autostart'];
 async function applyGeneralChange(id) {
@@ -4060,15 +4087,8 @@ async function applyGeneralChange(id) {
     return;
   }
   if (id === 's-language') {
-    // 全局界面语言：保存后重载渲染进程，使所有静态文案、动态视图与常量以新语言重建
-    try {
-      sessionStorage.setItem('nx_locale_restore', JSON.stringify({
-        view: currentView,
-        tab: ($('.set-tab.active') && $('.set-tab.active').dataset.tab) || 'general',
-        lang: settings.language
-      }));
-    } catch (e) { /* ignore */ }
-    location.reload();
+    // 原地切换语言：不重载渲染进程，避免缩放/画面跳变与焦点丢失
+    applyLanguageLive();
     return;
   } else if (id === 's-battery-pct') {
     tick();
