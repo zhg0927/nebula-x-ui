@@ -1,11 +1,11 @@
 {
-  "version": "0.5.104",
+  "version": "0.5.105",
   "runtimeVersion": "0.5.78",
-  "generatedAt": "2026-12-27T10:26:27.752Z",
+  "generatedAt": "2026-12-27T10:39:01.314Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "8c29a7a931632ccc9fc83cd45f911cc2e32b4fb0a70d182ae318a682c3556fc5",
+      "sha256": "bd98f526ccc9403cb7524002a620d3398139dfb1e807c073e2c64d52d8e56cd7",
       "size": 27
     },
     "main.js": {
@@ -77,12 +77,12 @@
       "size": 11509
     },
     "src/index.html": {
-      "sha256": "596bd9000a9628971cc56e3c29c918be7f471f8b1dba9c2acd894c833aeb392c",
-      "size": 55572
+      "sha256": "db0653ef497313eaa50aa6066133fa8b89903410960f34d2001b3b9191e7de5d",
+      "size": 54287
     },
     "src/renderer.js": {
-      "sha256": "a3b58abefec7e030def22a3fa472d790cc75b30e89a30e53e910b62fd252f20a",
-      "size": 271617
+      "sha256": "07e8fe63dccd153ee5e6ff60b4f8db356f1828891968a20faa13ba54abb0f4df",
+      "size": 271754
     },
     "src/styles.css": {
       "sha256": "81e3369fc6d202cfb672df51b9dd3bcefb8bdc3d8d239da8228d669d0a2200e2",
@@ -93,12 +93,12 @@
       "size": 38244
     },
     "src/nebula-pages.css": {
-      "sha256": "4fbe88d097bbd542e41932f11e4c7ab8b773afaaef7dc0257974d29fbd358675",
-      "size": 45680
+      "sha256": "b5f13e9eba8196067df82158270eb2a71785c8018f54be2c58d168aaa6c18fc3",
+      "size": 47657
     },
     "src/i18n.js": {
-      "sha256": "e0f542ae3b205ccdd3272543baa9a1fd04bd8a00b2da196fe48af4dab69baac9",
-      "size": 180711
+      "sha256": "cef2264f0ff128a4b47b499c6b2efb82e2c0f7c79abec1e64ec1b0b36f0bf5bc",
+      "size": 181510
     },
     "src/pad-art.js": {
       "sha256": "b01b0479e9992f31e3cdabd8ed604a9badb11c477ce3a718869efabf16e4c2b7",
@@ -135,6 +135,10 @@
     "src/assets/nx-controller-hero.png": {
       "sha256": "381a9e16eb9cdea8f81ee5e5fee230bf18b15a57392dc10850a9bb5f78fdc0a9",
       "size": 455352
+    },
+    "src/assets/about-device.png": {
+      "sha256": "a730fe4066b5bee3abbc720f3774db4ae6a1f9812cb503b67b617ded64b3cfef",
+      "size": 84742
     },
     "src/assets/icon.svg": {
       "sha256": "52306312d4f8e35e77a8bb628941bf3d35daa2f7a6047b298b332126c633d28b",

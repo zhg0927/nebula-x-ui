@@ -4027,7 +4027,7 @@ function resetAboutUpdate() {
 
 function renderAboutPanel() {
   resetAboutUpdate();
-  setUText('#a-version', appInfo.version ? 'v' + appInfo.version : '—');
+  setUText('#a-version', appInfo.version ? 'NebulaOS ' + appInfo.version : 'NebulaOS 1.2.4');
   setUText('#a-client', appInfo.clientVersion ? 'v' + appInfo.clientVersion : '—');
   (async () => {
     try {
@@ -5992,6 +5992,8 @@ function bind() {
   $('#about-check-update').onclick = aboutCheckUpdate;
   $('#about-reset-btn').onclick = openResetConfirmModal;
   $('#about-disclaimer-btn').onclick = openDisclaimerModal;
+  $('#about-license-link').onclick = openDisclaimerModal;
+  $('#about-agreement-link').onclick = openDisclaimerModal;
   $('#about-update-settings').onclick = openUpdateSettingsModal;
   $('#btn-pad-test').onclick = openPadTest;
   $('#btn-vibe-test').onclick = openVibrateTest;
