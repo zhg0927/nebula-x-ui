@@ -26,12 +26,12 @@ const STUDY_URL = 'https://www.gamer520.com/';
 /* 在线商店状态 */
 const storeUI = {
   tab: 'retro',
-  platform: '', q: '', page: 1, pageSize: 15, pages: 1, total: 0,
+  platform: '', q: '', page: 1, pageSize: 8, pages: 1, total: 0,
   items: [], cats: [], coverCache: {}, poll: 0, buildPoll: 0, listKey: '',
   status: null, loading: false, detailItem: null, activeJob: '', pendingEnter: false,
   gameIdx: { retro: 0, pc: 0 }, // 各市场上次选中的游戏位置，切回时恢复
   pc: {
-    platform: '', q: '', installedOnly: false, page: 1, pageSize: 15, pages: 1, total: 0,
+    platform: '', q: '', installedOnly: false, page: 1, pageSize: 8, pages: 1, total: 0,
     items: [], coverCache: {}, status: null, loading: false,
     jobs: [], activeJob: '', steamCreds: null
   },

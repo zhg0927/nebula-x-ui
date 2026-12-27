@@ -226,7 +226,7 @@
 #view-study .study-btn { width: 38px; height: 36px; font-size: 18px; }
 #view-study .study-url { height: 36px; font-size: 13px; }
 #view-study .study-webview { margin-top: 12px; }
-#view-store #store-head { margin: 2px 0 14px; }
+#view-store #store-head { margin: 2px 0 8px; }
 #view-store .store-tabs {
   background: transparent; border: none; box-shadow: none;
   backdrop-filter: none; padding: 0; gap: 24px;
@@ -247,9 +247,10 @@
 #view-store .store-featured {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
-  gap: 14px;
-  height: 168px;
-  margin-bottom: 10px;
+  gap: 12px;
+  height: 128px;
+  flex: 0 0 128px;
+  margin-bottom: 8px;
 }
 #view-store .store-feat {
   position: relative; border-radius: 16px; overflow: hidden;
@@ -281,16 +282,17 @@
   margin: 4px 0 8px;
 }
 #view-store #store-grid, #view-store #pc-grid {
+  flex: 1; min-height: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: 124px;
-  gap: 14px;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
   overflow: hidden;
 }
 #view-store .store-card {
   position: relative;
-  min-height: 0; height: 124px;
+  align-self: stretch; min-height: 0; height: 100%;
   padding: 0; overflow: hidden;
   border-radius: 14px;
   background: rgba(20, 14, 44, .72);
@@ -326,7 +328,7 @@
   background-origin: border-box; background-clip: padding-box, border-box;
   box-shadow: var(--nx-glow-focus) !important;
 }
-#view-store .store-pager { margin-top: 10px; }
+#view-store .store-pager { flex: 0 0 auto; margin-top: 6px; }
 
 /* ---------- 06 游戏详情 ---------- */
 #view-detail .nx-hero-row, #view-detail .detail-body { position: relative; z-index: 2; }
