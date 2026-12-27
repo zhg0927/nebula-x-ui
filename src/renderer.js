@@ -5989,6 +5989,7 @@ function fitScreen() {
   }
   root.setProperty('--ui-scale', s);
 }
+fitScreen();
 
 function bind() {
   fitScreen();
