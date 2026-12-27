@@ -211,20 +211,18 @@ body {
 /* ---------- 底部手柄提示胶囊 ---------- */
 #bottombar .bar-foot {
   position: absolute;
-  left: var(--nx-nav-x);
-  right: var(--nx-nav-x);
-  bottom: var(--nx-hint-bottom);
-  height: var(--nx-hint-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56px;
   margin: 0;
   padding: 0 26px;
-  border-top: none;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(20, 14, 44, .62), rgba(12, 8, 28, .68)) padding-box,
-              linear-gradient(90deg, rgba(155, 92, 255, .42), rgba(59, 232, 255, .55), rgba(155, 92, 255, .42)) border-box;
+  border: none;
+  border-radius: 0;
+  background: rgba(10, 6, 24, .78);
   backdrop-filter: var(--nx-blur);
   -webkit-backdrop-filter: var(--nx-blur);
-  border: 1px solid transparent;
-  box-shadow: var(--nx-shadow-card), inset 0 1px 0 rgba(255, 255, 255, .06);
+  box-shadow: none;
   justify-content: center;
   pointer-events: auto;
 }

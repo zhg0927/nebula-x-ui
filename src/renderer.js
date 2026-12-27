@@ -26,12 +26,12 @@ const STUDY_URL = 'https://www.gamer520.com/';
 /* 在线商店状态 */
 const storeUI = {
   tab: 'retro',
-  platform: '', q: '', page: 1, pageSize: 8, pages: 1, total: 0,
+  platform: '', q: '', page: 1, pageSize: 12, pages: 1, total: 0,
   items: [], cats: [], coverCache: {}, poll: 0, buildPoll: 0, listKey: '',
   status: null, loading: false, detailItem: null, activeJob: '', pendingEnter: false,
   gameIdx: { retro: 0, pc: 0 }, // 各市场上次选中的游戏位置，切回时恢复
   pc: {
-    platform: '', q: '', installedOnly: false, page: 1, pageSize: 8, pages: 1, total: 0,
+    platform: '', q: '', installedOnly: false, page: 1, pageSize: 12, pages: 1, total: 0,
     items: [], coverCache: {}, status: null, loading: false,
     jobs: [], activeJob: '', steamCreds: null
   },
@@ -2238,7 +2238,7 @@ function renderStoreStatus() {
     text = t('索引更新失败：') + r.error + t('（点「更新游戏库」重试）');
   } else if (r.count > 0) {
     const when = r.builtAt ? new Date(r.builtAt * 1000).toLocaleDateString(localeTag()) : '';
-    text = t('在线库 ') + r.count + t(' 款') + (when ? '（' + when + t('更新）') : '');
+    text = when ? (when + t('更新')) : t('在线库已就绪');
   } else {
     text = t('在线库为空 · 请在设置→数据管理→游戏商店数据管理填入源站地址后更新游戏库');
   }
@@ -2256,10 +2256,11 @@ async function loadStoreCats() {
 }
 
 function renderStorePager() {
-  const nav = $('#store-pager');
+  const nav = $('#store-pager'), totalEl = $('#store-total');
   if (!nav) return;
-  if (storeUI.pages <= 1) { nav.innerHTML = ''; nav.classList.remove('show'); return; }
   const { page, pages, total } = storeUI;
+  if (totalEl) totalEl.textContent = total ? ('第 ' + page + ' / ' + pages + t(' 页 · 共 ') + total + ' 款') : '';
+  if (pages <= 1) { nav.innerHTML = ''; nav.classList.remove('show'); return; }
   nav.classList.add('show');
   const nums = [];
   for (let i = 1; i <= pages; i++) {
@@ -2270,8 +2271,7 @@ function renderStorePager() {
     '<button class="pg-btn" data-pg="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>‹ 上一页</button>' +
     nums.map(n => n === '…' ? '<span class="pg-ell">…</span>'
       : '<button class="pg-num' + (n === page ? ' on' : '') + '" data-pg="' + n + '">' + n + '</button>').join('') +
-    '<button class="pg-btn" data-pg="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>下一页 ›</button>' +
-    '<span class="pg-info">第 ' + page + ' / ' + pages + t(' 页 · 共 ') + total + ' 款</span>';
+    '<button class="pg-btn" data-pg="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>下一页 ›</button>';
 }
 
 async function loadStoreList(force = false) {
@@ -2903,7 +2903,7 @@ function renderPcStatus() {
   else if (!s.steam.loggedIn && !s.epic.loggedIn) text = t('请到 设置→数据管理→游戏商店数据管理 登录 Steam 或 Epic 账号，以同步账号下的全部游戏');
   else {
     const when = s.updatedAt ? new Date(s.updatedAt).toLocaleDateString(localeTag()) : '';
-    text = t('已整合 ') + s.count + t(' 款 PC 游戏') + (when ? '（' + when + t('同步）') : '') +
+    text = (when ? (when + t('同步')) : t('已同步账号游戏库')) +
       ((s.errors && s.errors.length) ? ' · ' + s.errors.join('；') : '');
   }
   box.textContent = text;
@@ -2938,9 +2938,10 @@ function renderPcAccounts() {
 }
 
 function renderPcPager() {
-  const nav = $('#pc-pager');
+  const nav = $('#pc-pager'), totalEl = $('#pc-total');
   if (!nav) return;
   const { page, pages, total } = storeUI.pc;
+  if (totalEl) totalEl.textContent = total ? ('第 ' + page + ' / ' + pages + t(' 页 · 共 ') + total + ' 款') : '';
   if (pages <= 1) { nav.innerHTML = ''; nav.classList.remove('show'); return; }
   const nums = [];
   for (let i = 1; i <= pages; i++) {
@@ -2952,8 +2953,7 @@ function renderPcPager() {
     '<button class="pg-btn" data-pg="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>‹ 上一页</button>' +
     nums.map(n => n === '…' ? '<span class="pg-ell">…</span>'
       : '<button class="pg-num' + (n === page ? ' on' : '') + '" data-pg="' + n + '">' + n + '</button>').join('') +
-    '<button class="pg-btn" data-pg="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>下一页 ›</button>' +
-    '<span class="pg-info">第 ' + page + ' / ' + pages + t(' 页 · 共 ') + total + ' 款</span>';
+    '<button class="pg-btn" data-pg="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>下一页 ›</button>';
 }
 
 async function resolvePcCovers(items) {

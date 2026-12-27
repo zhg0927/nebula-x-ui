@@ -244,13 +244,13 @@
 }
 #view-store .store-tab-side { display: none; }
 #view-store #dl-queue-card.idle { display: none; }
-#view-store .store-featured {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 12px;
-  height: 128px;
-  flex: 0 0 128px;
-  margin-bottom: 8px;
+#view-store { padding-bottom: 76px; }
+#view-store .nx-store-info-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex: 0 0 auto; min-height: 24px; margin: 0 0 8px;
+}
+#view-store .nx-store-total {
+  font-size: 13px; font-weight: 700; color: #E8DFFF; white-space: nowrap;
 }
 #view-store .store-feat {
   position: relative; border-radius: 16px; overflow: hidden;
@@ -286,8 +286,8 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 12px 14px;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 10px 14px;
   overflow: hidden;
 }
 #view-store .store-card {
