@@ -1338,3 +1338,27 @@ input:focus, select:focus, textarea:focus {
 #view-settings .set-panel[data-panel="general"] h2 { font-size: 26px; margin-bottom: 2px; }
 #view-settings .set-panel[data-panel="general"] .set-group { padding: 2px 14px; margin-bottom: 4px; }
 #view-settings .set-panel[data-panel="general"] .set-row { min-height: 27px; padding: 0 2px; }
+
+/* 设置行焦点：整行霓虹描边，避免只框住窄下拉/按钮文字 */
+#view-settings .set-row:has(> .set-row-ctrl .gp-focus):not(:has(.brightness-bar)) {
+  background: rgba(155, 92, 255, .14);
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px rgba(255, 79, 216, .85), 0 0 14px rgba(155, 92, 255, .45);
+}
+#view-settings .set-row:has(> .set-row-ctrl .gp-focus):not(:has(.brightness-bar)) .gp-focus {
+  box-shadow: none !important;
+  outline: none !important;
+  border-color: transparent !important;
+}
+
+/* 通用页精简后恢复设计图 07 舒展行距 */
+#view-settings .set-panel[data-panel="general"] h2 { font-size: 32px; margin-bottom: 14px; }
+#view-settings .set-panel[data-panel="general"] .set-group { padding: 10px 18px; margin-bottom: 12px; }
+#view-settings .set-panel[data-panel="general"] .set-group-title { font-size: 16px; padding-bottom: 6px; }
+#view-settings .set-panel[data-panel="general"] .set-row { min-height: 46px; padding: 4px 2px; }
+#view-settings .set-panel[data-panel="general"] .row-label { font-size: 16px; }
+#view-settings .set-panel[data-panel="general"] .nx-value-ctrl select { font-size: 16px; }
+#view-settings .set-panel[data-panel="general"] .nx-chev { font-size: 22px; }
+#view-settings .set-panel[data-panel="general"] .set-row input[type="checkbox"] { width: 54px; height: 30px; }
+#view-settings .set-panel[data-panel="general"] .set-row input[type="checkbox"]::after { width: 24px; height: 24px; }
+#view-settings .set-panel[data-panel="general"] .set-row input[type="checkbox"]:checked::after { transform: translateX(24px); }

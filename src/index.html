@@ -227,17 +227,9 @@
                 <option value="Australia/Sydney" data-i18n="悉尼 (UTC+10/+11)">悉尼 (UTC+10/+11)</option>
               </select><span class="nx-chev">›</span></div>
             </div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="日期格式">日期格式</div></div>
-              <div class="set-row-ctrl nx-value-ctrl"><select id="s-clock24"><option value="24" data-i18n="年/月/日 · 24 小时">年/月/日 · 24 小时</option><option value="12" data-i18n="月/日/年 · 12 小时">月/日/年 · 12 小时</option></select><span class="nx-chev">›</span></div>
-            </div>
           </div>
           <div class="set-group">
             <div class="set-group-title" data-i18n="启动与休眠">启动与休眠</div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="开机自启">开机自启</div></div>
-              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="nx-autostart-toggle"></label></div>
-            </div>
             <div class="set-row">
               <div class="set-row-info"><div class="row-label" data-i18n="启动方式">启动方式</div></div>
               <div class="set-row-ctrl nx-value-ctrl"><select id="s-autostart">
@@ -245,17 +237,6 @@
                 <option value="run" data-i18n="登录后自动启动">登录后自动启动</option>
                 <option value="shell" data-i18n="掌机模式（实验性）">掌机模式（实验性）</option>
               </select><span class="nx-chev">›</span></div>
-            </div>
-          </div>
-          <div class="set-group">
-            <div class="set-group-title" data-i18n="日期与时间">日期与时间</div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="日期">日期</div></div>
-              <div class="set-row-ctrl nx-value-ctrl"><button id="btn-adjust-date" class="nx-val-btn"><span data-i18n="调整日期">调整日期</span><i>›</i></button></div>
-            </div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="时间">时间</div></div>
-              <div class="set-row-ctrl nx-value-ctrl"><button id="btn-adjust-time" class="nx-val-btn"><span data-i18n="调整时间">调整时间</span><i>›</i></button></div>
             </div>
           </div>
           <div class="set-group">
@@ -272,6 +253,12 @@
                 <option value="none" data-i18n="不显示">不显示</option>
               </select><span class="nx-chev">›</span></div>
             </div>
+          </div>
+          <div class="hidden" aria-hidden="true">
+            <select id="s-clock24"><option value="24">24</option><option value="12">12</option></select>
+            <input type="checkbox" id="nx-autostart-toggle">
+            <button id="btn-adjust-date" type="button"></button>
+            <button id="btn-adjust-time" type="button"></button>
           </div>
         </div>
 
