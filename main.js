@@ -832,6 +832,7 @@ ipcMain.handle('network:open-system', (_, page) => {
 });
 ipcMain.handle('storage:info', () => systempanel.storageInfo());
 ipcMain.handle('system:temp', () => systempanel.systemTemp());
+ipcMain.handle('system:device-info', () => systempanel.deviceInfo());
 
 ipcMain.handle('app:exit', () => app.quit());
 ipcMain.handle('app:taskmgr', () => {
@@ -932,6 +933,54 @@ ipcMain.handle('app:logoff', () => new Promise(resolve => {
     resolve({ ok: !err, error: err ? err.message : null });
   });
 }));
+ipcMain.handle('app:hibernate', () => new Promise(resolve => {
+  exec('rundll32.exe powrprof.dll,SetSuspendState 0,1,0', { windowsHide: true }, (err) => {
+    resolve({ ok: !err, error: err ? err.message : null });
+  });
+}));
+ipcMain.handle('app:clear-cache', () => {
+  try {
+    const base = app.getPath('userData');
+    let freed = 0;
+    for (const name of ['cache', 'Cache', 'temp', 'Temp', 'GPUCache']) {
+      const dir = path.join(base, name);
+      if (!fs.existsSync(dir)) continue;
+      const walk = (d) => {
+        for (const item of fs.readdirSync(d, { withFileTypes: true })) {
+          const p = path.join(d, item.name);
+          if (item.isDirectory()) walk(p);
+          else { try { freed += fs.statSync(p).size; fs.unlinkSync(p); } catch (e) {} }
+        }
+      };
+      walk(dir);
+      try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
+    }
+    return { ok: true, freed };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+ipcMain.handle('app:export-log', async () => {
+  try {
+    const { canceled, filePath } = await dialog.showSaveDialog(win, {
+      title: '导出系统日志',
+      defaultPath: 'NebulaX-UI-system-' + new Date().toISOString().slice(0, 10) + '.txt',
+      filters: [{ name: 'Text', extensions: ['txt'] }]
+    });
+    if (canceled || !filePath) return { ok: false, canceled: true };
+    const appVer = JSON.parse(fs.readFileSync(path.join(__dirname, 'app-version.json'), 'utf8')).version;
+    const lines = [
+      'NebulaX UI System Log',
+      'Time: ' + new Date().toISOString(),
+      'App Version: ' + appVer,
+      'Electron: ' + process.versions.electron,
+      'Chromium: ' + process.versions.chrome,
+      'Node: ' + process.versions.node,
+      'Platform: ' + process.platform + ' ' + process.arch,
+      'UserData: ' + app.getPath('userData')
+    ];
+    fs.writeFileSync(filePath, lines.join('\r\n') + '\r\n', 'utf8');
+    return { ok: true, filePath };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
 ipcMain.handle('app:minimize', () => { if (win) win.minimize(); return { ok: true }; });
 ipcMain.handle('app:desktop', () => { if (win) win.hide(); return { ok: true }; });
 ipcMain.handle('app:front', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } return { ok: true }; });

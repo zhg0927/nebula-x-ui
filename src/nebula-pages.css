@@ -918,11 +918,11 @@
 }
 #view-settings .set-panel[data-panel="about"] h2::after { display: none; }
 #view-settings .set-panel[data-panel="about"] .about-card {
-  width: 100%; max-width: 700px;
-  min-height: 278px;
-  display: grid; grid-template-columns: 255px minmax(0, 1fr);
-  align-items: center; gap: 14px;
-  padding: 20px 26px;
+  width: 100%;
+  min-height: 300px;
+  display: grid; grid-template-columns: 320px minmax(0, 1fr);
+  align-items: center; gap: 18px;
+  padding: 22px 30px;
   border-radius: 18px;
   border: 1px solid rgba(155, 92, 255, .28);
   background:
@@ -935,7 +935,7 @@
   padding-right: 12px;
 }
 #view-settings .set-panel[data-panel="about"] .about-device-img {
-  width: 190px; height: auto; display: block; margin-bottom: 10px;
+  width: 210px; height: auto; display: block; margin-bottom: 10px;
   filter: drop-shadow(0 0 18px rgba(180, 130, 255, .55));
 }
 #view-settings .set-panel[data-panel="about"] .about-device-name {
@@ -952,7 +952,7 @@
 }
 #view-settings .set-panel[data-panel="about"] .about-row {
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
-  min-height: 40px; border-bottom: 1px solid rgba(255, 255, 255, .08);
+  min-height: 44px; border-bottom: 1px solid rgba(255, 255, 255, .08);
 }
 #view-settings .set-panel[data-panel="about"] .about-row:last-child { border-bottom: none; }
 #view-settings .set-panel[data-panel="about"] .about-row span {
@@ -985,6 +985,17 @@
   margin-top: 12px; font-size: 14px; color: #3BE8A0;
 }
 #view-settings .set-panel[data-panel="about"] .about-utility { display: none !important; }
+#modal .about-disclaimer.oss-list { max-height: 430px; overflow-y: auto; }
+#modal .about-disclaimer.oss-list h3 { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+#modal .about-disclaimer.oss-list h3 small { font-size: 12px; font-weight: 600; color: #A99FD0; }
+#modal .oss-row {
+  display: grid; grid-template-columns: 210px 160px minmax(0, 1fr); gap: 10px;
+  align-items: baseline; padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, .08);
+  font-size: 13px;
+}
+#modal .oss-row b { color: #FFFFFF; font-weight: 800; }
+#modal .oss-row span { color: #7CB0FF; font-weight: 700; }
+#modal .oss-row em { color: #C4B9E6; font-style: normal; line-height: 1.45; }
 
 /* 左侧主导航选中态统一为设计图紫粉霓虹胶囊 */
 #bottombar .nav-item.active {
@@ -1039,3 +1050,272 @@ input:focus, select:focus, textarea:focus {
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 2px rgba(255, 79, 216, .28) !important;
 }
+
+/* ==========================================================================
+   07~15 设置内页按设计图逐页精修（保留原 DOM ID 与交互逻辑）
+   ========================================================================== */
+#view-settings .nx-value-ctrl { display: flex; align-items: center; gap: 4px; }
+#view-settings .nx-value-ctrl select {
+  border: none !important; background: transparent !important; box-shadow: none !important;
+  color: #EDE8FF !important; font-size: 16px; font-weight: 700;
+  padding: 4px 0 !important; appearance: none; -webkit-appearance: none; cursor: pointer;
+}
+#view-settings .nx-value-ctrl select option { background: #1A1236; color: #FFFFFF; }
+#view-settings .nx-val-txt { font-size: 16px; font-weight: 700; color: #EDE8FF; }
+#view-settings .nx-chev { font-size: 22px; color: #A99FD0; line-height: 1; font-weight: 400; }
+#view-settings .nx-val-btn {
+  border: none; background: transparent; color: #EDE8FF; font-family: inherit; cursor: pointer;
+  font-size: 15px; font-weight: 700; padding: 4px 2px; display: inline-flex; align-items: center; gap: 6px;
+}
+#view-settings .nx-val-btn i { font-style: normal; color: #A99FD0; font-size: 20px; }
+#view-settings .nx-val-btn.gp-focus,
+#view-settings .nx-value-ctrl select.gp-focus { border-radius: 8px; box-shadow: var(--nx-glow-focus) !important; outline: none; }
+#view-settings .nx-extra-wrap { display: flex; justify-content: flex-end; margin-top: 10px; }
+#view-settings .nx-extra-toggle {
+  border: none; background: transparent; color: #A99FD0; font-family: inherit;
+  font-size: 12px; font-weight: 600; padding: 4px 8px; cursor: pointer; opacity: .7;
+}
+#view-settings .nx-extra-toggle:hover,
+#view-settings .nx-extra-toggle.gp-focus { color: #EDE8FF; opacity: 1; box-shadow: var(--nx-glow-focus) !important; border-radius: 6px; outline: none; }
+#view-settings .nx-extra { margin-top: 10px; }
+#view-settings .nx-extra.hidden { display: none; }
+#view-settings .nx-demo-toggle { cursor: pointer; }
+
+/* 07 通用 */
+#view-settings .set-panel[data-panel="general"] .set-row { min-height: 48px; }
+#view-settings .set-panel[data-panel="general"] .set-row-ctrl { min-width: 180px; }
+
+/* 08 显示 / 09 音频：左控件 + 右设计图竖屏预览 */
+#view-settings .nx-set-split { grid-template-columns: minmax(0, 1fr) 236px; gap: 18px; }
+#view-settings .nx-set-preview-screen {
+  height: 302px;
+  background: #070312 url("assets/nx-preview-screen.png") center / cover no-repeat;
+  border: none;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .55), 0 0 0 1px rgba(155, 92, 255, .25);
+}
+#view-settings .nx-set-preview-screen::before,
+#view-settings .nx-set-preview-screen::after { content: none; }
+#view-settings .set-panel[data-panel="audio"] .nx-set-preview-screen::before {
+  content: ''; top: auto; bottom: 44px; left: 50%; transform: translateX(-50%);
+  width: 76px; height: 76px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(155, 92, 255, .8), rgba(59, 232, 255, .1) 70%);
+  box-shadow: 0 0 24px rgba(155, 92, 255, .7);
+}
+#view-settings .nx-disp-block { margin-bottom: 14px; }
+#view-settings .nx-disp-block-title,
+#view-settings .nx-disp-slider-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 16px; font-weight: 700; color: #EDE8FF; margin-bottom: 8px;
+}
+#view-settings .nx-disp-slider-head b { font-size: 18px; font-weight: 800; color: #FFFFFF; }
+#view-settings .nx-slider-only .bb-track { height: 10px; }
+#view-settings .nx-slider-only .bb-thumb { width: 20px; height: 20px; }
+#view-settings .nx-slider-only .bb-ico { width: 20px; height: 20px; stroke: #EDE8FF; }
+#view-settings .nx-pill-row { display: flex; gap: 10px; }
+#view-settings .nx-pill {
+  flex: 1; min-height: 36px; border-radius: 999px; cursor: pointer; font-family: inherit;
+  border: 1px solid rgba(155, 92, 255, .3); background: rgba(255, 255, 255, .055);
+  color: #EDE8FF; font-size: 15px; font-weight: 700;
+}
+#view-settings .nx-pill.active,
+#view-settings .nx-pill.gp-focus {
+  background: linear-gradient(100deg, #9B5CFF 0%, #FF4FD8 100%); border: none; color: #FFFFFF;
+  box-shadow: 0 0 16px rgba(155, 92, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+#view-settings .nx-tile-grid,
+#view-settings .nx-audio-switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#view-settings .nx-tile {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 54px; padding: 0 14px; border-radius: 14px; cursor: pointer;
+  background: rgba(20, 14, 44, .55); border: 1px solid rgba(155, 92, 255, .16);
+  font-size: 15px; font-weight: 700; color: #F2F0FF;
+}
+#view-settings .nx-tile.gp-focus { box-shadow: var(--nx-glow-focus) !important; }
+#view-settings .nx-tile-val { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #EDE8FF; }
+#view-settings .nx-tile-val em { font-style: normal; color: #C4B9E6; }
+#view-settings .nx-tile-val i { font-style: normal; color: #A99FD0; font-size: 20px; }
+#view-settings .nx-eq-card {
+  border-radius: 16px; padding: 12px 16px 10px; margin-bottom: 12px;
+  background: rgba(20, 14, 44, .55); border: 1px solid rgba(155, 92, 255, .16);
+}
+#view-settings .nx-eq-head { display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 700; color: #EDE8FF; }
+#view-settings .nx-eq-reset {
+  border: none; background: transparent; color: #7CB0FF; font-family: inherit;
+  font-size: 13px; font-weight: 700; cursor: pointer; padding: 2px 6px;
+}
+#view-settings .nx-eq-reset.gp-focus { box-shadow: var(--nx-glow-focus) !important; border-radius: 6px; }
+#view-settings .nx-eq-sliders { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+#view-settings .nx-eq-sliders > div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#view-settings .nx-eq-sliders input[type="range"] {
+  writing-mode: vertical-lr; direction: rtl; width: 8px; height: 84px; margin: 0;
+  accent-color: #FF4FD8; cursor: pointer;
+}
+#view-settings .nx-eq-sliders span { font-size: 11px; color: #A99FD0; font-weight: 600; }
+
+/* 10 控制器：左掌机图 + 右参数 + 底部校准摇杆 */
+#view-settings .set-panel[data-panel="controller"]::before { content: none; }
+#view-settings .set-panel[data-panel="controller"] .set-group { margin-left: 0; }
+#view-settings .nx-pad-layout {
+  display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: center;
+}
+#view-settings .nx-pad-hero img { width: 100%; display: block; border-radius: 18px; }
+#view-settings .nx-pad-params { display: flex; flex-direction: column; gap: 14px; }
+#view-settings .nx-pad-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 700; color: #EDE8FF; }
+#view-settings .nx-pad-row .nx-pill-row { width: auto; gap: 8px; }
+#view-settings .nx-pad-row .nx-pill { flex: 0 0 auto; min-width: 56px; min-height: 34px; font-size: 14px; }
+#view-settings .nx-pad-right { display: flex; align-items: center; gap: 10px; }
+#view-settings .nx-pad-right em { font-style: normal; font-size: 14px; color: #A99FD0; }
+#view-settings .nx-pad-calibrate {
+  width: 100%; height: 46px; margin-top: 16px; border: none; border-radius: 999px;
+  background: linear-gradient(100deg, #9B5CFF 0%, #C14CFF 52%, #FF4FD8 100%);
+  color: #FFFFFF; font-size: 17px; font-weight: 800; font-family: inherit; cursor: pointer;
+  box-shadow: 0 0 22px rgba(155, 92, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+#view-settings .nx-pad-calibrate.gp-focus { box-shadow: var(--nx-glow-focus) !important; }
+
+/* 12 存储：左环形总量 + 右磁盘卡片列表（设计图 12） */
+#view-settings .set-panel[data-panel="storage"] #storage-groups {
+  display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 14px; align-items: stretch;
+}
+#view-settings .set-panel[data-panel="storage"] #storage-groups .storage-card:first-child { grid-row: auto; min-height: 0; }
+#view-settings .nx-stor-donut {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  border-radius: 16px; background: rgba(20, 14, 44, .5); border: 1px solid rgba(155, 92, 255, .18);
+  min-height: 220px;
+}
+#view-settings .nx-stor-donut svg { width: 176px; height: 176px; transform: rotate(-90deg); }
+#view-settings .nx-stor-ring-bg { fill: none; stroke: rgba(255, 255, 255, .09); stroke-width: 14; }
+#view-settings .nx-stor-ring-fg { fill: none; stroke: #FF4FD8; stroke-width: 14; stroke-linecap: round; }
+#view-settings .nx-stor-donut-txt {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px;
+}
+#view-settings .nx-stor-donut-txt b { font-size: 34px; font-weight: 900; color: #FFFFFF; line-height: 1; }
+#view-settings .nx-stor-donut-txt span { font-size: 13px; color: #C4B9E6; font-weight: 600; }
+#view-settings .nx-stor-donut-txt small { font-size: 11px; color: #A99FD0; }
+#view-settings .nx-stor-cards { display: flex; flex-direction: column; gap: 10px; }
+#view-settings .nx-stor-card {
+  padding: 10px 14px; border-radius: 14px;
+  background: rgba(255, 255, 255, .045); border: 1px solid rgba(155, 92, 255, .16);
+}
+#view-settings .nx-stor-card-top,
+#view-settings .nx-stor-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#view-settings .nx-stor-card-top b { font-size: 15px; font-weight: 700; color: #F2F0FF; }
+#view-settings .nx-stor-card-top span { font-size: 15px; font-weight: 800; color: #FFFFFF; }
+#view-settings .nx-stor-card-foot { margin-top: 6px; font-size: 12px; color: #A99FD0; }
+#view-settings .nx-stor-bar { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; margin-top: 8px; }
+#view-settings .nx-stor-bar i { display: block; height: 100%; border-radius: 999px; }
+#view-settings .nx-stor-bar.grad-pink i { background: linear-gradient(90deg, #9B5CFF, #FF4FD8); }
+#view-settings .nx-stor-bar.grad-blue i { background: linear-gradient(90deg, #3BE8FF, #52B8FF); }
+#view-settings .nx-stor-bar.grad-green i { background: linear-gradient(90deg, #3BE8A0, #52E0B0); }
+#view-settings .nx-stor-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px; border-radius: 12px; font-size: 13px; color: #C4B9E6;
+  background: rgba(155, 92, 255, .1); border: 1px solid rgba(155, 92, 255, .2);
+}
+#view-settings .nx-stor-foot b { color: #FFFFFF; font-size: 15px; }
+
+/* 13 数据管理：恢复出厂设置红卡 */
+#view-settings .set-panel[data-panel="data"] .nx-factory-card {
+  border-color: rgba(255, 77, 109, .45); background: rgba(255, 77, 109, .08);
+}
+#view-settings .nx-danger-txt { color: #FF7A94 !important; }
+
+/* 15 系统电源：三档性能 + TDP/风扇曲线 + 电池 + 电源操作 */
+#view-settings .nx-pwr-profiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+#view-settings .nx-pwr-profile {
+  height: 82px; border-radius: 16px; cursor: pointer; font-family: inherit;
+  background: rgba(255, 255, 255, .05); border: 1px solid rgba(155, 92, 255, .18);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: #F2F0FF;
+}
+#view-settings .nx-pwr-profile span { font-size: 18px; }
+#view-settings .nx-pwr-profile b { font-size: 15px; font-weight: 800; }
+#view-settings .nx-pwr-profile em { font-size: 12px; font-style: normal; color: #A99FD0; }
+#view-settings .nx-pwr-profile.active,
+#view-settings .nx-pwr-profile.gp-focus {
+  background: linear-gradient(100deg, #9B5CFF 0%, #C14CFF 52%, #FF4FD8 100%);
+  border: none; color: #FFFFFF; box-shadow: 0 0 20px rgba(155, 92, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+#view-settings .nx-pwr-profile.active em,
+#view-settings .nx-pwr-profile.gp-focus em { color: #FFFFFF; }
+#view-settings .nx-pwr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+#view-settings .nx-pwr-card {
+  min-height: 168px; padding: 14px 16px; border-radius: 16px;
+  background: rgba(20, 14, 44, .5); border: 1px solid rgba(155, 92, 255, .16);
+}
+#view-settings .nx-pwr-card-head { display: flex; align-items: baseline; justify-content: space-between; font-size: 16px; font-weight: 700; color: #EDE8FF; }
+#view-settings .nx-pwr-card-head b { font-size: 30px; font-weight: 900; color: #FFFFFF; }
+#view-settings .nx-pwr-card-head em { font-size: 13px; font-style: normal; color: #A99FD0; }
+#view-settings .nx-tdp-slider { margin-top: 40px; }
+#view-settings .nx-tdp-slider input[type="range"] { width: 100%; accent-color: #FF4FD8; cursor: pointer; }
+#view-settings .nx-tdp-ticks { display: flex; justify-content: space-between; font-size: 11px; color: #A99FD0; margin-top: 4px; }
+#view-settings .nx-fan-curve { width: 100%; height: 118px; margin-top: 10px; display: block; }
+#view-settings .nx-fan-grid line { stroke: rgba(255, 255, 255, .09); stroke-width: 1; }
+#view-settings .nx-fan-curve path { fill: none; stroke: #FF4FD8; stroke-width: 2.5; }
+#view-settings .nx-fan-curve circle { fill: #FF4FD8; }
+#view-settings .nx-fan-curve text { fill: #A99FD0; font-size: 10px; }
+#view-settings .nx-pwr-batt-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+#view-settings .nx-pwr-batt {
+  height: 52px; padding: 0 18px; border-radius: 14px; display: flex; align-items: center; justify-content: space-between;
+  background: rgba(20, 14, 44, .5); border: 1px solid rgba(155, 92, 255, .16);
+  font-size: 15px; font-weight: 700; color: #EDE8FF;
+}
+#view-settings .nx-pwr-batt b { display: flex; align-items: center; gap: 10px; color: #FFFFFF; font-size: 16px; }
+#view-settings .nx-pwr-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+#view-settings .nx-pwr-act {
+  height: 56px; border-radius: 14px; cursor: pointer; font-family: inherit;
+  background: rgba(255, 255, 255, .055); border: 1px solid rgba(155, 92, 255, .18);
+  display: flex; align-items: center; justify-content: center; gap: 10px; color: #F2F0FF;
+}
+#view-settings .nx-pwr-act span { font-size: 20px; color: #C4B9E6; }
+#view-settings .nx-pwr-act b { font-size: 16px; font-weight: 800; }
+#view-settings .nx-pwr-act.gp-focus { box-shadow: var(--nx-glow-focus) !important; }
+
+/* 07 / 09 / 13 / 15 紧凑化，保证 1280×720 内容区完整显示（无需滚动） */
+#view-settings .set-panel[data-panel="general"] h2,
+#view-settings .set-panel[data-panel="data"] h2 { margin-bottom: 8px; }
+#view-settings .set-panel[data-panel="general"] .set-group,
+#view-settings .set-panel[data-panel="data"] .set-group {
+  padding: 6px 14px; margin-bottom: 8px;
+}
+#view-settings .set-panel[data-panel="general"] .set-group-title,
+#view-settings .set-panel[data-panel="data"] .set-group-title {
+  font-size: 14px; padding-bottom: 2px;
+}
+#view-settings .set-panel[data-panel="general"] .set-row,
+#view-settings .set-panel[data-panel="data"] .set-row { min-height: 38px; padding: 0 2px; }
+#view-settings .set-panel[data-panel="data"] .nx-factory-card .set-row { min-height: 46px; }
+#view-settings .set-panel[data-panel="general"] .row-label,
+#view-settings .set-panel[data-panel="data"] .row-label { font-size: 15px; }
+#view-settings .nx-extra-wrap { margin-top: 4px; }
+#view-settings .nx-extra-toggle { font-size: 11px; padding: 2px 6px; }
+
+#view-settings .set-panel[data-panel="audio"] .nx-disp-block { margin-bottom: 10px; }
+#view-settings .set-panel[data-panel="audio"] .nx-disp-block-title,
+#view-settings .set-panel[data-panel="audio"] .nx-disp-slider-head { margin-bottom: 5px; }
+#view-settings .set-panel[data-panel="audio"] .nx-pill { min-height: 32px; font-size: 14px; }
+#view-settings .set-panel[data-panel="audio"] .nx-eq-card { padding: 8px 14px 6px; margin-bottom: 10px; }
+#view-settings .set-panel[data-panel="audio"] .nx-eq-sliders { margin-top: 6px; }
+#view-settings .set-panel[data-panel="audio"] .nx-eq-sliders input[type="range"] { height: 66px; }
+#view-settings .set-panel[data-panel="audio"] .nx-audio-switches .nx-tile { min-height: 46px; }
+
+#view-settings .set-panel[data-panel="power"] h2 { margin-bottom: 8px; }
+#view-settings .nx-pwr-profile { height: 74px; }
+#view-settings .nx-pwr-profiles { margin-bottom: 10px; }
+#view-settings .nx-pwr-card { min-height: 148px; }
+#view-settings .nx-pwr-grid { margin-bottom: 10px; }
+#view-settings .nx-tdp-slider { margin-top: 26px; }
+#view-settings .nx-fan-curve { height: 104px; }
+#view-settings .nx-pwr-batt { height: 46px; }
+#view-settings .nx-pwr-batt-row { margin-bottom: 10px; }
+#view-settings .nx-pwr-act { height: 50px; }
+#view-settings .set-panel[data-panel="general"] h2,
+#view-settings .set-panel[data-panel="data"] h2 { margin-bottom: 6px; font-size: 30px; }
+#view-settings .set-panel[data-panel="general"] .set-group,
+#view-settings .set-panel[data-panel="data"] .set-group { padding: 4px 14px; margin-bottom: 6px; }
+#view-settings .set-panel[data-panel="general"] .set-group-title,
+#view-settings .set-panel[data-panel="data"] .set-group-title { font-size: 13px; padding-bottom: 0; }
+#view-settings .set-panel[data-panel="general"] .set-row,
+#view-settings .set-panel[data-panel="data"] .set-row { min-height: 34px; }
+#view-settings .set-panel[data-panel="data"] .nx-factory-card .set-row { min-height: 42px; }

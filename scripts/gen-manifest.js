@@ -41,6 +41,7 @@ const FILES = [
   'src/index.html', 'src/renderer.js', 'src/styles.css', 'src/nebula-theme.css', 'src/nebula-pages.css', 'src/i18n.js', 'src/pad-art.js', 'src/pad-profiles.js', 'src/emu.html',
   'src/assets/logo.png', 'src/assets/controller.png', 'src/assets/intro.mp4', 'src/assets/fonts/SwichFont.ttf',
   'src/assets/wallpaper-nebula.jpg', 'src/assets/nx-controller-hero.png', 'src/assets/about-device.png',
+  'src/assets/nx-preview-screen.png', 'src/assets/nx-controller-panel.png',
   'src/assets/icon.svg', 'src/assets/icon-1024.png', 'src/assets/icon-256.png', 'src/assets/icon.ico',
   'ejs/loader.js', 'ejs/emulator.min.js', 'ejs/emulator.min.css', 'ejs/emulator.css',
   'ejs/compression/extract7z.js', 'ejs/compression/extractzip.js', 'ejs/compression/libunrar.js', 'ejs/compression/libunrar.wasm',

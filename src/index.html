@@ -203,31 +203,19 @@
         <div class="set-panel" data-panel="general">
           <h2 data-i18n="通用">通用</h2>
           <div class="set-group">
-            <div class="set-group-title" data-i18n="常规">常规</div>
+            <div class="set-group-title" data-i18n="语言与地区">语言与地区</div>
             <div class="set-row">
               <div class="set-row-info"><div class="row-label" data-i18n="语言">语言</div></div>
-              <div class="set-row-ctrl"><select id="s-language">
+              <div class="set-row-ctrl nx-value-ctrl"><select id="s-language">
                 <option value="zh-CN" data-i18n="简体中文">简体中文</option>
                 <option value="en">English</option>
                 <option value="ja" data-i18n="日本語">日本語</option>
                 <option value="zh-TW" data-i18n="繁體中文">繁體中文</option>
-              </select></div>
+              </select><span class="nx-chev">›</span></div>
             </div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="电池百分比">电池百分比</div></div>
-              <div class="set-row-ctrl"><select id="s-battery-pct">
-                <option value="outside" data-i18n="图标外">图标外</option>
-                <option value="inside" data-i18n="图标内">图标内</option>
-                <option value="none" data-i18n="不显示">不显示</option>
-              </select></div>
-            </div>
-          </div>
-
-          <div class="set-group">
-            <div class="set-group-title" data-i18n="日期与时间">日期与时间</div>
             <div class="set-row">
               <div class="set-row-info"><div class="row-label" data-i18n="时区">时区</div></div>
-              <div class="set-row-ctrl"><select id="s-timezone">
+              <div class="set-row-ctrl nx-value-ctrl"><select id="s-timezone">
                 <option value="auto" data-i18n="跟随系统">跟随系统</option>
                 <option value="Asia/Shanghai" data-i18n="中国标准时间 (UTC+8)">中国标准时间 (UTC+8)</option>
                 <option value="Asia/Tokyo" data-i18n="日本 / 韩国 (UTC+9)">日本 / 韩国 (UTC+9)</option>
@@ -237,31 +225,72 @@
                 <option value="America/New_York" data-i18n="美东 (UTC-5/-4)">美东 (UTC-5/-4)</option>
                 <option value="America/Los_Angeles" data-i18n="美西 (UTC-8/-7)">美西 (UTC-8/-7)</option>
                 <option value="Australia/Sydney" data-i18n="悉尼 (UTC+10/+11)">悉尼 (UTC+10/+11)</option>
-              </select></div>
+              </select><span class="nx-chev">›</span></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="24 小时制">24 小时制</div></div>
-              <div class="set-row-ctrl"><select id="s-clock24"><option value="24" data-i18n="开启（24 小时制）">开启（24 小时制）</option><option value="12" data-i18n="关闭（12 小时制 AM/PM）">关闭（12 小时制 AM/PM）</option></select></div>
-            </div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="日期">日期</div></div>
-              <div class="set-row-ctrl"><button id="btn-adjust-date" class="btn" data-i18n="调整日期">调整日期</button></div>
-            </div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="时间">时间</div></div>
-              <div class="set-row-ctrl"><button id="btn-adjust-time" class="btn" data-i18n="调整时间">调整时间</button></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="日期格式">日期格式</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><select id="s-clock24"><option value="24" data-i18n="年/月/日 · 24 小时">年/月/日 · 24 小时</option><option value="12" data-i18n="月/日/年 · 12 小时">月/日/年 · 12 小时</option></select><span class="nx-chev">›</span></div>
             </div>
           </div>
-
           <div class="set-group">
-            <div class="set-group-title" data-i18n="开机启动">开机启动</div>
+            <div class="set-group-title" data-i18n="启动与休眠">启动与休眠</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="启动方式">启动方式</div></div>
-              <div class="set-row-ctrl"><select id="s-autostart">
-                <option value="none" data-i18n="不自动启动">不自动启动</option>
-                <option value="run" data-i18n="登录后自动启动">登录后自动启动</option>
-                <option value="shell" data-i18n="掌机模式（实验性）">掌机模式（实验性）</option>
-              </select></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="开机自启">开机自启</div></div>
+              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="nx-autostart-toggle"></label></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="默认启动页">默认启动页</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><span class="nx-val-txt" data-i18n="游戏库">游戏库</span><span class="nx-chev">›</span></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="无操作休眠">无操作休眠</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><span class="nx-val-txt" data-i18n="5 分钟">5 分钟</span><span class="nx-chev">›</span></div>
+            </div>
+          </div>
+          <div class="set-group">
+            <div class="set-group-title" data-i18n="界面与提示">界面与提示</div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="字号">字号</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><span class="nx-val-txt" data-i18n="中">中</span><span class="nx-chev">›</span></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="手柄提示条">手柄提示条</div></div>
+              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="nx-hints-toggle" checked></label></div>
+            </div>
+          </div>
+          <div class="nx-extra-wrap">
+            <button class="nx-extra-toggle" data-extra="general" data-i18n="更多设置">更多设置</button>
+            <div class="nx-extra hidden" id="nx-extra-general">
+              <div class="set-group">
+                <div class="set-group-title" data-i18n="电池百分比">电池百分比</div>
+                <div class="set-row">
+                  <div class="set-row-info"><div class="row-label" data-i18n="显示位置">显示位置</div></div>
+                  <div class="set-row-ctrl"><select id="s-battery-pct">
+                    <option value="outside" data-i18n="图标外">图标外</option>
+                    <option value="inside" data-i18n="图标内">图标内</option>
+                    <option value="none" data-i18n="不显示">不显示</option>
+                  </select></div>
+                </div>
+              </div>
+              <div class="set-group">
+                <div class="set-group-title" data-i18n="日期与时间">日期与时间</div>
+                <div class="set-row">
+                  <div class="set-row-info"><div class="row-label" data-i18n="日期">日期</div></div>
+                  <div class="set-row-ctrl"><button id="btn-adjust-date" class="btn" data-i18n="调整日期">调整日期</button></div>
+                </div>
+                <div class="set-row">
+                  <div class="set-row-info"><div class="row-label" data-i18n="时间">时间</div></div>
+                  <div class="set-row-ctrl"><button id="btn-adjust-time" class="btn" data-i18n="调整时间">调整时间</button></div>
+                </div>
+                <div class="set-row">
+                  <div class="set-row-info"><div class="row-label" data-i18n="启动方式">启动方式</div></div>
+                  <div class="set-row-ctrl"><select id="s-autostart">
+                    <option value="none" data-i18n="不自动启动">不自动启动</option>
+                    <option value="run" data-i18n="登录后自动启动">登录后自动启动</option>
+                    <option value="shell" data-i18n="掌机模式（实验性）">掌机模式（实验性）</option>
+                  </select></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -270,40 +299,56 @@
           <h2 data-i18n="显示">显示</h2>
           <div class="nx-set-split">
             <div class="set-main">
-          <div class="set-group">
-            <div class="set-group-title" data-i18n="画面">画面</div>
-            <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label" data-i18n="屏幕亮度">屏幕亮度</div></div>
-              <div class="brightness-bar win11">
-                <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
-                <div class="bb-track" id="s-brightness-track">
-                  <div class="bb-fill" id="s-brightness-fill"></div>
-                  <div class="bb-thumb" id="s-brightness-thumb"></div>
-                  <input id="s-brightness" type="range" min="0" max="100" step="1" value="80" data-i18n-aria="屏幕亮度" aria-label="屏幕亮度">
+              <div class="nx-disp-block">
+                <div class="nx-disp-slider-head"><span data-i18n="亮度">亮度</span><b id="s-brightness-val">80%</b></div>
+                <div class="brightness-bar win11 nx-slider-only">
+                  <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+                  <div class="bb-track" id="s-brightness-track">
+                    <div class="bb-fill" id="s-brightness-fill"></div>
+                    <div class="bb-thumb" id="s-brightness-thumb"></div>
+                    <input id="s-brightness" type="range" min="0" max="100" step="1" value="80" data-i18n-aria="屏幕亮度" aria-label="屏幕亮度">
+                  </div>
                 </div>
-                <b id="s-brightness-val">80%</b>
               </div>
-            </div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="显示时钟">显示时钟</div></div>
-              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-clock"></label></div>
-            </div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="显示电量">显示电量</div></div>
-              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-battery"></label></div>
-            </div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="启动时播放片头动画">启动时播放片头动画</div></div>
-              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-intro"></label></div>
-            </div>
-          </div>
-          <div class="set-group">
-            <div class="set-group-title" data-i18n="游戏库">游戏库</div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="游戏展示排序">游戏展示排序</div></div>
-              <div class="set-row-ctrl"><select id="s-sort"><option value="name" data-i18n="名称">名称</option><option value="recent" data-i18n="最近游玩">最近游玩</option><option value="added" data-i18n="添加时间">添加时间</option><option value="playtime" data-i18n="游玩时长">游玩时长</option></select></div>
-            </div>
-          </div>
+              <div class="nx-disp-block">
+                <div class="nx-disp-block-title" data-i18n="刷新率">刷新率</div>
+                <div class="nx-pill-row">
+                  <button class="nx-pill" type="button">60 Hz</button>
+                  <button class="nx-pill active" type="button">120 Hz</button>
+                  <button class="nx-pill" type="button">144 Hz</button>
+                </div>
+              </div>
+              <div class="nx-tile-grid">
+                <div class="nx-tile"><span data-i18n="分辨率">分辨率</span><div class="nx-tile-val">1920×1080 <i>›</i></div></div>
+                <div class="nx-tile"><span data-i18n="色彩模式">色彩模式</span><div class="nx-tile-val"><em data-i18n="鲜艳">鲜艳</em> <i>›</i></div></div>
+                <div class="nx-tile"><span data-i18n="HDR">HDR</span><label class="check"><input type="checkbox" class="nx-demo-toggle"></label></div>
+                <div class="nx-tile"><span data-i18n="护眼模式">护眼模式</span><label class="check"><input type="checkbox" class="nx-demo-toggle"></label></div>
+                <div class="nx-tile"><span data-i18n="界面缩放">界面缩放</span><div class="nx-tile-val">100% <i>›</i></div></div>
+                <div class="nx-tile"><span data-i18n="可变刷新率">可变刷新率</span><label class="check"><input type="checkbox" class="nx-demo-toggle" checked></label></div>
+              </div>
+              <div class="nx-extra-wrap">
+                <button class="nx-extra-toggle" data-extra="display" data-i18n="更多设置">更多设置</button>
+                <div class="nx-extra hidden" id="nx-extra-display">
+                  <div class="set-group">
+                    <div class="set-row">
+                      <div class="set-row-info"><div class="row-label" data-i18n="显示时钟">显示时钟</div></div>
+                      <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-clock"></label></div>
+                    </div>
+                    <div class="set-row">
+                      <div class="set-row-info"><div class="row-label" data-i18n="显示电量">显示电量</div></div>
+                      <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-battery"></label></div>
+                    </div>
+                    <div class="set-row">
+                      <div class="set-row-info"><div class="row-label" data-i18n="启动时播放片头动画">启动时播放片头动画</div></div>
+                      <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-intro"></label></div>
+                    </div>
+                    <div class="set-row">
+                      <div class="set-row-info"><div class="row-label" data-i18n="游戏展示排序">游戏展示排序</div></div>
+                      <div class="set-row-ctrl"><select id="s-sort"><option value="name" data-i18n="名称">名称</option><option value="recent" data-i18n="最近游玩">最近游玩</option><option value="added" data-i18n="添加时间">添加时间</option><option value="playtime" data-i18n="游玩时长">游玩时长</option></select></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="nx-set-preview"><div class="nx-set-preview-screen"></div><div class="nx-set-preview-cap" data-i18n="画面预览">画面预览</div></div>
           </div>
@@ -313,28 +358,62 @@
           <h2 data-i18n="音频">音频</h2>
           <div class="nx-set-split">
             <div class="set-main">
-          <div class="set-group">
-            <div class="set-group-title" data-i18n="声音输出">声音输出</div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="声音输出设备">声音输出设备</div></div>
-              <div class="set-row-ctrl"><select id="a-device"></select></div>
-            </div>
-            <div class="set-row stack">
-              <div class="set-row-info"><div class="row-label" data-i18n="音量大小">音量大小</div></div>
-              <div class="brightness-bar win11">
-                <button id="a-mute-btn" class="bb-mute-btn" type="button" data-i18n-title="静音 / 取消静音" title="静音 / 取消静音" data-i18n-aria="静音 / 取消静音" aria-label="静音 / 取消静音">
-                  <svg class="bb-ico vol-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-                  <svg class="bb-ico vol-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path><path d="M22 9l-6 6M16 9l6 6"></path></svg>
-                </button>
-                <div class="bb-track" id="a-volume-track">
-                  <div class="bb-fill" id="a-volume-fill"></div>
-                  <div class="bb-thumb" id="a-volume-thumb"></div>
-                  <input id="a-volume" type="range" min="0" max="100" step="1" value="50" data-i18n-aria="音量大小" aria-label="音量大小">
+              <div class="nx-disp-block">
+                <div class="nx-disp-slider-head"><span data-i18n="主音量">主音量</span><b id="a-volume-val">50%</b></div>
+                <div class="brightness-bar win11 nx-slider-only">
+                  <button id="a-mute-btn" class="bb-mute-btn" type="button" data-i18n-title="静音 / 取消静音" title="静音 / 取消静音" data-i18n-aria="静音 / 取消静音" aria-label="静音 / 取消静音">
+                    <svg class="bb-ico vol-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                    <svg class="bb-ico vol-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path><path d="M22 9l-6 6M16 9l6 6"></path></svg>
+                  </button>
+                  <div class="bb-track" id="a-volume-track">
+                    <div class="bb-fill" id="a-volume-fill"></div>
+                    <div class="bb-thumb" id="a-volume-thumb"></div>
+                    <input id="a-volume" type="range" min="0" max="100" step="1" value="50" data-i18n-aria="音量大小" aria-label="音量大小">
+                  </div>
                 </div>
-                <b id="a-volume-val">50%</b>
               </div>
-            </div>
-          </div>
+              <div class="nx-disp-block">
+                <div class="nx-disp-block-title" data-i18n="输出设备">输出设备</div>
+                <div class="nx-pill-row nx-audio-tabs">
+                  <button class="nx-pill active" type="button" data-audio-tab="0" data-i18n="扬声器">扬声器</button>
+                  <button class="nx-pill" type="button" data-audio-tab="1" data-i18n="耳机">耳机</button>
+                  <button class="nx-pill" type="button" data-audio-tab="2">HDMI</button>
+                  <button class="nx-pill" type="button" data-audio-tab="3" data-i18n="蓝牙">蓝牙</button>
+                </div>
+              </div>
+              <div class="nx-eq-card">
+                <div class="nx-eq-head"><span data-i18n="均衡器">均衡器</span><button class="nx-eq-reset" type="button" data-i18n="重置">重置</button></div>
+                <div class="nx-eq-sliders">
+                  <div><input type="range" min="0" max="100" value="60" orient="vertical"><span>32 Hz</span></div>
+                  <div><input type="range" min="0" max="100" value="55" orient="vertical"><span>64 Hz</span></div>
+                  <div><input type="range" min="0" max="100" value="50" orient="vertical"><span>128 Hz</span></div>
+                  <div><input type="range" min="0" max="100" value="48" orient="vertical"><span>256 Hz</span></div>
+                  <div><input type="range" min="0" max="100" value="52" orient="vertical"><span>512 Hz</span></div>
+                  <div><input type="range" min="0" max="100" value="58" orient="vertical"><span>1 kHz</span></div>
+                </div>
+              </div>
+              <div class="nx-audio-switches">
+                <div class="nx-tile"><span data-i18n="空间音效">空间音效</span><label class="check"><input type="checkbox" class="nx-demo-toggle" checked></label></div>
+                <div class="nx-tile"><span data-i18n="动态范围压缩">动态范围压缩</span><label class="check"><input type="checkbox" class="nx-demo-toggle"></label></div>
+              </div>
+              <div class="nx-disp-block">
+                <div class="nx-disp-slider-head"><span data-i18n="麦克风">麦克风</span><b>50%</b></div>
+                <div class="brightness-bar win11 nx-slider-only">
+                  <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg>
+                  <div class="bb-track"><div class="bb-fill" style="width:50%"></div><div class="bb-thumb" style="left:50%"></div><input type="range" min="0" max="100" value="50" data-i18n-aria="麦克风" aria-label="麦克风"></div>
+                </div>
+              </div>
+              <div class="nx-extra-wrap">
+                <button class="nx-extra-toggle" data-extra="audio" data-i18n="更多设置">更多设置</button>
+                <div class="nx-extra hidden" id="nx-extra-audio">
+                  <div class="set-group">
+                    <div class="set-row">
+                      <div class="set-row-info"><div class="row-label" data-i18n="声音输出设备">声音输出设备</div></div>
+                      <div class="set-row-ctrl"><select id="a-device"></select></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="nx-set-preview"><div class="nx-set-preview-screen"></div><div class="nx-set-preview-cap" data-i18n="音频可视化">音频可视化</div></div>
           </div>
@@ -342,37 +421,44 @@
 
         <div class="set-panel hidden" data-panel="controller">
           <h2 data-i18n="控制器">控制器</h2>
-          <div class="set-group">
-            <div class="set-group-title" data-i18n="手柄设置">手柄设置</div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="启用手柄导航">启用手柄导航</div></div>
-              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-controller"></label></div>
-            </div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="手柄名称">手柄名称</div></div>
-              <div class="set-row-ctrl"><div id="pad-connected" class="set-row-val" data-i18n="未检测到手柄">未检测到手柄</div></div>
-            </div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="手柄类型">手柄类型</div></div>
-              <div class="set-row-ctrl"><select id="s-padtype"><option value="xbox" data-i18n="Xbox 手柄">Xbox 手柄</option><option value="playstation" data-i18n="PlayStation 手柄">PlayStation 手柄</option><option value="switch" data-i18n="Switch Pro 手柄">Switch Pro 手柄</option></select></div>
-            </div>
-          </div>
-          <div class="set-group">
-            <div class="set-group-title" data-i18n="手柄检测">手柄检测</div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="按键检测">按键检测</div></div>
-              <div class="set-row-ctrl"><button id="btn-pad-test" class="btn"><span class="btn-ico">◎</span><span data-i18n="开始检测">开始检测</span></button></div>
-            </div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="震动检测">震动检测</div></div>
-              <div class="set-row-ctrl"><button id="btn-vibe-test" class="btn"><span class="btn-ico">≋</span><span data-i18n="开始检测">开始检测</span></button></div>
+          <div class="nx-pad-layout">
+            <div class="nx-pad-hero"><img src="assets/nx-controller-panel.png" alt="Controller"></div>
+            <div class="nx-pad-params">
+              <div class="nx-disp-block">
+                <div class="nx-disp-slider-head"><span data-i18n="摇杆死区">摇杆死区</span><b>8%</b></div>
+                <div class="brightness-bar win11 nx-slider-only"><div class="bb-track"><div class="bb-fill" style="width:8%"></div><div class="bb-thumb" style="left:8%"></div><input type="range" min="0" max="30" value="8" data-i18n-aria="摇杆死区" aria-label="摇杆死区"></div></div>
+              </div>
+              <div class="nx-disp-block">
+                <div class="nx-disp-slider-head"><span data-i18n="扳机行程">扳机行程</span><b>70%</b></div>
+                <div class="brightness-bar win11 nx-slider-only"><div class="bb-track"><div class="bb-fill" style="width:70%"></div><div class="bb-thumb" style="left:70%"></div><input type="range" min="0" max="100" value="70" data-i18n-aria="扳机行程" aria-label="扳机行程"></div></div>
+              </div>
+              <div class="nx-pad-row"><span data-i18n="震动强度">震动强度</span><div class="nx-pill-row"><button class="nx-pill" type="button" data-i18n="低">低</button><button class="nx-pill" type="button" data-i18n="中">中</button><button class="nx-pill active" type="button" data-i18n="高">高</button></div></div>
+              <div class="nx-pad-row"><span data-i18n="陀螺仪开关">陀螺仪开关</span><span class="nx-pad-right"><em data-i18n="关">关</em><label class="check"><input type="checkbox" class="nx-demo-toggle"></label></span></div>
+              <div class="nx-pad-row"><span data-i18n="背键映射">背键映射</span><button id="btn-key-map" class="nx-val-btn" type="button">M1 / M2 <i>›</i></button></div>
             </div>
           </div>
-          <div class="set-group">
-            <div class="set-group-title" data-i18n="手柄映射">手柄映射</div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="功能按键">功能按键</div></div>
-              <div class="set-row-ctrl"><button id="btn-key-map" class="btn"><span class="btn-ico">⊞</span><span data-i18n="开始配置">开始配置</span></button></div>
+          <button id="btn-pad-test" class="nx-pad-calibrate" type="button" data-i18n="校准摇杆">校准摇杆</button>
+          <div class="nx-extra-wrap">
+            <button class="nx-extra-toggle" data-extra="controller" data-i18n="更多设置">更多设置</button>
+            <div class="nx-extra hidden" id="nx-extra-controller">
+              <div class="set-group">
+                <div class="set-row">
+                  <div class="set-row-info"><div class="row-label" data-i18n="启用手柄导航">启用手柄导航</div></div>
+                  <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-controller"></label></div>
+                </div>
+                <div class="set-row">
+                  <div class="set-row-info"><div class="row-label" data-i18n="手柄名称">手柄名称</div></div>
+                  <div class="set-row-ctrl"><div id="pad-connected" class="set-row-val" data-i18n="未检测到手柄">未检测到手柄</div></div>
+                </div>
+                <div class="set-row">
+                  <div class="set-row-info"><div class="row-label" data-i18n="手柄类型">手柄类型</div></div>
+                  <div class="set-row-ctrl"><select id="s-padtype"><option value="xbox" data-i18n="Xbox 手柄">Xbox 手柄</option><option value="playstation" data-i18n="PlayStation 手柄">PlayStation 手柄</option><option value="switch" data-i18n="Switch Pro 手柄">Switch Pro 手柄</option></select></div>
+                </div>
+                <div class="set-row">
+                  <div class="set-row-info"><div class="row-label" data-i18n="震动检测">震动检测</div></div>
+                  <div class="set-row-ctrl"><button id="btn-vibe-test" class="btn"><span class="btn-ico">≋</span><span data-i18n="开始检测">开始检测</span></button></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -441,80 +527,110 @@
         <div class="set-panel hidden" data-panel="data">
           <h2 data-i18n="数据管理">数据管理</h2>
           <div class="set-group">
-            <div class="set-group-title" data-i18n="存储位置">存储位置</div>
+            <div class="set-group-title" data-i18n="云存档">云存档</div>
             <div class="set-row">
-              <div class="set-row-info">
-                <div class="row-label" data-i18n="下载位置">下载位置</div>
-                <div id="s-download-dir" class="set-row-desc path-text" data-i18n="正在读取…">正在读取…</div>
-              </div>
-              <div class="set-row-ctrl"><button id="btn-pick-download" class="btn" data-i18n="选择文件夹">选择文件夹</button></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="自动同步">自动同步</div></div>
+              <div class="set-row-ctrl"><label class="check"><input type="checkbox" class="nx-demo-toggle" checked></label></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="上次同步">上次同步</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><span class="nx-val-txt" data-i18n="今天 21:32">今天 21:32</span><span class="nx-chev">›</span></div>
             </div>
           </div>
           <div class="set-group">
-            <div class="set-group-title" data-i18n="游戏库配置">游戏库配置</div>
+            <div class="set-group-title" data-i18n="备份与恢复">备份与恢复</div>
             <div class="set-row">
-              <div class="set-row-info">
-                <div class="row-label" data-i18n="导出游戏库">导出游戏库</div>
-                <div class="set-row-desc" data-i18n="将本地游戏库备份为文件">将本地游戏库备份为文件</div>
-              </div>
-              <div class="set-row-ctrl"><button id="btn-export2" class="btn" data-i18n="导出游戏库">导出游戏库</button></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="创建备份">创建备份</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><button id="btn-export2" class="nx-val-btn" type="button" data-i18n="导出游戏库">导出游戏库</button><span class="nx-chev">›</span></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info">
-                <div class="row-label" data-i18n="导入游戏库">导入游戏库</div>
-                <div class="set-row-desc" data-i18n="从备份文件恢复本地游戏库">从备份文件恢复本地游戏库</div>
-              </div>
-              <div class="set-row-ctrl"><button id="btn-import2" class="btn" data-i18n="导入游戏库">导入游戏库</button></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="从备份恢复">从备份恢复</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><button id="btn-import2" class="nx-val-btn" type="button" data-i18n="导入游戏库">导入游戏库</button><span class="nx-chev">›</span></div>
             </div>
           </div>
           <div class="set-group">
-            <div class="set-group-title" data-i18n="已下载游戏入库">已下载游戏入库</div>
+            <div class="set-group-title" data-i18n="维护">维护</div>
             <div class="set-row">
-              <div class="set-row-info">
-                <div class="row-label" data-i18n="扫描并一键入库">扫描并一键入库</div>
-                <div class="set-row-desc" data-i18n="扫描本机已下载的 Steam、Epic 与怀旧游戏，自动去重后加入游戏库">扫描本机已下载的 Steam、Epic 与怀旧游戏，自动去重后加入游戏库</div>
-              </div>
-              <div class="set-row-ctrl"><button id="btn-scan-import" class="btn primary" data-i18n="开始扫描并入库">开始扫描并入库</button></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="清理缓存">清理缓存</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><button id="nx-clear-cache" class="nx-val-btn" type="button"><span data-i18n="立即清理">立即清理</span> 2.4 GB</button><span class="nx-chev">›</span></div>
             </div>
-            <div id="scan-import-result" class="status-box hidden"></div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="导出系统日志">导出系统日志</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><button id="nx-export-log" class="nx-val-btn" type="button" data-i18n="导出">导出</button><span class="nx-chev">›</span></div>
+            </div>
           </div>
-          <div class="set-group">
-            <div class="set-group-title" data-i18n="游戏商店数据管理">游戏商店数据管理</div>
+          <div class="set-group nx-factory-card">
             <div class="set-row">
               <div class="set-row-info">
-                <div class="row-label" data-i18n="怀旧游戏商店源站">怀旧游戏商店源站</div>
-                <div id="ss-url-desc" class="set-row-desc path-text" data-i18n="未设置">未设置</div>
+                <div class="row-label" data-i18n="恢复出厂设置">恢复出厂设置</div>
+                <div class="set-row-desc" data-i18n="将清除所有用户数据">将清除所有用户数据</div>
               </div>
-              <div class="set-row-ctrl"><button id="btn-edit-source" class="btn" data-i18n="设置源站">设置源站</button></div>
+              <div class="set-row-ctrl"><button id="about-reset-btn" class="nx-val-btn nx-danger-txt" type="button">恢复出厂设置 <i>›</i></button></div>
             </div>
-            <div class="set-row">
-              <div class="set-row-info">
-                <div class="row-label" data-i18n="怀旧游戏商店">怀旧游戏商店</div>
-                <div class="set-row-desc" data-i18n="从源站重新抓取游戏列表">从源站重新抓取游戏列表</div>
+          </div>
+          <div class="nx-extra-wrap">
+            <button class="nx-extra-toggle" data-extra="data" data-i18n="更多设置">更多设置</button>
+            <div class="nx-extra hidden" id="nx-extra-data">
+              <div class="set-group">
+                <div class="set-group-title" data-i18n="存储位置">存储位置</div>
+                <div class="set-row">
+                  <div class="set-row-info">
+                    <div class="row-label" data-i18n="下载位置">下载位置</div>
+                    <div id="s-download-dir" class="set-row-desc path-text" data-i18n="正在读取…">正在读取…</div>
+                  </div>
+                  <div class="set-row-ctrl"><button id="btn-pick-download" class="btn" data-i18n="选择文件夹">选择文件夹</button></div>
+                </div>
               </div>
-              <div class="set-row-ctrl"><button id="btn-retro-rebuild" class="btn" data-i18n="更新游戏库">更新游戏库</button></div>
-            </div>
-            <div class="set-row">
-              <div class="set-row-info">
-                <div class="row-label" data-i18n="删除怀旧游戏库">删除怀旧游戏库</div>
-                <div class="set-row-desc" data-i18n="清除已抓取的怀旧游戏索引与缓存">清除已抓取的怀旧游戏索引与缓存</div>
+              <div class="set-group">
+                <div class="set-group-title" data-i18n="已下载游戏入库">已下载游戏入库</div>
+                <div class="set-row">
+                  <div class="set-row-info">
+                    <div class="row-label" data-i18n="扫描并一键入库">扫描并一键入库</div>
+                    <div class="set-row-desc" data-i18n="扫描本机已下载的 Steam、Epic 与怀旧游戏，自动去重后加入游戏库">扫描本机已下载的 Steam、Epic 与怀旧游戏，自动去重后加入游戏库</div>
+                  </div>
+                  <div class="set-row-ctrl"><button id="btn-scan-import" class="btn primary" data-i18n="开始扫描并入库">开始扫描并入库</button></div>
+                </div>
+                <div id="scan-import-result" class="status-box hidden"></div>
               </div>
-              <div class="set-row-ctrl"><button id="btn-retro-delete" class="btn danger" data-i18n="删除游戏库">删除游戏库</button></div>
-            </div>
-            <div id="data-pc-accounts" class="pc-accounts"></div>
-            <div class="set-row">
-              <div class="set-row-info">
-                <div class="row-label" data-i18n="PC 游戏商店">PC 游戏商店</div>
-                <div class="set-row-desc" data-i18n="同步 Steam / Epic 账号下的游戏">同步 Steam / Epic 账号下的游戏</div>
+              <div class="set-group">
+                <div class="set-group-title" data-i18n="游戏商店数据管理">游戏商店数据管理</div>
+                <div class="set-row">
+                  <div class="set-row-info">
+                    <div class="row-label" data-i18n="怀旧游戏商店源站">怀旧游戏商店源站</div>
+                    <div id="ss-url-desc" class="set-row-desc path-text" data-i18n="未设置">未设置</div>
+                  </div>
+                  <div class="set-row-ctrl"><button id="btn-edit-source" class="btn" data-i18n="设置源站">设置源站</button></div>
+                </div>
+                <div class="set-row">
+                  <div class="set-row-info">
+                    <div class="row-label" data-i18n="怀旧游戏商店">怀旧游戏商店</div>
+                    <div class="set-row-desc" data-i18n="从源站重新抓取游戏列表">从源站重新抓取游戏列表</div>
+                  </div>
+                  <div class="set-row-ctrl"><button id="btn-retro-rebuild" class="btn" data-i18n="更新游戏库">更新游戏库</button></div>
+                </div>
+                <div class="set-row">
+                  <div class="set-row-info">
+                    <div class="row-label" data-i18n="删除怀旧游戏库">删除怀旧游戏库</div>
+                    <div class="set-row-desc" data-i18n="清除已抓取的怀旧游戏索引与缓存">清除已抓取的怀旧游戏索引与缓存</div>
+                  </div>
+                  <div class="set-row-ctrl"><button id="btn-retro-delete" class="btn danger" data-i18n="删除游戏库">删除游戏库</button></div>
+                </div>
+                <div id="data-pc-accounts" class="pc-accounts"></div>
+                <div class="set-row">
+                  <div class="set-row-info">
+                    <div class="row-label" data-i18n="PC 游戏商店">PC 游戏商店</div>
+                    <div class="set-row-desc" data-i18n="同步 Steam / Epic 账号下的游戏">同步 Steam / Epic 账号下的游戏</div>
+                  </div>
+                  <div class="set-row-ctrl"><button id="btn-pc-rebuild" class="btn" data-i18n="更新游戏库">更新游戏库</button></div>
+                </div>
+                <div class="set-row">
+                  <div class="set-row-info">
+                    <div class="row-label" data-i18n="删除 PC 游戏库">删除 PC 游戏库</div>
+                    <div class="set-row-desc" data-i18n="清除已同步的 PC 游戏列表">清除已同步的 PC 游戏列表</div>
+                  </div>
+                  <div class="set-row-ctrl"><button id="btn-pc-delete" class="btn danger" data-i18n="删除游戏库">删除游戏库</button></div>
+                </div>
               </div>
-              <div class="set-row-ctrl"><button id="btn-pc-rebuild" class="btn" data-i18n="更新游戏库">更新游戏库</button></div>
-            </div>
-            <div class="set-row">
-              <div class="set-row-info">
-                <div class="row-label" data-i18n="删除 PC 游戏库">删除 PC 游戏库</div>
-                <div class="set-row-desc" data-i18n="清除已同步的 PC 游戏列表">清除已同步的 PC 游戏列表</div>
-              </div>
-              <div class="set-row-ctrl"><button id="btn-pc-delete" class="btn danger" data-i18n="删除游戏库">删除游戏库</button></div>
             </div>
           </div>
         </div>
@@ -542,14 +658,43 @@
 
         <div class="set-panel hidden" data-panel="power">
           <h2 data-i18n="系统电源">系统电源</h2>
-          <div class="set-group">
-            <div class="net-group-head"><div class="set-group-title" data-i18n="电源操作">电源操作</div></div>
-            <div class="power-actions">
-              <button id="btn-logoff" class="power-btn danger"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M4 19a5 5 0 0 1 10 0"/><path d="M15 11h5M17 8l3 3-3 3"/></svg></span><span class="power-txt"><b data-i18n="注销">注销</b></span></button>
-              <button id="btn-restart" class="power-btn danger"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-1.8 6"/><path d="M20 4v7h-7"/></svg></span><span class="power-txt"><b data-i18n="重启">重启</b></span></button>
-              <button id="btn-shutdown" class="power-btn danger"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M7.5 5.5a8 8 0 1 0 9 0"/></svg></span><span class="power-txt"><b data-i18n="关机">关机</b></span></button>
-              <button id="btn-minimize" class="power-btn"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15h14"/><path d="M5 15V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9"/><path d="M4 20h16"/></svg></span><span class="power-txt"><b data-i18n="最小化">最小化</b></span></button>
-              <button id="btn-exit" class="power-btn"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M9 12h10M16 9l3 3-3 3"/></svg></span><span class="power-txt"><b data-i18n="退出前端">退出前端</b></span></button>
+          <div class="nx-pwr-profiles">
+            <button class="nx-pwr-profile" type="button"><span>❄</span><b data-i18n="静音">静音</b><em>8W</em></button>
+            <button class="nx-pwr-profile" type="button"><span>⚖</span><b data-i18n="均衡">均衡</b><em>15W</em></button>
+            <button class="nx-pwr-profile active" type="button"><span>⚡</span><b data-i18n="野兽">野兽</b><em>28W</em></button>
+          </div>
+          <div class="nx-pwr-grid">
+            <div class="nx-pwr-card">
+              <div class="nx-pwr-card-head"><span data-i18n="TDP 上限">TDP 上限</span><b id="nx-tdp-val">28W</b></div>
+              <div class="nx-tdp-slider"><input id="nx-tdp" type="range" min="8" max="28" step="1" value="28" data-i18n-aria="TDP 上限" aria-label="TDP 上限"><div class="nx-tdp-ticks"><span>8W</span><span>15W</span><span>22W</span><span>28W</span></div></div>
+            </div>
+            <div class="nx-pwr-card">
+              <div class="nx-pwr-card-head"><span data-i18n="风扇曲线">风扇曲线</span><em data-i18n="自动">自动</em></div>
+              <svg class="nx-fan-curve" viewBox="0 0 260 110" aria-hidden="true">
+                <g class="nx-fan-grid"><line x1="0" y1="22" x2="260" y2="22"/><line x1="0" y1="55" x2="260" y2="55"/><line x1="0" y1="88" x2="260" y2="88"/><line x1="65" y1="0" x2="65" y2="110"/><line x1="130" y1="0" x2="130" y2="110"/><line x1="195" y1="0" x2="195" y2="110"/></g>
+                <path d="M0 88 C 55 88, 80 80, 120 58 S 190 20, 260 8"/>
+                <circle cx="120" cy="58" r="5"/><circle cx="195" cy="27" r="5"/>
+                <text x="2" y="106">0°</text><text x="118" y="106">50°</text><text x="240" y="106">100°</text>
+              </svg>
+            </div>
+          </div>
+          <div class="nx-pwr-batt-row">
+            <div class="nx-pwr-batt"><span data-i18n="电池健康">电池健康</span><b>96% <label class="check"><input type="checkbox" class="nx-demo-toggle" checked></label></b></div>
+            <div class="nx-pwr-batt"><span data-i18n="充电上限">充电上限</span><b>80% <label class="check"><input type="checkbox" class="nx-demo-toggle" checked></label></b></div>
+          </div>
+          <div class="nx-pwr-actions">
+            <button id="btn-hibernate" class="nx-pwr-act" type="button"><span>☾</span><b data-i18n="休眠">休眠</b></button>
+            <button id="btn-restart" class="nx-pwr-act" type="button"><span>↻</span><b data-i18n="重启">重启</b></button>
+            <button id="btn-shutdown" class="nx-pwr-act" type="button"><span>⏻</span><b data-i18n="关机">关机</b></button>
+          </div>
+          <div class="nx-extra-wrap">
+            <button class="nx-extra-toggle" data-extra="power" data-i18n="更多设置">更多设置</button>
+            <div class="nx-extra hidden" id="nx-extra-power">
+              <div class="power-actions">
+                <button id="btn-logoff" class="power-btn danger"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M4 19a5 5 0 0 1 10 0"/><path d="M15 11h5M17 8l3 3-3 3"/></svg></span><span class="power-txt"><b data-i18n="注销">注销</b></span></button>
+                <button id="btn-minimize" class="power-btn"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15h14"/><path d="M5 15V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9"/><path d="M4 20h16"/></svg></span><span class="power-txt"><b data-i18n="最小化">最小化</b></span></button>
+                <button id="btn-exit" class="power-btn"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M9 12h10M16 9l3 3-3 3"/></svg></span><span class="power-txt"><b data-i18n="退出前端">退出前端</b></span></button>
+              </div>
             </div>
           </div>
         </div>
@@ -559,16 +704,16 @@
           <div class="about-card">
             <div class="about-device">
               <img class="about-device-img" src="assets/about-device.png" alt="NEBULA-X">
-              <div class="about-device-name" data-i18n="NEBULA-X 掌机">NEBULA-X 掌机</div>
-              <div class="about-device-sn">SN 8F2K-9931-XG</div>
+              <div id="about-device-name" class="about-device-name">NEBULA-X 掌机</div>
+              <div id="about-device-sn" class="about-device-sn">SN —</div>
             </div>
             <div class="about-specs">
-              <div class="about-row"><span data-i18n="系统版本">系统版本</span><b id="a-version">NebulaOS 1.2.4</b></div>
-              <div class="about-row"><span data-i18n="处理器">处理器</span><b data-i18n="AMD Ryzen Z1 Extreme">AMD Ryzen Z1 Extreme</b></div>
-              <div class="about-row"><span data-i18n="显卡">显卡</span><b data-i18n="Radeon 780M">Radeon 780M</b></div>
-              <div class="about-row"><span data-i18n="内存">内存</span><b data-i18n="16 GB LPDDR5">16 GB LPDDR5</b></div>
-              <div class="about-row"><span data-i18n="存储">存储</span><b data-i18n="1 TB NVMe">1 TB NVMe</b></div>
-              <div class="about-row"><span data-i18n="屏幕">屏幕</span><b data-i18n="7 英寸 1920×1080 144Hz">7 英寸 1920×1080 144Hz</b></div>
+              <div class="about-row"><span data-i18n="系统版本">系统版本</span><b id="a-version">—</b></div>
+              <div class="about-row"><span data-i18n="处理器">处理器</span><b id="a-cpu">—</b></div>
+              <div class="about-row"><span data-i18n="显卡">显卡</span><b id="a-gpu">—</b></div>
+              <div class="about-row"><span data-i18n="内存">内存</span><b id="a-memory">—</b></div>
+              <div class="about-row"><span data-i18n="存储">存储</span><b id="a-storage">—</b></div>
+              <div class="about-row"><span data-i18n="屏幕">屏幕</span><b id="a-screen">—</b></div>
             </div>
           </div>
           <div class="about-actions">
@@ -580,7 +725,6 @@
           <div class="about-utility hidden">
             <button id="about-update-settings" class="btn">更新设置</button>
             <button id="about-disclaimer-btn" class="btn">免责协议</button>
-            <button id="about-reset-btn" class="btn danger">恢复初始设置</button>
             <span id="a-client">—</span><span id="a-channel">—</span>
           </div>
         </div>
@@ -618,6 +762,24 @@
       <p><b data-i18n="6. 协议变更：">6. 协议变更：</b>本协议可随版本更新调整，继续使用本软件即视为接受最新条款；若不同意上述任意条款，请停止使用并删除本软件及其全部副本。</p>
     </div>
     <div class="settings-actions"><button id="disclaimer-close" class="btn primary" data-i18n="我已阅读">我已阅读</button></div>
+  </template>
+
+  <!-- 开源许可弹窗模板（当前版本实际随附的开源组件） -->
+  <template id="open-source-tpl">
+    <div class="about-disclaimer oss-list">
+      <h3><span data-i18n="开源许可">开源许可</span> <small id="oss-version"></small></h3>
+      <p data-i18n="以下为当前版本实际内嵌或随附的开源组件及其许可协议。各组件版权归原作者所有，完整许可文本请以对应项目发布为准。">以下为当前版本实际内嵌或随附的开源组件及其许可协议。各组件版权归原作者所有，完整许可文本请以对应项目发布为准。</p>
+      <div class="oss-row"><b>Electron 45.8.2</b><span>MIT</span><em data-i18n="桌面应用运行时（内含 Chromium BSD-3-Clause、Node.js MIT、V8 BSD-3-Clause）">桌面应用运行时（内含 Chromium BSD-3-Clause、Node.js MIT、V8 BSD-3-Clause）</em></div>
+      <div class="oss-row"><b>EmulatorJS</b><span>GPL-3.0</span><em data-i18n="模拟器前端 ejs/emulator.min.js、ejs/loader.js、emulator.min.css">模拟器前端 ejs/emulator.min.js、ejs/loader.js、emulator.min.css</em></div>
+      <div class="oss-row"><b>nipplejs / socket.io-client</b><span>MIT</span><em data-i18n="随 EmulatorJS 分发的虚拟摇杆与联机通信库">随 EmulatorJS 分发的虚拟摇杆与联机通信库</em></div>
+      <div class="oss-row"><b>Emscripten Runtime</b><span>MIT</span><em data-i18n="ejs/compression 下压缩解压模块的 WebAssembly 运行时">ejs/compression 下压缩解压模块的 WebAssembly 运行时</em></div>
+      <div class="oss-row"><b>7-Zip / p7zip</b><span>LGPL-2.1 / BSD-3-Clause</span><em data-i18n="7z 压缩包解压支持（extract7z.js）">7z 压缩包解压支持（extract7z.js）</em></div>
+      <div class="oss-row"><b>zlib</b><span>Zlib</span><em data-i18n="ZIP 压缩包解压支持（extractzip.js）">ZIP 压缩包解压支持（extractzip.js）</em></div>
+      <div class="oss-row"><b>UnRAR / libunrar</b><span>UnRAR Freeware</span><em data-i18n="RAR 压缩包解压支持（libunrar.js / libunrar.wasm，仅用于解压）">RAR 压缩包解压支持（libunrar.js / libunrar.wasm，仅用于解压）</em></div>
+      <div class="oss-row"><b>SwichFont</b><span data-i18n="随附字体许可">随附字体许可</span><em data-i18n="界面数字与标题字体 assets/fonts/SwichFont.ttf">界面数字与标题字体 assets/fonts/SwichFont.ttf</em></div>
+      <div class="oss-row"><b>electron-builder</b><span>MIT</span><em data-i18n="安装包构建工具（仅构建期使用，不随客户端分发）">安装包构建工具（仅构建期使用，不随客户端分发）</em></div>
+    </div>
+    <div class="settings-actions"><button id="oss-close" class="btn primary" data-i18n="我已阅读">我已阅读</button></div>
   </template>
 
   <!-- 模拟器内核管理弹窗模板 -->

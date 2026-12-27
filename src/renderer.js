@@ -3948,8 +3948,94 @@ async function renderSettings() {
   $('#s-clock24').value = settings.clock24 === false ? '12' : '24';
   $('#s-battery-pct').value = settings.batteryPercent || 'outside';
   $('#s-autostart').value = settings.autostart || 'none';
+  const nxAuto = $('#nx-autostart-toggle');
+  if (nxAuto) nxAuto.checked = (settings.autostart || 'none') !== 'none';
+  const nxHints = $('#nx-hints-toggle');
+  if (nxHints) nxHints.checked = settings.showHints !== false;
+  const foot = $('#bottombar .bar-foot');
+  if (foot) foot.classList.toggle('hidden', settings.showHints === false);
   syncStoreSourceInput();
   renderKeyBindings();
+}
+
+// 07~15 设计图控件的交互绑定（保留原设置项与业务逻辑）
+function bindDesignSettingsControls() {
+  // 更多设置展开/收起
+  $$('.nx-extra-toggle').forEach(btn => {
+    btn.onclick = () => {
+      const box = $('#nx-extra-' + btn.dataset.extra);
+      if (!box) return;
+      const show = box.classList.toggle('hidden');
+      btn.textContent = t(show ? '更多设置' : '收起更多');
+    };
+  });
+  // 开机自启开关与原有下拉联动
+  const autoT = $('#nx-autostart-toggle');
+  if (autoT) autoT.onchange = () => {
+    const sel = $('#s-autostart');
+    if (!sel) return;
+    sel.value = autoT.checked ? 'run' : 'none';
+    applyGeneralChange('s-autostart');
+  };
+  const hintsT = $('#nx-hints-toggle');
+  if (hintsT) hintsT.onchange = () => {
+    settings.showHints = hintsT.checked;
+    const foot = $('#bottombar .bar-foot');
+    if (foot) foot.classList.toggle('hidden', !hintsT.checked);
+    api.saveSettings ? api.saveSettings(settings) : null;
+  };
+  // 通用胶囊组 / 电源档位 / TDP 滑块 / 均衡器重置
+  $$('.nx-pill-row .nx-pill').forEach(p => {
+    p.onclick = () => {
+      p.parentElement.querySelectorAll('.nx-pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      const tab = p.dataset.audioTab;
+      if (tab !== undefined) {
+        const sel = $('#a-device');
+        if (sel && sel.options.length > 0) {
+          const idx = Math.min(Number(tab), sel.options.length - 1);
+          if (sel.value !== sel.options[idx].value) {
+            sel.value = sel.options[idx].value;
+            if (typeof setAudioDevice === 'function') setAudioDevice(sel.value);
+          }
+        }
+      }
+    };
+  });
+  $$('.nx-pwr-profile').forEach((p, i) => {
+    p.onclick = () => {
+      $$('.nx-pwr-profile').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      const watts = [8, 15, 28][i] || 28;
+      const rng = $('#nx-tdp');
+      if (rng) rng.value = watts;
+      setUText('#nx-tdp-val', watts + 'W');
+    };
+  });
+  const tdp = $('#nx-tdp');
+  if (tdp) tdp.oninput = () => setUText('#nx-tdp-val', tdp.value + 'W');
+  const eqReset = $('.nx-eq-reset');
+  if (eqReset) eqReset.onclick = () => {
+    $$('.nx-eq-sliders input[type="range"]').forEach(r => { r.value = 50; });
+  };
+  // 数据管理：清理缓存 / 导出系统日志
+  const clearBtn = $('#nx-clear-cache');
+  if (clearBtn) clearBtn.onclick = async () => {
+    try {
+      const r = api.clearCache ? await api.clearCache() : null;
+      toast(r && r.ok ? t('已清理缓存') + '：' + fmtBytes(r.freed || 0) : t('清理缓存失败'));
+    } catch (e) { toast(t('清理缓存失败：') + e.message); }
+  };
+  const logBtn = $('#nx-export-log');
+  if (logBtn) logBtn.onclick = async () => {
+    try {
+      const r = api.exportLog ? await api.exportLog() : null;
+      if (r && r.ok) toast(t('已导出系统日志'));
+    } catch (e) { toast(t('导出系统日志失败：') + e.message); }
+  };
+  // 休眠
+  const hib = $('#btn-hibernate');
+  if (hib) hib.onclick = () => { if (api.hibernate) api.hibernate(); };
 }
 
 // 通用页五项配置：选择后立即保存并生效
@@ -4027,7 +4113,8 @@ function resetAboutUpdate() {
 
 function renderAboutPanel() {
   resetAboutUpdate();
-  setUText('#a-version', appInfo.version ? 'NebulaOS ' + appInfo.version : 'NebulaOS 1.2.4');
+  const appTag = appInfo.version ? 'NebulaOS ' + appInfo.version : '';
+  setUText('#a-version', appTag || '—');
   setUText('#a-client', appInfo.clientVersion ? 'v' + appInfo.clientVersion : '—');
   (async () => {
     try {
@@ -4037,6 +4124,35 @@ function renderAboutPanel() {
       setUText('#a-channel', ch ? ch.label + (channel === 'gitee' ? t('（默认）') : '') : channel);
     } catch (e) { setUText('#a-channel', '—'); }
   })();
+  (async () => {
+    try {
+      const d = await api.deviceInfo ? await api.deviceInfo() : null;
+      if (!d || !d.ok) return;
+      const osShort = (d.os || '').replace(/^Microsoft\s+/i, '').replace(/\s+64\s*位$/i, '').trim();
+      const ver = [osShort, appTag].filter(Boolean).join(' · ');
+      setUText('#a-version', ver || '—');
+      setUText('#a-cpu', d.cpu || '—');
+      setUText('#a-gpu', d.gpu || '—');
+      setUText('#a-memory', d.memory || '—');
+      setUText('#a-storage', d.storage || '—');
+      setUText('#a-screen', d.screen || '—');
+      setUText('#about-device-name', d.model || 'NEBULA-X 掌机');
+      const sn = (d.sn || '').trim();
+      const genericSn = /^(default string|to be filled|none|null|0+|—|-)$/i.test(sn);
+      setUText('#about-device-sn', 'SN ' + (sn && !genericSn ? sn : '—'));
+    } catch (e) { /* 保留占位符 */ }
+  })();
+}
+
+function openOpenSourceModal() {
+  const tpl = $('#open-source-tpl');
+  if (!tpl) return;
+  openModal(t('开源许可'), tpl.innerHTML);
+  const box = $('#modal .modal-box');
+  if (box) box.classList.add('disclaimer-modal');
+  setUText('#oss-version', appInfo.version ? 'v' + appInfo.version : '');
+  const btn = $('#oss-close');
+  if (btn) btn.onclick = closeModal;
 }
 
 function openDisclaimerModal() {
@@ -5067,23 +5183,32 @@ async function refreshStorageInfo() {
       box.innerHTML = '<div class="status-box">读取存储失败：' + escapeAttr((r && r.error) || t('未知错误')) + '</div>';
       return;
     }
-    const groups = [
-      { key: 'internal', title: t('内部存储') },
-      { key: 'sd', title: t('SD 卡') },
-      { key: 'external', title: t('外置存储') }
-    ];
-    box.innerHTML = groups.map(g => {
-      const disks = (r.disks || []).filter(d => d.category === g.key);
-      const body = disks.length ? disks.map(d =>
-        '<div class="storage-disk"><div class="storage-disk-top"><span>' +
-        escapeAttr(d.letter + (d.label ? ' ' + d.label : '')) + '</span><b>' +
-        fmtBytes(d.used) + ' / ' + fmtBytes(d.size) + '（' + d.percent + '%）</b></div>' +
-        '<div class="storage-bar"><i style="width:' + Math.min(100, Math.max(0, d.percent)) + '%"></i></div>' +
-        '<div class="storage-disk-top"><span>剩余 ' + fmtBytes(d.free) + '</span><span>' +
-        escapeAttr(d.fileSystem || '') + '</span></div></div>'
-      ).join('') : '<div class="storage-empty">未检测到</div>';
-      return '<div class="storage-card"><h3>' + g.title + '<small>' + disks.length + ' 个卷</small></h3>' + body + '</div>';
-    }).join('');
+    const disks = (r.disks || []).slice();
+    const total = disks.reduce((s, d) => s + (Number(d.size) || 0), 0);
+    const used = disks.reduce((s, d) => s + (Number(d.used) || 0), 0);
+    const pct = total > 0 ? Math.round(used / total * 100) : 0;
+    const C = 2 * Math.PI * 62;
+    const dash = Math.round(C * pct / 100);
+    const catName = { internal: t('内部存储'), sd: t('SD 卡'), external: t('外置存储') };
+    const colors = ['grad-pink', 'grad-blue', 'grad-green'];
+    const cards = disks.slice(0, 3).map((d, i) => {
+      const name = d.letter + (d.label ? ' ' + d.label : '') + ' · ' + (catName[d.category] || t('存储'));
+      return '<div class="nx-stor-card"><div class="nx-stor-card-top"><b>' + escapeAttr(name) +
+        '</b><span>' + Math.round(d.percent || 0) + '%</span></div>' +
+        '<div class="nx-stor-bar ' + colors[i % colors.length] + '"><i style="width:' +
+        Math.min(100, Math.max(0, d.percent || 0)) + '%"></i></div>' +
+        '<div class="nx-stor-card-foot"><span>' + fmtBytes(d.used) + ' / ' + fmtBytes(d.size) +
+        '</span><span>' + t('剩余') + ' ' + fmtBytes(d.free) + '</span></div></div>';
+    }).join('') || '<div class="nx-stor-card"><div class="storage-empty">' + t('未检测到磁盘') + '</div></div>';
+    box.innerHTML =
+      '<div class="nx-stor-donut"><svg viewBox="0 0 160 160" aria-hidden="true">' +
+      '<circle class="nx-stor-ring-bg" cx="80" cy="80" r="62"/>' +
+      '<circle class="nx-stor-ring-fg" cx="80" cy="80" r="62" stroke-dasharray="' + dash + ' ' + C + '"/>' +
+      '</svg><div class="nx-stor-donut-txt"><b>' + pct + '%</b><span>' + t('已用') + '</span><small>' +
+      fmtBytes(used) + ' / ' + fmtBytes(total) + '</small></div></div>' +
+      '<div class="nx-stor-cards">' + cards +
+      '<div class="nx-stor-foot"><span>' + t('可释放空间') + '</span><b>' + fmtBytes(total - used) + '</b></div>' +
+      '</div>';
   } catch (e) { box.innerHTML = '<div class="status-box">读取存储失败：' + escapeAttr(e.message) + '</div>'; }
 }
 
@@ -5980,6 +6105,7 @@ function bind() {
     const el = $('#' + id);
     if (el) el.onchange = () => applyGeneralChange(id);
   });
+  bindDesignSettingsControls();
   $$('.set-tab').forEach(t => { t.onclick = () => switchSettingsTab(t.dataset.tab); });
   $('#btn-adjust-date').onclick = () => openTimeAdjustModal('date');
   $('#btn-adjust-time').onclick = () => openTimeAdjustModal('time');
@@ -5992,7 +6118,7 @@ function bind() {
   $('#about-check-update').onclick = aboutCheckUpdate;
   $('#about-reset-btn').onclick = openResetConfirmModal;
   $('#about-disclaimer-btn').onclick = openDisclaimerModal;
-  $('#about-license-link').onclick = openDisclaimerModal;
+  $('#about-license-link').onclick = openOpenSourceModal;
   $('#about-agreement-link').onclick = openDisclaimerModal;
   $('#about-update-settings').onclick = openUpdateSettingsModal;
   $('#btn-pad-test').onclick = openPadTest;

@@ -1,20 +1,20 @@
 {
-  "version": "0.5.105",
+  "version": "0.5.106",
   "runtimeVersion": "0.5.78",
-  "generatedAt": "2026-12-27T10:39:01.314Z",
+  "generatedAt": "2026-12-27T10:55:50.354Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "bd98f526ccc9403cb7524002a620d3398139dfb1e807c073e2c64d52d8e56cd7",
+      "sha256": "f40123073d2eecc93207472deb8c30860d0a4fdaefa93cde3ccd3ed2161dd326",
       "size": 27
     },
     "main.js": {
-      "sha256": "14415859712e0a3d22e1cd29efbc291906f52c6f73f12c824814c8b40dc4afcd",
-      "size": 48175
+      "sha256": "af2dc06d54bafa5fb1657771d8ac505827bf48828eb7d5e3b677726deb995987",
+      "size": 50253
     },
     "preload.js": {
-      "sha256": "6a65ff27c9e9b52e8a84b466c89bf8de83a000d369b48d32631fb2580f128714",
-      "size": 7454
+      "sha256": "b7bff138171f52a0f5fb41176851a10861b6e9712fc5342fab47cbd39623b0a5",
+      "size": 7632
     },
     "emu-preload.js": {
       "sha256": "c8a6d9a2856081810e879ddc985449886056fcbf2f677ae67dfb8a65f1f10a2a",
@@ -41,8 +41,8 @@
       "size": 11212
     },
     "lib/systempanel.js": {
-      "sha256": "804e53e3899104aa96d3acd6fdaf61c2dd5ee585ff5664c4ec57e3e91cd17685",
-      "size": 44436
+      "sha256": "3ff8e2c4227d60783eea52ccbc24f0b61f900d0f2402ed5ed8ca0c68d234891a",
+      "size": 47672
     },
     "lib/updater.js": {
       "sha256": "90257a906e755410846f807da47b2a115ce9d678b546d70de41490639e9af792",
@@ -77,12 +77,12 @@
       "size": 11509
     },
     "src/index.html": {
-      "sha256": "db0653ef497313eaa50aa6066133fa8b89903410960f34d2001b3b9191e7de5d",
-      "size": 54287
+      "sha256": "511eebd2f075d4899fa3f2836c258e52cebed0ab0cd89104f7ae95c14aadac69",
+      "size": 69850
     },
     "src/renderer.js": {
-      "sha256": "07e8fe63dccd153ee5e6ff60b4f8db356f1828891968a20faa13ba54abb0f4df",
-      "size": 271754
+      "sha256": "7967c7a69aca4142fa162e92544ff855a4b1807bedc6345d543a9e996414471b",
+      "size": 277378
     },
     "src/styles.css": {
       "sha256": "81e3369fc6d202cfb672df51b9dd3bcefb8bdc3d8d239da8228d669d0a2200e2",
@@ -93,12 +93,12 @@
       "size": 38244
     },
     "src/nebula-pages.css": {
-      "sha256": "b5f13e9eba8196067df82158270eb2a71785c8018f54be2c58d168aaa6c18fc3",
-      "size": 47657
+      "sha256": "faf54394ac2615e1146e56ea64c53598185bd7c4bb627cf53cb94b6f7eea8293",
+      "size": 65661
     },
     "src/i18n.js": {
-      "sha256": "cef2264f0ff128a4b47b499c6b2efb82e2c0f7c79abec1e64ec1b0b36f0bf5bc",
-      "size": 181510
+      "sha256": "9de77d4de126f5c04e0ab3ac4080d573f27e311d31402728368488685c6b0de6",
+      "size": 186758
     },
     "src/pad-art.js": {
       "sha256": "b01b0479e9992f31e3cdabd8ed604a9badb11c477ce3a718869efabf16e4c2b7",
@@ -139,6 +139,14 @@
     "src/assets/about-device.png": {
       "sha256": "a730fe4066b5bee3abbc720f3774db4ae6a1f9812cb503b67b617ded64b3cfef",
       "size": 84742
+    },
+    "src/assets/nx-preview-screen.png": {
+      "sha256": "c871d4819da1386b50efb349f08106bae4c7fcce455649cd91c07f7c1de43aa2",
+      "size": 308182
+    },
+    "src/assets/nx-controller-panel.png": {
+      "sha256": "0b15ede4262c96d3895d8d669af58cc9eacb6afcc0ffddf4a7ecf9df830c4375",
+      "size": 423566
     },
     "src/assets/icon.svg": {
       "sha256": "52306312d4f8e35e77a8bb628941bf3d35daa2f7a6047b298b332126c633d28b",
