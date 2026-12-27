@@ -5966,7 +5966,8 @@ async function init() {
   tick();
   setInterval(tick, 1000);
   refreshStatusBarIcons();
-  setInterval(refreshStatusBarIcons, 60000);
+  setTimeout(refreshStatusBarIcons, 1500);
+  setInterval(refreshStatusBarIcons, 30000);
   window.addEventListener('gamepadconnected', refreshStatusBarIcons);
   window.addEventListener('gamepaddisconnected', refreshStatusBarIcons);
   api.onToast(p => toast(p.message));
