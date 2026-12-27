@@ -250,7 +250,7 @@ function updateGpHint() {
   const hint = $('#gp-hint');
   if (!hint) return;
   const key = (txt, label) => '<span class="gp-key">' + hintKeyHtml(txt) + '</span><span>' + label + '</span>';
-  const viewName = { home: t('全部游戏'), recent: t('最近游玩'), favorites: t('游戏收藏'), apps: t('我的应用'), store: t('游戏商店'), settings: t('设置'), detail: t('游戏详情') }[currentView] || t('全部游戏');
+  const viewName = { home: t('全部游戏'), recent: t('最近游玩'), favorites: t('游戏收藏'), apps: t('我的应用'), store: t('游戏商店'), study: t('学习园地'), settings: t('设置'), detail: t('游戏详情') }[currentView] || t('全部游戏');
   hint.innerHTML = currentView === 'settings'
     ? key('A', t('确认')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换菜单'))
     : currentView === 'detail'
@@ -259,6 +259,8 @@ function updateGpHint() {
     ? key('A', t('开始游戏')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换菜单'))
     : currentView === 'store'
     ? key('A', t('购买')) + key('B', t('返回')) + key('X', t('愿望单')) + key('Y', t('搜索'))
+    : currentView === 'study'
+    ? key('A', t('确认')) + key('B', t('返回')) + key('LB/RB', t('切换菜单'))
     : key('A', t('开始游戏')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换菜单'));
 }
 
@@ -444,12 +446,11 @@ function storeFocusLayer(el) {
   const f = el === undefined ? focusEl : el;
   if (!f) return null;
   if (f.closest('#store-head .store-tabs')) return 'tabs';
-  const pane = storeUI.tab === 'study' ? $('#store-study')
-    : storeUI.tab === 'pc' ? $('#store-pc') : $('#store-retro');
+  const pane = storeUI.tab === 'pc' ? $('#store-pc') : $('#store-retro');
   if (!pane || !pane.contains(f) || !isShown(f)) return null;
   if (f.closest('.store-pager')) return 'pager';
   if (f.closest('#store-grid, #pc-grid')) return 'games';
-  return 'study';
+  return 'content';
 }
 function storeBottomRow() {
   const cards = storeCards();
@@ -475,7 +476,6 @@ function storeReturnToBottomRow(fromEl) {
   setFocus(best);
 }
 function enterStoreContent() {
-  if (storeUI.tab === 'study') { setFocus($('#study-back')); return; }
   const cards = storeCards();
   if (!cards.length) { storeUI.pendingEnter = true; return; }
   const remembered = storeUI.gameIdx[storeUI.tab] || 0;
@@ -524,11 +524,11 @@ function defaultFocus() {
   if (currentView === 'detail') return $('#detail-play');
   if (currentView === 'settings') return $('.set-tab.active') || $('#view-settings .radio-card');
   if (currentView === 'store') {
-    if (storeUI.tab === 'study') return $('#study-back');
     const cards = storeCards();
     const i = storeUI.gameIdx[storeUI.tab] || 0;
     return cards[Math.min(i, cards.length - 1)] || null;
   }
+  if (currentView === 'study') return $('#study-back');
   if (currentView === 'apps') return $('#apps-grid .app-card') || null;
   return $$('#grid .game-card')[selected] || null;
 }
@@ -670,9 +670,8 @@ function smNavigate(dir) {
 function navigate(dir) {
   // 截图放大期间手柄不移动焦点，直接用专用按键切图/关闭
   if (lightboxOpen()) return;
-  // 商店三层焦点：第一层标签只由 LT/RT 控制；第二层游戏区与第三层页码区走专用导航；
-  // 学习园地没有游戏网格/页码区，工具条沿用通用方向键导航
-  if (currentView === 'store' && !overlayOpen() && (storeFocusLayer() === 'tabs' || storeUI.tab !== 'study')) {
+  // 商店三层焦点：第一层标签只由 LT/RT 控制；第二层游戏区与第三层页码区走专用导航
+  if (currentView === 'store' && !overlayOpen() && storeFocusLayer()) {
     storeNavigate(dir);
     return;
   }
@@ -1746,12 +1745,13 @@ function switchView(view) {
   if (lightboxOpen()) closeShotLightbox();
   const changed = currentView !== view;
   currentView = view;
-  $('#view-home').classList.toggle('hidden', view === 'settings' || view === 'detail' || view === 'store' || view === 'apps');
+  $('#view-home').classList.toggle('hidden', view === 'settings' || view === 'detail' || view === 'store' || view === 'study' || view === 'apps');
   $('#app').classList.toggle('detail-mode', view === 'detail');
   $('#app').classList.toggle('settings-mode', view === 'settings');
   $('#view-detail').classList.toggle('hidden', view !== 'detail');
   $('#view-settings').classList.toggle('hidden', view !== 'settings');
   $('#view-store').classList.toggle('hidden', view !== 'store');
+  $('#view-study').classList.toggle('hidden', view !== 'study');
   $('#view-apps').classList.toggle('hidden', view !== 'apps');
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view || (view === 'detail' && b.dataset.view === 'home')));
   document.querySelectorAll('.nx-cat').forEach(b => b.classList.toggle('active', b.dataset.cat === homeCategory));
@@ -1767,6 +1767,7 @@ function switchView(view) {
     $$('#bottombar .nx-sub-item').forEach(b => b.classList.toggle('active', !!activeTab && b.dataset.jumpTab === activeTab.dataset.tab));
   }
   if (view === 'store') renderStore();
+  if (view === 'study') ensureStudyBrowser();
   if (view === 'apps') loadApps();
   updateGpHint();
   if (changed && !overlayOpen()) { clearFocus(); setFocus(defaultFocus()); }
@@ -2624,10 +2625,6 @@ function renderStoreFeatured() {
 
 function renderStore() {
   renderDlQueueCard();
-  if (storeUI.tab === 'study') {
-    ensureStudyBrowser();
-    return;
-  }
   if (storeUI.tab === 'pc') {
     renderPcStatus();
     renderPcAccounts();
@@ -2641,7 +2638,7 @@ function renderStore() {
 }
 
 function switchStoreTab(tab, fromPad = false) {
-  if (tab !== 'retro' && tab !== 'pc' && tab !== 'study') return;
+  if (tab !== 'retro' && tab !== 'pc') return;
   storeUI.tab = tab;
   storeUI.pendingEnter = false;
   // 切标签时清除上次的搜索与筛选，回到完整列表
@@ -2649,7 +2646,6 @@ function switchStoreTab(tab, fromPad = false) {
   storeUI.pc.q = ''; storeUI.pc.platform = ''; storeUI.pc.installedOnly = false; storeUI.pc.page = 1;
   $('#store-retro').classList.toggle('hidden', tab !== 'retro');
   $('#store-pc').classList.toggle('hidden', tab !== 'pc');
-  $('#store-study').classList.toggle('hidden', tab !== 'study');
   $$('.store-tab').forEach(b => b.classList.toggle('on', b.dataset.storeTab === tab));
   renderStore();
   dlStartPoll();
@@ -2660,7 +2656,7 @@ function switchStoreTab(tab, fromPad = false) {
 }
 
 function cycleStoreTab(delta) {
-  const tabs = ['retro', 'pc', 'study'];
+  const tabs = ['retro', 'pc'];
   const i = tabs.indexOf(storeUI.tab);
   switchStoreTab(tabs[((i < 0 ? 0 : i) + delta + tabs.length) % tabs.length], true);
 }
@@ -2676,7 +2672,7 @@ function updateTvSearchDisplay() {
 }
 
 function openTvSearch() {
-  if (overlayOpen() || storeUI.tab === 'study' || storeSearching) return;
+  if (overlayOpen() || storeSearching) return;
   tvSearchQuery = '';
   const keys = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
     .map(ch => '<button class="tv-key" data-tv="' + ch + '">' + ch + '</button>').join('') +
@@ -5002,7 +4998,7 @@ function back() {
   }
 }
 
-// LB/RB 专属：切换底部六个菜单并把手柄焦点高亮落到对应菜单按钮上
+// LB/RB 专属：切换左侧主菜单并把手柄焦点高亮落到对应菜单按钮上
 function cycleTab(delta) {
   if (overlayOpen()) return;
   if (currentView === 'favorites' && FAV_CATS.length) {
@@ -5011,7 +5007,7 @@ function cycleTab(delta) {
     setFavCategory(ids[(i + delta + ids.length) % ids.length]);
     return;
   }
-  const tabs = ['home', 'recent', 'favorites', 'apps', 'store', 'settings'];
+  const tabs = ['home', 'recent', 'favorites', 'apps', 'store', 'study', 'settings'];
   let i = tabs.indexOf(currentView);
   if (i < 0) i = 0;
   switchView(tabs[(i + delta + tabs.length) % tabs.length]);

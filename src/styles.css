@@ -671,7 +671,7 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .tv-key.go.gp-focus { background: rgba(19,123,193,.42); }
 
 /* ================= 在线游戏商店 ================= */
-#view-store { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 24px 34px 0; }
+#view-store, #view-study { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 24px 34px 0; }
 #store-head { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; gap: 14px; }
 /* 左右 LT/RT 按键提示：与手柄映射联动，箭头指示切换方向 */
 .store-tab-side { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; color: var(--muted); }
@@ -793,7 +793,7 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .store-pager .pg-ell { color: var(--muted); padding: 0 2px; }
 .store-pager .pg-info { color: #8b95a4; font-size: 12px; font-weight: 600; margin-left: 8px; }
 /* 学习园地：内置浏览器（替换游戏列表区域，占满剩余高度） */
-#store-study { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#view-study { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .study-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 .study-btn { flex: 0 0 auto; width: 30px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: var(--panel); border: 1px solid var(--line); border-radius: 7px; color: var(--text); font-size: 16px; font-weight: 700; line-height: 1; cursor: pointer; font-family: inherit; transition: background .15s, border-color .15s; }
 .study-btn:hover { background: rgba(19,123,193,.22); border-color: var(--accent2); }

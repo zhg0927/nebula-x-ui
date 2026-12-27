@@ -228,18 +228,22 @@
   box-shadow: var(--nx-glow-focus), 0 14px 34px rgba(0, 0, 0, .5) !important;
 }
 
-/* ---------- 05 游戏商店 ---------- */
-#view-store .nx-hero-row { height: 62px; flex: 0 0 62px; align-items: center; }
-#view-store .store-page-title {
+/* ---------- 05 游戏商店 / 学习园地 ---------- */
+#view-store .nx-hero-row, #view-study .nx-hero-row { height: 62px; flex: 0 0 62px; align-items: center; }
+#view-store .store-page-title, #view-study .store-page-title {
   margin-bottom: 0;
   font-size: 50px; font-weight: 900; letter-spacing: -1.2px;
   color: #F6F3FF; text-shadow: 0 4px 24px rgba(155, 92, 255, .45);
 }
-#view-store .nx-hero-row::after {
+#view-store .nx-hero-row::after, #view-study .nx-hero-row::after {
   content: ''; position: absolute; left: 0; bottom: 4px;
   width: 60px; height: 3px; border-radius: 999px;
   background: var(--nx-grad-focus); box-shadow: 0 0 12px rgba(155, 92, 255, .8);
 }
+#view-study .study-bar { margin-top: 14px; }
+#view-study .study-btn { width: 38px; height: 36px; font-size: 18px; }
+#view-study .study-url { height: 36px; font-size: 13px; }
+#view-study .study-webview { margin-top: 12px; }
 #view-store #store-head { margin: 2px 0 14px; }
 #view-store .store-tabs {
   background: transparent; border: none; box-shadow: none;

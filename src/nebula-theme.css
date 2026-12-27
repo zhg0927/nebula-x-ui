@@ -140,7 +140,7 @@ body {
   left: var(--nx-nav-x);
   top: var(--nx-nav-top);
   width: var(--nx-nav-w);
-  height: 456px;
+  height: 484px;
   padding: 18px 12px;
   display: flex;
   flex-direction: column;
@@ -161,11 +161,11 @@ body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 14px;
+  gap: 10px;
   width: 100%;
 }
 #bottombar .nav-item {
-  width: 100%; height: 52px; min-height: 52px;
+  width: 100%; height: 50px; min-height: 50px;
   padding: 0 14px;
   border-radius: 999px;
   background: transparent;
@@ -190,6 +190,7 @@ body {
 #bottombar .nav-item[data-view="favorites"]{ --nav-ico: url("assets/nx-icons/nav/favorite.png"); }
 #bottombar .nav-item[data-view="apps"]     { --nav-ico: url("assets/nx-icons/nav/apps.png"); }
 #bottombar .nav-item[data-view="store"]    { --nav-ico: url("assets/nx-icons/nav/store.png"); }
+#bottombar .nav-item[data-view="study"]    { --nav-ico: url("assets/nx-icons/nav/study.png"); }
 #bottombar .nav-item[data-view="settings"] { --nav-ico: url("assets/nx-icons/nav/settings.png"); }
 #bottombar .nav-item:hover { background: rgba(155, 92, 255, .14); color: #fff; }
 #bottombar .nav-item.active {
@@ -287,7 +288,7 @@ body {
 .btn.sm { border-radius: 999px; }
 
 /* ---------- 内容区统一骨架 ---------- */
-#view-home, #view-apps, #view-store, #view-settings, #view-detail {
+#view-home, #view-apps, #view-store, #view-study, #view-settings, #view-detail {
   padding-left: var(--nx-main-left);
   padding-right: var(--nx-main-right);
 }
@@ -595,7 +596,7 @@ body {
 .big-play { font-size: 16px; }
 
 /* ---------- 游戏商店 ---------- */
-#view-store { padding-top: calc(var(--nx-nav-top) - var(--nx-top-h)); padding-bottom: 116px; }
+#view-store, #view-study { padding-top: calc(var(--nx-nav-top) - var(--nx-top-h)); padding-bottom: 116px; }
 .store-page-title {
   font-size: 38px; font-weight: 800; letter-spacing: -.8px; color: #F2F0FF;
   text-shadow: 0 2px 18px rgba(155, 92, 255, .35);

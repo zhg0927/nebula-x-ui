@@ -1,11 +1,11 @@
 {
-  "version": "0.5.95",
+  "version": "0.5.96",
   "runtimeVersion": "0.5.78",
-  "generatedAt": "2026-12-27T03:23:52.193Z",
+  "generatedAt": "2026-12-27T03:34:00.256Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "5fc16efc92fc2c341a578ec74601c635eb4a8e83362533e937e37e8f70e1e848",
+      "sha256": "d86b411f188304dfcc8dab0b76e5fbfc13fb12c642fa95874f8c44db6345d7db",
       "size": 26
     },
     "main.js": {
@@ -77,24 +77,24 @@
       "size": 11509
     },
     "src/index.html": {
-      "sha256": "3c1b34c5e4895ca9779accfbf896dbc6e631e7e0f9da15d5d46d0b70300ead93",
-      "size": 52358
+      "sha256": "bf33c70e1088b9b6b198734a8ac8ca6c8f22e73f856d3213a2a76890fc12fa8f",
+      "size": 52540
     },
     "src/renderer.js": {
-      "sha256": "ca4a9917caf4ef63880385aa8e1628dd56459477b161a5ac7b98cf5ae839121b",
-      "size": 262201
+      "sha256": "d8f50b67ebe3435507b0672162b48fc9e2a73f1dbbb6d1383046ec9df42ddf36",
+      "size": 262036
     },
     "src/styles.css": {
-      "sha256": "f293d04cc78a7088b6d00c26a0a243656a3da1d1350e6a1c2907f0c660617023",
-      "size": 98640
+      "sha256": "81e3369fc6d202cfb672df51b9dd3bcefb8bdc3d8d239da8228d669d0a2200e2",
+      "size": 98652
     },
     "src/nebula-theme.css": {
-      "sha256": "44798caf24c1defbd7b85e4b304a8185027b4ba31f6241b88cffee8032d32cb0",
-      "size": 38464
+      "sha256": "63dfced8f58a9c23988cae6b4e7f164d74b741a2499aee2f77def46db710f962",
+      "size": 38586
     },
     "src/nebula-pages.css": {
-      "sha256": "4a33fbd73d218dd66898e5f5bae1bf0054cd909f9319f77c9677c07a4cdf177e",
-      "size": 28932
+      "sha256": "4e1505624a0421e532e289465c1a031349e41f75fb426e960d77ea555e5773f1",
+      "size": 29260
     },
     "src/i18n.js": {
       "sha256": "d2bb6fb18c82c175241b5129c1dd21e40c821a9be54be639f434918f76e887f2",
@@ -295,6 +295,10 @@
     "src/assets/nx-icons/nav/stream.png": {
       "sha256": "fbac59719d2689d319c793f010bf6eef7afef4a3449d3f622df54605fb9c9c66",
       "size": 3136
+    },
+    "src/assets/nx-icons/nav/study.png": {
+      "sha256": "091a12697f87f8944a8beeeace0894667d6b76ce2fe85bdb4d9d417a65e2ca8e",
+      "size": 1993
     },
     "src/assets/nx-icons/status/arrow-down.png": {
       "sha256": "4db3a2c423601d2f9dfb18085e04691811ec93dab509bb11f50d68317bbc2908",
