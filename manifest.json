@@ -1,11 +1,11 @@
 {
-  "version": "0.5.86",
+  "version": "0.5.87",
   "runtimeVersion": "0.5.78",
-  "generatedAt": "2026-12-27T01:02:49.723Z",
+  "generatedAt": "2026-12-27T01:17:58.657Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "35acc082ec2b0cba205ba10407c7acaffdf939dcdfe84d95c7976d505ba74dab",
+      "sha256": "636375399b0db3e503ce9877f4a5c17c2b7c2fa629f41e74d2cf56430edfe5ec",
       "size": 26
     },
     "main.js": {
@@ -89,7 +89,7 @@
       "size": 98640
     },
     "src/nebula-theme.css": {
-      "sha256": "01b51782e9b09512711322a4614771c96e8c3718b97df55509cf8c3d8667f65a",
+      "sha256": "7a91a289335343d50d7796da34347701a0289e1c0272ca26a413031e050a9c54",
       "size": 37949
     },
     "src/nebula-pages.css": {
@@ -197,292 +197,292 @@
       "size": 5071492
     },
     "src/assets/nx-icons/controller/btn-a.png": {
-      "sha256": "561f9ca12f158acc5b328a18b6eb09dbfbcedfb27c8fe54e8db0556ade83c0bb",
-      "size": 4491
+      "sha256": "ee90f1d0c9384e74f1b0a3d44bd790b0a3eb755f6c820c87008f69233e50df08",
+      "size": 4957
     },
     "src/assets/nx-icons/controller/btn-b.png": {
-      "sha256": "d3ba999b9305f98ebc2b1882dcc68ba14840fdd1dc4ed65e84db570dd0c79fb6",
-      "size": 4704
+      "sha256": "0bc00ba100371dda965266b7b10127cd372edc2d24672fc03703c17de4e40c66",
+      "size": 5050
     },
     "src/assets/nx-icons/controller/btn-x.png": {
-      "sha256": "58666f932cdb21eb36d804b52e9cb723ecf557948ad9dd2dd30090a795472bf4",
-      "size": 4474
+      "sha256": "b286496015a8757e001d98f376a7eeb488085d93a91956e07041a76c47d4d33e",
+      "size": 5069
     },
     "src/assets/nx-icons/controller/btn-y.png": {
-      "sha256": "f9d8bb1f17fd3b7f5138d35c7ec710abdd90ff1fe63ac10887cfac7ca3f7c51e",
-      "size": 3972
+      "sha256": "5345f0c406d3fa20af96cdf25fa7eb4d1a5f93546e19c0ac9b95b312295248b6",
+      "size": 4671
     },
     "src/assets/nx-icons/controller/dpad.png": {
-      "sha256": "870359be829075702834a9a0ba06b75385d426542a1ce64f465ef3ee166e7f6f",
-      "size": 2878
+      "sha256": "73099141e14b9c5a26eb13318e0a92bff3d3d6485000397d201d7cdb9899ad8a",
+      "size": 3163
     },
     "src/assets/nx-icons/controller/lb.png": {
-      "sha256": "12d01aeb11c0487142c61f620de5883be1b557db5889c0630b710e43c0741a33",
-      "size": 3274
+      "sha256": "081a6bad2a8df87ef78bd995c97282f8532105d8b6250c26e0eee45e47eb3756",
+      "size": 3531
     },
     "src/assets/nx-icons/controller/lt.png": {
-      "sha256": "666a6d1c21d3b0be9431a0013bb3bbb967f926c551f741f90140a4a4c2678429",
-      "size": 3897
+      "sha256": "a97a6254b6a3c0fc08d555e1c5551e41c375bfd11470835b609ecd7eaba73679",
+      "size": 4273
     },
     "src/assets/nx-icons/controller/menu.png": {
-      "sha256": "379570ea5817036fe73a981b35934479e3a35f7b7193755c871fa229404f921f",
-      "size": 1685
+      "sha256": "eb129bfb4252c62d3866350b50cec30554126b6aad270e2452ebe15ecd3068d8",
+      "size": 1988
     },
     "src/assets/nx-icons/controller/rb.png": {
-      "sha256": "3ef3f20caab36c18a413df234856ab4a9509326a9a82d5e4a00f310eb2f4927e",
-      "size": 3695
+      "sha256": "47e7191c3fd09f2049a23485a8c275f51383bda25859d00a95cd06448985620e",
+      "size": 3694
     },
     "src/assets/nx-icons/controller/rt.png": {
-      "sha256": "61ff6b053af73deb8e609b01db5edc54089aa63f0b1da8b455c48fc46eea9720",
-      "size": 4064
+      "sha256": "02ab8f51048b659b4c8b9c977975be47a7386e5820701a9de0fe39683234c052",
+      "size": 4529
     },
     "src/assets/nx-icons/controller/stick-left.png": {
-      "sha256": "36332a0847d9981e83b880d41e3cfe025ef5189e581b7e206d5aa769246b2e18",
-      "size": 4930
+      "sha256": "58bc95dd2ea9c15dbd5777fbc90480abec8aa5528ac40acb9f6968ec60558988",
+      "size": 5492
     },
     "src/assets/nx-icons/controller/stick-right.png": {
-      "sha256": "a002ce74ce734ad4ef211e847efc4d596b5de65eb8182f7bcc5b3fda58cedd59",
-      "size": 5144
+      "sha256": "9093a465582102e48dc832c8b79a3e6923faac215bdc71458a84c2421b1a807e",
+      "size": 5495
     },
     "src/assets/nx-icons/nav/apps.png": {
-      "sha256": "ce1dbf9fbfd13c9b43016e6e77007d387d69dacf7657ca7fd27b653a3c83282b",
-      "size": 5801
+      "sha256": "c21189a62245fe433306d86ca396e87775d7d4467de71c785076c05f79db4169",
+      "size": 6897
     },
     "src/assets/nx-icons/nav/browser.png": {
-      "sha256": "6292a7bb3bcf37993eb098cc352cd3df2751074dc87501f24572e9e1bf1369b9",
-      "size": 4513
+      "sha256": "ad7fbc1d1bf8c669eda4c55b90c6b4f18defc7d7308ce26745f9f15c7878352c",
+      "size": 4824
     },
     "src/assets/nx-icons/nav/emulator.png": {
-      "sha256": "4db4c347682d0c0b6cfcab6bfa9aa51943a23ae0004783690d2c05c5d7853721",
-      "size": 3376
+      "sha256": "d7a6b2c970d62435d9a54c682962dbc37d9294df3e10239aa13811830e587c70",
+      "size": 4207
     },
     "src/assets/nx-icons/nav/favorite.png": {
-      "sha256": "8735188df4aa51573cab1a23a4adf776bf67a3dfb88064ba8ae2e90cb73f4c34",
-      "size": 4211
+      "sha256": "e43d1253fd1ec682e00273a87dc66d2087d1e63671a18ccbb497958146a11137",
+      "size": 4910
     },
     "src/assets/nx-icons/nav/folder.png": {
-      "sha256": "4563939dd1f29cfb7b8b27bb7abed431fd36c30463c4052a2b293a419b045182",
-      "size": 3850
+      "sha256": "3e4e42220752bd9781469415c26e3f14e7c3326a6b8f19191abcb608746f9609",
+      "size": 3915
     },
     "src/assets/nx-icons/nav/library.png": {
-      "sha256": "0eba1f6dcb552606a357655ad6d957bc79331e28f22b48a5f28c59c521680b51",
-      "size": 4723
+      "sha256": "c7f5d2868070eb11bd13eac24e70b3c39fe51d6f1fdc73ee3f5d436fad5920ef",
+      "size": 4654
     },
     "src/assets/nx-icons/nav/play.png": {
-      "sha256": "9a76bd585ced0225e68a46f241d989659e52780fe9b3322dcd73783a52f6571f",
-      "size": 4317
+      "sha256": "80f7f80caacac9ca4f1fcd2a5119e12ad1ac5404ea7ad1cc3d95ede2bbb22578",
+      "size": 5327
     },
     "src/assets/nx-icons/nav/recent.png": {
-      "sha256": "b21e6a02820bda5db3994a404f79dbab158c67b3502286c36ea5b542a5c2e0b3",
-      "size": 4486
+      "sha256": "4b35e3f06e25fd5513cf96be2987d24fd9d154079d10706f3ee102aab1e7e731",
+      "size": 5172
     },
     "src/assets/nx-icons/nav/screenshot.png": {
-      "sha256": "3ea14817b05e596d9a2c03f823c69ebc716fafc6750cc10cb11c0ab6206e075f",
-      "size": 5485
+      "sha256": "de2cd07ced5b2c5c12138e8256ee412169bd29b75a41e9ec9efe2b068bea8733",
+      "size": 5494
     },
     "src/assets/nx-icons/nav/settings.png": {
-      "sha256": "1306577482c67a81530db6aaf66076ceae8ca2e938ab38b586a741ec7321ccd8",
-      "size": 4693
+      "sha256": "91ee14958181c3084de157b4a9eb8aab06d90f204ca78f974c4ca58afd7a342b",
+      "size": 5874
     },
     "src/assets/nx-icons/nav/store.png": {
-      "sha256": "cd86ff0b1fe6988c67e8fec1e895abda27b09754b1b7783d3ff0c438c0a53fd4",
-      "size": 4750
+      "sha256": "ba9ebb50ef1a372203e1c75c05332f109218043a07299878c137314571a23d11",
+      "size": 5035
     },
     "src/assets/nx-icons/nav/stream.png": {
-      "sha256": "dd6b149a43e9c36fab1fdf8da814e54d07ae32983f41410c4a7bdf83499d302f",
-      "size": 2911
+      "sha256": "fbac59719d2689d319c793f010bf6eef7afef4a3449d3f622df54605fb9c9c66",
+      "size": 3136
     },
     "src/assets/nx-icons/status/arrow-down.png": {
-      "sha256": "535981b4dd0b9ec254d71a8002d30a14a65dc58a9d695f1a13692dfb526be2dd",
-      "size": 2303
+      "sha256": "4db3a2c423601d2f9dfb18085e04691811ec93dab509bb11f50d68317bbc2908",
+      "size": 2813
     },
     "src/assets/nx-icons/status/arrow-up.png": {
-      "sha256": "2794ed75ddc24846d07ceb79d4f9265b2c3fc3e748d88a082253dbe399db25d3",
-      "size": 2089
+      "sha256": "03d615835522c8c28abd4a00374a15e69c6afb2d2c4f978d6af3135054a421c7",
+      "size": 2802
     },
     "src/assets/nx-icons/status/battery.png": {
-      "sha256": "d71c2577aaad7e06bf5c73f1c71a25c82dbab3ead093808b0f9d0ae948778fb7",
-      "size": 3644
+      "sha256": "57f0cf1aaf8e0da7c31d99bc4f3adcea19fb0d67097c093fcebc299c5c7a055d",
+      "size": 3577
     },
     "src/assets/nx-icons/status/bluetooth.png": {
-      "sha256": "b13b6610b0e4cfd7bf2a53c898c09b921d1b519d916321f51a12b504d36a50de",
-      "size": 3225
+      "sha256": "4fb04a06b1cc9c4478e608b19f2e984e23f5ec6f325d27d2606e608fd104cb49",
+      "size": 3954
     },
     "src/assets/nx-icons/status/brightness.png": {
-      "sha256": "e2022ce2febe06e03ba6f4cc6f03ff6eb9eb1799d987ba2425009ee577d7ed1c",
-      "size": 3604
+      "sha256": "3a3c98db7956e7cfd4bfc5a7dcd4239f75498c20cede06c3e00ea31ed57ec1e1",
+      "size": 4842
     },
     "src/assets/nx-icons/status/clock.png": {
-      "sha256": "320a448561e6d2804d8ba5fd03f7a9f594cf53034ab447a92c549a0d7c7833ba",
-      "size": 4356
+      "sha256": "542e819e8c94153b667a0387145f44b7635deb30b092f8b97784ec46f4b73440",
+      "size": 5044
     },
     "src/assets/nx-icons/status/fan.png": {
-      "sha256": "c9b6e5eb0b8737e876403f6ad27b4ec7df52b34f25597e12faa85376463bbd9d",
-      "size": 5953
+      "sha256": "6ab7c3af7a389cf0d7fbd8488437ae02722e21493ecf70bf816548beac06076e",
+      "size": 6811
     },
     "src/assets/nx-icons/status/gamepad.png": {
-      "sha256": "0bf5e5026e63275e3890e797696da5633a77d4bd9ca9f460d8fc63b4d6e45c76",
-      "size": 4226
+      "sha256": "862cf77e27b1383ab2aad393fb086a1667cd854f00604da8262cee12c0914f7c",
+      "size": 4328
     },
     "src/assets/nx-icons/status/mute.png": {
-      "sha256": "8dca732f029eef17549ed8eb3152440330bad545bbc735cb75e7a540d8f769bd",
-      "size": 4805
+      "sha256": "5b4bde9b43ef072e6dfba980312bc1b9408ef55d44fff57fd1963d638f969a7f",
+      "size": 5400
     },
     "src/assets/nx-icons/status/temperature.png": {
-      "sha256": "545d094f96735c0a1294153ffeb007ee1c0841ae4b9c9f977989913b4d807465",
-      "size": 3658
+      "sha256": "374fc2e96fe07128f359bcbca782eb1bba26209b99df2e6c6eacecf721ceb57e",
+      "size": 3784
     },
     "src/assets/nx-icons/status/volume.png": {
-      "sha256": "63fbbe0577fc2a7a38182067b0b7838d01e10fb0d9531979e7b9ac6118a5601d",
-      "size": 4267
+      "sha256": "777b7a048c0914dedb006d2c177cb7d85d105d5b3ef98648179105560c02db1d",
+      "size": 4391
     },
     "src/assets/nx-icons/status/wifi.png": {
-      "sha256": "e8b2a6679da2c79a9f57a3af7aed1468807af9fd41ddb89ebef7f7b4ec0e7459",
-      "size": 4120
+      "sha256": "03b265c5d0965a13c0977740e182a562a9bf07b032a794db1950ef0c09977627",
+      "size": 4210
     },
     "src/assets/nx-icons/statusbar/arrow-down.png": {
-      "sha256": "0ddcf958ccbd7e2206c9106c6e4d0ede0207b2c294c33461c912a1c368e9a300",
-      "size": 3548
+      "sha256": "739774820d66a5f7bd1dd8813b43e7818455fa834d8dc362ab2390c25635cfaa",
+      "size": 3814
     },
     "src/assets/nx-icons/statusbar/arrow-up.png": {
-      "sha256": "446c89cd080c245dc521205e8672f269730f820dfaf1a96cb2c1a5c57b3c84a4",
-      "size": 3464
+      "sha256": "cf3f4afff1c838a1cb091d0da8f91616a56430232019d2efb0836e814a83b61a",
+      "size": 3800
     },
     "src/assets/nx-icons/statusbar/battery-charging.png": {
-      "sha256": "8837e9c4e61f98381836c8c516e21072f71c40386ed864304904e908e3d7326c",
-      "size": 1842
+      "sha256": "a00293963a2d75794d11b68d9216404ebe8a69a4434120cc8e9705a56cabf4f4",
+      "size": 4382
     },
     "src/assets/nx-icons/statusbar/battery-full.png": {
-      "sha256": "5ab5823d510359b57bec3a2ba22f1de61ddfd583e64d1de225164b45d68e0af3",
-      "size": 1816
+      "sha256": "f518fa839d5ddbd251e7dbf89b103020ca82a547edde134e70955c54c3b8e0d4",
+      "size": 4452
     },
     "src/assets/nx-icons/statusbar/battery-low.png": {
-      "sha256": "9c3b3ca5554d6a876aeb5a96fb3a433825927d03b7a1ffdc8d10bb7ec807f6d5",
-      "size": 1560
+      "sha256": "21fd8ef1916908ea1812822e5406dc0f91a4413e22c5ee9400ccf3f6549ea33a",
+      "size": 3659
     },
     "src/assets/nx-icons/statusbar/bell.png": {
-      "sha256": "6df8e73275a1c73b3d73d5aa419adfcb5ec655a359c82e6c3ffb88e33f1d60e4",
-      "size": 4253
+      "sha256": "4d04ad0828f3502addffae8471b8bb4b71154e543c54f0c79101c714c6b78ceb",
+      "size": 4336
     },
     "src/assets/nx-icons/statusbar/bluetooth.png": {
-      "sha256": "e260d6d21ef507d5ebd020652ddfc3b9721dfc54692603a40379443cc19dda90",
-      "size": 1561
+      "sha256": "8f8a9034a57ab137a1395d06232311f9d2ca4f7533460f057b10e7d2ac9c3aca",
+      "size": 4485
     },
     "src/assets/nx-icons/statusbar/brightness.png": {
-      "sha256": "d6528177ba0995113e4b1f76bbbab97172087c116b1fc54b688f002beccb1b91",
-      "size": 5063
+      "sha256": "a16ad67843d58008300e55a1e4f90f4d027a1afda90852e5c50e1d8134d1babf",
+      "size": 5193
     },
     "src/assets/nx-icons/statusbar/cpu.png": {
-      "sha256": "9524964d1dfb1b7fca6abc1ff19f388d616ffe669ac1473043cb8df98a1424c4",
-      "size": 2558
+      "sha256": "027e3e9d43e5948ea93c870a84b1debf8e759fc7c4f549753aa208a8926a7471",
+      "size": 6439
     },
     "src/assets/nx-icons/statusbar/eye-care.png": {
-      "sha256": "60f01d052c034f3e0a0abe030009e1bd9e528d34a1b1b83be6ac323f55218c4a",
-      "size": 4402
+      "sha256": "72409ac852544e8fcad53d9042c0c1db5c02bf6044ae49b06496fa47a91e7540",
+      "size": 4504
     },
     "src/assets/nx-icons/statusbar/mode-balanced.png": {
-      "sha256": "f463cfd6cdff0fcb4804cef0f2ddd556c5022dcf1ea860047859d089e03711da",
-      "size": 3757
+      "sha256": "f5a1e005c33672d2693905c487bd68b6946a3d37a44fda2e5b542a2a4ab2b484",
+      "size": 4096
     },
     "src/assets/nx-icons/statusbar/mode-beast.png": {
-      "sha256": "b5445625fc187e982491e0c43f22471993faf5457161af7a326a93f4365a3f53",
-      "size": 5099
+      "sha256": "4c09cd0a098ca5696143faaefeabf7d4354b46d7d2f8f3ee14ce897dc7045a2e",
+      "size": 5638
     },
     "src/assets/nx-icons/statusbar/mode-quiet.png": {
-      "sha256": "023f3d5f9e39c9fd4b9f2bfc3b2d65fed1a4d8d41d18424adb03e50c1cd3294b",
-      "size": 4551
+      "sha256": "31640258c897234d89f2e8db5168a472f58559c14497d82a5da86239cffbec5c",
+      "size": 4881
     },
     "src/assets/nx-icons/statusbar/mute.png": {
-      "sha256": "cb09c5268e5b41276dfc6520d476621d6cfd8d01040a699d1dda3ff7b4bda37e",
-      "size": 5118
+      "sha256": "d4bfa2f733929572604589edd04e8f78ac8673e399e0bdeab84111e8f018a508",
+      "size": 5669
     },
     "src/assets/nx-icons/statusbar/pad-battery.png": {
-      "sha256": "6bd01788115942cdc8b2d22c2c61c2e48d1bb87a2cf20099efb5590bad7a996f",
-      "size": 2659
+      "sha256": "49d0b93b4ef5c8a97a250e5e1f3a9e0ac54ddd1aa4488ecd42a8485421785f19",
+      "size": 5104
     },
     "src/assets/nx-icons/statusbar/pad-connected.png": {
-      "sha256": "cabc8618506e952ad42695dab75da78330ecbfa099ec2b16da4e1024ce255a49",
-      "size": 2462
+      "sha256": "2aeb5e8e9e1e1e37d703ba293a76bb00d48527e334408853d15b1f13150eef42",
+      "size": 5648
     },
     "src/assets/nx-icons/statusbar/plug.png": {
-      "sha256": "ed91921175263c65b3e7ccebe42734f377546525c2520a26b413cc3f919a13d0",
-      "size": 1717
+      "sha256": "6d9427137ef31c9d3d16c05e7b3e236ee884f83df85d5b518e15dd47dea8a47f",
+      "size": 4166
     },
     "src/assets/nx-icons/statusbar/record.png": {
-      "sha256": "4afd99201f8bc13f9a519d7ce2d08e45dd2cd97a7c3b3d029a46b376eda36c46",
-      "size": 5555
+      "sha256": "097c4f5778c5d866471ebe917d52205724e1460f283c2ef1d832adc4e12216b7",
+      "size": 5962
     },
     "src/assets/nx-icons/statusbar/screenshot.png": {
-      "sha256": "ddab78597d2374a07536e37fae5b03712ff1bc1e5fa4cca2c8e45f1122e907dc",
-      "size": 5208
+      "sha256": "26b818c21b7b0c0d99354e155ce57c30612fb0216fe91ca7f4d3a72ea1c2cbca",
+      "size": 5107
     },
     "src/assets/nx-icons/statusbar/thermometer.png": {
-      "sha256": "1a977b4d12813a20186b0cfebb058c0848762b6d2de9cc0ab6e53b8157888f48",
-      "size": 1833
+      "sha256": "1b3df5bc3e7b1e483db7c718c59a716de5f47f03550e9de03ed78234449f3af3",
+      "size": 3660
     },
     "src/assets/nx-icons/statusbar/volume.png": {
-      "sha256": "72b0ac984ba21191f96208e016bcbe656fd9ef3491f9b10864f34d35761a8c56",
-      "size": 4535
+      "sha256": "264f87d3346599e54fdcad2556917503600a35b62428be8b093ddf2b926f9ea0",
+      "size": 4716
     },
     "src/assets/nx-icons/statusbar/wifi-off.png": {
-      "sha256": "3632fbbdc78f44cb889c3d72459418094d7a49e6ed6d1cad28e5b2c63e7cd642",
-      "size": 1911
+      "sha256": "9338508a04d928483272c4d6853fccd79d7d1d8695e6a4c4056a49f89b2efad3",
+      "size": 5358
     },
     "src/assets/nx-icons/statusbar/wifi-strong.png": {
-      "sha256": "da89b39d02ddafc1f25d79ae2bfc1b3072420c4809eb932cba0b87728c1b003a",
-      "size": 2027
+      "sha256": "d4d4cbb64be14cdd5f245360948f90d7279ece03a05076e81dcc1f58a942ab54",
+      "size": 4954
     },
     "src/assets/nx-icons/statusbar/wifi-weak.png": {
-      "sha256": "9521160a298385da0acdf66ddf0ac0997a7b2d0b50ff977cd6a3a37597530852",
-      "size": 1661
+      "sha256": "7e47e69863c65772ee7c6464980f0a08c5e091db255a56a9e15d4348da0fd982",
+      "size": 4598
     },
     "src/assets/nx-icons/system/backup.png": {
-      "sha256": "77eff8903971517b3191b67f01216a505a20c9673b2f5ca1c1641674ef8e2675",
-      "size": 6090
+      "sha256": "e5466afa9905ad99e1a23fb574a23afe371a351b14a32a45eef0160cc3368b7e",
+      "size": 4950
     },
     "src/assets/nx-icons/system/check.png": {
-      "sha256": "9ca068aa0f88e77fcc346f42fb11247f522e82a3de90d586d90ec214209d2d5d",
-      "size": 3628
+      "sha256": "f4534b4c05e26c048b563f6c402b1e2f6c3b92394560011cba029550a0f7b1d0",
+      "size": 3295
     },
     "src/assets/nx-icons/system/cloud.png": {
-      "sha256": "bd24c96c148695254bd7104f41d1ca0cc141b853c7a01ad15e2770be7718e2bb",
-      "size": 5056
+      "sha256": "7e1232b521443dd5a2f8de22023d264e82d6dc2976ad4090053fd868560fb45c",
+      "size": 4242
     },
     "src/assets/nx-icons/system/disk.png": {
-      "sha256": "bb324f5a027b36d123fb5d8cbf67dcb0714681ae15f7372794f64980593365ad",
-      "size": 5908
+      "sha256": "ad6941114d7d402bbd97c5c6a5074e4899f097902d296a56f5bac22b15d0dfc3",
+      "size": 4812
     },
     "src/assets/nx-icons/system/lock.png": {
-      "sha256": "8cfc58cf7a82b66a44817496673a18c3e2bde6ada55b5f5f88a30baf91293e5f",
-      "size": 4398
+      "sha256": "a311ee7c7942132bbcf778714bbbaeac405c9388fb4bcb2f738864e0a3f4a7de",
+      "size": 4870
     },
     "src/assets/nx-icons/system/more.png": {
-      "sha256": "7ff326479c3c6750c86220882e6b8d7cffd060568f20568298183a954f7f6d9f",
-      "size": 2298
+      "sha256": "299d9c2f80ac525fee60117840f82dc819d847d6c9cce9aa0739c119826d21ee",
+      "size": 2058
     },
     "src/assets/nx-icons/system/network.png": {
-      "sha256": "c69ec0c7fa3690c968385989ccfcfb0f69de7a65594b06a15fa5cb5fe91dfcb4",
-      "size": 6303
+      "sha256": "6709f6cae5521ed9c4b1be0e027c7860a3ed38c9cc189de15de6dd1b8c712c94",
+      "size": 6049
     },
     "src/assets/nx-icons/system/plus.png": {
-      "sha256": "c392e922689c1e8db859404d77f1177fe98446c411ef5b086f53891a1cc59242",
-      "size": 2880
+      "sha256": "2208b19707566015b35bbb86f6b5e5a5bd6640b0beec904c070a812d84698129",
+      "size": 3498
     },
     "src/assets/nx-icons/system/restore.png": {
-      "sha256": "23e865009b0fb062fad5aff234b1e779095797b87559e76bb3437e1fb0b0f97d",
-      "size": 5557
+      "sha256": "65a7f6b4bfca4d22afe3363f5f032cc2cd3bdf2143b31b450587c76afec78286",
+      "size": 4934
     },
     "src/assets/nx-icons/system/trash.png": {
-      "sha256": "738ba8c18bc237d3216e9b441e5c511cd446486d5c103d8fe8a8a952bad64407",
-      "size": 5435
+      "sha256": "672e2a2c5bd0093b0ca3b05115113a9e620aeadf114b6928404eb2bbedd68986",
+      "size": 5159
     },
     "src/assets/nx-icons/system/update.png": {
-      "sha256": "8bc115a4eed2d528f88bcd772070e55ad4c10e3af8745ab7d57078bd26acf81c",
-      "size": 6861
+      "sha256": "d20681c70045a5b0ff64f9fe91beb51758462543da1037106921e8674d8a3b7c",
+      "size": 5505
     },
     "src/assets/nx-icons/system/warning.png": {
-      "sha256": "9ded13a8ae7cb213b11224197907e6e664f936acc85c24fea274531f889239c4",
-      "size": 5421
+      "sha256": "a5a2538d3a49166c70eac113696f33529be143d06b1cea3f794d3a6fc04f1969",
+      "size": 4774
     }
   },
   "pkg": {

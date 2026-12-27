@@ -94,7 +94,7 @@ body {
   color: #E8DFFF;
   font-size: 15px; font-weight: 700;
 }
-#topbar .nx-mode-badge img { width: 24px; height: 24px; object-fit: contain; display: block; }
+#topbar .nx-mode-badge img { width: 26px; height: 26px; object-fit: contain; display: block; }
 #topbar .top-right { display: flex; align-items: center; gap: 18px; }
 #topbar .nx-status-ico { width: 26px; height: 26px; object-fit: contain; display: block; opacity: .95; }
 #topbar .nx-status-ico.is-hidden { display: none; }
@@ -107,7 +107,7 @@ body {
 #topbar .status-battery { gap: 6px; font-size: 17px; font-weight: 700; font-family: var(--nx-font-num); }
 #topbar .status-battery.is-low .chip-text { color: var(--nx-danger); }
 #topbar .status-battery.is-charging .chip-text { color: var(--cyan); }
-#topbar .nx-battery-ico { width: 28px; height: 28px; object-fit: contain; display: block; }
+#topbar .nx-battery-ico { width: 26px; height: 26px; object-fit: contain; display: block; }
 #topbar .battery-ico, #topbar .wifi-ico { display: none; }
 #topbar .status-battery.pct-inside .chip-text,
 #topbar .status-battery.pct-none .chip-text { display: inline; }
