@@ -412,6 +412,16 @@ function settingsContentFocusables() {
   return focusables().filter(el => scope.contains(el));
 }
 
+// 同一胶囊组在上下线性导航中只算一个停靠点，避免上下键在同组按钮间反复打转
+function isRedundantPill(el) {
+  const row = el.closest('.nx-pill-row');
+  if (!row) return false;
+  const pills = Array.from(row.querySelectorAll('.nx-pill'));
+  if (pills.length <= 1) return false;
+  const keep = pills.find(p => p.classList.contains('gp-focus')) || pills.find(p => p.classList.contains('active')) || pills[0];
+  return el !== keep;
+}
+
 // ===== 商店三层焦点：第一层标签(LT/RT) → 第二层游戏区(上下左右) → 第三层页码区(左右) =====
 function storeGrid() {
   return storeUI.tab === 'pc' ? $('#pc-grid') : $('#store-grid');
@@ -762,17 +772,30 @@ function navigate(dir) {
   // SteamOS 风格按键配置弹窗：侧栏/绑定行/命令选择器独立导航
   if (smModalOpen()) { smNavigate(dir); return; }
 
-  // 通用 / 网络 / 数据管理 / 模拟器配置页：内容区按从上到下逐项命中，左右键不横跳，到首尾不绕回
+  // 通用 / 显示 / 数据管理页：内容区按从上到下逐项命中，左右键不横跳，到首尾不绕回
   const linearPanels = currentView === 'settings' && !overlayOpen()
-    ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="data"]') : [];
+    ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="display"], #view-settings .set-panel[data-panel="data"]') : [];
   const linearPanel = linearPanels.find(p => p.contains(focusEl));
   if (linearPanel) {
+    // 刷新率胶囊组：左右键在组内切换，上下键整组算一行
+    const pillRow = focusEl && focusEl.closest('.nx-pill-row');
+    if (pillRow && (dir === 'left' || dir === 'right')) {
+      const pills = Array.from(pillRow.querySelectorAll('.nx-pill')).filter(el => list.includes(el));
+      const i = pills.indexOf(focusEl);
+      const ni = i + (dir === 'right' ? 1 : -1);
+      if (ni >= 0 && ni < pills.length) setFocus(pills[ni]);
+      return;
+    }
     if (dir !== 'up' && dir !== 'down') return;
-    const items = list.filter(el => linearPanel.contains(el))
+    const items = list.filter(el => linearPanel.contains(el) && !isRedundantPill(el))
       .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-    const i = items.indexOf(focusEl);
-    if (i < 0) return;
-    const ni = i + (dir === 'down' ? 1 : -1);
+    let anchor = items.indexOf(focusEl);
+    if (anchor < 0 && pillRow) {
+      const rep = Array.from(pillRow.querySelectorAll('.nx-pill')).find(el => items.includes(el));
+      anchor = rep ? items.indexOf(rep) : -1;
+    }
+    if (anchor < 0) return;
+    const ni = anchor + (dir === 'down' ? 1 : -1);
     if (ni >= 0 && ni < items.length) setFocus(items[ni]);
     return;
   }
@@ -4767,6 +4790,12 @@ async function refreshDisplayInfo() {
     if (eye) eye.checked = !!settings.eyeCare;
     const scale = $('#nx-ui-scale');
     if (scale) scale.value = String(settings.uiScale || 100);
+    // 隐藏不支持的选项后，若手柄焦点恰好落在已隐藏控件上，移到显示页首个可见项
+    const panel = $('.set-panel[data-panel="display"]');
+    if (panel && focusEl && panel.contains(focusEl) && !isShown(focusEl)) {
+      const first = settingsContentFocusables().find(el => panel.contains(el));
+      if (first) setFocus(first);
+    }
   } catch (e) { /* ignore */ }
   finally { displayCapsBusy = false; }
 }
