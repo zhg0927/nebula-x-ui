@@ -546,16 +546,185 @@
 }
 #view-settings .set-panel[data-panel="controller"] .set-group { margin-left: 302px; max-width: none; }
 
-/* 11 网络：左可用网络列表 + 右连接详情双栏（设计图 11） */
-#view-settings .set-panel[data-panel="network"] {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-content: start;
+/* 11 网络：Wi-Fi 开关行 + 可用网络/连接详情双栏 + 蓝牙行（设计图 11） */
+#view-settings .set-panel[data-panel="network"] h2 {
+  font-size: 30px; margin-bottom: 6px;
 }
-#view-settings .set-panel[data-panel="network"] h2 { grid-column: 1 / -1; }
-#view-settings .set-panel[data-panel="network"] .set-group { margin-bottom: 0; min-height: 340px; }
-#view-settings .set-panel[data-panel="network"] .set-row {
-  flex-direction: column; align-items: stretch; gap: 8px; min-height: 0;
+#view-settings .set-panel[data-panel="network"] .nx-net-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  height: 42px; padding: 0 16px; margin-bottom: 8px;
+  border-radius: 14px; background: rgba(20, 14, 44, .52);
+  border: 1px solid rgba(155, 92, 255, .18);
 }
-#view-settings .set-panel[data-panel="network"] .set-row-ctrl { justify-content: flex-start; }
+#view-settings .set-panel[data-panel="network"] .nx-net-top-label {
+  font-size: 17px; font-weight: 800; color: #F6F3FF;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-top-right {
+  display: flex; align-items: center; gap: 12px;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-switch {
+  width: 48px; height: 26px; padding: 0; border: none; border-radius: 999px;
+  background: linear-gradient(100deg, #9B5CFF 0%, #FF4FD8 100%);
+  position: relative; cursor: pointer; box-shadow: 0 0 14px rgba(155, 92, 255, .45);
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-switch::after {
+  content: ''; position: absolute; top: 3px; right: 3px;
+  width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .35); transition: right .18s;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-switch.off {
+  background: rgba(255, 255, 255, .18); box-shadow: none;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-switch.off::after { right: 25px; }
+#view-settings .set-panel[data-panel="network"] .nx-net-conn {
+  font-size: 14px; font-weight: 600; color: #D6CFF2;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px; margin-bottom: 8px;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-card {
+  border-radius: 16px; background: rgba(20, 14, 44, .48);
+  border: 1px solid rgba(155, 92, 255, .16);
+  padding: 10px 12px; min-height: 248px;
+  display: flex; flex-direction: column;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 6px; min-height: 24px;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-card-title {
+  font-size: 17px; font-weight: 800; color: #FFFFFF;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-card-side {
+  display: flex; align-items: center; gap: 8px;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-count {
+  font-size: 13px; color: #A99FD0;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-icon-btn,
+#view-settings .set-panel[data-panel="network"] .nx-net-info-btn {
+  width: 24px; height: 24px; padding: 0; border: none; border-radius: 50%;
+  background: transparent; color: #A99FD0; font-size: 16px; line-height: 24px;
+  cursor: pointer; font-family: inherit;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-icon-btn:hover,
+#view-settings .set-panel[data-panel="network"] .nx-net-info-btn:hover { color: #FFFFFF; }
+#view-settings .set-panel[data-panel="network"] .nx-net-icon-btn.gp-focus,
+#view-settings .set-panel[data-panel="network"] .nx-net-info-btn.gp-focus {
+  box-shadow: var(--nx-glow-focus) !important; color: #FFFFFF;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-list {
+  max-height: none; flex: 1; overflow-y: auto; gap: 2px;
+}
+#view-settings .set-panel[data-panel="network"] .net-row {
+  min-height: 34px; flex: 0 0 auto; padding: 0 10px; border-radius: 10px;
+  border: 1px solid transparent; background: rgba(255, 255, 255, .035);
+}
+#view-settings .set-panel[data-panel="network"] .net-row.connected {
+  border: 2px solid transparent;
+  background-image: linear-gradient(rgba(72, 38, 132, .78), rgba(58, 30, 108, .78)),
+                    linear-gradient(100deg, #9B5CFF 0%, #FF4FD8 100%);
+  background-origin: border-box; background-clip: padding-box, border-box;
+  box-shadow: 0 0 14px rgba(155, 92, 255, .42);
+}
+#view-settings .set-panel[data-panel="network"] .net-row.gp-focus {
+  border: 2px solid transparent;
+  background-image: linear-gradient(rgba(58, 30, 108, .92), rgba(58, 30, 108, .92)),
+                    var(--nx-grad-focus);
+  background-origin: border-box; background-clip: padding-box, border-box;
+  box-shadow: var(--nx-glow-focus) !important;
+}
+#view-settings .set-panel[data-panel="network"] .net-sig-ico {
+  width: 22px; height: 18px; margin-right: 12px;
+}
+#view-settings .set-panel[data-panel="network"] .net-sig-ico rect.on { fill: #E9DFFF; }
+#view-settings .set-panel[data-panel="network"] .net-row.connected .net-sig-ico rect.on { fill: #FF6FE1; }
+#view-settings .set-panel[data-panel="network"] .net-row-name > span { font-size: 16px; font-weight: 600; }
+#view-settings .set-panel[data-panel="network"] .net-row-meta { display: none; }
+#view-settings .set-panel[data-panel="network"] .net-lock {
+  width: 14px; height: 14px; margin-left: 6px; fill: #E8DFFF; color: #E8DFFF;
+}
+#view-settings .set-panel[data-panel="network"] .net-badge {
+  flex: 0 0 auto; width: auto; height: auto; min-height: 0; display: inline-block;
+  border: none; background: transparent; color: #FFFFFF;
+  font-size: 13px; font-weight: 600; padding: 0 8px;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-info {
+  display: flex; flex-direction: column;
+}
+#view-settings .set-panel[data-panel="network"] .nd-row {
+  min-height: 28px; padding: 0 2px; border-bottom: 1px solid rgba(255, 255, 255, .07);
+}
+#view-settings .set-panel[data-panel="network"] .nd-row span {
+  font-size: 15px; font-weight: 500; color: #CFC7EB;
+}
+#view-settings .set-panel[data-panel="network"] .nd-row b {
+  font-size: 15px; font-weight: 700; color: #FFFFFF;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-speed {
+  margin-top: auto; padding: 8px 10px 6px; border-radius: 12px;
+  background: rgba(10, 6, 28, .52); border: 1px solid rgba(155, 92, 255, .16);
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-speed-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px; font-weight: 700; color: #F2F0FF;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-speed-legend {
+  display: flex; align-items: center; gap: 6px; font-size: 11px; color: #A99FD0;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-speed-legend i {
+  width: 14px; height: 2px; border-radius: 2px; display: inline-block;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-speed-legend i.nx-up { background: #52B8FF; }
+#view-settings .set-panel[data-panel="network"] .nx-net-speed-legend i.nx-down { background: #FF6FE1; margin-left: 6px; }
+#view-settings .set-panel[data-panel="network"] .nx-net-chart {
+  width: 100%; height: 50px; display: block; margin-top: 4px;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-grid-lines line {
+  stroke: rgba(255, 255, 255, .07); stroke-width: 1;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-line-down,
+#view-settings .set-panel[data-panel="network"] .nx-net-line-up {
+  fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-line-down { stroke: #FF6FE1; }
+#view-settings .set-panel[data-panel="network"] .nx-net-line-up { stroke: #52B8FF; }
+#view-settings .set-panel[data-panel="network"] .nx-net-speed-foot {
+  display: flex; align-items: baseline; justify-content: space-between; margin-top: 2px;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-speed-ticks {
+  font-size: 10px; color: #A99FD0;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-speed-val {
+  font-size: 19px; font-weight: 900; color: #FFFFFF;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-bt {
+  display: flex; align-items: center; gap: 12px; width: 100%; height: 46px;
+  padding: 0 16px; border-radius: 14px; cursor: pointer; font-family: inherit;
+  background: rgba(20, 14, 44, .48); border: 1px solid rgba(155, 92, 255, .16);
+  color: #F6F3FF; text-align: left;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-bt:hover { background: rgba(155, 92, 255, .12); }
+#view-settings .set-panel[data-panel="network"] .nx-net-bt.gp-focus { box-shadow: var(--nx-glow-focus) !important; }
+#view-settings .set-panel[data-panel="network"] .nx-net-bt-ico svg {
+  width: 22px; height: 22px; display: block; fill: none; stroke: #EDE8FF;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-bt-label {
+  font-size: 17px; font-weight: 800; color: #F6F3FF;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-bt-gamepad { margin-left: 14px; }
+#view-settings .set-panel[data-panel="network"] .nx-net-bt-gamepad svg {
+  width: 26px; height: 26px; display: block; fill: none; stroke: #EDE8FF;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-bt-dev {
+  flex: 1; font-size: 15px; font-weight: 600; color: #EDE8FF;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-bt-state {
+  font-size: 13px; color: #C4B9E6;
+}
 
 /* 12 存储：左侧主存储卡 + 右侧卷列表（设计图 12） */
 #view-settings .set-panel[data-panel="storage"] #storage-groups {

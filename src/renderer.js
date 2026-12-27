@@ -764,7 +764,7 @@ function navigate(dir) {
 
   // 通用 / 网络 / 数据管理 / 模拟器配置页：内容区按从上到下逐项命中，左右键不横跳，到首尾不绕回
   const linearPanels = currentView === 'settings' && !overlayOpen()
-    ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="network"], #view-settings .set-panel[data-panel="data"]') : [];
+    ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="data"]') : [];
   const linearPanel = linearPanels.find(p => p.contains(focusEl));
   if (linearPanel) {
     if (dir !== 'up' && dir !== 'down') return;
@@ -4641,30 +4641,27 @@ async function refreshNetworkInfo() {
     netInfoCache = r;
     const w = r.wifi || {};
     const e = r.ethernet || {};
-    const wRows = netDetailRows([
-      [t('Wi-Fi 名称'), w.ssid],
-      [t('信号强度'), w.signal ? w.signal + '%' : ''],
-      [t('加密方式'), w.auth],
-      [t('频段 / 信道'), [w.band, w.channel].filter(Boolean).join(' · ')],
-      [t('IPv4 地址'), w.ip],
-      [t('IPv6 地址'), w.ipv6],
-      [t('默认网关'), w.gateway],
-      ['DNS', Array.isArray(w.dns) && w.dns.length ? w.dns.join(' / ') : ''],
-      [t('网卡 MAC'), w.mac],
-      [t('网络适配器'), w.adapter]
-    ]);
-    const eRows = netDetailRows([
-      [t('网络适配器'), e.adapter],
-      [t('连接速度'), e.speed],
-      [t('IPv4 地址'), e.ip],
-      [t('IPv6 地址'), e.ipv6],
-      [t('默认网关'), e.gateway],
-      ['DNS', Array.isArray(e.dns) && e.dns.length ? e.dns.join(' / ') : ''],
-      [t('网卡 MAC'), e.mac]
-    ]);
-    box.innerHTML =
-      netCard('Wi-Fi', !!w.connected, wRows, w.present ? t('未连接任何 Wi-Fi 网络，可在上方选择热点连接') : t('未检测到无线网卡')) +
-      netCard(t('有线网络'), !!e.connected, eRows, e.present ? t('未连接网线') : t('未检测到有线网卡'));
+    const sw = $('#btn-net-toggle');
+    if (sw) {
+      const on = !!r.wifiEnabled;
+      sw.classList.toggle('off', !on);
+      sw.setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    const connEl = $('#nx-net-conn');
+    if (connEl) {
+      connEl.textContent = w.connected
+        ? t('已连接') + ' ' + (w.ssid || '')
+        : (e.connected ? t('已连接') + ' ' + t('有线网络') : t('未连接'));
+    }
+    const active = w.connected ? w : (e.connected ? e : null);
+    const rows = active
+      ? netDetailRows([
+          ['IP', active.ip || '--'],
+          [t('网关'), active.gateway || '--'],
+          [t('信号强度'), w.connected ? (w.signal ? w.signal + '%' : '--') : (e.speed || '--')]
+        ])
+      : netDetailRows([['IP', '--'], [t('网关'), '--'], [t('信号强度'), '--']]);
+    box.innerHTML = rows;
     return r;
   } catch (err) {
     box.innerHTML = '<div class="status-box">' + escapeAttr(t('读取网络信息失败：') + err.message) + '</div>';
@@ -4698,6 +4695,8 @@ async function scanNetworks(force = false) {
       return (Number(b.signal) || 0) - (Number(a.signal) || 0);
     });
     netScannedAt = Date.now();
+    const countEl = $('#nx-net-count');
+    if (countEl) countEl.textContent = nets.length ? nets.length + ' ' + t('个网络') : '';
     if (!nets.length) list.innerHTML = '<div class="status-box">' + escapeAttr(t('未扫描到可用 Wi-Fi')) + '</div>';
     else {
       list.innerHTML = nets.map(n => {
@@ -4706,10 +4705,10 @@ async function scanNetworks(force = false) {
         return '<button type="button" class="net-row' + (connected ? ' connected' : '') +
           '" data-ssid="' + escapeAttr(n.ssid) + '" data-auth="' + escapeAttr(n.auth || '') + '">' +
           netSignalSvg(n.signal) +
-          '<span class="net-row-main"><span class="net-row-name"><span>' + escapeAttr(n.ssid) + '</span>' +
-          (isOpenWifi(n) ? '' : NET_LOCK_SVG) + '</span>' +
+          '<span class="net-row-main"><span class="net-row-name"><span>' + escapeAttr(n.ssid) + '</span></span>' +
           (meta ? '<span class="net-row-meta">' + escapeAttr(meta) + '</span>' : '') + '</span>' +
-          '<span class="net-badge">' + (connected ? t('已连接') : t('连接')) + '</span>' +
+          (connected ? '<span class="net-badge">' + t('已连接') + '</span>' : '') +
+          (isOpenWifi(n) ? '' : NET_LOCK_SVG) +
           '</button>';
       }).join('');
       $$('#net-list [data-ssid]').forEach(b => {
@@ -5884,6 +5883,17 @@ function bind() {
   if (muteBtn) muteBtn.onclick = toggleAudioMute;
   $('#btn-net-refresh').onclick = refreshNetworkInfo;
   $('#btn-net-scan').onclick = () => scanNetworks(true);
+  const netToggle = $('#btn-net-toggle');
+  if (netToggle) netToggle.onclick = async () => {
+    const on = !netToggle.classList.contains('off');
+    try {
+      const r = await api.networkSetWifi(!on);
+      if (r && r.ok) { toast(!on ? t('Wi-Fi 已开启') : t('Wi-Fi 已关闭')); await refreshNetworkInfo(); if (!on) scanNetworks(true); }
+      else toast(t('切换 Wi-Fi 失败：') + ((r && r.error) || t('未知错误')));
+    } catch (e) { toast(t('切换 Wi-Fi 失败：') + e.message); }
+  };
+  const btRow = $('#nx-net-bt');
+  if (btRow) btRow.onclick = () => api.networkOpenSystem('status');
   $('#btn-minimize').onclick = () => {
     api.minimizeApp();
     toast(t('已最小化，点击任务栏图标或按 Ctrl+Alt+F 回到前端'));
