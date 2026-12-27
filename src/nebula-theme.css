@@ -114,9 +114,18 @@ body {
 }
 #topbar .nx-mode-badge img { filter: none; }
 #topbar .battery-ico, #topbar .wifi-ico { display: none; }
+/* 电池百分比三种模式：图标外 / 图标内 / 不显示 */
+#topbar .nx-battery-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+#topbar .battery-in-text {
+  display: none; position: absolute; inset: 0; padding-right: 4px;
+  align-items: center; justify-content: center;
+  font-family: var(--nx-font-num); font-size: 9px; font-weight: 800; line-height: 1;
+  letter-spacing: -.4px; padding-right: 5px;
+  color: #FFFFFF; text-shadow: 0 1px 3px rgba(0, 0, 0, .85);
+}
+#topbar .status-battery.pct-inside .battery-in-text { display: flex; }
 #topbar .status-battery.pct-inside .chip-text,
-#topbar .status-battery.pct-none .chip-text { display: inline; }
-#topbar .battery-in-text { display: none !important; }
+#topbar .status-battery.pct-none .chip-text { display: none; }
 
 /* ---------- 统一焦点态：紫青渐变描边 + 克制发光 ---------- */
 .gp-focus {

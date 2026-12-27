@@ -979,7 +979,6 @@
   "手柄提示条": "Controller Hints Bar",
   "更多设置": "More Settings",
   "收起更多": "Show Less",
-  "电池百分比显示位置": "Battery Percentage Position",
   "显示位置": "Position",
   "亮度": "Brightness",
   "刷新率": "Refresh Rate",

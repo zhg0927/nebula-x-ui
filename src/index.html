@@ -27,7 +27,7 @@
       <img id="sb-bluetooth" class="nx-status-ico" src="assets/nx-icons/statusbar/bluetooth.png" alt="" aria-hidden="true">
       <img id="sb-pad" class="nx-status-ico" src="assets/nx-icons/statusbar/pad-connected.png" alt="" aria-hidden="true">
       <span id="status-battery" class="status-chip status-battery" data-i18n-title="电池电量" title="电池电量">
-        <img id="sb-battery" class="nx-battery-ico" src="assets/nx-icons/statusbar/battery-full.png" alt="" aria-hidden="true">
+        <span class="nx-battery-wrap"><img id="sb-battery" class="nx-battery-ico" src="assets/nx-icons/statusbar/battery-full.png" alt="" aria-hidden="true"><span class="battery-in-text">--%</span></span>
         <span class="chip-text">--%</span>
       </span>
       <span class="nx-cpu-chip"><img id="sb-temp" class="nx-status-ico" src="assets/nx-icons/statusbar/cpu.png" alt="" aria-hidden="true"><span class="nx-cpu-label"><span data-i18n="CPU">CPU</span> <span class="chip-text">--°C</span></span></span>
@@ -246,7 +246,7 @@
               <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="nx-hints-toggle" checked></label></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="电池百分比显示位置">电池百分比显示位置</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="电池百分比">电池百分比</div></div>
               <div class="set-row-ctrl nx-value-ctrl"><select id="s-battery-pct">
                 <option value="outside" data-i18n="图标外">图标外</option>
                 <option value="inside" data-i18n="图标内">图标内</option>
