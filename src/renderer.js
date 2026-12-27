@@ -4630,6 +4630,11 @@ function fmtBytes(n) {
 }
 
 let brightnessTimer = null;
+let brightnessSeq = 0;
+let brightnessInFlight = false;
+let brightnessQueued = null;
+let brightnessToastAt = 0;
+
 function updateBrightnessBar(value) {
   const v = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
   const track = $('#s-brightness-track');
@@ -4644,6 +4649,12 @@ function updateBrightnessBar(value) {
 
 let displayBrightnessMethod = '';
 let displayModesCache = null;
+let displayCapsBusy = false;
+
+function setDisplayRowVisible(id, visible) {
+  const el = $(id);
+  if (el) el.classList.toggle('hidden', !visible);
+}
 
 async function applyDisplayColor() {
   if (!api.displaySetColor) return null;
@@ -4656,123 +4667,147 @@ async function applyDisplayColor() {
   });
 }
 
-async function refreshDisplayModes() {
-  try {
-    const r = api.displayModes ? await api.displayModes() : null;
-    if (!r || !r.ok || !Array.isArray(r.modes) || !r.modes.length) return;
-    displayModesCache = r.modes;
-    const cur = r.current || {};
-    const hzSet = [], resSet = [];
-    r.modes.forEach(m => {
-      if (!hzSet.includes(m.hz)) hzSet.push(m.hz);
-      const key = m.w + 'x' + m.h;
-      if (!resSet.includes(key)) resSet.push(key);
-    });
-    hzSet.sort((a, b) => a - b);
-    const pills = $('#nx-refresh-pills');
-    if (pills) {
-      pills.innerHTML = hzSet.map(hz => '<button class="nx-pill' + (hz === cur.hz ? ' active' : '') + '" type="button" data-hz="' + hz + '">' + hz + ' Hz</button>').join('');
-      pills.querySelectorAll('.nx-pill').forEach(b => {
-        b.onclick = async () => {
-          const hz = Number(b.dataset.hz);
-          const mode = r.modes.find(m => m.hz === hz && m.w === cur.w && m.h === cur.h) || r.modes.find(m => m.hz === hz);
-          if (!mode) return;
-          const res = await api.displaySetMode(mode.w, mode.h, mode.hz);
-          if (res && res.ok) {
-            pills.querySelectorAll('.nx-pill').forEach(x => x.classList.toggle('active', x === b));
-            toast(t('刷新率已切换'));
-            setTimeout(refreshDisplayInfo, 1200);
-          } else toast(t('切换失败：') + ((res && res.error) || t('当前显示器不支持')));
-        };
-      });
-    }
-    const resSel = $('#nx-resolution');
-    if (resSel) {
-      resSel.innerHTML = resSet.map(k => '<option value="' + k + '">' + k + '</option>').join('');
-      resSel.value = cur.w + 'x' + cur.h;
-      resSel.onchange = async () => {
-        const parts = resSel.value.split('x').map(Number);
-        const mode = r.modes.find(m => m.w === parts[0] && m.h === parts[1] && m.hz === cur.hz) || r.modes.find(m => m.w === parts[0] && m.h === parts[1]);
+function bindDisplayModes(r) {
+  displayModesCache = r.modes || [];
+  const cur = r.current || {};
+  const hzSet = [], resSet = [];
+  r.modes.forEach(m => {
+    if (!hzSet.includes(m.hz)) hzSet.push(m.hz);
+    const key = m.w + 'x' + m.h;
+    if (!resSet.includes(key)) resSet.push(key);
+  });
+  hzSet.sort((a, b) => a - b);
+  const pills = $('#nx-refresh-pills');
+  if (pills) {
+    pills.innerHTML = hzSet.map(hz => '<button class="nx-pill' + (hz === cur.hz ? ' active' : '') + '" type="button" data-hz="' + hz + '">' + hz + ' Hz</button>').join('');
+    pills.querySelectorAll('.nx-pill').forEach(b => {
+      b.onclick = async () => {
+        const hz = Number(b.dataset.hz);
+        const mode = r.modes.find(m => m.hz === hz && m.w === cur.w && m.h === cur.h) || r.modes.find(m => m.hz === hz);
         if (!mode) return;
         const res = await api.displaySetMode(mode.w, mode.h, mode.hz);
-        if (res && res.ok) { toast(t('分辨率已切换')); setTimeout(refreshDisplayInfo, 1200); }
-        else toast(t('切换失败：') + ((res && res.error) || t('当前显示器不支持')));
+        if (res && res.ok) {
+          pills.querySelectorAll('.nx-pill').forEach(x => x.classList.toggle('active', x === b));
+          toast(t('刷新率已切换'));
+          setTimeout(refreshDisplayInfo, 1200);
+        } else toast(t('切换失败：') + ((res && res.error) || t('当前显示器不支持')));
       };
-    }
-    const vrr = $('#nx-vrr-toggle');
-    if (vrr) {
-      const supported = (Number(r.maxHz) || 0) >= 120;
-      vrr.disabled = !supported;
-      vrr.closest('.nx-tile').classList.toggle('disabled', !supported);
-      vrr.title = supported ? '' : t('当前显示器不支持动态刷新率');
-    }
-  } catch (e) { /* ignore */ }
-}
-
-async function refreshDisplayFeatures() {
-  try {
-    if (api.displayHdr) {
-      const h = await api.displayHdr();
-      const hdr = $('#nx-hdr-toggle');
-      if (hdr && h) {
-        hdr.disabled = !h.supported;
-        hdr.checked = !!h.enabled;
-        hdr.closest('.nx-tile').classList.toggle('disabled', !h.supported);
-        hdr.title = h.supported ? '' : t('当前显示器不支持 HDR');
-        settings.hdr = !!h.enabled;
-      }
-    }
-    if (api.displayVrr) {
-      const v = await api.displayVrr();
-      const vrr = $('#nx-vrr-toggle');
-      if (vrr && v && !vrr.disabled) vrr.checked = !!v.vrr;
-    }
-  } catch (e) { /* ignore */ }
-  const color = $('#nx-color-mode');
-  if (color) color.value = settings.colorMode || 'standard';
-  const eye = $('#nx-eye-care');
-  if (eye) eye.checked = !!settings.eyeCare;
-  const scale = $('#nx-ui-scale');
-  if (scale) scale.value = String(settings.uiScale || 100);
-  await applyDisplayColor();
+    });
+  }
+  const resSel = $('#nx-resolution');
+  if (resSel) {
+    resSel.innerHTML = resSet.map(k => '<option value="' + k + '">' + k + '</option>').join('');
+    resSel.value = cur.w + 'x' + cur.h;
+    resSel.onchange = async () => {
+      const parts = resSel.value.split('x').map(Number);
+      const mode = r.modes.find(m => m.w === parts[0] && m.h === parts[1] && m.hz === cur.hz) || r.modes.find(m => m.w === parts[0] && m.h === parts[1]);
+      if (!mode) return;
+      const res = await api.displaySetMode(mode.w, mode.h, mode.hz);
+      if (res && res.ok) { toast(t('分辨率已切换')); setTimeout(refreshDisplayInfo, 1200); }
+      else toast(t('切换失败：') + ((res && res.error) || t('当前显示器不支持')));
+    };
+  }
 }
 
 async function refreshDisplayInfo() {
   const slider = $('#s-brightness');
-  if (!slider) return;
+  if (!slider || displayCapsBusy) return;
+  displayCapsBusy = true;
   try {
-    const r = await api.displayInfo();
-    if (r && r.ok && r.supported) {
-      slider.disabled = false;
-      displayBrightnessMethod = r.method || '';
-      updateBrightnessBar(r.brightness);
+    // 一次汇总当前屏幕能力：不支持的选项直接隐藏，不显示灰掉的占位项
+    let caps = api.displayCaps ? await api.displayCaps() : null;
+    if (caps && caps.ok) {
+      displayBrightnessMethod = caps.brightnessMethod || '';
+      const modes = Array.isArray(caps.modes) ? caps.modes : [];
+      const hzSet = [...new Set(modes.map(m => m.hz))];
+      const resSet = [...new Set(modes.map(m => m.w + 'x' + m.h))];
+      const hasRefresh = hzSet.length > 1;
+      const hasResolution = resSet.length > 1;
+      const hasGamma = !!caps.gamma;
+      const hasHdr = !!caps.hdr;
+      const hasVrr = (Number(caps.maxHz) || 0) >= 120;
+
+      slider.disabled = !caps.brightness;
+      if (caps.brightness && caps.brightnessValue !== undefined && !brightnessInFlight) updateBrightnessBar(caps.brightnessValue);
+
+      setDisplayRowVisible('#nx-row-brightness', !!caps.brightness);
+      setDisplayRowVisible('#nx-row-refresh', hasRefresh);
+      setDisplayRowVisible('#nx-row-resolution', hasResolution);
+      setDisplayRowVisible('#nx-row-color-mode', hasGamma);
+      setDisplayRowVisible('#nx-row-eye-care', hasGamma);
+      setDisplayRowVisible('#nx-row-hdr', hasHdr);
+      setDisplayRowVisible('#nx-row-vrr', hasVrr);
+
+      if (hasRefresh || hasResolution) bindDisplayModes({ modes, current: caps.current });
+
+      const hdr = $('#nx-hdr-toggle');
+      if (hdr) hdr.checked = !!caps.hdrEnabled;
+      settings.hdr = !!caps.hdrEnabled;
+      const vrr = $('#nx-vrr-toggle');
+      if (vrr) vrr.checked = Number(caps.vrrState) > 0;
+      settings.vrr = Number(caps.vrrState) > 0;
     } else {
-      slider.disabled = true;
-      displayBrightnessMethod = '';
-      toast(t('当前设备不支持亮度调节：') + ((r && r.error) || t('未找到可用背光接口')));
+      // 旧后端回退：逐项查询
+      const info = api.displayInfo ? await api.displayInfo() : null;
+      const supported = !!(info && info.ok && info.supported);
+      slider.disabled = !supported;
+      displayBrightnessMethod = supported ? (info.method || '') : '';
+      if (supported) updateBrightnessBar(info.brightness);
+      setDisplayRowVisible('#nx-row-brightness', supported);
+      setDisplayRowVisible('#nx-row-refresh', false);
+      setDisplayRowVisible('#nx-row-resolution', false);
+      setDisplayRowVisible('#nx-row-color-mode', false);
+      setDisplayRowVisible('#nx-row-eye-care', false);
+      setDisplayRowVisible('#nx-row-hdr', false);
+      setDisplayRowVisible('#nx-row-vrr', false);
     }
-  } catch (e) {
-    slider.disabled = true;
-    displayBrightnessMethod = '';
-    toast(t('读取亮度失败：') + e.message);
-  }
-  await Promise.all([refreshDisplayModes(), refreshDisplayFeatures()]);
+    const color = $('#nx-color-mode');
+    if (color) color.value = settings.colorMode || 'standard';
+    const eye = $('#nx-eye-care');
+    if (eye) eye.checked = !!settings.eyeCare;
+    const scale = $('#nx-ui-scale');
+    if (scale) scale.value = String(settings.uiScale || 100);
+  } catch (e) { /* ignore */ }
+  finally { displayCapsBusy = false; }
+}
+
+async function toastBrightnessError(msg) {
+  const now = Date.now();
+  if (now - brightnessToastAt < 2000) return;
+  brightnessToastAt = now;
+  toast(t('亮度调节失败：') + msg);
 }
 
 async function setBrightness(value) {
   const v = Math.max(0, Math.min(100, Number(value) || 0));
+  if (brightnessInFlight) {
+    // 拖动过程中只保留最新目标值，避免并发 PowerShell 与过期读回导致数字来回跳
+    brightnessQueued = v;
+    return;
+  }
+  const seq = ++brightnessSeq;
+  brightnessInFlight = true;
   updateBrightnessBar(v);
   try {
     const r = await api.displaySetBrightness(v);
+    if (seq !== brightnessSeq) return; // 已有更新的目标值在等待，忽略本次读回
     if (r && r.ok) {
-      // 以硬件读回值为准（自适应亮度等策略可能钳制设定值）
+      // 以硬件最终读回值为准（自适应亮度等策略可能钳制设定值）
       if (r.brightness !== undefined && r.brightness !== null) updateBrightnessBar(r.brightness);
       if (displayBrightnessMethod === 'gamma') await applyDisplayColor();
     } else {
-      toast(t('亮度调节失败：') + ((r && r.error) || t('设备不支持')));
-      await refreshDisplayInfo();
+      await toastBrightnessError((r && r.error) || t('设备不支持'));
     }
-  } catch (e) { toast(t('亮度调节失败：') + e.message); }
+  } catch (e) {
+    if (seq === brightnessSeq) await toastBrightnessError(e.message);
+  } finally {
+    brightnessInFlight = false;
+    if (brightnessQueued !== null) {
+      const next = brightnessQueued;
+      brightnessQueued = null;
+      setBrightness(next);
+    }
+  }
 }
 
 async function applyDisplayChange(id) {
@@ -6303,7 +6338,7 @@ function bind() {
   $('#s-brightness').addEventListener('input', (e) => {
     updateBrightnessBar(e.target.value);
     clearTimeout(brightnessTimer);
-    brightnessTimer = setTimeout(() => setBrightness(e.target.value), 120);
+    brightnessTimer = setTimeout(() => setBrightness(e.target.value), 180);
   });
   $('#s-brightness').addEventListener('change', (e) => {
     clearTimeout(brightnessTimer);

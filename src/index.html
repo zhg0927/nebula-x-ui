@@ -273,31 +273,53 @@
         <div class="set-panel hidden" data-panel="display">
           <h2 data-i18n="显示">显示</h2>
           <div class="set-main">
-            <div class="nx-disp-block">
-              <div class="nx-disp-slider-head"><span data-i18n="亮度">亮度</span><b id="s-brightness-val">80%</b></div>
-              <div class="brightness-bar win11 nx-slider-only">
-                <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
-                <div class="bb-track" id="s-brightness-track">
-                  <div class="bb-fill" id="s-brightness-fill"></div>
-                  <div class="bb-thumb" id="s-brightness-thumb"></div>
-                  <input id="s-brightness" type="range" min="0" max="100" step="1" value="80" data-i18n-aria="屏幕亮度" aria-label="屏幕亮度">
+            <div class="set-group" id="nx-screen-group">
+              <div class="set-group-title" data-i18n="屏幕">屏幕</div>
+              <div class="set-row" id="nx-row-brightness">
+                <div class="set-row-info"><div class="row-label" data-i18n="亮度">亮度</div></div>
+                <div class="set-row-ctrl nx-bright-ctrl">
+                  <div class="brightness-bar win11 nx-slider-only">
+                    <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
+                    <div class="bb-track" id="s-brightness-track">
+                      <div class="bb-fill" id="s-brightness-fill"></div>
+                      <div class="bb-thumb" id="s-brightness-thumb"></div>
+                      <input id="s-brightness" type="range" min="0" max="100" step="1" value="80" data-i18n-aria="屏幕亮度" aria-label="屏幕亮度">
+                    </div>
+                  </div>
+                  <b id="s-brightness-val">80%</b>
                 </div>
               </div>
-            </div>
-            <div class="nx-disp-block">
-              <div class="nx-disp-block-title" data-i18n="刷新率">刷新率</div>
-              <div class="nx-pill-row" id="nx-refresh-pills"></div>
-            </div>
-            <div class="nx-tile-grid">
-              <label class="nx-tile"><span data-i18n="分辨率">分辨率</span><div class="nx-tile-val"><select id="nx-resolution" class="nx-tile-select" data-i18n-aria="分辨率" aria-label="分辨率"></select><i>›</i></div></label>
-              <label class="nx-tile"><span data-i18n="色彩模式">色彩模式</span><div class="nx-tile-val"><select id="nx-color-mode" class="nx-tile-select" data-i18n-aria="色彩模式" aria-label="色彩模式"><option value="standard" data-i18n="标准">标准</option><option value="vivid" data-i18n="鲜艳">鲜艳</option><option value="warm" data-i18n="暖色">暖色</option><option value="cool" data-i18n="冷色">冷色</option></select><i>›</i></div></label>
-              <label class="nx-tile"><span data-i18n="HDR">HDR</span><label class="check"><input type="checkbox" id="nx-hdr-toggle"></label></label>
-              <label class="nx-tile"><span data-i18n="护眼模式">护眼模式</span><label class="check"><input type="checkbox" id="nx-eye-care"></label></label>
-              <label class="nx-tile"><span data-i18n="界面缩放">界面缩放</span><div class="nx-tile-val"><select id="nx-ui-scale" class="nx-tile-select" data-i18n-aria="界面缩放" aria-label="界面缩放"><option value="85">85%</option><option value="100">100%</option><option value="115">115%</option><option value="125">125%</option></select><i>›</i></div></label>
-              <label class="nx-tile"><span data-i18n="可变刷新率">可变刷新率</span><label class="check"><input type="checkbox" id="nx-vrr-toggle"></label></label>
+              <div class="set-row" id="nx-row-refresh">
+                <div class="set-row-info"><div class="row-label" data-i18n="刷新率">刷新率</div></div>
+                <div class="set-row-ctrl nx-value-ctrl"><div class="nx-pill-row" id="nx-refresh-pills"></div></div>
+              </div>
+              <div class="set-row" id="nx-row-resolution">
+                <div class="set-row-info"><div class="row-label" data-i18n="分辨率">分辨率</div></div>
+                <div class="set-row-ctrl nx-value-ctrl"><select id="nx-resolution" class="nx-tile-select" data-i18n-aria="分辨率" aria-label="分辨率"></select><span class="nx-chev">›</span></div>
+              </div>
+              <div class="set-row" id="nx-row-color-mode">
+                <div class="set-row-info"><div class="row-label" data-i18n="色彩模式">色彩模式</div></div>
+                <div class="set-row-ctrl nx-value-ctrl"><select id="nx-color-mode" class="nx-tile-select" data-i18n-aria="色彩模式" aria-label="色彩模式"><option value="standard" data-i18n="标准">标准</option><option value="vivid" data-i18n="鲜艳">鲜艳</option><option value="warm" data-i18n="暖色">暖色</option><option value="cool" data-i18n="冷色">冷色</option></select><span class="nx-chev">›</span></div>
+              </div>
+              <div class="set-row" id="nx-row-hdr">
+                <div class="set-row-info"><div class="row-label" data-i18n="HDR">HDR</div></div>
+                <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="nx-hdr-toggle"></label></div>
+              </div>
+              <div class="set-row" id="nx-row-eye-care">
+                <div class="set-row-info"><div class="row-label" data-i18n="护眼模式">护眼模式</div></div>
+                <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="nx-eye-care"></label></div>
+              </div>
+              <div class="set-row" id="nx-row-vrr">
+                <div class="set-row-info"><div class="row-label" data-i18n="可变刷新率">可变刷新率</div></div>
+                <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="nx-vrr-toggle"></label></div>
+              </div>
             </div>
             <div class="set-group nx-display-extra">
               <div class="set-group-title" data-i18n="界面与提示">界面与提示</div>
+              <div class="set-row" id="nx-row-ui-scale">
+                <div class="set-row-info"><div class="row-label" data-i18n="界面缩放">界面缩放</div></div>
+                <div class="set-row-ctrl nx-value-ctrl"><select id="nx-ui-scale" class="nx-tile-select" data-i18n-aria="界面缩放" aria-label="界面缩放"><option value="85">85%</option><option value="100">100%</option><option value="115">115%</option><option value="125">125%</option></select><span class="nx-chev">›</span></div>
+              </div>
               <div class="set-row">
                 <div class="set-row-info"><div class="row-label" data-i18n="显示时钟">显示时钟</div></div>
                 <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-clock"></label></div>

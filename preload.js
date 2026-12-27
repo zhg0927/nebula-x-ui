@@ -91,6 +91,7 @@ contextBridge.exposeInMainWorld('api', {
   systemTimeApplyNtp: () => call('systemtime:apply-ntp'),
 
   displayInfo: () => call('display:info'),
+  displayCaps: () => call('display:caps'),
   displaySetBrightness: (value) => call('display:set-brightness', value),
   displayModes: () => call('display:modes'),
   displaySetMode: (w, h, hz) => call('display:set-mode', w, h, hz),

@@ -804,6 +804,7 @@ ipcMain.handle('systemtime:apply-ntp', async () => {
 
 // ---------- 显示 / 音频 / 网络 / 存储 ----------
 ipcMain.handle('display:info', () => systempanel.displayInfo());
+ipcMain.handle('display:caps', () => systempanel.displayCaps());
 ipcMain.handle('display:set-brightness', (_, value) => systempanel.displaySetBrightness(value));
 ipcMain.handle('display:modes', () => systempanel.displayModes());
 ipcMain.handle('display:set-mode', (_, w, h, hz) => systempanel.displaySetMode(w, h, hz));

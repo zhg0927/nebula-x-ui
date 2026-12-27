@@ -1117,10 +1117,14 @@ input:focus, select:focus, textarea:focus {
   border: 1px solid rgba(155, 92, 255, .3); background: rgba(255, 255, 255, .055);
   color: #EDE8FF; font-size: 15px; font-weight: 700;
 }
-#view-settings .nx-pill.active,
-#view-settings .nx-pill.gp-focus {
+#view-settings .nx-pill.active {
   background: linear-gradient(100deg, #9B5CFF 0%, #FF4FD8 100%); border: none; color: #FFFFFF;
   box-shadow: 0 0 16px rgba(155, 92, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+/* 焦点只画霓虹描边，不把未选中的胶囊伪装成已选中 */
+#view-settings .nx-pill.gp-focus {
+  box-shadow: 0 0 0 2px rgba(255, 79, 216, .85), 0 0 14px rgba(155, 92, 255, .45);
+  border-color: rgba(255, 79, 216, .65);
 }
 #view-settings .nx-tile-grid,
 #view-settings .nx-audio-switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -1363,42 +1367,49 @@ input:focus, select:focus, textarea:focus {
 #view-settings .set-panel[data-panel="general"] .set-row input[type="checkbox"]::after { width: 24px; height: 24px; }
 #view-settings .set-panel[data-panel="general"] .set-row input[type="checkbox"]:checked::after { transform: translateX(24px); }
 
-/* 显示页：去画面预览、更多设置直接展开、全部选项可交互 */
-#view-settings .set-panel[data-panel="display"] .set-main { width: 100%; max-width: none; }
-#view-settings .set-panel[data-panel="display"] h2 { margin-bottom: 8px; font-size: 30px; }
-#view-settings .set-panel[data-panel="display"] .nx-disp-block { margin-bottom: 10px; }
-#view-settings .set-panel[data-panel="display"] .nx-disp-block-title,
-#view-settings .set-panel[data-panel="display"] .nx-disp-slider-head { font-size: 15px; margin-bottom: 5px; }
-#view-settings .nx-tile-select {
-  border: none; background: transparent; box-shadow: none; outline: none;
-  color: #EDE8FF; font-family: inherit; font-size: 14px; font-weight: 700;
-  padding: 2px 0; appearance: none; -webkit-appearance: none; cursor: pointer; text-align: right;
-}
-#view-settings .nx-tile-select option { background: #1A1236; color: #FFFFFF; }
-#view-settings .nx-tile.gp-focus { box-shadow: var(--nx-glow-focus) !important; }
-#view-settings .set-panel[data-panel="display"] .nx-tile { min-height: 46px; }
-#view-settings .set-panel[data-panel="display"] .nx-display-extra { padding: 6px 14px; margin-bottom: 0; }
-#view-settings .set-panel[data-panel="display"] .nx-display-extra .set-group-title { font-size: 13px; padding-bottom: 2px; }
-#view-settings .set-panel[data-panel="display"] .nx-display-extra .set-row { min-height: 32px; padding: 0 2px; }
-#view-settings .set-panel[data-panel="display"] .nx-display-extra .row-label { font-size: 14px; }
-#view-settings .set-panel[data-panel="display"] .nx-display-extra .set-row-ctrl { justify-content: flex-end; }
-#view-settings .set-panel[data-panel="display"] .nx-display-extra .nx-value-ctrl select { font-size: 14px; }
-#view-settings .set-panel[data-panel="display"] .nx-pill.disabled,
-#view-settings .nx-tile.disabled { opacity: .45; pointer-events: none; }
 #view-settings .nx-tile {
   flex-direction: row; margin-bottom: 0; font-size: 15px; font-weight: 700; color: #F2F0FF;
   text-align: left; gap: 8px;
 }
-#view-settings .set-panel[data-panel="display"] h2 { margin-bottom: 4px; font-size: 26px; }
-#view-settings .set-panel[data-panel="display"] .nx-disp-block { margin-bottom: 6px; }
-#view-settings .set-panel[data-panel="display"] .nx-disp-block-title,
-#view-settings .set-panel[data-panel="display"] .nx-disp-slider-head { margin-bottom: 3px; font-size: 14px; }
-#view-settings .set-panel[data-panel="display"] .nx-pill { min-height: 32px; font-size: 14px; }
-#view-settings .set-panel[data-panel="display"] .nx-tile { min-height: 40px; }
-#view-settings .set-panel[data-panel="display"] .nx-display-extra { padding: 4px 14px; }
-#view-settings .set-panel[data-panel="display"] .nx-display-extra .set-group-title { padding-bottom: 0; font-size: 12px; }
-#view-settings .set-panel[data-panel="display"] .nx-display-extra .set-row { min-height: 27px; }
-#view-settings .set-panel[data-panel="display"] .nx-display-extra .row-label { font-size: 13px; }
-#view-settings .set-panel[data-panel="display"] .nx-display-extra .set-row input[type="checkbox"] { width: 44px; height: 24px; }
-#view-settings .set-panel[data-panel="display"] .nx-display-extra .set-row input[type="checkbox"]::after { width: 18px; height: 18px; }
-#view-settings .set-panel[data-panel="display"] .nx-display-extra .set-row input[type="checkbox"]:checked::after { transform: translateX(20px); }
+
+/* 显示页：与通用页一致的分组、右对齐选项与整行焦点 */
+#view-settings .set-panel[data-panel="display"] .set-main { width: 100%; max-width: none; }
+#view-settings .set-panel[data-panel="display"] h2 { font-size: 28px; margin-bottom: 10px; }
+#view-settings .set-panel[data-panel="display"] .set-group { padding: 8px 18px; margin-bottom: 8px; }
+#view-settings .set-panel[data-panel="display"] .set-group-title { font-size: 16px; padding-bottom: 4px; }
+#view-settings .set-panel[data-panel="display"] .set-row { min-height: 42px; padding: 2px 2px; }
+#view-settings .set-panel[data-panel="display"] .row-label { font-size: 16px; font-weight: 600; }
+#view-settings .set-panel[data-panel="display"] .set-row-ctrl { min-width: 180px; justify-content: flex-end; text-align: right; }
+#view-settings .set-panel[data-panel="display"] .nx-value-ctrl { gap: 0; }
+#view-settings .set-panel[data-panel="display"] .nx-chev { font-size: 22px; }
+#view-settings .set-panel[data-panel="display"] .nx-value-ctrl select,
+#view-settings .nx-tile-select {
+  border: none; background: transparent; box-shadow: none; outline: none;
+  color: #EDE8FF; font-family: inherit; font-size: 16px; font-weight: 700;
+  padding: 2px 0; min-width: 0; max-width: none; appearance: none; -webkit-appearance: none;
+  cursor: pointer; text-align: right;
+}
+#view-settings .nx-tile-select option { background: #1A1236; color: #FFFFFF; }
+#view-settings .set-panel[data-panel="display"] .set-row input[type="checkbox"] { width: 54px; height: 30px; }
+#view-settings .set-panel[data-panel="display"] .set-row input[type="checkbox"]::after { width: 24px; height: 24px; }
+#view-settings .set-panel[data-panel="display"] .set-row input[type="checkbox"]:checked::after { transform: translateX(24px); }
+#view-settings .set-panel[data-panel="display"] .nx-bright-ctrl { width: 420px; gap: 12px; }
+#view-settings .set-panel[data-panel="display"] .nx-bright-ctrl .brightness-bar { flex: 1 1 auto; margin: 0; padding: 0; }
+#view-settings .set-panel[data-panel="display"] .nx-bright-ctrl .brightness-bar.win11 b { font-size: 16px; min-width: 52px; }
+#view-settings .set-panel[data-panel="display"] .nx-pill { min-height: 34px; font-size: 14px; }
+#view-settings .set-panel[data-panel="display"] .nx-pill-row { flex: 0 0 320px; width: 320px; }
+/* 显示页焦点：整行霓虹描边，与通用页完全一致；行内控件不再重复发光 */
+#view-settings .set-panel[data-panel="display"] .set-row:has(> .set-row-ctrl .gp-focus) {
+  background: rgba(155, 92, 255, .14);
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px rgba(255, 79, 216, .85), 0 0 14px rgba(155, 92, 255, .45);
+}
+#view-settings .set-panel[data-panel="display"] .set-row:has(> .set-row-ctrl .gp-focus) .gp-focus {
+  box-shadow: none !important;
+  outline: none !important;
+  border-color: transparent !important;
+}
+#view-settings .set-panel[data-panel="display"] .set-row:has(> .set-row-ctrl .gp-focus) .nx-pill.gp-focus,
+#view-settings .set-panel[data-panel="display"] .set-row:has(> .set-row-ctrl .gp-focus) .brightness-bar.win11 .bb-track {
+  box-shadow: none !important;
+}
