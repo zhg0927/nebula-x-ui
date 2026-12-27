@@ -22,12 +22,12 @@
   --nx-warning: #FFC24B;
   --nx-danger: #FF4D6D;
   --nx-grad-nebula: linear-gradient(135deg, #9B5CFF 0%, #3BE8FF 100%);
-  --nx-grad-focus: linear-gradient(90deg, rgba(155, 92, 255, .95), rgba(59, 232, 255, .95));
+  --nx-grad-focus: linear-gradient(100deg, #FF4FD8 0%, #9B5CFF 42%, #3BE8FF 100%);
   --nx-blur: blur(18px) saturate(140%);
   --nx-glass: rgba(20, 14, 44, .55);
   --nx-glass-raised: rgba(30, 21, 62, .68);
   --nx-shadow-card: 0 12px 32px rgba(0, 0, 0, .45);
-  --nx-glow-focus: 0 0 0 2px rgba(59, 232, 255, .70), 0 0 28px rgba(155, 92, 255, .55);
+  --nx-glow-focus: 0 0 0 2px rgba(255, 79, 216, .90), 0 0 16px rgba(155, 92, 255, .85), 0 0 36px rgba(59, 232, 255, .28);
   --nx-font-cn: "HarmonyOS Sans SC", "Source Han Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
   --nx-font-num: "Orbitron", "Rajdhani", "DIN Alternate", var(--nx-font-cn);
   --nx-ease: cubic-bezier(.2, .8, .2, 1);
@@ -196,7 +196,7 @@ body {
 #bottombar .nav-item.active::before { filter: brightness(0) invert(1); opacity: 1; }
 #bottombar .nav-item.gp-focus {
   outline: none !important;
-  box-shadow: 0 0 0 2px rgba(59, 232, 255, .85), 0 0 22px rgba(155, 92, 255, .55) !important;
+  box-shadow: var(--nx-glow-focus) !important;
   transform: scale(1.03);
 }
 #app.detail-mode #bottombar .cat-strip { display: flex; }
@@ -434,8 +434,8 @@ body {
 .game-card .plat-badge .pb-ico { min-width: 22px; font-size: 9px; background: transparent; border-right: none; }
 .game-card.selected, .game-card.gp-focus { z-index: 3; transform: scale(1.04); }
 .game-card.selected .cover-wrap, .game-card.gp-focus .cover-wrap {
-  padding: 2px;
-  border: none;
+  padding: 0;
+  border: 3px solid transparent;
   background-image: linear-gradient(rgba(20, 14, 44, .9), rgba(20, 14, 44, .9)), var(--nx-grad-focus);
   background-origin: border-box;
   background-clip: padding-box, border-box;
@@ -497,7 +497,7 @@ body {
 .app-card.gp-focus .app-icon,
 .app-card.selected .app-icon {
   outline: none !important;
-  border: none;
+  border: 3px solid transparent;
   background-image: linear-gradient(rgba(20, 14, 44, .82), rgba(20, 14, 44, .82)), var(--nx-grad-focus);
   background-origin: border-box;
   background-clip: padding-box, border-box;
@@ -529,7 +529,7 @@ body {
 .detail-cover-wrap img, .detail-cover-ph {
   width: 220px; height: 310px;
   border-radius: 16px;
-  border: 2px solid transparent;
+  border: 3px solid transparent;
   background-image: linear-gradient(rgba(20, 14, 44, .9), rgba(20, 14, 44, .9)), var(--nx-grad-focus);
   background-origin: border-box; background-clip: padding-box, border-box;
   box-shadow: var(--nx-glow-focus), 0 16px 40px rgba(0, 0, 0, .6);
@@ -609,7 +609,7 @@ body {
 }
 .store-tab.on::after { display: none; }
 .store-tab.on .store-tab-ico { color: #0B0518; }
-.store-tab.gp-focus { border-color: var(--accent2) !important; box-shadow: var(--nx-glow-focus) !important; }
+.store-tab.gp-focus { border-color: var(--accent3) !important; box-shadow: var(--nx-glow-focus) !important; }
 .store-tab-key {
   border-radius: 999px;
   background: rgba(155, 92, 255, .18);
@@ -639,7 +639,7 @@ body {
 .store-desc { color: var(--muted); }
 .store-card.gp-focus {
   background: rgba(44, 30, 88, .78);
-  border: none;
+  border: 3px solid transparent;
   background-image: linear-gradient(rgba(30, 21, 62, .92), rgba(30, 21, 62, .92)), var(--nx-grad-focus);
   background-origin: border-box; background-clip: padding-box, border-box;
   box-shadow: var(--nx-glow-focus) !important;
@@ -698,7 +698,7 @@ body {
 #view-settings .set-tab.active.gp-focus { box-shadow: var(--nx-glow-focus) !important; }
 #view-settings .set-tab.gp-focus {
   outline: none !important;
-  border-color: var(--accent2);
+  border-color: var(--accent3);
   box-shadow: var(--nx-glow-focus) !important;
   transform: scale(1.02);
 }
@@ -792,7 +792,7 @@ body {
   color: var(--text);
   font-size: 13px;
 }
-#view-settings select:focus, #view-settings input:focus { border-color: var(--accent2); box-shadow: 0 0 0 2px rgba(59, 232, 255, .25); }
+#view-settings select:focus, #view-settings input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 79, 216, .28); }
 #view-settings .set-row input[type="checkbox"] {
   width: 50px; height: 28px; border-radius: 999px;
   background: rgba(255, 255, 255, .12);
@@ -829,12 +829,12 @@ body {
 .brightness-bar.win11 .bb-thumb {
   width: 20px; height: 20px;
   background: #F2F0FF;
-  box-shadow: 0 0 0 3px rgba(59, 232, 255, .35), 0 0 14px rgba(155, 92, 255, .6);
+  box-shadow: 0 0 0 3px rgba(255, 79, 216, .38), 0 0 14px rgba(155, 92, 255, .6);
 }
 .brightness-bar.win11 b { font-family: var(--nx-font-num); font-weight: 700; color: #F2F0FF; }
 .brightness-bar.win11 .bb-track:has(input.gp-focus),
 .brightness-bar.win11 .bb-track:hover {
-  box-shadow: 0 0 0 2px rgba(59, 232, 255, .7), 0 0 18px rgba(155, 92, 255, .5);
+  box-shadow: 0 0 0 2px rgba(255, 79, 216, .75), 0 0 18px rgba(155, 92, 255, .55);
 }
 #view-settings .net-row.connected { background: rgba(155, 92, 255, .12); }
 #view-settings .net-row.gp-focus { border-radius: 10px; background: rgba(155, 92, 255, .14); }
@@ -935,6 +935,6 @@ body {
 .tv-search-display { background: rgba(7, 3, 18, .55); border-color: var(--line); color: var(--accent2); border-radius: 14px; }
 .tv-key { background: rgba(255, 255, 255, .06); border-color: var(--line); border-radius: 10px; color: var(--text); }
 .tv-key.go { background: rgba(155, 92, 255, .25); border-color: var(--accent); color: #fff; }
-.tv-key.gp-focus { background: rgba(155, 92, 255, .32); border-color: var(--accent2); box-shadow: var(--nx-glow-focus) !important; }
+.tv-key.gp-focus { background: rgba(155, 92, 255, .32); border-color: var(--accent3); box-shadow: var(--nx-glow-focus) !important; }
 .shot-lightbox { background: rgba(7, 3, 18, .94); }
 select option, select optgroup { background: #120A2C; color: #F2F0FF; }

@@ -30,8 +30,8 @@
 #grid.recent-mode .game-card.recent-hero .cover-wrap {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
-  padding: 2px; border-radius: 20px;
-  border: none;
+  padding: 0; border-radius: 20px;
+  border: 3px solid transparent;
   background-image: linear-gradient(rgba(20, 14, 44, .35), rgba(20, 14, 44, .35)), var(--nx-grad-focus);
   background-origin: border-box; background-clip: padding-box, border-box;
   box-shadow: var(--nx-glow-focus), 0 16px 40px rgba(0, 0, 0, .55);
@@ -122,8 +122,8 @@
 #grid.recent-mode .game-card.recent-row.gp-focus {
   background-image: linear-gradient(rgba(34, 23, 70, .92), rgba(34, 23, 70, .92)), var(--nx-grad-focus);
   background-origin: border-box; background-clip: padding-box, border-box;
-  border: 1px solid transparent;
-  box-shadow: var(--nx-glow-focus);
+  border: 3px solid transparent;
+  box-shadow: 0 0 18px rgba(155, 92, 255, .8), 0 0 36px rgba(59, 232, 255, .32);
   transform: none;
 }
 
@@ -222,7 +222,7 @@
 #apps-grid .app-card.selected,
 #apps-grid .app-card.gp-focus {
   transform: scale(1.03);
-  border: none;
+  border: 3px solid transparent;
   background-image: linear-gradient(rgba(20, 14, 44, .88), rgba(20, 14, 44, .88)), var(--nx-grad-focus);
   background-origin: border-box; background-clip: padding-box, border-box;
   box-shadow: var(--nx-glow-focus), 0 14px 34px rgba(0, 0, 0, .5) !important;
@@ -335,7 +335,7 @@
 #view-store .store-card .store-desc { display: none; }
 #view-store .store-card .store-have { z-index: 3; }
 #view-store .store-card.gp-focus {
-  border: none;
+  border: 3px solid transparent;
   background-image: linear-gradient(rgba(20, 14, 44, .3), rgba(20, 14, 44, .3)), var(--nx-grad-focus);
   background-origin: border-box; background-clip: padding-box, border-box;
   box-shadow: var(--nx-glow-focus) !important;
@@ -362,7 +362,7 @@
 #view-detail .detail-cover-wrap img, #view-detail .detail-cover-ph {
   width: 240px; height: 350px;
   border-radius: 18px;
-  border: 2px solid transparent;
+  border: 3px solid transparent;
   background-image: linear-gradient(rgba(20, 14, 44, .9), rgba(20, 14, 44, .9)), var(--nx-grad-focus);
   background-origin: border-box; background-clip: padding-box, border-box;
   box-shadow: var(--nx-glow-focus), 0 16px 40px rgba(0, 0, 0, .6);
@@ -512,3 +512,50 @@
 #view-settings .set-panel[data-panel="controller"] .set-group { max-width: none; }
 #view-settings .set-panel[data-panel="storage"] .storage-card { padding: 14px; border-radius: 14px; }
 #view-settings .set-panel[data-panel="about"] .about-hero { padding: 20px; border-radius: 18px; }
+
+/* ---------- 全局焦点色：霓虹粉紫 / 紫→青渐变（对齐设计图色板 #FF4FD8 / #9B5CFF / #3BE8FF） ----------
+   彻底覆盖基础样式表 styles.css 遗留的青蓝色 outline / border / box-shadow */
+.gp-focus,
+.gp-focus .cover,
+.gp-focus .cover-ph,
+.gp-focus .app-icon,
+#view-settings .gp-focus,
+#view-settings .set-tab.gp-focus,
+#modal .gp-focus,
+#bottombar .nav-item.gp-focus,
+.study-btn.gp-focus,
+.tv-key.gp-focus,
+.brightness-bar.win11 .bb-mute-btn.gp-focus {
+  outline: none !important;
+  border-color: var(--accent3) !important;
+}
+.gp-focus,
+#view-settings .gp-focus,
+#view-settings .set-tab.gp-focus,
+#modal .gp-focus,
+#modal .vk-key.gp-focus,
+#modal .vk-fn-key.gp-focus {
+  box-shadow: var(--nx-glow-focus) !important;
+}
+#modal .vk-key.gp-focus, #modal .vk-fn-key.gp-focus {
+  background: rgba(155, 92, 255, .28) !important;
+  outline: none !important;
+}
+/* 卡片使用紫粉→青渐变描边：透明 border 露出渐变层，不加实色外圈盖住色端 */
+.game-card.gp-focus .cover-wrap,
+.game-card.selected .cover-wrap,
+.app-card.gp-focus .app-icon,
+.app-card.selected .app-icon,
+#apps-grid .app-card.selected,
+#apps-grid .app-card.gp-focus,
+#grid.recent-mode .game-card.recent-row.selected,
+#grid.recent-mode .game-card.recent-row.gp-focus,
+#view-store .store-card.gp-focus,
+#view-detail .detail-cover-wrap.gp-focus {
+  border: 3px solid transparent !important;
+  box-shadow: 0 0 18px rgba(155, 92, 255, .8), 0 0 36px rgba(59, 232, 255, .32), 0 14px 34px rgba(0, 0, 0, .55) !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px rgba(255, 79, 216, .28) !important;
+}
