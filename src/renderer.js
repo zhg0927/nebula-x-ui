@@ -4146,21 +4146,6 @@ function bindDesignSettingsControls() {
     fitScreen();
     toast(t('界面缩放已更新'));
   };
-  // 数据管理：清理缓存 / 导出系统日志
-  const clearBtn = $('#nx-clear-cache');
-  if (clearBtn) clearBtn.onclick = async () => {
-    try {
-      const r = api.clearCache ? await api.clearCache() : null;
-      toast(r && r.ok ? t('已清理缓存') + '：' + fmtBytes(r.freed || 0) : t('清理缓存失败'));
-    } catch (e) { toast(t('清理缓存失败：') + e.message); }
-  };
-  const logBtn = $('#nx-export-log');
-  if (logBtn) logBtn.onclick = async () => {
-    try {
-      const r = api.exportLog ? await api.exportLog() : null;
-      if (r && r.ok) toast(t('已导出系统日志'));
-    } catch (e) { toast(t('导出系统日志失败：') + e.message); }
-  };
   // 休眠
   const hib = $('#btn-hibernate');
   if (hib) hib.onclick = () => { if (api.hibernate) api.hibernate(); };

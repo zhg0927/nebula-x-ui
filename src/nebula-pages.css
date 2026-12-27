@@ -450,6 +450,8 @@
   border-radius: 22px;
   padding: 18px 22px;
 }
+/* 设置页内容超出可视高度时保持自然行高，由 .settings-content 滚动，避免 flex 压缩标题与选项 */
+#view-settings .set-panel > * { flex-shrink: 0; }
 #view-settings .settings-content.is-loading { overflow: hidden; }
 #view-settings .settings-content.is-loading > .set-panel:not(.hidden) { visibility: hidden; }
 #view-settings .set-loading {

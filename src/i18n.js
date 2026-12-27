@@ -1015,6 +1015,7 @@
   "导出系统日志": "Export System Log",
   "导出": "Export",
   "恢复出厂设置": "Factory Reset",
+  "UI 初始化": "Initialize UI",
   "将清除所有用户数据": "Erases all user data",
   "静音": "Silent",
   "均衡": "Balanced",
