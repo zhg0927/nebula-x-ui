@@ -3011,14 +3011,16 @@ function renderPcAccounts() {
     const state = loggedIn
       ? escapeAttr(info.name || (id === 'steam' ? t('Steam 账号') : t('Epic 账号')))
       : t('未登录');
+    const act = (attrs, text, danger) =>
+      '<span class="nx-value-ctrl pc-act"><button type="button" class="nx-val-btn' + (danger ? ' nx-danger-txt' : '') + '" ' +
+      attrs + '>' + escapeAttr(text) + '</button><span class="nx-chev">›</span></span>';
     const btns = loggedIn
       ? (id === 'steam'
-          ? '<button class="btn ' + (st.hasApiKey ? '' : 'primary') + '" data-pc-steam-key>' +
-            (st.hasApiKey ? t('设置 Web API Key') : t('填写 Web API Key 并同步')) + '</button>'
+          ? act('data-pc-steam-key', st.hasApiKey ? t('设置 Web API Key') : t('填写 Web API Key 并同步'))
           : '') +
-        '<button class="btn" data-pc-login="' + id + '">' + t('切换账号') + '</button>' +
-        '<button class="btn danger" data-pc-logout="' + id + '">' + t('退出') + '</button>'
-      : '<button class="btn primary" data-pc-login="' + id + '">' + t('登录 ') + label + '</button>';
+        act('data-pc-login="' + id + '"', t('切换账号')) +
+        act('data-pc-logout="' + id + '"', t('退出'), true)
+      : act('data-pc-login="' + id + '"', t('登录 ') + label);
     div.innerHTML = '<div class="set-row-info"><div class="row-label">' + label + t(' 账号') + '</div>' +
       '<div class="set-row-desc">' + state + '</div></div>' +
       '<div class="set-row-ctrl pc-actions">' + btns + '</div>';

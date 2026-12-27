@@ -1457,3 +1457,36 @@ input:focus, select:focus, textarea:focus {
   color: #FFFFFF !important;
   transform: scale(1.04);
 }
+
+/* 13 数据管理：全页各项与通用页同款样式统一（分组卡片、行高、字号、右侧纯文字 + 箭头） */
+#view-settings .set-panel[data-panel="data"] h2 { font-size: 28px; margin: 0 0 10px; }
+#view-settings .set-panel[data-panel="data"] .set-group {
+  padding: 10px 18px; margin-bottom: 12px; border-radius: 16px;
+  background: rgba(255, 255, 255, .045); border: 1px solid rgba(155, 92, 255, .16);
+}
+#view-settings .set-panel[data-panel="data"] .set-group-title {
+  font-size: 16px; font-weight: 700; padding-bottom: 6px; color: #EDE7FF;
+}
+#view-settings .set-panel[data-panel="data"] .set-row {
+  min-height: 46px; padding: 6px 2px;
+}
+#view-settings .set-panel[data-panel="data"] .row-label { font-size: 16px; font-weight: 600; color: #F4F1FF; }
+#view-settings .set-panel[data-panel="data"] .set-row-desc { font-size: 12px; color: #A99FD0; }
+#view-settings .set-panel[data-panel="data"] .set-row-ctrl {
+  flex: 0 0 240px; width: 240px; justify-content: flex-end; text-align: right;
+}
+#view-settings .set-panel[data-panel="data"] .set-row-ctrl .nx-val-btn {
+  font-size: 16px; font-weight: 700; color: #EDE8FF; padding: 4px 2px;
+}
+#view-settings .set-panel[data-panel="data"] .set-row-ctrl .nx-chev { font-size: 22px; }
+#view-settings .set-panel[data-panel="data"] .set-row-ctrl .nx-val-btn.nx-danger-txt { color: #FF7A94 !important; }
+#view-settings .set-panel[data-panel="data"] .nx-factory-card {
+  border-color: rgba(255, 77, 109, .45); background: rgba(255, 77, 109, .08);
+}
+#view-settings .set-panel[data-panel="data"] .nx-factory-card .set-row { min-height: 46px; }
+#view-settings .set-panel[data-panel="data"] #data-pc-accounts { display: block; }
+#view-settings .set-panel[data-panel="data"] .pc-actions { flex-direction: column; align-items: flex-end; gap: 0; }
+#view-settings .set-panel[data-panel="data"] .pc-act {
+  display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px;
+}
+#view-settings .set-panel[data-panel="data"] .pc-act .nx-val-btn { font-size: 15px; }
