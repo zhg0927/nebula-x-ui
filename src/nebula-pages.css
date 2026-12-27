@@ -550,9 +550,9 @@
 
 /* 11 网络：Wi-Fi 开关行 + 可用网络/连接详情双栏 + 蓝牙行（设计图 11） */
 #view-settings .settings-content.no-scroll { overflow: hidden; }
-#view-settings .set-panel[data-panel="network"] { overflow: hidden; }
+#view-settings .set-panel[data-panel="network"] { overflow: visible; }
 #view-settings .set-panel[data-panel="network"] h2 {
-  font-size: 30px; margin-bottom: 6px;
+  font-size: 28px; margin: 0 0 10px;
 }
 #view-settings .set-panel[data-panel="network"] .nx-net-top {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -914,7 +914,7 @@
 
 /* 16 关于：星云大卡（左掌机插画 + 右 6 行硬件信息）+ 底部检查更新与链接（设计图 16） */
 #view-settings .set-panel[data-panel="about"] h2 {
-  font-size: 32px; margin-bottom: 14px; color: #FFFFFF;
+  font-size: 28px; margin: 0 0 10px; color: #FFFFFF;
 }
 #view-settings .set-panel[data-panel="about"] h2::after { display: none; }
 #view-settings .set-panel[data-panel="about"] .about-card {
@@ -1356,7 +1356,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* 通用页精简后恢复设计图 07 舒展行距 */
-#view-settings .set-panel[data-panel="general"] h2 { font-size: 32px; margin-bottom: 14px; }
+#view-settings .set-panel[data-panel="general"] h2 { font-size: 28px; margin: 0 0 10px; }
 #view-settings .set-panel[data-panel="general"] .set-group { padding: 10px 18px; margin-bottom: 12px; }
 #view-settings .set-panel[data-panel="general"] .set-group-title { font-size: 16px; padding-bottom: 6px; }
 #view-settings .set-panel[data-panel="general"] .set-row { min-height: 46px; padding: 4px 2px; }
@@ -1374,7 +1374,7 @@ input:focus, select:focus, textarea:focus {
 
 /* 显示页：与通用页一致的分组、右对齐选项与整行焦点 */
 #view-settings .set-panel[data-panel="display"] .set-main { width: 100%; max-width: none; }
-#view-settings .set-panel[data-panel="display"] h2 { font-size: 28px; margin-bottom: 10px; }
+#view-settings .set-panel[data-panel="display"] h2 { font-size: 28px; margin: 0 0 10px; }
 #view-settings .set-panel[data-panel="display"] .set-group { padding: 8px 18px; margin-bottom: 8px; }
 #view-settings .set-panel[data-panel="display"] .set-group-title { font-size: 16px; padding-bottom: 4px; }
 #view-settings .set-panel[data-panel="display"] .set-row { min-height: 42px; padding: 2px 2px; }
@@ -1412,4 +1412,35 @@ input:focus, select:focus, textarea:focus {
 #view-settings .set-panel[data-panel="display"] .set-row:has(> .set-row-ctrl .gp-focus) .nx-pill.gp-focus,
 #view-settings .set-panel[data-panel="display"] .set-row:has(> .set-row-ctrl .gp-focus) .brightness-bar.win11 .bb-track {
   box-shadow: none !important;
+}
+/* 刷新率胶囊：左右键切换时必须能看清当前停在哪个档位（区别于已选中的渐变档） */
+#view-settings .set-panel[data-panel="display"] .set-row:has(> .set-row-ctrl .gp-focus) .nx-pill.gp-focus {
+  box-shadow: inset 0 0 0 2px #FFFFFF, 0 0 10px rgba(255, 79, 216, .75) !important;
+  border-color: #FFFFFF !important;
+  color: #FFFFFF !important;
+  transform: scale(1.04);
+}
+
+/* 设置各页标题固定在内容区顶部：手柄焦点上下滚动时标题位置不变、不会消失 */
+#view-settings .settings-content { padding-top: 0; }
+#view-settings .set-panel h2 {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: block;
+  width: 100%;
+  font-size: 28px;
+  line-height: 1.2;
+  min-height: 41px;
+  margin: 0 0 10px;
+  padding: 18px 0 10px;
+  background: linear-gradient(180deg, rgba(20, 14, 44, .99) 0%, rgba(20, 14, 44, .97) 86%, rgba(20, 14, 44, .90) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 6px 16px rgba(9, 5, 24, .32);
+}
+/* 焦点滚动时为吸顶标题留出空间，避免向上移动时选项被标题遮住 */
+#view-settings .settings-content :is(button, input, select, .set-row, .net-row, .radio-card, .scan-row, .about-card) {
+  scroll-margin-top: 84px;
 }

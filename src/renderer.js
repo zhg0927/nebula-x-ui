@@ -672,6 +672,12 @@ function smNavigate(dir) {
 function navigate(dir) {
   // 截图放大期间手柄不移动焦点，直接用专用按键切图/关闭
   if (lightboxOpen()) return;
+  // 若异步重建选项（如刷新率胶囊）导致焦点落在已脱离 DOM 的旧节点上，先归位到当前页首个可见项
+  if (focusEl && (!focusEl.isConnected || !isShown(focusEl))) {
+    const fallback = (currentView === 'settings' && !overlayOpen() && settingsContentFocusables()[0])
+      || focusScope().querySelector(FOCUS_SEL);
+    if (fallback && isShown(fallback)) setFocus(fallback);
+  }
   // 商店三层焦点：第一层标签只由 LT/RT 控制；第二层游戏区与第三层页码区走专用导航
   if (currentView === 'store' && !overlayOpen() && storeFocusLayer()) {
     storeNavigate(dir);
@@ -777,13 +783,19 @@ function navigate(dir) {
     ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="display"], #view-settings .set-panel[data-panel="data"]') : [];
   const linearPanel = linearPanels.find(p => p.contains(focusEl));
   if (linearPanel) {
-    // 刷新率胶囊组：左右键在组内切换，上下键整组算一行
+    // 刷新率胶囊组：左右键在组内切换并直接选定档位，上下键整组算一行
     const pillRow = focusEl && focusEl.closest('.nx-pill-row');
     if (pillRow && (dir === 'left' || dir === 'right')) {
       const pills = Array.from(pillRow.querySelectorAll('.nx-pill')).filter(el => list.includes(el));
       const i = pills.indexOf(focusEl);
       const ni = i + (dir === 'right' ? 1 : -1);
-      if (ni >= 0 && ni < pills.length) setFocus(pills[ni]);
+      if (ni >= 0 && ni < pills.length) {
+        setFocus(pills[ni]);
+        if (pillRow.id === 'nx-refresh-pills') {
+          const active = pillRow.querySelector('.nx-pill.active');
+          if (!active || Number(active.dataset.hz) !== Number(pills[ni].dataset.hz)) pills[ni].click();
+        }
+      }
       return;
     }
     if (dir !== 'up' && dir !== 'down') return;
@@ -4690,9 +4702,44 @@ async function applyDisplayColor() {
   });
 }
 
+// 显示模式切换串行化：手柄连续左右切换时只执行最新目标，避免并发导致失败或焦点丢失
+let displayModeBusy = false;
+let displayModePending = null;
+let displayCurrentMode = null;
+
+function chooseDisplayMode(mode, onOk, errPrefix) {
+  if (!mode || !api.displaySetMode) return;
+  const cur = displayCurrentMode || {};
+  if (cur.w === mode.w && cur.h === mode.h && cur.hz === mode.hz) {
+    if (onOk) onOk(mode);
+    return;
+  }
+  if (displayModeBusy) { displayModePending = { mode, onOk, errPrefix }; return; }
+  displayModeBusy = true;
+  api.displaySetMode(mode.w, mode.h, mode.hz).then(res => {
+    if (res && res.ok) {
+      displayCurrentMode = { w: mode.w, h: mode.h, hz: mode.hz };
+      if (onOk) onOk(mode);
+      setTimeout(refreshDisplayInfo, 1200);
+    } else toast(t(errPrefix || '切换失败：') + ((res && res.error) || t('当前显示器不支持')));
+  }).catch(e => toast(t(errPrefix || '切换失败：') + e.message))
+    .finally(() => {
+      displayModeBusy = false;
+      const p = displayModePending;
+      displayModePending = null;
+      if (p) chooseDisplayMode(p.mode, p.onOk, p.errPrefix);
+    });
+}
+
+function refreshModeForHz(hz) {
+  const modes = displayModesCache || [];
+  const cur = displayCurrentMode || {};
+  return modes.find(m => m.hz === hz && m.w === cur.w && m.h === cur.h) || modes.find(m => m.hz === hz);
+}
+
 function bindDisplayModes(r) {
   displayModesCache = r.modes || [];
-  const cur = r.current || {};
+  const cur = displayCurrentMode = r.current || {};
   const hzSet = [], resSet = [];
   r.modes.forEach(m => {
     if (!hzSet.includes(m.hz)) hzSet.push(m.hz);
@@ -4702,18 +4749,21 @@ function bindDisplayModes(r) {
   hzSet.sort((a, b) => a - b);
   const pills = $('#nx-refresh-pills');
   if (pills) {
+    // 重建胶囊时保留手柄焦点所在的刷新率档位，避免焦点脱节后左右键失效
+    const focusedHz = focusEl && focusEl.dataset && focusEl.dataset.hz;
+    const hadPillFocus = !!(focusEl && pills.contains(focusEl));
     pills.innerHTML = hzSet.map(hz => '<button class="nx-pill' + (hz === cur.hz ? ' active' : '') + '" type="button" data-hz="' + hz + '">' + hz + ' Hz</button>').join('');
+    if (hadPillFocus) {
+      const keep = pills.querySelector('.nx-pill[data-hz="' + focusedHz + '"]') || pills.querySelector('.nx-pill.active') || pills.querySelector('.nx-pill');
+      if (keep && keep !== focusEl) setFocus(keep);
+    }
     pills.querySelectorAll('.nx-pill').forEach(b => {
-      b.onclick = async () => {
-        const hz = Number(b.dataset.hz);
-        const mode = r.modes.find(m => m.hz === hz && m.w === cur.w && m.h === cur.h) || r.modes.find(m => m.hz === hz);
-        if (!mode) return;
-        const res = await api.displaySetMode(mode.w, mode.h, mode.hz);
-        if (res && res.ok) {
+      b.onclick = () => {
+        const mode = refreshModeForHz(Number(b.dataset.hz));
+        chooseDisplayMode(mode, () => {
           pills.querySelectorAll('.nx-pill').forEach(x => x.classList.toggle('active', x === b));
           toast(t('刷新率已切换'));
-          setTimeout(refreshDisplayInfo, 1200);
-        } else toast(t('切换失败：') + ((res && res.error) || t('当前显示器不支持')));
+        }, '切换失败：');
       };
     });
   }
@@ -4721,13 +4771,10 @@ function bindDisplayModes(r) {
   if (resSel) {
     resSel.innerHTML = resSet.map(k => '<option value="' + k + '">' + k + '</option>').join('');
     resSel.value = cur.w + 'x' + cur.h;
-    resSel.onchange = async () => {
+    resSel.onchange = () => {
       const parts = resSel.value.split('x').map(Number);
       const mode = r.modes.find(m => m.w === parts[0] && m.h === parts[1] && m.hz === cur.hz) || r.modes.find(m => m.w === parts[0] && m.h === parts[1]);
-      if (!mode) return;
-      const res = await api.displaySetMode(mode.w, mode.h, mode.hz);
-      if (res && res.ok) { toast(t('分辨率已切换')); setTimeout(refreshDisplayInfo, 1200); }
-      else toast(t('切换失败：') + ((res && res.error) || t('当前显示器不支持')));
+      chooseDisplayMode(mode, () => toast(t('分辨率已切换')), '切换失败：');
     };
   }
 }
