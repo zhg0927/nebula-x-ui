@@ -5344,10 +5344,11 @@ function setBatteryStatus(level, charging, unknown) {
   if (!el) return;
   const fill = el.querySelector('.battery-level');
   const txt = unknown ? '--%' : Math.round(level * 100) + '%';
+  const innerTxt = unknown ? '--' : String(Math.round(level * 100));
   const outer = el.querySelector('.chip-text');
   const inner = el.querySelector('.battery-in-text');
   if (outer) outer.textContent = txt;
-  if (inner) inner.textContent = txt;
+  if (inner) inner.textContent = innerTxt;
   el.classList.toggle('is-charging', !!charging);
   el.classList.toggle('is-low', !charging && !unknown && level <= 0.2);
   setStatusBarIcon('sb-battery', unknown ? 'battery-full' : (charging ? 'battery-charging' : (level <= 0.2 ? 'battery-low' : 'battery-full')));
