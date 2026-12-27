@@ -828,7 +828,7 @@
 }
 #view-settings .set-panel[data-panel="cores"] .emu-card .emu-ver { font-size: 12px; color: #A99FD0; }
 #view-settings .set-panel[data-panel="cores"] .emu-card .emu-arrow { font-size: 22px; color: #E8DFFF; }
-#view-settings .set-panel[data-panel="cores"] .emu-detail { padding: 14px 16px 14px; }
+#view-settings .set-panel[data-panel="cores"] .emu-detail { padding: 14px 16px 16px; }
 #view-settings .set-panel[data-panel="cores"] .emu-detail-head {
   padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, .08);
 }
@@ -850,6 +850,7 @@
 }
 #view-settings .set-panel[data-panel="cores"] .emu-rows {
   flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+  padding: 3px 4px;
 }
 #view-settings .set-panel[data-panel="cores"] .emu-row {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; flex: 0 0 auto;
@@ -863,7 +864,9 @@
 }
 #view-settings .set-panel[data-panel="cores"] .emu-row:hover { background: rgba(155, 92, 255, .10); }
 #view-settings .set-panel[data-panel="cores"] .emu-row.gp-focus {
-  border-radius: 8px; box-shadow: var(--nx-glow-focus) !important;
+  border-radius: 10px;
+  background: rgba(155, 92, 255, .16);
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 12px rgba(255, 79, 216, .7) !important;
 }
 #view-settings .set-panel[data-panel="cores"] .emu-row .emu-row-ico {
   width: 22px; height: 22px; flex: 0 0 22px; opacity: .88;
@@ -1329,12 +1332,12 @@ input:focus, select:focus, textarea:focus {
 #view-settings .set-panel[data-panel="general"] .set-row { min-height: 27px; padding: 0 2px; }
 
 /* 设置行焦点：整行霓虹描边，避免只框住窄下拉/按钮文字 */
-#view-settings .set-row:has(> .set-row-ctrl .gp-focus):not(:has(.brightness-bar)) {
+#view-settings .set-row:has(> .set-row-ctrl .gp-focus):not(:has(.brightness-bar)):not(:has(.pc-actions)) {
   background: rgba(155, 92, 255, .14);
   border-radius: 10px;
   box-shadow: 0 0 0 2px rgba(255, 79, 216, .85), 0 0 14px rgba(155, 92, 255, .45);
 }
-#view-settings .set-row:has(> .set-row-ctrl .gp-focus):not(:has(.brightness-bar)) .gp-focus {
+#view-settings .set-row:has(> .set-row-ctrl .gp-focus):not(:has(.brightness-bar)):not(:has(.pc-actions)) .gp-focus {
   box-shadow: none !important;
   outline: none !important;
   border-color: transparent !important;
@@ -1492,3 +1495,21 @@ input:focus, select:focus, textarea:focus {
   display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px;
 }
 #view-settings .set-panel[data-panel="data"] .pc-act .nx-val-btn { font-size: 15px; }
+
+/* 14 模拟器配置：渐变按钮聚焦时改用白色霓虹描边，避免与按钮底色同色而看不出焦点 */
+#view-settings .set-panel[data-panel="cores"] .cores-head-btn.gp-focus,
+#view-settings .set-panel[data-panel="cores"] .emu-scan-btn.gp-focus {
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 14px rgba(255, 79, 216, .8), inset 0 1px 0 rgba(255, 255, 255, .25) !important;
+  transform: scale(1.02);
+}
+
+/* 13 数据管理：Steam / Epic 账号下的多个操作按钮各自独立显示焦点框，而非整行高亮 */
+#view-settings .set-panel[data-panel="data"] .pc-act .nx-val-btn.gp-focus {
+  background: rgba(155, 92, 255, .20);
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 12px rgba(255, 79, 216, .75) !important;
+  color: #FFFFFF !important;
+}
+
+/* 设置内容区底部留白：手柄焦点到最后一项时，卡片底边、描述与焦点光晕均完整可见 */
+#view-settings .settings-content { padding-bottom: 30px; }

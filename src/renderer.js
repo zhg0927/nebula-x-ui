@@ -555,12 +555,28 @@ const APP_FALLBACK_ICONS = [
   [/设置|setting|config/i, 'settings.png']
 ];
 
+// 设置内容区焦点滚动：按整行计算，顶部避开吸顶标题、底部保留卡片底边与焦点光晕空间
+function ensureSettingsFocusVisible(el) {
+  const sc = $('#view-settings .settings-content');
+  if (!sc || !el.closest || !sc.contains(el)) return false;
+  const row = el.closest('.set-row') || el.closest('.emu-card') || el.closest('.emu-row') || el;
+  const r = row.getBoundingClientRect();
+  const c = sc.getBoundingClientRect();
+  const topSafe = c.top + 84;
+  const bottomSafe = c.bottom - 30;
+  if (r.top < topSafe) sc.scrollTop -= (topSafe - r.top);
+  else if (r.bottom > bottomSafe) sc.scrollTop += (r.bottom - bottomSafe);
+  return true;
+}
+
 function setFocus(el) {
   if (!el || !isShown(el)) return;
   if (focusEl && focusEl !== el) focusEl.classList.remove('gp-focus');
   focusEl = el;
   el.classList.add('gp-focus');
-  el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (!ensureSettingsFocusVisible(el)) {
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
   // 手柄回到设置页首个选项时滚回顶部，避免吸顶的页面标题遮住分组标题（如显示页「屏幕」）
   if (currentView === 'settings') {
     const sc = $('#view-settings .settings-content');
