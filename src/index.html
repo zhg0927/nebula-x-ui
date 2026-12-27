@@ -239,58 +239,38 @@
               <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="nx-autostart-toggle"></label></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="默认启动页">默认启动页</div></div>
-              <div class="set-row-ctrl nx-value-ctrl"><span class="nx-val-txt" data-i18n="游戏库">游戏库</span><span class="nx-chev">›</span></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="启动方式">启动方式</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><select id="s-autostart">
+                <option value="none" data-i18n="不自动启动">不自动启动</option>
+                <option value="run" data-i18n="登录后自动启动">登录后自动启动</option>
+                <option value="shell" data-i18n="掌机模式（实验性）">掌机模式（实验性）</option>
+              </select><span class="nx-chev">›</span></div>
+            </div>
+          </div>
+          <div class="set-group">
+            <div class="set-group-title" data-i18n="日期与时间">日期与时间</div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="日期">日期</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><button id="btn-adjust-date" class="nx-val-btn"><span data-i18n="调整日期">调整日期</span><i>›</i></button></div>
             </div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="无操作休眠">无操作休眠</div></div>
-              <div class="set-row-ctrl nx-value-ctrl"><span class="nx-val-txt" data-i18n="5 分钟">5 分钟</span><span class="nx-chev">›</span></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="时间">时间</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><button id="btn-adjust-time" class="nx-val-btn"><span data-i18n="调整时间">调整时间</span><i>›</i></button></div>
             </div>
           </div>
           <div class="set-group">
             <div class="set-group-title" data-i18n="界面与提示">界面与提示</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="字号">字号</div></div>
-              <div class="set-row-ctrl nx-value-ctrl"><span class="nx-val-txt" data-i18n="中">中</span><span class="nx-chev">›</span></div>
-            </div>
-            <div class="set-row">
               <div class="set-row-info"><div class="row-label" data-i18n="手柄提示条">手柄提示条</div></div>
               <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="nx-hints-toggle" checked></label></div>
             </div>
-          </div>
-          <div class="nx-extra-wrap">
-            <button class="nx-extra-toggle" data-extra="general" data-i18n="更多设置">更多设置</button>
-            <div class="nx-extra hidden" id="nx-extra-general">
-              <div class="set-group">
-                <div class="set-group-title" data-i18n="电池百分比">电池百分比</div>
-                <div class="set-row">
-                  <div class="set-row-info"><div class="row-label" data-i18n="显示位置">显示位置</div></div>
-                  <div class="set-row-ctrl"><select id="s-battery-pct">
-                    <option value="outside" data-i18n="图标外">图标外</option>
-                    <option value="inside" data-i18n="图标内">图标内</option>
-                    <option value="none" data-i18n="不显示">不显示</option>
-                  </select></div>
-                </div>
-              </div>
-              <div class="set-group">
-                <div class="set-group-title" data-i18n="日期与时间">日期与时间</div>
-                <div class="set-row">
-                  <div class="set-row-info"><div class="row-label" data-i18n="日期">日期</div></div>
-                  <div class="set-row-ctrl"><button id="btn-adjust-date" class="btn" data-i18n="调整日期">调整日期</button></div>
-                </div>
-                <div class="set-row">
-                  <div class="set-row-info"><div class="row-label" data-i18n="时间">时间</div></div>
-                  <div class="set-row-ctrl"><button id="btn-adjust-time" class="btn" data-i18n="调整时间">调整时间</button></div>
-                </div>
-                <div class="set-row">
-                  <div class="set-row-info"><div class="row-label" data-i18n="启动方式">启动方式</div></div>
-                  <div class="set-row-ctrl"><select id="s-autostart">
-                    <option value="none" data-i18n="不自动启动">不自动启动</option>
-                    <option value="run" data-i18n="登录后自动启动">登录后自动启动</option>
-                    <option value="shell" data-i18n="掌机模式（实验性）">掌机模式（实验性）</option>
-                  </select></div>
-                </div>
-              </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="电池百分比显示位置">电池百分比显示位置</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><select id="s-battery-pct">
+                <option value="outside" data-i18n="图标外">图标外</option>
+                <option value="inside" data-i18n="图标内">图标内</option>
+                <option value="none" data-i18n="不显示">不显示</option>
+              </select><span class="nx-chev">›</span></div>
             </div>
           </div>
         </div>

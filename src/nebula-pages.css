@@ -1319,3 +1319,22 @@ input:focus, select:focus, textarea:focus {
 #view-settings .set-panel[data-panel="general"] .set-row,
 #view-settings .set-panel[data-panel="data"] .set-row { min-height: 34px; }
 #view-settings .set-panel[data-panel="data"] .nx-factory-card .set-row { min-height: 42px; }
+
+/* 07 通用：所有带选项/按钮的行统一右对齐（语言、时区、日期格式、启动方式等） */
+#view-settings .set-panel[data-panel="general"] .set-row-ctrl { justify-content: flex-end; text-align: right; }
+#view-settings .set-panel[data-panel="general"] .nx-value-ctrl select { text-align: right; }
+#view-settings .set-panel[data-panel="general"] .nx-val-btn { font-size: 16px; font-weight: 700; }
+#view-settings .set-panel[data-panel="general"] h2 { margin-bottom: 4px; font-size: 28px; }
+#view-settings .set-panel[data-panel="general"] .set-group { padding: 3px 14px; margin-bottom: 5px; }
+#view-settings .set-panel[data-panel="general"] .set-group-title { font-size: 12px; padding-bottom: 0; }
+#view-settings .set-panel[data-panel="general"] .set-row { min-height: 30px; padding: 0 2px; }
+#view-settings .set-panel[data-panel="general"] .row-label { font-size: 14px; }
+#view-settings .set-panel[data-panel="general"] .nx-value-ctrl select { font-size: 14px; }
+#view-settings .set-panel[data-panel="general"] .nx-chev { font-size: 18px; }
+#view-settings .set-panel[data-panel="general"] .nx-val-btn { font-size: 14px; }
+#view-settings .set-panel[data-panel="general"] .set-row input[type="checkbox"] { width: 46px; height: 26px; }
+#view-settings .set-panel[data-panel="general"] .set-row input[type="checkbox"]::after { width: 20px; height: 20px; }
+#view-settings .set-panel[data-panel="general"] .set-row input[type="checkbox"]:checked::after { transform: translateX(20px); }
+#view-settings .set-panel[data-panel="general"] h2 { font-size: 26px; margin-bottom: 2px; }
+#view-settings .set-panel[data-panel="general"] .set-group { padding: 2px 14px; margin-bottom: 4px; }
+#view-settings .set-panel[data-panel="general"] .set-row { min-height: 27px; padding: 0 2px; }
