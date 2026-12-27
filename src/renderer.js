@@ -759,6 +759,18 @@ function navigate(dir) {
     if (ni >= 0 && ni < navs.length) setFocus(navs[ni]);
     return;
   }
+  // 音量静音按钮上按左右键直接进入音量滑块并调节，避免手柄在静音键上左右无响应
+  if (focusEl && focusEl.id === 'a-mute-btn' && (dir === 'left' || dir === 'right')) {
+    const vol = $('#a-volume');
+    if (vol) {
+      setFocus(vol);
+      const delta = (dir === 'right' ? 1 : -1) * 5;
+      vol.value = String(Math.max(0, Math.min(100, Number(vol.value) + delta)));
+      vol.dispatchEvent(new Event('input', { bubbles: true }));
+      vol.dispatchEvent(new Event('change', { bubbles: true }));
+      return;
+    }
+  }
   // 手柄左右键直接调节亮度/音量滑块，上下键仍可移出
   if (focusEl && focusEl.matches('input[type="range"]') && (dir === 'left' || dir === 'right')) {
     const step = Number(focusEl.step) || 1;
@@ -778,12 +790,12 @@ function navigate(dir) {
   // SteamOS 风格按键配置弹窗：侧栏/绑定行/命令选择器独立导航
   if (smModalOpen()) { smNavigate(dir); return; }
 
-  // 通用 / 显示 / 数据管理页：内容区按从上到下逐项命中，左右键不横跳，到首尾不绕回
+  // 通用 / 显示 / 音频 / 数据管理页：内容区按从上到下逐项命中，左右键不横跳，到首尾不绕回
   const linearPanels = currentView === 'settings' && !overlayOpen()
-    ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="display"], #view-settings .set-panel[data-panel="data"]') : [];
+    ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="display"], #view-settings .set-panel[data-panel="audio"], #view-settings .set-panel[data-panel="data"]') : [];
   const linearPanel = linearPanels.find(p => p.contains(focusEl));
   if (linearPanel) {
-    // 刷新率胶囊组：左右键在组内切换并直接选定档位，上下键整组算一行
+    // 刷新率 / 输出设备胶囊组：左右键在组内切换并直接选定档位，上下键整组算一行
     const pillRow = focusEl && focusEl.closest('.nx-pill-row');
     if (pillRow && (dir === 'left' || dir === 'right')) {
       const pills = Array.from(pillRow.querySelectorAll('.nx-pill')).filter(el => list.includes(el));
@@ -794,13 +806,24 @@ function navigate(dir) {
         if (pillRow.id === 'nx-refresh-pills') {
           const active = pillRow.querySelector('.nx-pill.active');
           if (!active || Number(active.dataset.hz) !== Number(pills[ni].dataset.hz)) pills[ni].click();
+        } else if (pillRow.id === 'nx-audio-pills') {
+          const active = pillRow.querySelector('.nx-pill.active');
+          if (!active || active.dataset.deviceId !== pills[ni].dataset.deviceId) pills[ni].click();
         }
       }
       return;
     }
     if (dir !== 'up' && dir !== 'down') return;
     const items = list.filter(el => linearPanel.contains(el) && !isRedundantPill(el))
-      .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      .sort((a, b) => {
+        const ra = a.closest('.set-row'), rb = b.closest('.set-row');
+        const ta = ra ? ra.getBoundingClientRect().top : a.getBoundingClientRect().top;
+        const tb = rb ? rb.getBoundingClientRect().top : b.getBoundingClientRect().top;
+        if (Math.abs(ta - tb) > 4) return ta - tb;
+        // 同一行内先滑块后静音键，保证上下键从主音量进入静音键而非反过来
+        if (a.id === 'a-mute-btn' || b.id === 'a-mute-btn') return a.id === 'a-mute-btn' ? 1 : -1;
+        return a.getBoundingClientRect().left - b.getBoundingClientRect().left;
+      });
     let anchor = items.indexOf(focusEl);
     if (anchor < 0 && pillRow) {
       const rep = Array.from(pillRow.querySelectorAll('.nx-pill')).find(el => items.includes(el));
@@ -4019,22 +4042,11 @@ function bindDesignSettingsControls() {
     if (foot) foot.classList.toggle('hidden', !hintsT.checked);
     api.saveSettings ? api.saveSettings(settings) : null;
   };
-  // 通用胶囊组 / 电源档位 / TDP 滑块 / 均衡器重置
+  // 通用胶囊组 / 电源档位 / TDP 滑块
   $$('.nx-pill-row .nx-pill').forEach(p => {
     p.onclick = () => {
       p.parentElement.querySelectorAll('.nx-pill').forEach(x => x.classList.remove('active'));
       p.classList.add('active');
-      const tab = p.dataset.audioTab;
-      if (tab !== undefined) {
-        const sel = $('#a-device');
-        if (sel && sel.options.length > 0) {
-          const idx = Math.min(Number(tab), sel.options.length - 1);
-          if (sel.value !== sel.options[idx].value) {
-            sel.value = sel.options[idx].value;
-            if (typeof setAudioDevice === 'function') setAudioDevice(sel.value);
-          }
-        }
-      }
     };
   });
   $$('.nx-pwr-profile').forEach((p, i) => {
@@ -4049,10 +4061,6 @@ function bindDesignSettingsControls() {
   });
   const tdp = $('#nx-tdp');
   if (tdp) tdp.oninput = () => setUText('#nx-tdp-val', tdp.value + 'W');
-  const eqReset = $('.nx-eq-reset');
-  if (eqReset) eqReset.onclick = () => {
-    $$('.nx-eq-sliders input[type="range"]').forEach(r => { r.value = 50; });
-  };
   // 显示页：色彩模式 / 护眼 / HDR / 界面缩放 / 动态刷新率
   const colorMode = $('#nx-color-mode');
   if (colorMode) colorMode.onchange = async () => {
@@ -4923,7 +4931,13 @@ async function applyControllerChange(id) {
 }
 
 let volumeTimer = null;
+let micTimer = null;
 let audioMuted = false;
+let audioVolumeBusy = false;
+let audioVolumePending = null;
+let micVolumeBusy = false;
+let micVolumePending = null;
+
 function updateAudioBar(value) {
   const v = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
   const track = $('#a-volume-track');
@@ -4935,12 +4949,68 @@ function updateAudioBar(value) {
   const slider = $('#a-volume');
   if (slider && String(slider.value) !== String(v)) slider.value = String(v);
 }
+function updateMicBar(value) {
+  const v = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  const track = $('#a-mic-track');
+  if (track) track.style.setProperty('--pct', String(v / 100));
+  const fill = $('#a-mic-fill');
+  if (fill && !track) fill.style.width = v + '%';
+  const label = $('#a-mic-val');
+  if (label) label.textContent = v + '%';
+  const slider = $('#a-mic');
+  if (slider && String(slider.value) !== String(v)) slider.value = String(v);
+}
 function setAudioMutedUI(muted) {
   audioMuted = !!muted;
   const btn = $('#a-mute-btn');
   if (btn) btn.classList.toggle('muted', audioMuted);
   const bar = $('#a-volume-track') && $('#a-volume-track').closest('.brightness-bar');
   if (bar) bar.classList.toggle('muted', audioMuted);
+}
+
+// 输出设备胶囊按真实端点生成，没有对应设备的类别直接不显示
+function audioDevicePillLabel(name, used) {
+  const s = String(name || '');
+  const low = s.toLowerCase();
+  let cat = '';
+  if (/headphone|headset|earbud|耳机/.test(low)) cat = '耳机';
+  else if (/hdmi|displayport|显示器/.test(low)) cat = 'HDMI';
+  else if (/bluetooth|蓝牙/.test(low)) cat = '蓝牙';
+  else if (/speaker|扬声器|音箱|output|输出|realtek|remote|远程|audio/.test(low)) cat = '扬声器';
+  if (!cat) return s.length > 14 ? s.slice(0, 14) + '…' : s;
+  const n = (used[cat] || 0) + 1;
+  used[cat] = n;
+  // 同类多设备时用真实名称区分，避免出现「扬声器 2」这类含糊标签
+  if (n > 1) return s.length > 14 ? s.slice(0, 14) + '…' : s;
+  return cat;
+}
+
+function renderAudioDevicePills(devices, defaultId) {
+  const pills = $('#nx-audio-pills');
+  const row = $('#nx-row-audio-devices');
+  if (!pills) return;
+  const active = devices.filter(d => d.state === undefined || Number(d.state) === 1);
+  const list = active.length ? active : devices;
+  if (row) row.classList.toggle('hidden', list.length === 0);
+  const focusedId = focusEl && focusEl.dataset && focusEl.dataset.deviceId;
+  const hadFocus = !!(focusEl && pills.contains(focusEl));
+  const used = {};
+  pills.innerHTML = list.map(d => {
+    const label = audioDevicePillLabel(d.name, used);
+    const on = !!(d.isDefault || (defaultId && d.id === defaultId));
+    return '<button class="nx-pill' + (on ? ' active' : '') + '" type="button" data-device-id="' + escapeAttr(d.id) + '" title="' + escapeAttr(d.name || '') + '">' + escapeAttr(label) + '</button>';
+  }).join('');
+  pills.querySelectorAll('.nx-pill').forEach(b => {
+    b.onclick = () => {
+      pills.querySelectorAll('.nx-pill').forEach(x => x.classList.toggle('active', x === b));
+      setAudioDevice(b.dataset.deviceId);
+    };
+  });
+  if (hadFocus) {
+    const keep = Array.from(pills.querySelectorAll('.nx-pill')).find(b => b.dataset.deviceId === focusedId)
+      || pills.querySelector('.nx-pill.active') || pills.querySelector('.nx-pill');
+    if (keep && keep !== focusEl) setFocus(keep);
+  }
 }
 
 async function refreshAudioInfo() {
@@ -4964,24 +5034,61 @@ async function refreshAudioInfo() {
     const muteBtn = $('#a-mute-btn');
     if (muteBtn) muteBtn.disabled = !hasAudio;
     setAudioMutedUI(!!r.muted);
-    updateAudioBar(r.volume || 0);
+    if (!audioVolumeBusy) updateAudioBar(r.volume || 0);
+    renderAudioDevicePills(devices, r.defaultId);
+    const micPresent = r.micPresent !== undefined ? !!r.micPresent : Number(r.micVolume) >= 0;
+    const micRow = $('#nx-row-mic');
+    const mic = $('#a-mic');
+    if (micRow) micRow.classList.toggle('hidden', !micPresent);
+    if (mic) mic.disabled = !micPresent;
+    if (micPresent && !micVolumeBusy) updateMicBar(Number(r.micVolume) || 0);
   } catch (e) { toast(t('读取音频设备失败：') + e.message); }
 }
 
 async function setAudioVolume(value) {
-  const v = Math.max(0, Math.min(100, Number(value) || 0));
+  const v = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
   updateAudioBar(v);
   if (v > 0) setAudioMutedUI(false);
+  if (audioVolumeBusy) { audioVolumePending = v; return; }
+  audioVolumeBusy = true;
   try {
     const r = await api.audioSetVolume(v);
     if (r && r.ok) {
-      if (r.volume !== undefined && r.volume !== null) updateAudioBar(r.volume);
+      if (r.volume !== undefined && r.volume !== null && audioVolumePending === null) updateAudioBar(r.volume);
       setAudioMutedUI(!!r.muted);
     } else {
       toast(t('音量设置失败：') + ((r && r.error) || t('未知错误')));
       await refreshAudioInfo();
     }
   } catch (e) { toast(t('音量设置失败：') + e.message); }
+  finally {
+    audioVolumeBusy = false;
+    const next = audioVolumePending;
+    audioVolumePending = null;
+    if (next !== null) setAudioVolume(next);
+  }
+}
+
+async function setAudioMicVolume(value) {
+  const v = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  updateMicBar(v);
+  if (micVolumeBusy) { micVolumePending = v; return; }
+  micVolumeBusy = true;
+  try {
+    const r = await api.audioSetMicVolume(v);
+    if (r && r.ok) {
+      if (r.micVolume !== undefined && r.micVolume !== null && micVolumePending === null) updateMicBar(r.micVolume);
+    } else {
+      toast(t('麦克风音量设置失败：') + ((r && r.error) || t('未知错误')));
+      await refreshAudioInfo();
+    }
+  } catch (e) { toast(t('麦克风音量设置失败：') + e.message); }
+  finally {
+    micVolumeBusy = false;
+    const next = micVolumePending;
+    micVolumePending = null;
+    if (next !== null) setAudioMicVolume(next);
+  }
 }
 
 async function toggleAudioMute() {
@@ -4992,13 +5099,26 @@ async function toggleAudioMute() {
   } catch (e) { toast(t('静音设置失败：') + e.message); }
 }
 
+let audioDeviceBusy = false;
+let audioDevicePending = null;
 async function setAudioDevice(id) {
   if (!id) return;
+  if (audioDeviceBusy) { audioDevicePending = id; return; }
+  audioDeviceBusy = true;
   try {
     const r = await api.audioSetDevice(id);
     if (r && r.ok) { toast(t('设置已实时应用')); await refreshAudioInfo(); }
-    else toast(t('切换输出设备失败：') + ((r && r.error) || t('未知错误')));
+    else {
+      toast(t('切换输出设备失败：') + ((r && r.error) || t('未知错误')));
+      await refreshAudioInfo();
+    }
   } catch (e) { toast(t('切换输出设备失败：') + e.message); }
+  finally {
+    audioDeviceBusy = false;
+    const next = audioDevicePending;
+    audioDevicePending = null;
+    if (next) setAudioDevice(next);
+  }
 }
 
 const NET_LOCK_SVG = '<svg class="net-lock" viewBox="0 0 16 16" aria-hidden="true">' +
@@ -6431,11 +6551,20 @@ function bind() {
   $('#a-volume').addEventListener('input', (e) => {
     updateAudioBar(e.target.value);
     clearTimeout(volumeTimer);
-    volumeTimer = setTimeout(() => setAudioVolume(e.target.value), 120);
+    volumeTimer = setTimeout(() => setAudioVolume(e.target.value), 180);
   });
   $('#a-volume').addEventListener('change', (e) => {
     clearTimeout(volumeTimer);
     setAudioVolume(e.target.value);
+  });
+  $('#a-mic').addEventListener('input', (e) => {
+    updateMicBar(e.target.value);
+    clearTimeout(micTimer);
+    micTimer = setTimeout(() => setAudioMicVolume(e.target.value), 180);
+  });
+  $('#a-mic').addEventListener('change', (e) => {
+    clearTimeout(micTimer);
+    setAudioMicVolume(e.target.value);
   });
   $('#a-device').onchange = (e) => setAudioDevice(e.target.value);
   const muteBtn = $('#a-mute-btn');

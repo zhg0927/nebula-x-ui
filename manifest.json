@@ -1,20 +1,20 @@
 {
-  "version": "0.5.116",
+  "version": "0.5.117",
   "runtimeVersion": "0.5.78",
-  "generatedAt": "2026-12-27T13:06:33.828Z",
+  "generatedAt": "2026-12-27T13:20:00.770Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "cc7d9d5918bd7359ef5293510df1e7871c8a7a323b8838ce93997bd988b7e05f",
+      "sha256": "2423dbb501869b44f653eb8bda321d0f8fe553668407b72c03f4f58e8a8b73a5",
       "size": 27
     },
     "main.js": {
-      "sha256": "048ff38768905a5203f8a4bfca79a285a95d4559f737ac9ff66e9e3b384c98a4",
-      "size": 50745
+      "sha256": "5065625a45633d8a44906399dcf1de7ceeab0e8825520104f991bf3da7d177b3",
+      "size": 50837
     },
     "preload.js": {
-      "sha256": "a273f038a6f76e5ce1241984feb32c0a19e04973541851931db3a8e418fe9cdb",
-      "size": 7980
+      "sha256": "00154882ae63a7d1b3e5d49ef0f2ae05fa327d1e1d43f0975067f334cac97890",
+      "size": 8049
     },
     "emu-preload.js": {
       "sha256": "c8a6d9a2856081810e879ddc985449886056fcbf2f677ae67dfb8a65f1f10a2a",
@@ -41,8 +41,8 @@
       "size": 11212
     },
     "lib/systempanel.js": {
-      "sha256": "4c6f5f8c8222ec7eb79a6388040da58cdcb837243e2614fa460e25473cf9affc",
-      "size": 64349
+      "sha256": "a364fa4ac4e64bea9c272d1f85824e7a38704c7d38e2c8616e34e80a3a85cc1e",
+      "size": 66254
     },
     "lib/updater.js": {
       "sha256": "90257a906e755410846f807da47b2a115ce9d678b546d70de41490639e9af792",
@@ -77,12 +77,12 @@
       "size": 11509
     },
     "src/index.html": {
-      "sha256": "c877b1377879646e3775fe276ca939a25b7251769482a2ebd28ea3b2276bcc0b",
-      "size": 68572
+      "sha256": "7766b10f31e2deee072a72d4e1f95d8bea61e6b8c885d02ffee0aa53134a28b1",
+      "size": 66627
     },
     "src/renderer.js": {
-      "sha256": "218f1f74f1e5d469821739c997558bd552c81b5708b01780a5bc000f51818193",
-      "size": 290369
+      "sha256": "5216863d99ae1a606cdd48cc77f0f0bcc76f0fd4669d6c5f91055e9754e06b3e",
+      "size": 295983
     },
     "src/styles.css": {
       "sha256": "81e3369fc6d202cfb672df51b9dd3bcefb8bdc3d8d239da8228d669d0a2200e2",
@@ -93,8 +93,8 @@
       "size": 38780
     },
     "src/nebula-pages.css": {
-      "sha256": "e6a2a7046bdb7e21579cafadd3c599f7e521c4b47c733b37cdd3aa67e23d7f92",
-      "size": 73773
+      "sha256": "793822071bcfb86110ced3e9f04a8da77a4063b731805e04aed0dd9a244c0280",
+      "size": 75683
     },
     "src/i18n.js": {
       "sha256": "e40b81c946e6554e786e73977ce05e51ec0ae7440f4733919d337c2a34668383",

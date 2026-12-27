@@ -102,6 +102,7 @@ contextBridge.exposeInMainWorld('api', {
   audioSetVolume: (value) => call('audio:set-volume', value),
   audioSetDevice: (id) => call('audio:set-device', id),
   audioSetMute: (muted) => call('audio:set-mute', muted),
+  audioSetMicVolume: (value) => call('audio:set-mic-volume', value),
   networkInfo: () => call('network:info'),
   networkSpeed: () => call('network:speed'),
   networkScan: () => call('network:scan'),

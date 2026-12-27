@@ -340,66 +340,46 @@
 
         <div class="set-panel hidden" data-panel="audio">
           <h2 data-i18n="音频">音频</h2>
-          <div class="nx-set-split">
-            <div class="set-main">
-              <div class="nx-disp-block">
-                <div class="nx-disp-slider-head"><span data-i18n="主音量">主音量</span><b id="a-volume-val">50%</b></div>
-                <div class="brightness-bar win11 nx-slider-only">
-                  <button id="a-mute-btn" class="bb-mute-btn" type="button" data-i18n-title="静音 / 取消静音" title="静音 / 取消静音" data-i18n-aria="静音 / 取消静音" aria-label="静音 / 取消静音">
-                    <svg class="bb-ico vol-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-                    <svg class="bb-ico vol-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path><path d="M22 9l-6 6M16 9l6 6"></path></svg>
-                  </button>
-                  <div class="bb-track" id="a-volume-track">
-                    <div class="bb-fill" id="a-volume-fill"></div>
-                    <div class="bb-thumb" id="a-volume-thumb"></div>
-                    <input id="a-volume" type="range" min="0" max="100" step="1" value="50" data-i18n-aria="音量大小" aria-label="音量大小">
-                  </div>
-                </div>
-              </div>
-              <div class="nx-disp-block">
-                <div class="nx-disp-block-title" data-i18n="输出设备">输出设备</div>
-                <div class="nx-pill-row nx-audio-tabs">
-                  <button class="nx-pill active" type="button" data-audio-tab="0" data-i18n="扬声器">扬声器</button>
-                  <button class="nx-pill" type="button" data-audio-tab="1" data-i18n="耳机">耳机</button>
-                  <button class="nx-pill" type="button" data-audio-tab="2">HDMI</button>
-                  <button class="nx-pill" type="button" data-audio-tab="3" data-i18n="蓝牙">蓝牙</button>
-                </div>
-              </div>
-              <div class="nx-eq-card">
-                <div class="nx-eq-head"><span data-i18n="均衡器">均衡器</span><button class="nx-eq-reset" type="button" data-i18n="重置">重置</button></div>
-                <div class="nx-eq-sliders">
-                  <div><input type="range" min="0" max="100" value="60" orient="vertical"><span>32 Hz</span></div>
-                  <div><input type="range" min="0" max="100" value="55" orient="vertical"><span>64 Hz</span></div>
-                  <div><input type="range" min="0" max="100" value="50" orient="vertical"><span>128 Hz</span></div>
-                  <div><input type="range" min="0" max="100" value="48" orient="vertical"><span>256 Hz</span></div>
-                  <div><input type="range" min="0" max="100" value="52" orient="vertical"><span>512 Hz</span></div>
-                  <div><input type="range" min="0" max="100" value="58" orient="vertical"><span>1 kHz</span></div>
-                </div>
-              </div>
-              <div class="nx-audio-switches">
-                <div class="nx-tile"><span data-i18n="空间音效">空间音效</span><label class="check"><input type="checkbox" class="nx-demo-toggle" checked></label></div>
-                <div class="nx-tile"><span data-i18n="动态范围压缩">动态范围压缩</span><label class="check"><input type="checkbox" class="nx-demo-toggle"></label></div>
-              </div>
-              <div class="nx-disp-block">
-                <div class="nx-disp-slider-head"><span data-i18n="麦克风">麦克风</span><b>50%</b></div>
-                <div class="brightness-bar win11 nx-slider-only">
-                  <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg>
-                  <div class="bb-track"><div class="bb-fill" style="width:50%"></div><div class="bb-thumb" style="left:50%"></div><input type="range" min="0" max="100" value="50" data-i18n-aria="麦克风" aria-label="麦克风"></div>
-                </div>
-              </div>
-              <div class="nx-extra-wrap">
-                <button class="nx-extra-toggle" data-extra="audio" data-i18n="更多设置">更多设置</button>
-                <div class="nx-extra hidden" id="nx-extra-audio">
-                  <div class="set-group">
-                    <div class="set-row">
-                      <div class="set-row-info"><div class="row-label" data-i18n="声音输出设备">声音输出设备</div></div>
-                      <div class="set-row-ctrl"><select id="a-device"></select></div>
+          <div class="set-main nx-audio-main">
+            <div class="set-group">
+              <div class="set-group-title" data-i18n="声音输出">声音输出</div>
+              <div class="set-row" id="nx-row-volume">
+                <div class="set-row-info"><div class="row-label" data-i18n="主音量">主音量</div></div>
+                <div class="set-row-ctrl nx-bright-ctrl">
+                  <div class="brightness-bar win11 nx-slider-only">
+                    <button id="a-mute-btn" class="bb-mute-btn" type="button" data-i18n-title="静音 / 取消静音" title="静音 / 取消静音" data-i18n-aria="静音 / 取消静音" aria-label="静音 / 取消静音">
+                      <svg class="bb-ico vol-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                      <svg class="bb-ico vol-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"></path><path d="M22 9l-6 6M16 9l6 6"></path></svg>
+                    </button>
+                    <div class="bb-track" id="a-volume-track">
+                      <div class="bb-fill" id="a-volume-fill"></div>
+                      <div class="bb-thumb" id="a-volume-thumb"></div>
+                      <input id="a-volume" type="range" min="0" max="100" step="1" value="50" data-i18n-aria="音量大小" aria-label="音量大小">
                     </div>
                   </div>
+                  <b id="a-volume-val">50%</b>
+                </div>
+              </div>
+              <div class="set-row" id="nx-row-audio-devices">
+                <div class="set-row-info"><div class="row-label" data-i18n="输出设备">输出设备</div></div>
+                <div class="set-row-ctrl nx-value-ctrl"><div class="nx-pill-row nx-audio-tabs" id="nx-audio-pills"></div></div>
+              </div>
+              <div class="set-row" id="nx-row-mic">
+                <div class="set-row-info"><div class="row-label" data-i18n="麦克风">麦克风</div></div>
+                <div class="set-row-ctrl nx-bright-ctrl">
+                  <div class="brightness-bar win11 nx-slider-only">
+                    <svg class="bb-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg>
+                    <div class="bb-track" id="a-mic-track">
+                      <div class="bb-fill" id="a-mic-fill"></div>
+                      <div class="bb-thumb" id="a-mic-thumb"></div>
+                      <input id="a-mic" type="range" min="0" max="100" step="1" value="50" data-i18n-aria="麦克风" aria-label="麦克风">
+                    </div>
+                  </div>
+                  <b id="a-mic-val">50%</b>
                 </div>
               </div>
             </div>
-            <div class="nx-set-preview"><div class="nx-set-preview-screen"></div><div class="nx-set-preview-cap" data-i18n="音频可视化">音频可视化</div></div>
+            <div class="hidden" aria-hidden="true"><select id="a-device"></select></div>
           </div>
         </div>
 
