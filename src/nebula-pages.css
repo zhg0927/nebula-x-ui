@@ -700,15 +700,24 @@
 }
 #view-settings .set-panel[data-panel="network"] .nx-net-speed-legend i.nx-up { background: #52B8FF; }
 #view-settings .set-panel[data-panel="network"] .nx-net-speed-legend i.nx-down { background: #FF6FE1; margin-left: 6px; }
+#view-settings .set-panel[data-panel="network"] .nx-net-chart-wrap {
+  display: flex; align-items: stretch; gap: 4px; margin-top: 4px; height: 62px;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-y-axis {
+  width: 22px; flex: 0 0 22px; display: flex; flex-direction: column;
+  justify-content: space-between; align-items: flex-end;
+  font-size: 10px; line-height: 1; font-weight: 600; color: #A99FD0;
+  padding: 2px 0 4px;
+}
 #view-settings .set-panel[data-panel="network"] .nx-net-chart {
-  width: 100%; height: 50px; display: block; margin-top: 4px;
+  width: 100%; height: 62px; display: block;
 }
 #view-settings .set-panel[data-panel="network"] .nx-net-grid-lines line {
-  stroke: rgba(255, 255, 255, .07); stroke-width: 1;
+  stroke: rgba(255, 255, 255, .08); stroke-width: 1;
 }
 #view-settings .set-panel[data-panel="network"] .nx-net-line-down,
 #view-settings .set-panel[data-panel="network"] .nx-net-line-up {
-  fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
 }
 #view-settings .set-panel[data-panel="network"] .nx-net-line-down { stroke: #FF6FE1; }
 #view-settings .set-panel[data-panel="network"] .nx-net-line-up { stroke: #52B8FF; }

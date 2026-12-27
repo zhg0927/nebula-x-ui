@@ -810,6 +810,7 @@ ipcMain.handle('audio:set-volume', (_, value) => systempanel.audioSetVolume(valu
 ipcMain.handle('audio:set-device', (_, id) => systempanel.audioSetDevice(id));
 ipcMain.handle('audio:set-mute', (_, muted) => systempanel.audioSetMute(!!muted));
 ipcMain.handle('network:info', () => systempanel.networkInfo());
+ipcMain.handle('network:speed', () => systempanel.networkSpeed());
 ipcMain.handle('network:scan', () => systempanel.networkScan());
 ipcMain.handle('network:connect', (_, ssid, password) => systempanel.networkConnect(ssid, password));
 ipcMain.handle('network:disconnect', () => systempanel.networkDisconnect());

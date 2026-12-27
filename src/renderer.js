@@ -1720,6 +1720,7 @@ function switchView(view) {
   if (lightboxOpen()) closeShotLightbox();
   const changed = currentView !== view;
   currentView = view;
+  if (view !== 'settings') netSpeedStop();
   $('#view-home').classList.toggle('hidden', view === 'settings' || view === 'detail' || view === 'store' || view === 'study' || view === 'apps');
   $('#app').classList.toggle('detail-mode', view === 'detail');
   $('#app').classList.toggle('settings-mode', view === 'settings');
@@ -1762,7 +1763,11 @@ function switchSettingsTab(name, enterContent = false) {
   if (name === 'display') refreshDisplayInfo();
   if (name === 'audio') refreshAudioInfo();
   if (name === 'controller') renderKeyBindings();
-  if (name === 'network') { refreshNetworkInfo(); if (!netScannedAt || Date.now() - netScannedAt > 15000) scanNetworks(); }
+  if (name === 'network') {
+    refreshNetworkInfo();
+    if (!netScannedAt || Date.now() - netScannedAt > 15000) scanNetworks();
+    netSpeedStart();
+  } else netSpeedStop();
   if (name === 'storage') refreshStorageInfo();
   if (name === 'power') refreshPowerPanel();
   if (!enterContent) setFocus(tab);
@@ -4604,6 +4609,95 @@ let netInfoCache = null;
 let netScanCache = null;
 let netPage = 1;
 const NET_PAGE_SIZE = 5;
+
+/* ---------- 网络实时速率（真实性能计数器采样，动态刻度与曲线） ---------- */
+const NET_SPEED_POINTS = 40;   // 每 3s 采样一次，覆盖 120s
+const NET_SPEED_INTERVAL = 3000;
+let netSpeedTimer = null;
+let netSpeedBusy = false;
+let netSpeedDown = [];
+let netSpeedUp = [];
+
+function netNiceMax(v) {
+  if (!(v > 0)) return 1;
+  const exp = Math.floor(Math.log10(v));
+  const base = Math.pow(10, exp);
+  const m = v / base;
+  const nice = m <= 1 ? 1 : m <= 2 ? 2 : m <= 3 ? 3 : m <= 5 ? 5 : 10;
+  return nice * base;
+}
+
+function fmtNetSpeed(mb) {
+  if (mb >= 10) return mb.toFixed(1);
+  if (mb >= 0.1) return mb.toFixed(2);
+  return mb.toFixed(3);
+}
+
+function fmtNetTick(v) {
+  if (v <= 0) return '0';
+  if (v >= 10) return String(Math.round(v));
+  if (v >= 1) return v.toFixed(v % 1 ? 1 : 0);
+  if (v >= 0.1) return v.toFixed(2);
+  return v.toFixed(3);
+}
+
+function renderNetSpeed() {
+  const downEl = $('#nx-net-line-down'), upEl = $('#nx-net-line-up'), valEl = $('#nx-net-speed-val');
+  if (!downEl || !upEl || !valEl || !netSpeedDown.length) return;
+  const peak = Math.max(...netSpeedDown, ...netSpeedUp, 0.001);
+  const max = netNiceMax(peak * 1.15);
+  // 采样初期用首点补齐左侧，避免曲线只占右半边
+  const pad = NET_SPEED_POINTS - netSpeedDown.length;
+  const ds = Array(pad).fill(netSpeedDown[0]).concat(netSpeedDown);
+  const us = Array(pad).fill(netSpeedUp[0]).concat(netSpeedUp);
+  const x1 = 292, yTop = 8, yBot = 72;
+  const toPath = arr => arr.map((v, i) => {
+    const x = x1 * i / (NET_SPEED_POINTS - 1);
+    const y = yBot - Math.min(1, Math.max(0, v / max)) * (yBot - yTop);
+    return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }).join(' ');
+  downEl.setAttribute('d', toPath(ds));
+  upEl.setAttribute('d', toPath(us));
+  [['nx-net-y2', max], ['nx-net-y1', max / 2], ['nx-net-y0', 0]].forEach(([id, v]) => {
+    const el = $('#' + id);
+    if (el) el.textContent = fmtNetTick(v);
+  });
+  const downNow = netSpeedDown[netSpeedDown.length - 1];
+  const upNow = netSpeedUp[netSpeedUp.length - 1];
+  valEl.textContent = fmtNetSpeed(downNow) + ' MB/s';
+  valEl.title = t('下载') + ' ' + fmtNetSpeed(downNow) + ' MB/s · ' + t('上传') + ' ' + fmtNetSpeed(upNow) + ' MB/s';
+}
+
+async function sampleNetSpeed() {
+  if (!netSpeedTimer || netSpeedBusy || typeof api.networkSpeed !== 'function') return;
+  netSpeedBusy = true;
+  try {
+    const r = await api.networkSpeed();
+    if (r && r.ok) {
+      const down = Math.max(0, Number(r.down) || 0) / (1024 * 1024);
+      const up = Math.max(0, Number(r.up) || 0) / (1024 * 1024);
+      netSpeedDown.push(down);
+      netSpeedUp.push(up);
+      if (netSpeedDown.length > NET_SPEED_POINTS) { netSpeedDown.shift(); netSpeedUp.shift(); }
+      renderNetSpeed();
+    }
+  } catch (e) { /* 采样异常时保留占位，不编造读数 */ }
+  finally { netSpeedBusy = false; }
+}
+
+function netSpeedStart() {
+  if (netSpeedTimer || typeof api.networkSpeed !== 'function') return;
+  netSpeedDown = [];
+  netSpeedUp = [];
+  netSpeedTimer = setInterval(sampleNetSpeed, NET_SPEED_INTERVAL);
+  sampleNetSpeed();
+  // 进入页面时快速预热 3 个真实采样点，避免曲线长时间是一条水平线
+  for (let i = 1; i <= 3; i++) setTimeout(sampleNetSpeed, i * 450);
+}
+
+function netSpeedStop() {
+  if (netSpeedTimer) { clearInterval(netSpeedTimer); netSpeedTimer = null; }
+}
 
 function isOpenWifi(n) {
   const a = String((n && n.auth) || '').toLowerCase();

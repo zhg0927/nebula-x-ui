@@ -407,11 +407,14 @@
                   <span data-i18n="实时速率">实时速率</span>
                   <span class="nx-net-speed-legend"><i class="nx-up"></i><span data-i18n="上传">上传</span><i class="nx-down"></i><span data-i18n="下载">下载</span></span>
                 </div>
-                <svg class="nx-net-chart" viewBox="0 0 320 86" preserveAspectRatio="none" aria-hidden="true">
-                  <g class="nx-net-grid-lines"><line x1="0" y1="22" x2="320" y2="22"/><line x1="0" y1="48" x2="320" y2="48"/><line x1="0" y1="74" x2="320" y2="74"/></g>
-                  <path class="nx-net-line-down" d="M0 60 L18 52 L36 56 L54 48 L72 54 L90 44 L108 52 L126 40 L144 46 L162 34 L180 42 L198 28 L216 38 L234 30 L252 44 L270 36 L288 42 L306 34 L320 38"/>
-                  <path class="nx-net-line-up" d="M0 68 L18 62 L36 64 L54 56 L72 60 L90 50 L108 58 L126 48 L144 54 L162 44 L180 50 L198 38 L216 46 L234 36 L252 48 L270 42 L288 48 L306 40 L320 44"/>
-                </svg>
+                <div class="nx-net-chart-wrap">
+                  <div class="nx-net-y-axis"><span id="nx-net-y2">--</span><span id="nx-net-y1">--</span><span id="nx-net-y0">--</span></div>
+                  <svg class="nx-net-chart" viewBox="0 0 292 86" preserveAspectRatio="none" aria-hidden="true">
+                    <g class="nx-net-grid-lines"><line x1="0" y1="8" x2="292" y2="8"/><line x1="0" y1="40" x2="292" y2="40"/><line x1="0" y1="72" x2="292" y2="72"/></g>
+                    <path id="nx-net-line-down" class="nx-net-line-down" d=""/>
+                    <path id="nx-net-line-up" class="nx-net-line-up" d=""/>
+                  </svg>
+                </div>
                 <div class="nx-net-speed-foot"><span class="nx-net-speed-ticks">0s · 30s · 60s · 90s · 120s</span><span id="nx-net-speed-val" class="nx-net-speed-val">-- MB/s</span></div>
               </div>
             </div>
