@@ -1754,6 +1754,8 @@ function switchSettingsTab(name, enterContent = false) {
   $$('.set-tab').forEach(t => t.classList.toggle('active', t === tab));
   $$('#bottombar .nx-sub-item').forEach(b => b.classList.toggle('active', b.dataset.jumpTab === name));
   $$('.set-panel').forEach(p => p.classList.toggle('hidden', p !== panel));
+  const sc = $('#view-settings .settings-content');
+  if (sc) sc.classList.toggle('no-scroll', name === 'network');
   if (name === 'about') renderAboutPanel();
   if (name === 'cores') loadCoresPanel();
   if (name === 'data') { syncStoreSourceInput(); loadDownloadPanel(); loadPcStatus(); }
@@ -4599,6 +4601,9 @@ const NET_LOCK_SVG = '<svg class="net-lock" viewBox="0 0 16 16" aria-hidden="tru
   '<rect x="3" y="7" width="10" height="7" rx="1.5"/></svg>';
 let netScannedAt = 0;
 let netInfoCache = null;
+let netScanCache = null;
+let netPage = 1;
+const NET_PAGE_SIZE = 5;
 
 function isOpenWifi(n) {
   const a = String((n && n.auth) || '').toLowerCase();
@@ -4695,32 +4700,77 @@ async function scanNetworks(force = false) {
       return (Number(b.signal) || 0) - (Number(a.signal) || 0);
     });
     netScannedAt = Date.now();
-    const countEl = $('#nx-net-count');
-    if (countEl) countEl.textContent = nets.length ? nets.length + ' ' + t('个网络') : '';
-    if (!nets.length) list.innerHTML = '<div class="status-box">' + escapeAttr(t('未扫描到可用 Wi-Fi')) + '</div>';
-    else {
-      list.innerHTML = nets.map(n => {
-        const connected = n.ssid === curSsid && !!r.connected;
-        const meta = [n.auth, n.band, n.channel].filter(Boolean).join(' · ');
-        return '<button type="button" class="net-row' + (connected ? ' connected' : '') +
-          '" data-ssid="' + escapeAttr(n.ssid) + '" data-auth="' + escapeAttr(n.auth || '') + '">' +
-          netSignalSvg(n.signal) +
-          '<span class="net-row-main"><span class="net-row-name"><span>' + escapeAttr(n.ssid) + '</span></span>' +
-          (meta ? '<span class="net-row-meta">' + escapeAttr(meta) + '</span>' : '') + '</span>' +
-          (connected ? '<span class="net-badge">' + t('已连接') + '</span>' : '') +
-          (isOpenWifi(n) ? '' : NET_LOCK_SVG) +
-          '</button>';
-      }).join('');
-      $$('#net-list [data-ssid]').forEach(b => {
+    netScanCache = { nets, curSsid, connected: !!r.connected };
+    netPage = 1;
+    renderNetList();
+    await refreshNetworkInfo();
+  } catch (e) {
+    netScanCache = null;
+    list.innerHTML = '<div class="status-box">' + escapeAttr(t('扫描失败：') + e.message) + '</div>';
+    const pager = $('#net-pager');
+    if (pager) pager.classList.add('hidden');
+  } finally { setBtnLoading(btn, false); }
+}
+
+function renderNetList() {
+  const list = $('#net-list'), pager = $('#net-pager'), countEl = $('#nx-net-count'), card = pager && pager.closest('.nx-net-card');
+  if (!list) return;
+  const cache = netScanCache;
+  const nets = cache ? cache.nets : [];
+  if (countEl) countEl.textContent = nets.length ? nets.length + ' ' + t('个网络') : '';
+  if (!nets.length) {
+    list.innerHTML = '<div class="status-box">' + escapeAttr(t('未扫描到可用 Wi-Fi')) + '</div>';
+    if (pager) pager.classList.add('hidden');
+    if (card) card.classList.remove('has-pager');
+    return;
+  }
+  const pages = Math.max(1, Math.ceil(nets.length / NET_PAGE_SIZE));
+  if (netPage > pages) netPage = pages;
+  if (netPage < 1) netPage = 1;
+  const start = (netPage - 1) * NET_PAGE_SIZE;
+  const slice = nets.slice(start, start + NET_PAGE_SIZE);
+  list.innerHTML = slice.map(n => {
+    const connected = n.ssid === cache.curSsid && cache.connected;
+    const meta = [n.auth, n.band, n.channel].filter(Boolean).join(' · ');
+    return '<button type="button" class="net-row' + (connected ? ' connected' : '') +
+      '" data-ssid="' + escapeAttr(n.ssid) + '" data-auth="' + escapeAttr(n.auth || '') + '">' +
+      netSignalSvg(n.signal) +
+      '<span class="net-row-main"><span class="net-row-name"><span>' + escapeAttr(n.ssid) + '</span></span>' +
+      (meta ? '<span class="net-row-meta">' + escapeAttr(meta) + '</span>' : '') + '</span>' +
+      (connected ? '<span class="net-badge">' + t('已连接') + '</span>' : '') +
+      (isOpenWifi(n) ? '' : NET_LOCK_SVG) +
+      '</button>';
+  }).join('');
+  $$('#net-list [data-ssid]').forEach(b => {
+    b.onclick = () => {
+      if (b.classList.contains('connected')) { toast(t('已连接到 ') + b.dataset.ssid); return; }
+      connectNetwork(b.dataset.ssid, b.dataset.auth);
+    };
+  });
+  if (pager) {
+    if (pages > 1) {
+      pager.classList.remove('hidden');
+      if (card) card.classList.add('has-pager');
+      pager.innerHTML =
+        '<button type="button" data-net-page="prev"' + (netPage <= 1 ? ' disabled' : '') + '>‹</button>' +
+        '<span class="nx-net-page-txt">' + netPage + ' / ' + pages + '</span>' +
+        '<button type="button" data-net-page="next"' + (netPage >= pages ? ' disabled' : '') + '>›</button>';
+      $$('#net-pager [data-net-page]').forEach(b => {
         b.onclick = () => {
-          if (b.classList.contains('connected')) { toast(t('已连接到 ') + b.dataset.ssid); return; }
-          connectNetwork(b.dataset.ssid, b.dataset.auth);
+          const np = netPage + (b.dataset.netPage === 'next' ? 1 : -1);
+          if (np < 1 || np > pages) return;
+          netPage = np;
+          renderNetList();
+          const target = $('#net-pager [data-net-page="' + b.dataset.netPage + '"]');
+          if (target && !target.disabled) setFocus(target);
         };
       });
+    } else {
+      pager.classList.add('hidden');
+      pager.innerHTML = '';
+      if (card) card.classList.remove('has-pager');
     }
-    await refreshNetworkInfo();
-  } catch (e) { list.innerHTML = '<div class="status-box">' + escapeAttr(t('扫描失败：') + e.message) + '</div>'; }
-  finally { setBtnLoading(btn, false); }
+  }
 }
 
 // ===== 手柄 Wi-Fi 密码虚拟键盘 =====
@@ -4989,7 +5039,7 @@ async function refreshStatusBarIcons() {
       if (w.connected) {
         setStatusBarIcon('sb-wifi', (Number(w.signal) || 0) >= 60 ? 'wifi-strong' : 'wifi-weak');
       } else if (e.connected) {
-        setStatusBarIcon('sb-wifi', 'network', false, 'assets/nx-icons/system/');
+        setStatusBarIcon('sb-wifi', 'ethernet');
       } else {
         setStatusBarIcon('sb-wifi', 'wifi-off');
       }

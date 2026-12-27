@@ -547,6 +547,8 @@
 #view-settings .set-panel[data-panel="controller"] .set-group { margin-left: 302px; max-width: none; }
 
 /* 11 网络：Wi-Fi 开关行 + 可用网络/连接详情双栏 + 蓝牙行（设计图 11） */
+#view-settings .settings-content.no-scroll { overflow: hidden; }
+#view-settings .set-panel[data-panel="network"] { overflow: hidden; }
 #view-settings .set-panel[data-panel="network"] h2 {
   font-size: 30px; margin-bottom: 6px;
 }
@@ -615,7 +617,27 @@
   box-shadow: var(--nx-glow-focus) !important; color: #FFFFFF;
 }
 #view-settings .set-panel[data-panel="network"] .nx-net-list {
-  max-height: none; flex: 1; overflow-y: auto; gap: 2px;
+  max-height: none; flex: 1; overflow: hidden; gap: 2px;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-card.has-pager .net-row { min-height: 30px; }
+#view-settings .set-panel[data-panel="network"] .nx-net-pager {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  height: 26px; margin-top: 4px; flex: 0 0 26px;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-pager.hidden { display: none; }
+#view-settings .set-panel[data-panel="network"] .nx-net-pager button {
+  width: 28px; height: 24px; padding: 0; border-radius: 8px;
+  border: 1px solid rgba(155, 92, 255, .34); background: rgba(255, 255, 255, .07);
+  color: #F2F0FF; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-pager button:disabled {
+  opacity: .35; cursor: default;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-pager button.gp-focus {
+  box-shadow: var(--nx-glow-focus) !important;
+}
+#view-settings .set-panel[data-panel="network"] .nx-net-pager .nx-net-page-txt {
+  font-size: 12px; color: #C4B9E6; min-width: 46px; text-align: center;
 }
 #view-settings .set-panel[data-panel="network"] .net-row {
   min-height: 34px; flex: 0 0 auto; padding: 0 10px; border-radius: 10px;

@@ -1,11 +1,11 @@
 {
-  "version": "0.5.100",
+  "version": "0.5.101",
   "runtimeVersion": "0.5.78",
-  "generatedAt": "2026-12-27T04:42:01.209Z",
+  "generatedAt": "2026-12-27T04:51:07.559Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "1ba781e8547ed5bd952efbe191458fe428a89f9b4b239142c264189fc8720717",
+      "sha256": "a2f2dd6df63f686f6ea1cbb747edab54180a5350e20102bee9f83d3b9bc559f1",
       "size": 27
     },
     "main.js": {
@@ -77,12 +77,12 @@
       "size": 11509
     },
     "src/index.html": {
-      "sha256": "75d4616e95700ebedeb48670fd1437e1ee6f1f1b3ee1b886475b6bca06d7f1e3",
-      "size": 55574
+      "sha256": "6c9586a59d0d4de46f7e69e32bb65f190275cc671fc9957e0bf45b33b27a6dca",
+      "size": 55643
     },
     "src/renderer.js": {
-      "sha256": "b861f6c78173119630c348b0bef279ccc3ff6ea7b533a4ad3bf4b8b780907241",
-      "size": 266248
+      "sha256": "39ee2b2d959dd1890a971d5dd0a349dd61a04a8483b35ea79e77a6e95fad8b6c",
+      "size": 268111
     },
     "src/styles.css": {
       "sha256": "81e3369fc6d202cfb672df51b9dd3bcefb8bdc3d8d239da8228d669d0a2200e2",
@@ -93,8 +93,8 @@
       "size": 38586
     },
     "src/nebula-pages.css": {
-      "sha256": "f992db539e45f3c547dd02e9245b0ab6800cd753e951a3ea31abb74db2284132",
-      "size": 43779
+      "sha256": "08df4d30a9a3ebb1ac1694931a00911d427a90580bf4c674682c8c818db441d3",
+      "size": 45001
     },
     "src/i18n.js": {
       "sha256": "a194eab8f84109c45816a4ad60dfe942a57d05e48484ae9becebe0a28cb699dd",
@@ -404,6 +404,10 @@
       "sha256": "47d2093ca855e1111ac1a5094ee436addba3d670d8e20ef4e178c45e3c627857",
       "size": 1930
     },
+    "src/assets/nx-icons/statusbar/ethernet.png": {
+      "sha256": "43359af3ea01ee7419e524c70d2797f4a73e9a2cd8920225fbc7c2fefa4c67cd",
+      "size": 1149
+    },
     "src/assets/nx-icons/statusbar/eye-care.png": {
       "sha256": "72409ac852544e8fcad53d9042c0c1db5c02bf6044ae49b06496fa47a91e7540",
       "size": 4504
@@ -453,16 +457,16 @@
       "size": 4716
     },
     "src/assets/nx-icons/statusbar/wifi-off.png": {
-      "sha256": "a5f77cc2161395356b62f19e0de26011966c0d38f06f6a5d071e25f9b2c11d7b",
-      "size": 1763
+      "sha256": "c49edf97ed697202d9ac0b5a8db6318fdb6d98d3e8345e486ca869540575e394",
+      "size": 2295
     },
     "src/assets/nx-icons/statusbar/wifi-strong.png": {
-      "sha256": "7248d5bf97d1cd7636c44733955cf42d60b8d26d92cebb11e945f4f873c10156",
-      "size": 2045
+      "sha256": "5ebfed376ac1390278e485f357dbf65abcb9d33febf847d8558c8a842049c191",
+      "size": 1705
     },
     "src/assets/nx-icons/statusbar/wifi-weak.png": {
-      "sha256": "0cca1c88aad7f2fa2658ef607d290773b4a693f62729e6620fbbbf4b02b84fb0",
-      "size": 1744
+      "sha256": "25e57727936082aad994d6588ca7d4ef1bb0d5de604bdec0c8422a6e61133c78",
+      "size": 683
     },
     "src/assets/nx-icons/system/backup.png": {
       "sha256": "e5466afa9905ad99e1a23fb574a23afe371a351b14a32a45eef0160cc3368b7e",
