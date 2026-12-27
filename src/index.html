@@ -26,7 +26,7 @@
       <span id="status-clock" class="status-chip status-clock" data-i18n-title="当前时间" title="当前时间">
         <span class="chip-text">--:--</span>
       </span>
-      <span class="nx-mode-badge"><img id="sb-mode" src="assets/nx-icons/statusbar/pad-connected.png" alt="" aria-hidden="true"><span data-i18n="野兽模式">野兽模式</span></span>
+      <span class="nx-mode-badge"><img id="sb-mode" src="assets/nx-icons/statusbar/mode-beast.png" alt="" aria-hidden="true"><span id="sb-mode-text" data-i18n="野兽模式">野兽模式</span></span>
       <img src="assets/logo.png" alt="NebulaX UI" class="brand-logo">
       <span class="brand-ver" id="brand-ver"></span>
     </div>
@@ -164,13 +164,6 @@
   <section id="view-study" class="view hidden">
     <div class="nx-hero-row">
       <div class="store-page-title" data-i18n="学习园地">学习园地</div>
-    </div>
-    <div class="study-bar">
-      <button class="study-btn" id="study-back" data-i18n-title="后退" title="后退" data-i18n-aria="后退" aria-label="后退">‹</button>
-      <button class="study-btn" id="study-forward" data-i18n-title="前进" title="前进" data-i18n-aria="前进" aria-label="前进">›</button>
-      <button class="study-btn" id="study-reload" data-i18n-title="刷新" title="刷新" data-i18n-aria="刷新" aria-label="刷新">↻</button>
-      <button class="study-btn" id="study-home" data-i18n-title="主页" title="主页" data-i18n-aria="主页" aria-label="主页">⌂</button>
-      <span id="study-url" class="study-url"></span>
     </div>
     <webview id="study-webview" class="study-webview" allowpopups></webview>
   </section>
@@ -415,7 +408,7 @@
           <div class="set-group">
             <div class="set-group-title" data-i18n="手柄检测">手柄检测</div>
             <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="摇杆检测">摇杆检测</div></div>
+              <div class="set-row-info"><div class="row-label" data-i18n="按键检测">按键检测</div></div>
               <div class="set-row-ctrl nx-value-ctrl"><button id="btn-pad-test" class="nx-val-btn" type="button"><span data-i18n="开始检测">开始检测</span></button><span class="nx-chev">›</span></div>
             </div>
             <div class="set-row">
@@ -586,43 +579,46 @@
 
         <div class="set-panel hidden" data-panel="power">
           <h2 data-i18n="系统电源">系统电源</h2>
-          <div class="nx-pwr-profiles">
-            <button class="nx-pwr-profile" type="button"><span>❄</span><b data-i18n="静音">静音</b><em>8W</em></button>
-            <button class="nx-pwr-profile" type="button"><span>⚖</span><b data-i18n="均衡">均衡</b><em>15W</em></button>
-            <button class="nx-pwr-profile active" type="button"><span>⚡</span><b data-i18n="野兽">野兽</b><em>28W</em></button>
-          </div>
-          <div class="nx-pwr-grid">
-            <div class="nx-pwr-card">
-              <div class="nx-pwr-card-head"><span data-i18n="TDP 上限">TDP 上限</span><b id="nx-tdp-val">28W</b></div>
-              <div class="nx-tdp-slider"><input id="nx-tdp" type="range" min="8" max="28" step="1" value="28" data-i18n-aria="TDP 上限" aria-label="TDP 上限"><div class="nx-tdp-ticks"><span>8W</span><span>15W</span><span>22W</span><span>28W</span></div></div>
+          <div class="set-group">
+            <div class="set-group-title" data-i18n="性能模式">性能模式</div>
+            <div class="nx-pwr-profiles">
+              <button class="nx-pwr-profile" type="button" data-watts="8"><span>❄</span><b data-i18n="静音">静音</b><em>8W</em></button>
+              <button class="nx-pwr-profile" type="button" data-watts="15"><span>⚖</span><b data-i18n="均衡">均衡</b><em>15W</em></button>
+              <button class="nx-pwr-profile active" type="button" data-watts="28"><span>⚡</span><b data-i18n="野兽">野兽</b><em>28W</em></button>
             </div>
-            <div class="nx-pwr-card">
-              <div class="nx-pwr-card-head"><span data-i18n="风扇曲线">风扇曲线</span><em data-i18n="自动">自动</em></div>
-              <svg class="nx-fan-curve" viewBox="0 0 260 110" aria-hidden="true">
-                <g class="nx-fan-grid"><line x1="0" y1="22" x2="260" y2="22"/><line x1="0" y1="55" x2="260" y2="55"/><line x1="0" y1="88" x2="260" y2="88"/><line x1="65" y1="0" x2="65" y2="110"/><line x1="130" y1="0" x2="130" y2="110"/><line x1="195" y1="0" x2="195" y2="110"/></g>
-                <path d="M0 88 C 55 88, 80 80, 120 58 S 190 20, 260 8"/>
-                <circle cx="120" cy="58" r="5"/><circle cx="195" cy="27" r="5"/>
-                <text x="2" y="106">0°</text><text x="118" y="106">50°</text><text x="240" y="106">100°</text>
-              </svg>
-            </div>
-          </div>
-          <div class="nx-pwr-batt-row">
-            <div class="nx-pwr-batt"><span data-i18n="电池健康">电池健康</span><b>96% <label class="check"><input type="checkbox" class="nx-demo-toggle" checked></label></b></div>
-            <div class="nx-pwr-batt"><span data-i18n="充电上限">充电上限</span><b>80% <label class="check"><input type="checkbox" class="nx-demo-toggle" checked></label></b></div>
-          </div>
-          <div class="nx-pwr-actions">
-            <button id="btn-hibernate" class="nx-pwr-act" type="button"><span>☾</span><b data-i18n="休眠">休眠</b></button>
-            <button id="btn-restart" class="nx-pwr-act" type="button"><span>↻</span><b data-i18n="重启">重启</b></button>
-            <button id="btn-shutdown" class="nx-pwr-act" type="button"><span>⏻</span><b data-i18n="关机">关机</b></button>
-          </div>
-          <div class="nx-extra-wrap">
-            <button class="nx-extra-toggle" data-extra="power" data-i18n="更多设置">更多设置</button>
-            <div class="nx-extra hidden" id="nx-extra-power">
-              <div class="power-actions">
-                <button id="btn-logoff" class="power-btn danger"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M4 19a5 5 0 0 1 10 0"/><path d="M15 11h5M17 8l3 3-3 3"/></svg></span><span class="power-txt"><b data-i18n="注销">注销</b></span></button>
-                <button id="btn-minimize" class="power-btn"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15h14"/><path d="M5 15V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9"/><path d="M4 20h16"/></svg></span><span class="power-txt"><b data-i18n="最小化">最小化</b></span></button>
-                <button id="btn-exit" class="power-btn"><span class="power-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M9 12h10M16 9l3 3-3 3"/></svg></span><span class="power-txt"><b data-i18n="退出前端">退出前端</b></span></button>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="TDP 上限">TDP 上限</div></div>
+              <div class="set-row-ctrl nx-bright-ctrl">
+                <div class="brightness-bar win11" id="nx-tdp-bar"><div class="bb-track"><div class="bb-fill" style="width:100%"></div><div class="bb-thumb" style="left:100%"></div><input id="nx-tdp" type="range" min="8" max="28" step="1" value="28" data-i18n-aria="TDP 上限" aria-label="TDP 上限"></div></div>
+                <b id="nx-tdp-val">28W</b>
               </div>
+            </div>
+          </div>
+          <div class="set-group">
+            <div class="set-group-title" data-i18n="电源操作">电源操作</div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="休眠">休眠</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><button id="btn-hibernate" class="nx-val-btn" type="button"><span data-i18n="休眠">休眠</span></button><span class="nx-chev">›</span></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="重启">重启</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><button id="btn-restart" class="nx-val-btn" type="button"><span data-i18n="重启">重启</span></button><span class="nx-chev">›</span></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="关机">关机</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><button id="btn-shutdown" class="nx-val-btn" type="button"><span data-i18n="关机">关机</span></button><span class="nx-chev">›</span></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="注销">注销</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><button id="btn-logoff" class="nx-val-btn" type="button"><span data-i18n="注销">注销</span></button><span class="nx-chev">›</span></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="最小化">最小化</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><button id="btn-minimize" class="nx-val-btn" type="button"><span data-i18n="最小化">最小化</span></button><span class="nx-chev">›</span></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="退出前端">退出前端</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><button id="btn-exit" class="nx-val-btn" type="button"><span data-i18n="退出前端">退出前端</span></button><span class="nx-chev">›</span></div>
             </div>
           </div>
         </div>

@@ -394,7 +394,7 @@ function focusables() {
   list = list.filter(el => {
     const rc = el.closest('.radio-card');
     const sr = el.closest('.scan-row');
-    return !(rc && rc !== el) && !(sr && sr !== el);
+    return !(rc && rc !== el) && !(sr && sr !== el) && !el.closest('.nx-nav-sub');
   });
   // 底部六个菜单按钮不进入方向键候选列表，只能用 LB/RB 切换选择
   return list;
@@ -524,18 +524,33 @@ function clearFocus() {
   focusEl = null;
 }
 
-function defaultFocus() {
-  if (modalOpen()) return focusables()[0] || null;
-  if (currentView === 'detail') return $('#detail-play');
-  if (currentView === 'settings') return $('.set-tab.active') || $('#view-settings .radio-card');
+// 三层手柄焦点：1=左侧7菜单；2=各内容页 / 设置二级分类；3=设置各页选项
+function focusLayer() {
+  if (!focusEl || overlayOpen()) return 0;
+  if (focusEl.closest('#bottombar .cat-strip')) return 1;
+  if (currentView === 'settings' && focusEl.closest('.settings-content')) return 3;
+  return 2;
+}
+
+// 第一层按 A 进入后的第二层默认焦点
+function layer2Focus() {
+  if (currentView === 'settings') return $('.set-tab.active') || null;
+  if (currentView === 'detail') return $('#detail-play') || null;
   if (currentView === 'store') {
     const cards = storeCards();
     const i = storeUI.gameIdx[storeUI.tab] || 0;
-    return cards[Math.min(i, cards.length - 1)] || null;
+    return cards[Math.min(i, cards.length - 1)] || $('.store-tab[data-store-tab="' + storeUI.tab + '"]') || null;
   }
-  if (currentView === 'study') return $('#study-back');
-  if (currentView === 'apps') return $('#apps-grid .app-card') || null;
-  return $$('#grid .game-card')[selected] || null;
+  if (currentView === 'apps') return $('#apps-grid .app-card') || $('#apps-head button') || null;
+  if (currentView === 'study') return null; // 学习园地为内嵌网页，无 DOM 焦点项
+  return $$('#grid .game-card')[selected] || $('#nx-search-btn') || $('#nx-filter-btn') || null;
+}
+
+// 默认回到第一层左侧菜单
+function defaultFocus() {
+  if (modalOpen()) return focusables()[0] || null;
+  if (currentView === 'detail') return $('#detail-play');
+  return $('#bottombar .nav-item.active') || null;
 }
 
 function updateAppsTitle(el) {
@@ -706,85 +721,24 @@ function navigate(dir) {
       || focusScope().querySelector(FOCUS_SEL);
     if (fallback && isShown(fallback)) setFocus(fallback);
   }
-  // 商店三层焦点：第一层标签只由 LT/RT 控制；第二层游戏区与第三层页码区走专用导航
-  if (currentView === 'store' && !overlayOpen() && storeFocusLayer()) {
-    storeNavigate(dir);
-    return;
-  }
-  // 游戏库各页与我的应用：按设计图网格做二维焦点导航
-  // 左侧主导航只由上下切换，按 A 确认；方向键上下可从卡片进入左侧导航
-  if ((isHomeView() || currentView === 'apps') && !overlayOpen()) {
-    const cards = $$('#grid .game-card, #apps-grid .app-card').filter(isShown);
-    const fallback = isHomeView() ? Math.min(selected, cards.length - 1) : 0;
-    const navs = $$('#bottombar .nav-item, #bottombar .nx-sub-item').filter(isShown);
-    const navActive = document.querySelector('#bottombar .nav-item.active, #bottombar .nx-sub-item.active');
-    const gridEl = document.querySelector('#grid, #apps-grid');
-    const cols = gridEl ? getComputedStyle(gridEl).gridTemplateColumns.split(' ').filter(Boolean).length : 1;
-    const isRecent = filter === 'recent' && document.querySelector('#grid.recent-mode');
-    const inNav = !!(focusEl && focusEl.closest('#bottombar .cat-strip'));
-    if (inNav) {
-      if (dir === 'left' || dir === 'right') {
-        const card = cards[fallback];
-        if (card) setFocus(card);
-        return;
-      }
-      const i = navs.indexOf(focusEl);
-      if (dir === 'up' && i > 0) { setFocus(navs[i - 1]); return; }
-      if (dir === 'down') {
-        if (i >= 0 && i < navs.length - 1) { setFocus(navs[i + 1]); return; }
-        const card = cards[fallback];
-        if (card) setFocus(card);
-        return;
-      }
-      return;
-    }
-    if (dir === 'up') {
-      if (navActive) setFocus(navActive);
-      return;
-    }
-    if (!cards.length) return;
-    const i = cards.indexOf(focusEl);
-    if (i < 0) { setFocus(cards[fallback]); return; }
-    if (isRecent) {
-      // 最近游玩：左侧大卡 + 右侧 4 行，右/下进入行列表，左回到大卡
-      if (i === 0) {
-        if (dir === 'right' || dir === 'down') setFocus(cards[Math.min(1, cards.length - 1)]);
-        return;
-      }
-      if (dir === 'left') { setFocus(cards[0]); return; }
-      if (dir === 'up' || dir === 'down') {
-        const ni = i + (dir === 'down' ? 1 : -1);
-        setFocus(cards[Math.max(1, Math.min(cards.length - 1, ni))]);
-      }
-      return;
-    }
-    if (cols > 1) {
-      const row = Math.floor(i / cols), col = i % cols;
-      const lastRow = Math.floor((cards.length - 1) / cols);
-      let ni = i;
-      if (dir === 'left') ni = col > 0 ? i - 1 : i;
-      else if (dir === 'right') ni = col < cols - 1 && i + 1 < cards.length ? i + 1 : i;
-      else if (dir === 'up') ni = row > 0 ? i - cols : i;
-      else if (dir === 'down') ni = row < lastRow ? Math.min(i + cols, cards.length - 1) : i;
-      if (ni !== i) setFocus(cards[ni]);
-      return;
-    }
-    if (dir === 'down') return;
-    const next = (i + (dir === 'right' ? 1 : -1) + cards.length) % cards.length;
-    setFocus(cards[next]);
-    return;
-  }
-  // 设置模式：左侧主导航与快捷子项只上下切换，按 A 确认后进入设置分类
-  if (currentView === 'settings' && !overlayOpen() && focusEl && focusEl.closest('#bottombar .cat-strip')) {
-    const navs = $$('#bottombar .nav-item, #bottombar .nx-sub-item').filter(isShown);
+  // 第一层：左侧 7 个主菜单，仅上下选择，按 A 确认后才进入第二层
+  const layer = focusLayer();
+  if (layer === 1) {
+    if (dir === 'left' || dir === 'right') return;
+    const navs = $$('#bottombar .nav-item').filter(isShown);
     const i = navs.indexOf(focusEl);
-    if (dir === 'left' || dir === 'right') {
-      const tab = document.querySelector('.set-tab.active');
-      if (tab) setFocus(tab);
-      return;
-    }
     const ni = i + (dir === 'down' ? 1 : -1);
     if (ni >= 0 && ni < navs.length) setFocus(navs[ni]);
+    return;
+  }
+  // 第二层设置分类：仅上下选择，按 A 确认后才进入第三层设置页
+  if (layer === 2 && currentView === 'settings') {
+    if (dir === 'left' || dir === 'right') return;
+    const tabs = $$('.set-tab').filter(isShown);
+    const i = tabs.indexOf(focusEl);
+    if (i < 0) { if (tabs[0]) setFocus(tabs[0]); return; }
+    const ni = i + (dir === 'down' ? 1 : -1);
+    if (ni >= 0 && ni < tabs.length) setFocus(tabs[ni]);
     return;
   }
   // 手柄左右键直接调节亮度/音量滑块，上下键仍可移出
@@ -806,11 +760,22 @@ function navigate(dir) {
   // SteamOS 风格按键配置弹窗：侧栏/绑定行/命令选择器独立导航
   if (smModalOpen()) { smNavigate(dir); return; }
 
-  // 通用 / 显示 / 音频 / 控制器 / 数据管理页：内容区按从上到下逐项命中，左右键不横跳，到首尾不绕回
+  // 通用 / 显示 / 音频 / 控制器 / 数据管理 / 系统电源页：内容区按从上到下逐项命中，左右键不横跳，到首尾不绕回
   const linearPanels = currentView === 'settings' && !overlayOpen()
-    ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="display"], #view-settings .set-panel[data-panel="audio"], #view-settings .set-panel[data-panel="controller"], #view-settings .set-panel[data-panel="data"]') : [];
+    ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="display"], #view-settings .set-panel[data-panel="audio"], #view-settings .set-panel[data-panel="controller"], #view-settings .set-panel[data-panel="data"], #view-settings .set-panel[data-panel="power"]') : [];
   const linearPanel = linearPanels.find(p => p.contains(focusEl));
   if (linearPanel) {
+    // 电源档位：左右键在静音/均衡/野兽之间切换并立即生效
+    if (focusEl && focusEl.classList.contains('nx-pwr-profile') && (dir === 'left' || dir === 'right')) {
+      const profiles = $$('#view-settings .set-panel[data-panel="power"] .nx-pwr-profile');
+      const i = profiles.indexOf(focusEl);
+      const ni = i + (dir === 'right' ? 1 : -1);
+      if (ni >= 0 && ni < profiles.length) {
+        setFocus(profiles[ni]);
+        profiles[ni].click();
+      }
+      return;
+    }
     // 胶囊组：上下键整组算一行；刷新率左右键仅移动候选焦点，按 A 才真正切换；输出设备左右键即时切换
     const pillRow = focusEl && focusEl.closest('.nx-pill-row');
     if (pillRow && (dir === 'left' || dir === 'right')) {
@@ -846,19 +811,9 @@ function navigate(dir) {
     return;
   }
 
-  // 设置页：左侧菜单只上下切换，按 A 确认后才进右侧；右侧内容左右不跨回左侧菜单
-  const zone = settingsZoneOf(focusEl);
-  if (zone === 'nav') {
-    if (dir === 'left' || dir === 'right') return;
-    list = list.filter(el => settingsZoneOf(el) === 'nav');
-  } else if (zone === 'content') {
-    if (dir === 'left' || dir === 'right') {
-      const scope = $('#view-settings .settings-content');
-      list = list.filter(el => scope && scope.contains(el));
-    } else {
-      list = list.filter(el => settingsZoneOf(el) === 'content');
-    }
-  }
+  // 第二/三层：方向键只在当前页面内容内移动，不跨回左侧菜单或设置分类
+  const scope = layer === 3 ? $('#view-settings .settings-content') : focusScope();
+  list = list.filter(el => scope && scope.contains(el));
   if (!list.length) return;
 
   const cur = focusEl.getBoundingClientRect();
@@ -894,6 +849,20 @@ function navigate(dir) {
 function activate() {
   if (lightboxOpen()) return;
   if (!focusEl) { const list = focusables(); if (list[0]) setFocus(list[0]); return; }
+  // 第一层菜单按 A 才进入对应页面（第二层）
+  if (focusLayer() === 1 && focusEl.dataset.view) {
+    switchView(focusEl.dataset.view);
+    const target = layer2Focus();
+    if (target) setFocus(target);
+    return;
+  }
+  // 第二层设置分类按 A 才进入对应设置页（第三层）
+  if (focusLayer() === 2 && currentView === 'settings' && focusEl.classList.contains('set-tab')) {
+    switchSettingsTab(focusEl.dataset.tab, true);
+    const first = settingsContentFocusables()[0];
+    if (first) setFocus(first);
+    return;
+  }
   if (focusEl.classList.contains('store-tab')) {
     enterStoreContent(); // 第一层按 A 进入第二层游戏区（不清空当前搜索状态）
     return;
@@ -931,12 +900,6 @@ function activate() {
   }
   if (focusEl.classList.contains('app-card')) {
     startApp(focusEl.dataset.appId);
-    return;
-  }
-  if (focusEl.classList.contains('set-tab')) {
-    switchSettingsTab(focusEl.dataset.tab, true);
-    const first = settingsContentFocusables()[0];
-    if (first) setFocus(first);
     return;
   }
   if (focusEl.matches('input[type="text"], input[type="password"], input[type="url"], input[type="search"], textarea')) {
@@ -2660,23 +2623,6 @@ function ensureStudyBrowser() {
   if (!wv) return;
   if (!wv.dataset.booted) {
     wv.dataset.booted = '1';
-    // webview 在 dom-ready 之前调用 getURL / canGoBack 会抛异常并中断 gamepadLoop
-    const syncUrl = () => {
-      if (wv.dataset.ready !== '1') return;
-      try {
-        const urlEl = $('#study-url');
-        if (urlEl) urlEl.textContent = (wv.getURL && wv.getURL()) || STUDY_URL;
-        const back = $('#study-back'), fwd = $('#study-forward');
-        if (back) back.disabled = !(wv.canGoBack && wv.canGoBack());
-        if (fwd) fwd.disabled = !(wv.canGoForward && wv.canGoForward());
-      } catch (e) { /* 忽略 webview 尚未就绪时的状态同步异常 */ }
-    };
-    wv.addEventListener('dom-ready', () => { wv.dataset.ready = '1'; syncUrl(); });
-    wv.addEventListener('did-navigate', syncUrl);
-    wv.addEventListener('did-navigate-in-page', syncUrl);
-    wv.addEventListener('did-finish-load', syncUrl);
-    const urlEl = $('#study-url');
-    if (urlEl) urlEl.textContent = STUDY_URL;
     wv.src = STUDY_URL;
   }
 }
@@ -4056,6 +4002,7 @@ async function renderSettings() {
   if (vib) vib.value = settings.vibration || 'high';
   const gyro = $('#s-gyro');
   if (gyro) gyro.checked = !!settings.gyro;
+  applyPowerModeUI(settings.tdp != null ? settings.tdp : 28);
   $('#s-language').value = settings.language || 'zh-CN';
   $('#s-timezone').value = settings.timeZone || 'auto';
   $('#s-clock24').value = settings.clock24 === false ? '12' : '24';
@@ -4104,18 +4051,21 @@ function bindDesignSettingsControls() {
       p.classList.add('active');
     };
   });
-  $$('.nx-pwr-profile').forEach((p, i) => {
-    p.onclick = () => {
-      $$('.nx-pwr-profile').forEach(x => x.classList.remove('active'));
-      p.classList.add('active');
-      const watts = [8, 15, 28][i] || 28;
-      const rng = $('#nx-tdp');
-      if (rng) rng.value = watts;
-      setUText('#nx-tdp-val', watts + 'W');
-    };
+  $$('.nx-pwr-profile').forEach(p => {
+    p.onclick = () => setTdp(Number(p.dataset.watts) || 28);
   });
   const tdp = $('#nx-tdp');
-  if (tdp) tdp.oninput = () => setUText('#nx-tdp-val', tdp.value + 'W');
+  if (tdp) {
+    tdp.oninput = () => {
+      applyPowerModeUI(tdp.value);
+      clearTimeout(tdpTimer);
+      tdpTimer = setTimeout(() => setTdp(tdp.value), 220);
+    };
+    tdp.onchange = () => {
+      clearTimeout(tdpTimer);
+      setTdp(tdp.value);
+    };
+  }
   // 显示页：色彩模式 / 护眼 / HDR / 界面缩放 / 动态刷新率
   const colorMode = $('#nx-color-mode');
   if (colorMode) colorMode.onchange = async () => {
@@ -5694,6 +5644,47 @@ function setStatusBarIcon(id, name, hidden, dir) {
   if (img.getAttribute('src') !== src) img.setAttribute('src', src);
 }
 
+// TDP 档位与状态栏左上角模式徽章联动：8~12W 静音 / 13~22W 均衡 / 23~28W 野兽
+const POWER_MODE_LABELS = { quiet: '静音模式', balanced: '均衡模式', beast: '野兽模式' };
+function powerModeOfWatts(watts) {
+  const w = Math.max(8, Math.min(28, Math.round(Number(watts) || 28)));
+  return w <= 12 ? 'quiet' : (w <= 22 ? 'balanced' : 'beast');
+}
+function applyPowerModeUI(watts) {
+  const w = Math.max(8, Math.min(28, Math.round(Number(watts) || 28)));
+  const mode = powerModeOfWatts(w);
+  const rng = $('#nx-tdp');
+  if (rng) rng.value = String(w);
+  setUText('#nx-tdp-val', w + 'W');
+  const pct = ((w - 8) / 20) * 100;
+  const bar = $('#nx-tdp-bar');
+  if (bar) {
+    const fill = bar.querySelector('.bb-fill'), thumb = bar.querySelector('.bb-thumb');
+    if (fill) fill.style.width = pct + '%';
+    if (thumb) thumb.style.left = pct + '%';
+  }
+  $$('.nx-pwr-profile').forEach(p => p.classList.toggle('active', Number(p.dataset.watts) === w));
+  setStatusBarIcon('sb-mode', 'mode-' + mode);
+  const txt = $('#sb-mode-text');
+  if (txt) {
+    const label = POWER_MODE_LABELS[mode];
+    txt.dataset.i18n = label;
+    txt.textContent = t(label);
+  }
+  return mode;
+}
+let tdpTimer = null;
+async function setTdp(watts, notify = true) {
+  const w = Math.max(8, Math.min(28, Math.round(Number(watts) || 28)));
+  const mode = applyPowerModeUI(w);
+  settings.tdp = w;
+  settings.powerMode = mode;
+  try { await api.saveSettings(settings); } catch (e) { /* ignore */ }
+  let r = null;
+  try { if (api.powerSetTdp) r = await api.powerSetTdp(w); } catch (e) { r = { ok: false }; }
+  if (notify) toast(r && r.applied ? t('TDP 档位已保存') : t('TDP 档位已保存') + '（' + t('当前设备未提供硬件 TDP 接口') + '）');
+}
+
 async function refreshStatusBarIcons() {
   // 网络：Wi-Fi 强/弱/断开，有线时显示有线图标
   try {
@@ -5794,29 +5785,37 @@ function back() {
   }
   if (lightboxOpen()) { closeShotLightbox(); return; }
   if (modalOpen()) { closeModal(); return; }
-  if (currentView === 'store' && !overlayOpen()) {
-    const layer = storeFocusLayer();
-    if (layer === 'pager') { storeReturnToBottomRow(focusEl); return; } // 第三层 B 回第二层最下行
-    if (layer === 'games') { setFocus($('.store-tab[data-store-tab="' + storeUI.tab + '"]')); return; } // 第二层 B 回第一层
-    return; // 第一层按 B 不离开商店
-  }
-  if (currentView === 'settings' && settingsZoneOf(focusEl) === 'content') {
+  const layer = focusLayer();
+  // 第三层（设置各页）B 回第二层设置分类
+  if (layer === 3) {
     setFocus($('.set-tab.active'));
     return;
   }
-  // 详情页按 B 返回进入详情前的页面（全部游戏 / 最近游玩 / 游戏收藏），
-  // 并恢复当时选中的封面；其他页面不自动跳回「全部游戏」
-  if (currentView === 'detail') {
-    const target = ['home', 'recent', 'favorites'].includes(detailReturnView) ? detailReturnView : 'home';
-    switchView(target);
-    const cards = $$('#grid .game-card');
-    if (cards.length) {
-      const idx = Math.min(detailReturnSelected, cards.length - 1);
-      setSelected(idx, false);
-      setFocus(cards[idx]);
+  // 学习园地：B 键优先执行内嵌网页后退，无历史时返回第一层左侧菜单
+  if (currentView === 'study' && !overlayOpen()) {
+    const wv = $('#study-webview');
+    try {
+      if (wv && wv.dataset.ready === '1' && wv.canGoBack && wv.canGoBack()) {
+        wv.goBack();
+        return;
+      }
+    } catch (e) { /* webview 尚未就绪 */ }
+  }
+  // 第二层（含商品详情页）B 回第一层左侧菜单
+  if (layer === 2 || currentView === 'detail') {
+    if (currentView === 'detail') {
+      const target = ['home', 'recent', 'favorites'].includes(detailReturnView) ? detailReturnView : 'home';
+      switchView(target);
+      const cards = $$('#grid .game-card');
+      if (cards.length) {
+        const idx = Math.min(detailReturnSelected, cards.length - 1);
+        setSelected(idx, false);
+      }
     }
+    setFocus($('#bottombar .nav-item.active'));
     return;
   }
+  // 第一层按 B 停留在本层
 }
 
 // LB/RB 专属：切换左侧主菜单并把手柄焦点高亮落到对应菜单按钮上
@@ -6021,7 +6020,6 @@ function openPadTest() {
       renderPadTest();
     };
   }
-  setFocus($('#pad-test-close'));
 }
 
 function renderPadSlots() {
@@ -6464,15 +6462,8 @@ function bind() {
     if (card) startApp(card.dataset.appId);
   };
 
-  // 商店交互（怀旧游戏商店 / PC 游戏商店 / 学习园地）
+  // 商店交互（怀旧游戏商店 / PC 游戏商店）
   $$('.store-tab').forEach(b => { b.onclick = () => switchStoreTab(b.dataset.storeTab); });
-  const studyWv = $('#study-webview');
-  if (studyWv) {
-    $('#study-back').onclick = () => { if (studyWv.canGoBack) studyWv.goBack(); };
-    $('#study-forward').onclick = () => { if (studyWv.canGoForward) studyWv.goForward(); };
-    $('#study-reload').onclick = () => { if (studyWv.reload) studyWv.reload(); };
-    $('#study-home').onclick = () => { studyWv.src = STUDY_URL; };
-  }
   // 游戏商店数据管理入口（设置 → 数据管理）
   $('#btn-retro-rebuild').onclick = () => rebuildStoreIndex();
   $('#btn-retro-delete').onclick = () => deleteStoreLibrary(false);
@@ -6739,6 +6730,7 @@ function playIntro() {
 
 async function init() {
   settings = await api.getSettings();
+  applyPowerModeUI(settings.tdp != null ? settings.tdp : 28);
   // 全局界面语言：按所选语言应用所有静态文案与动态模板
   window.I18N.setLang(settings.language || 'zh-CN');
   window.I18N.applyI18n();

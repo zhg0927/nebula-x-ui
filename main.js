@@ -851,6 +851,7 @@ ipcMain.handle('network:open-system', (_, page) => {
 ipcMain.handle('storage:info', () => systempanel.storageInfo());
 ipcMain.handle('system:temp', () => systempanel.systemTemp());
 ipcMain.handle('system:device-info', () => systempanel.deviceInfo());
+ipcMain.handle('power:set-tdp', (_, watts) => systempanel.powerSetTdp(watts, path.join(paths.root(), 'tools')));
 
 ipcMain.handle('app:exit', () => app.quit());
 ipcMain.handle('app:taskmgr', () => {

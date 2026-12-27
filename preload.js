@@ -114,6 +114,7 @@ contextBridge.exposeInMainWorld('api', {
   storageInfo: () => call('storage:info'),
   systemTemp: () => call('system:temp'),
   deviceInfo: () => call('system:device-info'),
+  powerSetTdp: (watts) => call('power:set-tdp', watts),
 
   exitApp: () => call('app:exit'),
   shutdown: () => call('app:shutdown'),
