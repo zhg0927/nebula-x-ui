@@ -446,9 +446,24 @@
 }
 #view-settings .set-tab.active .tab-ico::before { filter: brightness(0) invert(1); opacity: 1; }
 #view-settings .settings-content {
+  position: relative;
   border-radius: 22px;
   padding: 18px 22px;
 }
+#view-settings .settings-content.is-loading { overflow: hidden; }
+#view-settings .settings-content.is-loading > .set-panel:not(.hidden) { visibility: hidden; }
+#view-settings .set-loading {
+  position: absolute; inset: 0; z-index: 30;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  background: rgba(18, 12, 38, .62); border-radius: 22px;
+}
+#view-settings .set-loading.hidden { display: none; }
+#view-settings .set-loading-ring {
+  width: 56px; height: 56px; border-radius: 50%;
+  border: 4px solid rgba(155, 92, 255, .22); border-top-color: #FF4FD8;
+  animation: search-spin .85s linear infinite;
+}
+#view-settings .set-loading-text { font-size: 16px; font-weight: 700; color: #EDE7FF; }
 #view-settings .set-panel h2 { font-size: 32px; margin-bottom: 14px; color: #FFFFFF; }
 #view-settings .set-panel h2::after { width: 48px; height: 3px; background: linear-gradient(90deg, #FF4FD8, #9B5CFF); }
 #view-settings .set-group {
@@ -548,9 +563,9 @@
 }
 #view-settings .set-panel[data-panel="controller"] .set-group { margin-left: 302px; max-width: none; }
 
-/* 11 网络：Wi-Fi 开关行 + 可用网络/连接详情双栏 + 蓝牙行（设计图 11） */
+/* 11 网络：Wi-Fi 开关行 + 可用网络/连接详情双栏 */
 #view-settings .settings-content.no-scroll { overflow: hidden; }
-#view-settings .set-panel[data-panel="network"] { overflow: visible; }
+#view-settings .set-panel[data-panel="network"] { overflow: visible; height: 100%; }
 #view-settings .set-panel[data-panel="network"] h2 {
   font-size: 28px; margin: 0 0 10px;
 }
@@ -585,12 +600,12 @@
 }
 #view-settings .set-panel[data-panel="network"] .nx-net-grid {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px; margin-bottom: 8px;
+  gap: 10px; flex: 1; min-height: 0;
 }
 #view-settings .set-panel[data-panel="network"] .nx-net-card {
   border-radius: 16px; background: rgba(20, 14, 44, .48);
   border: 1px solid rgba(155, 92, 255, .16);
-  padding: 10px 12px; min-height: 248px;
+  padding: 10px 12px; min-height: 0;
   display: flex; flex-direction: column;
 }
 #view-settings .set-panel[data-panel="network"] .nx-net-card-head {
@@ -732,33 +747,6 @@
 #view-settings .set-panel[data-panel="network"] .nx-net-speed-val {
   font-size: 19px; font-weight: 900; color: #FFFFFF;
 }
-#view-settings .set-panel[data-panel="network"] .nx-net-bt {
-  display: flex; align-items: center; gap: 12px; width: 100%; height: 46px;
-  padding: 0 16px; border-radius: 14px; cursor: pointer; font-family: inherit;
-  background: rgba(20, 14, 44, .48); border: 1px solid rgba(155, 92, 255, .16);
-  color: #F6F3FF; text-align: left;
-}
-#view-settings .set-panel[data-panel="network"] .nx-net-bt:hover { background: rgba(155, 92, 255, .12); }
-#view-settings .set-panel[data-panel="network"] .nx-net-bt.gp-focus { box-shadow: var(--nx-glow-focus) !important; }
-#view-settings .set-panel[data-panel="network"] .nx-net-bt-ico svg {
-  width: 22px; height: 22px; display: block; fill: none; stroke: #EDE8FF;
-  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-}
-#view-settings .set-panel[data-panel="network"] .nx-net-bt-label {
-  font-size: 17px; font-weight: 800; color: #F6F3FF;
-}
-#view-settings .set-panel[data-panel="network"] .nx-net-bt-gamepad { margin-left: 14px; }
-#view-settings .set-panel[data-panel="network"] .nx-net-bt-gamepad svg {
-  width: 26px; height: 26px; display: block; fill: none; stroke: #EDE8FF;
-  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
-}
-#view-settings .set-panel[data-panel="network"] .nx-net-bt-dev {
-  flex: 1; font-size: 15px; font-weight: 600; color: #EDE8FF;
-}
-#view-settings .set-panel[data-panel="network"] .nx-net-bt-state {
-  font-size: 13px; color: #C4B9E6;
-}
-
 /* 12 存储：左侧主存储卡 + 右侧卷列表（设计图 12） */
 #view-settings .set-panel[data-panel="storage"] #storage-groups {
   display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 12px; align-items: start;
@@ -1212,13 +1200,6 @@ input:focus, select:focus, textarea:focus {
 #view-settings .nx-stor-bar.grad-pink i { background: linear-gradient(90deg, #9B5CFF, #FF4FD8); }
 #view-settings .nx-stor-bar.grad-blue i { background: linear-gradient(90deg, #3BE8FF, #52B8FF); }
 #view-settings .nx-stor-bar.grad-green i { background: linear-gradient(90deg, #3BE8A0, #52E0B0); }
-#view-settings .nx-stor-foot {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 8px 14px; border-radius: 12px; font-size: 13px; color: #C4B9E6;
-  background: rgba(155, 92, 255, .1); border: 1px solid rgba(155, 92, 255, .2);
-}
-#view-settings .nx-stor-foot b { color: #FFFFFF; font-size: 15px; }
-
 /* 13 数据管理：恢复出厂设置红卡 */
 #view-settings .set-panel[data-panel="data"] .nx-factory-card {
   border-color: rgba(255, 77, 109, .45); background: rgba(255, 77, 109, .08);

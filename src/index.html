@@ -208,6 +208,10 @@
         <button class="set-tab" data-tab="about"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="1"/></svg></span><span data-i18n="关于">关于</span></button>
       </aside>
       <div class="settings-content">
+        <div id="set-loading" class="set-loading hidden" aria-live="polite">
+          <div class="set-loading-ring"></div>
+          <div class="set-loading-text" data-i18n="正在读取…">正在读取…</div>
+        </div>
         <div class="set-panel" data-panel="general">
           <h2 data-i18n="通用">通用</h2>
           <div class="set-group">
@@ -471,13 +475,6 @@
               </div>
             </div>
           </div>
-          <button id="nx-net-bt" class="nx-net-bt">
-            <span class="nx-net-bt-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></span>
-            <span class="nx-net-bt-label" data-i18n="蓝牙">蓝牙</span>
-            <span class="nx-net-bt-gamepad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7h9a4.5 4.5 0 0 1 4.3 3.2l1.1 4.6a2.4 2.4 0 0 1-4.1 2.2L15.5 15h-7l-2.3 2a2.4 2.4 0 0 1-4.1-2.2l1.1-4.6A4.5 4.5 0 0 1 7.5 7z"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg></span>
-            <span class="nx-net-bt-dev" id="nx-net-bt-dev">—</span>
-            <span class="nx-net-bt-state">›</span>
-          </button>
         </div>
 
         <div class="set-panel hidden" data-panel="storage">

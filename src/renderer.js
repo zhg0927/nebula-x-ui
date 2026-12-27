@@ -39,6 +39,8 @@ const storeUI = {
 };
 let storeSearching = false; // 电视式搜索进行中：全屏转圈并屏蔽所有操作
 let tvSearchQuery = '';
+let settingsLoading = false; // 设置页正在读取系统数据：遮罩转圈，加载完毕后再展示
+let settingsLoadSeq = 0;
 
 /* 主机类型徽标：识别游戏平台，在封面左上角显示彩色标签 */
 const PLATFORM_BADGES = {
@@ -407,6 +409,7 @@ function settingsZoneOf(el) {
 }
 
 function settingsContentFocusables() {
+  if (settingsLoading) return [];
   const scope = $('#view-settings .settings-content');
   if (!scope) return [];
   return focusables().filter(el => scope.contains(el));
@@ -1792,12 +1795,22 @@ function switchView(view) {
     renderSettings();
     const activeTab = document.querySelector('.set-tab.active');
     $$('#bottombar .nx-sub-item').forEach(b => b.classList.toggle('active', !!activeTab && b.dataset.jumpTab === activeTab.dataset.tab));
+    if (changed && activeTab) switchSettingsTab(activeTab.dataset.tab);
   }
   if (view === 'store') renderStore();
   if (view === 'study') ensureStudyBrowser();
   if (view === 'apps') loadApps();
   updateGpHint();
   if (changed && !overlayOpen()) { clearFocus(); setFocus(defaultFocus()); }
+}
+
+// 需读取系统数据的设置页：先显示转圈遮罩，所有读取完成后再展示内容
+function setSettingsLoading(on) {
+  settingsLoading = !!on;
+  const sc = $('#view-settings .settings-content');
+  const overlay = $('#set-loading');
+  if (sc) sc.classList.toggle('is-loading', !!on);
+  if (overlay) overlay.classList.toggle('hidden', !on);
 }
 
 function switchSettingsTab(name, enterContent = false) {
@@ -1812,20 +1825,42 @@ function switchSettingsTab(name, enterContent = false) {
     sc.classList.toggle('no-scroll', name === 'network');
     sc.scrollTop = 0;
   }
-  if (name === 'about') renderAboutPanel();
-  if (name === 'cores') loadCoresPanel();
-  if (name === 'data') { syncStoreSourceInput(); loadDownloadPanel(); loadPcStatus(); }
-  if (name === 'display') refreshDisplayInfo();
-  if (name === 'audio') refreshAudioInfo();
+  const tasks = [];
+  if (name === 'about') tasks.push(renderAboutPanel);
+  if (name === 'cores') tasks.push(loadCoresPanel);
+  if (name === 'data') { syncStoreSourceInput(); tasks.push(loadDownloadPanel, loadPcStatus); }
+  if (name === 'display') tasks.push(refreshDisplayInfo);
+  if (name === 'audio') tasks.push(refreshAudioInfo);
   if (name === 'controller') renderKeyBindings();
   if (name === 'network') {
-    refreshNetworkInfo();
-    if (!netScannedAt || Date.now() - netScannedAt > 15000) scanNetworks();
-    netSpeedStart();
-  } else netSpeedStop();
-  if (name === 'storage') refreshStorageInfo();
-  if (name === 'power') refreshPowerPanel();
-  if (!enterContent) setFocus(tab);
+    tasks.push(refreshNetworkInfo, scanNetworks);
+  }
+  netSpeedStop();
+  if (name === 'storage') tasks.push(refreshStorageInfo);
+  if (name === 'power') tasks.push(refreshPowerPanel);
+
+  const seq = ++settingsLoadSeq;
+  if (tasks.length) {
+    setSettingsLoading(true);
+    setFocus(tab); // 加载期间焦点留在当前分类，避免停留在隐藏内容或旧分类上
+    // 20s 兜底：避免单个系统读取异常挂起导致永久转圈
+    Promise.race([
+      Promise.all(tasks.map(fn => Promise.resolve().then(() => fn()).catch(() => {}))),
+      new Promise(res => setTimeout(res, 20000))
+    ]).then(() => {
+      if (seq !== settingsLoadSeq) return;
+      setSettingsLoading(false);
+      if (name === 'network' && currentView === 'settings') netSpeedStart();
+      if (enterContent && currentView === 'settings') {
+        const first = settingsContentFocusables()[0];
+        if (first) setFocus(first);
+        else setFocus(tab);
+      }
+    });
+  } else {
+    setSettingsLoading(false);
+    if (!enterContent) setFocus(tab);
+  }
 }
 
 /* ---------- 截图放大预览 ---------- */
@@ -4224,37 +4259,39 @@ function resetAboutUpdate() {
   setAboutUpdateNote('');
 }
 
-function renderAboutPanel() {
+async function renderAboutPanel() {
   resetAboutUpdate();
   const appTag = appInfo.version ? 'NebulaOS ' + appInfo.version : '';
   setUText('#a-version', appTag || '—');
   setUText('#a-client', appInfo.clientVersion ? 'v' + appInfo.clientVersion : '—');
-  (async () => {
-    try {
-      const info = await api.updateGetConfig ? await api.updateGetConfig() : await api.updateGetUrl();
-      const channel = info.channel || 'gitee';
-      const ch = (info.channels || {})[channel];
-      setUText('#a-channel', ch ? ch.label + (channel === 'gitee' ? t('（默认）') : '') : channel);
-    } catch (e) { setUText('#a-channel', '—'); }
-  })();
-  (async () => {
-    try {
-      const d = await api.deviceInfo ? await api.deviceInfo() : null;
-      if (!d || !d.ok) return;
-      const osShort = (d.os || '').replace(/^Microsoft\s+/i, '').replace(/\s+64\s*位$/i, '').trim();
-      const ver = [osShort, appTag].filter(Boolean).join(' · ');
-      setUText('#a-version', ver || '—');
-      setUText('#a-cpu', d.cpu || '—');
-      setUText('#a-gpu', d.gpu || '—');
-      setUText('#a-memory', d.memory || '—');
-      setUText('#a-storage', d.storage || '—');
-      setUText('#a-screen', d.screen || '—');
-      setUText('#about-device-name', d.model || 'NEBULA-X 掌机');
-      const sn = (d.sn || '').trim();
-      const genericSn = /^(default string|to be filled|none|null|0+|—|-)$/i.test(sn);
-      setUText('#about-device-sn', 'SN ' + (sn && !genericSn ? sn : '—'));
-    } catch (e) { /* 保留占位符 */ }
-  })();
+  await Promise.all([
+    (async () => {
+      try {
+        const info = await api.updateGetConfig ? await api.updateGetConfig() : await api.updateGetUrl();
+        const channel = info.channel || 'gitee';
+        const ch = (info.channels || {})[channel];
+        setUText('#a-channel', ch ? ch.label + (channel === 'gitee' ? t('（默认）') : '') : channel);
+      } catch (e) { setUText('#a-channel', '—'); }
+    })(),
+    (async () => {
+      try {
+        const d = await api.deviceInfo ? await api.deviceInfo() : null;
+        if (!d || !d.ok) return;
+        const osShort = (d.os || '').replace(/^Microsoft\s+/i, '').replace(/\s+64\s*位$/i, '').trim();
+        const ver = [osShort, appTag].filter(Boolean).join(' · ');
+        setUText('#a-version', ver || '—');
+        setUText('#a-cpu', d.cpu || '—');
+        setUText('#a-gpu', d.gpu || '—');
+        setUText('#a-memory', d.memory || '—');
+        setUText('#a-storage', d.storage || '—');
+        setUText('#a-screen', d.screen || '—');
+        setUText('#about-device-name', d.model || 'NEBULA-X 掌机');
+        const sn = (d.sn || '').trim();
+        const genericSn = /^(default string|to be filled|none|null|0+|—|-)$/i.test(sn);
+        setUText('#about-device-sn', 'SN ' + (sn && !genericSn ? sn : '—'));
+      } catch (e) { /* 保留占位符 */ }
+    })()
+  ]);
 }
 
 function openOpenSourceModal() {
@@ -5607,9 +5644,7 @@ async function refreshStorageInfo() {
       '<circle class="nx-stor-ring-fg" cx="80" cy="80" r="62" stroke-dasharray="' + dash + ' ' + C + '"/>' +
       '</svg><div class="nx-stor-donut-txt"><b>' + pct + '%</b><span>' + t('已用') + '</span><small>' +
       fmtBytes(used) + ' / ' + fmtBytes(total) + '</small></div></div>' +
-      '<div class="nx-stor-cards">' + cards +
-      '<div class="nx-stor-foot"><span>' + t('可释放空间') + '</span><b>' + fmtBytes(total - used) + '</b></div>' +
-      '</div>';
+      '<div class="nx-stor-cards">' + cards + '</div>';
   } catch (e) { box.innerHTML = '<div class="status-box">读取存储失败：' + escapeAttr(e.message) + '</div>'; }
 }
 
@@ -6579,8 +6614,6 @@ function bind() {
       else toast(t('切换 Wi-Fi 失败：') + ((r && r.error) || t('未知错误')));
     } catch (e) { toast(t('切换 Wi-Fi 失败：') + e.message); }
   };
-  const btRow = $('#nx-net-bt');
-  if (btRow) btRow.onclick = () => api.networkOpenSystem('status');
   $('#btn-minimize').onclick = () => {
     api.minimizeApp();
     toast(t('已最小化，点击任务栏图标或按 Ctrl+Alt+F 回到前端'));
