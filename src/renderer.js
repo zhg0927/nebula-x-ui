@@ -3461,86 +3461,111 @@ function openPcDetail(idx) {
   setFocus(focusables()[0]);
 }
 
-/* ---------- 模拟器配置（设计图 14）与内核管理 ---------- */
-const EMU_LIST = [
-  { id: 'retroarch', name: 'RetroArch', version: '1.19.0', ico: 'assets/nx-icons/emu/retroarch.png', platform: '', core: 'mesen' },
-  { id: 'psspp', name: 'PSSPP', version: '1.17', ico: 'assets/nx-icons/emu/psspp.png', platform: 'psp', core: 'ppsspp' },
-  { id: 'dolphin', name: 'Dolphin', version: '5.0', ico: 'assets/nx-icons/emu/dolphin.png', platform: 'n64', core: 'mupen64plus_next' },
-  { id: 'yuzu', name: 'Yuzu EA 4176', version: '4.17', ico: 'assets/nx-icons/emu/yuzu.png', platform: 'nds', core: 'melonds' },
-  { id: 'duckstation', name: 'DuckStation', version: '0.1', ico: 'assets/nx-icons/emu/duckstation.png', platform: 'psx', core: 'pcsx_rearmed' }
+/* ---------- 模拟器配置：左核心类别 + 右当前核心 / 其他可下载核心 ---------- */
+const CORE_CAT_FALLBACK = [
+  ['arcade', '街机'], ['nes', '红白机'], ['snes', '超级任天堂'], ['md', '世嘉 MD'],
+  ['gb', 'Game Boy'], ['gba', 'GBA'], ['n64', '任天堂 64'], ['nds', '任天堂 DS'],
+  ['psx', 'PlayStation'], ['psp', 'PSP'], ['pce', 'PC Engine'], ['dos', 'DOS 电脑']
 ];
-let selectedEmu = 'retroarch';
+let selectedCoreCat = 'arcade';
 let coresStatusCache = null;
 let coresPoll = null;
+let coreJobTarget = null;
 
-const EMU_ROW_ICONS = {
-  core: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>',
-  bios: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 14h6"/></svg>',
-  perf: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.2l2.8 2.8L16 9.5"/></svg>',
-  gfx: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17.5V21"/><path d="M6 14l4-4 3 2.5 5-5"/></svg>',
-  pad: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7h9a4.5 4.5 0 0 1 4.3 3.2l1.1 4.6a2.4 2.4 0 0 1-4.1 2.2L15.5 15h-7l-2.3 2a2.4 2.4 0 0 1-4.1-2.2l1.1-4.6A4.5 4.5 0 0 1 7.5 7z"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>'
-};
+const CORE_CHIP_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>';
 
-function emuCoreValue(emu) {
+function corePlatforms() {
   const st = coresStatusCache;
-  if (st && st.platforms && emu.platform) {
-    const p = st.platforms.find(x => x.id === emu.platform);
-    const active = p && (p.cores.find(c => c.id === p.default) || p.cores[0]);
-    if (active) return active.id;
-  }
-  return emu.core;
+  if (st && Array.isArray(st.platforms) && st.platforms.length) return st.platforms;
+  return CORE_CAT_FALLBACK.map(([id, name]) => ({ id, name, default: '', cores: [] }));
+}
+
+function coreState(c) {
+  if (!c) return 'missing';
+  if (c.complete && c.upToDate) return 'ready';
+  if (c.exists && !c.complete) return 'partial';
+  return 'missing';
+}
+
+function coreStateLabel(s) {
+  return s === 'ready' ? t('已安装') : s === 'partial' ? t('待补齐') : t('未下载');
+}
+
+function coreActionLabel(s) {
+  return s === 'ready' ? t('设为当前') : s === 'partial' ? t('补齐') : t('下载');
 }
 
 function renderEmuPanel() {
-  const list = $('#emu-list'), rows = $('#emu-rows'), nameEl = $('#emu-detail-name');
+  const list = $('#emu-list'), rows = $('#emu-rows'), nameEl = $('#emu-detail-name'), subEl = $('#emu-detail-sub');
   if (!list || !rows) return;
-  list.innerHTML = EMU_LIST.map(e =>
-    '<button class="emu-card' + (e.id === selectedEmu ? ' active' : '') + '" data-emu="' + escapeAttr(e.id) + '">'
-    + '<img class="emu-ico" src="' + escapeAttr(e.ico) + '" alt="">'
-    + '<span class="emu-txt"><span class="emu-name">' + escapeAttr(e.name + ' ' + e.version) + '</span>'
-    + '<span class="emu-ver">' + escapeAttr(e.version) + '</span></span>'
-    + '<span class="emu-arrow" aria-hidden="true">›</span>'
-    + '</button>'
-  ).join('');
-  const emu = EMU_LIST.find(e => e.id === selectedEmu) || EMU_LIST[0];
-  if (nameEl) nameEl.textContent = emu.name;
-  const defs = [
-    { k: 'core', label: t('核心'), val: emuCoreValue(emu), action: 'cores' },
-    { k: 'bios', label: t('BIOS 路径'), val: '/bios', action: 'cores' },
-    { k: 'perf', label: t('性能预设'), val: t('性能优先'), action: '' },
-    { k: 'gfx', label: t('图形后端'), val: 'Vulkan', action: '' },
-    { k: 'pad', label: t('手柄映射'), val: t('按模拟器'), action: 'controller' }
-  ];
-  rows.innerHTML = defs.map(d =>
-    '<button class="emu-row" data-action="' + escapeAttr(d.action) + '">'
-    + '<span class="emu-row-ico">' + EMU_ROW_ICONS[d.k] + '</span>'
-    + '<span class="emu-row-label">' + escapeAttr(d.label) + '</span>'
-    + '<span class="emu-row-val">' + escapeAttr(d.val) + '</span>'
-    + '<span class="emu-row-arrow" aria-hidden="true">›</span>'
-    + '</button>'
-  ).join('');
+  const platforms = corePlatforms();
+  if (!platforms.some(p => p.id === selectedCoreCat)) selectedCoreCat = platforms[0].id;
+  list.innerHTML = platforms.map(p => {
+    const active = p.cores.find(c => c.id === p.default) || p.cores[0];
+    const activeName = active ? active.id : '—';
+    return '<button class="emu-card' + (p.id === selectedCoreCat ? ' active' : '') + '" data-cat="' + escapeAttr(p.id) + '">'
+      + '<span class="emu-cat-ico">' + CORE_CHIP_ICO + '</span>'
+      + '<span class="emu-txt"><span class="emu-name">' + escapeAttr(p.name) + '</span>'
+      + '<span class="emu-ver">' + escapeAttr(activeName) + '</span></span>'
+      + '<span class="emu-arrow" aria-hidden="true">›</span>'
+      + '</button>';
+  }).join('');
+  const plat = platforms.find(p => p.id === selectedCoreCat) || platforms[0];
+  const active = plat.cores.find(c => c.id === plat.default) || plat.cores[0];
+  const activeState = coreState(active);
+  if (nameEl) nameEl.textContent = active ? active.id : '—';
+  if (subEl) {
+    subEl.innerHTML = '<span class="emu-cat-tag">' + escapeAttr(plat.name) + '</span>'
+      + '<span class="core-badge ' + activeState + '">' + coreStateLabel(activeState) + '</span>'
+      + (active && active.version ? '<span class="emu-ver">' + escapeAttr(active.version) + '</span>' : '');
+  }
+  const others = plat.cores.filter(c => !active || c.id !== active.id);
+  const shown = others.length ? others : plat.cores;
+  rows.innerHTML = shown.map(c => {
+    const s = coreState(c);
+    return '<button class="emu-row" data-pid="' + escapeAttr(plat.id) + '" data-core="' + escapeAttr(c.id) + '" data-state="' + s + '">'
+      + '<span class="emu-row-ico">' + CORE_CHIP_ICO + '</span>'
+      + '<span class="emu-row-label">' + escapeAttr(c.id) + '<span class="core-badge ' + s + '">' + coreStateLabel(s) + '</span></span>'
+      + '<span class="emu-row-val">' + coreActionLabel(s) + '</span>'
+      + '<span class="emu-row-arrow" aria-hidden="true">›</span>'
+      + '</button>';
+  }).join('');
   $$('#emu-list .emu-card').forEach(b => {
     b.onclick = () => {
-      if (selectedEmu === b.dataset.emu) return;
-      selectedEmu = b.dataset.emu;
+      if (selectedCoreCat === b.dataset.cat) return;
+      selectedCoreCat = b.dataset.cat;
       renderEmuPanel();
-      const active = document.querySelector('#emu-list .emu-card.active');
-      if (active) setFocus(active);
+      const card = document.querySelector('#emu-list .emu-card.active');
+      if (card) setFocus(card);
     };
   });
   $$('#emu-rows .emu-row').forEach(b => {
-    b.onclick = () => {
-      if (b.dataset.action === 'cores') openCoresModal();
-      else if (b.dataset.action === 'controller') {
-        switchView('settings');
-        switchSettingsTab('controller', true);
-        const first = settingsContentFocusables()[0];
-        if (first) setFocus(first);
-      }
-    };
+    b.onclick = () => activateCore(b.dataset.pid, b.dataset.core, b.dataset.state);
   });
-  const scan = $('#emu-scan');
-  if (scan) scan.onclick = () => openPlatformScan();
+  const downloadBtn = $('#emu-scan');
+  if (downloadBtn) downloadBtn.onclick = async () => {
+    coreJobTarget = null;
+    const r = await api.coresDownloadMany([], false);
+    if (r && r.job) { toast(t('开始下载常用内核')); coresProgressShow(r.job); }
+    else toast(t('下载失败：') + ((r && r.error) || t('未知错误')));
+  };
+}
+
+async function activateCore(pid, core, state) {
+  if (!pid || !core) return;
+  if (state === 'ready') {
+    const r = await api.coresSetDefault(pid, core);
+    if (r && r.ok) { toast(t('当前核心已切换为') + ' ' + core); await loadCoresPanel(); }
+    else toast(t('设置失败：') + ((r && r.error) || t('未知错误')));
+    return;
+  }
+  coreJobTarget = { pid, core };
+  const r = await api.coresDownload(core, state === 'partial');
+  if (r && r.job) coresProgressShow(r.job);
+  else {
+    coreJobTarget = null;
+    toast(t('下载失败：') + ((r && r.error) || t('未知错误')));
+  }
 }
 
 function openCoresModal() {
@@ -3571,6 +3596,11 @@ function coresProgressShow(jobId) {
       if (p.phase === 'done' || p.phase === 'error') {
         clearTimeout(coresPoll);
         setTimeout(() => { if (box) box.classList.add('hidden'); }, 1200);
+        if (p.phase === 'done' && coreJobTarget) {
+          const target = coreJobTarget;
+          coreJobTarget = null;
+          try { await api.coresSetDefault(target.pid, target.core); } catch (e) { /* ignore */ }
+        } else if (p.phase === 'error') coreJobTarget = null;
         loadCoresPanel();
         if (p.phase === 'error') toast(t('内核下载失败：') + (p.error || t('未知错误')));
         else toast(t('内核下载完成'));
