@@ -46,7 +46,7 @@ const FILES = [
   'ejs/loader.js', 'ejs/emulator.min.js', 'ejs/emulator.min.css', 'ejs/emulator.css',
   'ejs/compression/extract7z.js', 'ejs/compression/extractzip.js', 'ejs/compression/libunrar.js', 'ejs/compression/libunrar.wasm',
   'ejs/localization/zh-CN.json',
-  'tools/legendary.exe.part1', 'tools/legendary.exe.part2', 'tools/legendary.exe.part3'
+  'tools/legendary.exe.part1', 'tools/legendary.exe.part2', 'tools/legendary.exe.part3', 'tools/wifi-radio.exe'
 ];
 
 // 独立应用版本文件：随增量更新下发，供 UI 显示与更新版本比对。

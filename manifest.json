@@ -1,11 +1,11 @@
 {
-  "version": "0.5.119",
+  "version": "0.5.120",
   "runtimeVersion": "0.5.78",
-  "generatedAt": "2026-12-27T13:48:39.757Z",
+  "generatedAt": "2026-12-27T14:02:22.373Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "fa54b7433fd0c715943b7b800c81e3051f463f586c2d08bfd30fa5c4fd437967",
+      "sha256": "9f648304b257477c89439408ccc9b423b58e19428c0e4c28c9c73410dd9b0faf",
       "size": 27
     },
     "main.js": {
@@ -41,8 +41,8 @@
       "size": 11212
     },
     "lib/systempanel.js": {
-      "sha256": "64719601cd11e7110da6d906f22891c20e7bbd4c6a97a9f1a59e28ef6c8edde2",
-      "size": 72337
+      "sha256": "192988acd58b12b4575e8cf6b3a2b69963165772abea7bc5696874adce447b6d",
+      "size": 73970
     },
     "lib/updater.js": {
       "sha256": "90257a906e755410846f807da47b2a115ce9d678b546d70de41490639e9af792",
@@ -211,6 +211,10 @@
     "tools/legendary.exe.part3": {
       "sha256": "65aecfc791d1986377e37734f54bacc1895bcb292ce50a8e60f7cef59fd89779",
       "size": 5071492
+    },
+    "tools/wifi-radio.exe": {
+      "sha256": "26b9611c305ef58b98ec88e6dc3df80eb9e448300f6059e12fb0539602e2e1d7",
+      "size": 5120
     },
     "src/assets/nx-icons/controller/btn-a.png": {
       "sha256": "ee90f1d0c9384e74f1b0a3d44bd790b0a3eb755f6c820c87008f69233e50df08",
