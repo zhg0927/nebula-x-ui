@@ -1822,8 +1822,9 @@ function switchSettingsTab(name, enterContent = false) {
   $$('.set-panel').forEach(p => p.classList.toggle('hidden', p !== panel));
   const sc = $('#view-settings .settings-content');
   if (sc) {
-    sc.classList.toggle('no-scroll', name === 'network');
+    sc.classList.toggle('no-scroll', name === 'network' || name === 'cores');
     sc.scrollTop = 0;
+    sc.scrollLeft = 0;
   }
   const tasks = [];
   if (name === 'about') tasks.push(renderAboutPanel);
