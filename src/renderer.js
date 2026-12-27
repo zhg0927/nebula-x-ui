@@ -558,6 +558,15 @@ function setFocus(el) {
   focusEl = el;
   el.classList.add('gp-focus');
   el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  // 手柄回到设置页首个选项时滚回顶部，避免吸顶的页面标题遮住分组标题（如显示页「屏幕」）
+  if (currentView === 'settings') {
+    const sc = $('#view-settings .settings-content');
+    const panel = el.closest && el.closest('.set-panel');
+    if (sc && panel && sc.contains(el)) {
+      const first = settingsContentFocusables().find(x => panel.contains(x));
+      if (first === el && sc.scrollTop > 0) sc.scrollTop = 0;
+    }
+  }
   if (el.classList.contains('game-card')) {
     const grid = document.querySelector('#grid');
     const isRecentRow = grid && grid.classList.contains('recent-mode') && !el.classList.contains('recent-hero');
@@ -795,7 +804,7 @@ function navigate(dir) {
     ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="display"], #view-settings .set-panel[data-panel="audio"], #view-settings .set-panel[data-panel="data"]') : [];
   const linearPanel = linearPanels.find(p => p.contains(focusEl));
   if (linearPanel) {
-    // 刷新率 / 输出设备胶囊组：左右键在组内切换并直接选定档位，上下键整组算一行
+    // 胶囊组：上下键整组算一行；刷新率左右键仅移动候选焦点，按 A 才真正切换；输出设备左右键即时切换
     const pillRow = focusEl && focusEl.closest('.nx-pill-row');
     if (pillRow && (dir === 'left' || dir === 'right')) {
       const pills = Array.from(pillRow.querySelectorAll('.nx-pill')).filter(el => list.includes(el));
@@ -803,10 +812,7 @@ function navigate(dir) {
       const ni = i + (dir === 'right' ? 1 : -1);
       if (ni >= 0 && ni < pills.length) {
         setFocus(pills[ni]);
-        if (pillRow.id === 'nx-refresh-pills') {
-          const active = pillRow.querySelector('.nx-pill.active');
-          if (!active || Number(active.dataset.hz) !== Number(pills[ni].dataset.hz)) pills[ni].click();
-        } else if (pillRow.id === 'nx-audio-pills') {
+        if (pillRow.id === 'nx-audio-pills') {
           const active = pillRow.querySelector('.nx-pill.active');
           if (!active || active.dataset.deviceId !== pills[ni].dataset.deviceId) pills[ni].click();
         }
@@ -935,6 +941,8 @@ function activate() {
     return;
   }
   if (focusEl.tagName === 'SELECT') { openPicker(focusEl); return; }
+  // 刷新率：左右键只移动候选焦点，按 A 确认后才调用 displaySetMode 切换
+  if (focusEl.closest && focusEl.closest('#nx-refresh-pills')) { focusEl.click(); return; }
   focusEl.click();
 }
 
@@ -1814,7 +1822,10 @@ function switchSettingsTab(name, enterContent = false) {
   $$('#bottombar .nx-sub-item').forEach(b => b.classList.toggle('active', b.dataset.jumpTab === name));
   $$('.set-panel').forEach(p => p.classList.toggle('hidden', p !== panel));
   const sc = $('#view-settings .settings-content');
-  if (sc) sc.classList.toggle('no-scroll', name === 'network');
+  if (sc) {
+    sc.classList.toggle('no-scroll', name === 'network');
+    sc.scrollTop = 0;
+  }
   if (name === 'about') renderAboutPanel();
   if (name === 'cores') loadCoresPanel();
   if (name === 'data') { syncStoreSourceInput(); loadDownloadPanel(); loadPcStatus(); }
@@ -4718,10 +4729,7 @@ let displayCurrentMode = null;
 function chooseDisplayMode(mode, onOk, errPrefix) {
   if (!mode || !api.displaySetMode) return;
   const cur = displayCurrentMode || {};
-  if (cur.w === mode.w && cur.h === mode.h && cur.hz === mode.hz) {
-    if (onOk) onOk(mode);
-    return;
-  }
+  if (cur.w === mode.w && cur.h === mode.h && cur.hz === mode.hz) return;
   if (displayModeBusy) { displayModePending = { mode, onOk, errPrefix }; return; }
   displayModeBusy = true;
   api.displaySetMode(mode.w, mode.h, mode.hz).then(res => {
