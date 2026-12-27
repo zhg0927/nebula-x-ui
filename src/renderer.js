@@ -768,18 +768,6 @@ function navigate(dir) {
     if (ni >= 0 && ni < navs.length) setFocus(navs[ni]);
     return;
   }
-  // 音量静音按钮上按左右键直接进入音量滑块并调节，避免手柄在静音键上左右无响应
-  if (focusEl && focusEl.id === 'a-mute-btn' && (dir === 'left' || dir === 'right')) {
-    const vol = $('#a-volume');
-    if (vol) {
-      setFocus(vol);
-      const delta = (dir === 'right' ? 1 : -1) * 5;
-      vol.value = String(Math.max(0, Math.min(100, Number(vol.value) + delta)));
-      vol.dispatchEvent(new Event('input', { bubbles: true }));
-      vol.dispatchEvent(new Event('change', { bubbles: true }));
-      return;
-    }
-  }
   // 手柄左右键直接调节亮度/音量滑块，上下键仍可移出
   if (focusEl && focusEl.matches('input[type="range"]') && (dir === 'left' || dir === 'right')) {
     const step = Number(focusEl.step) || 1;
@@ -826,8 +814,6 @@ function navigate(dir) {
         const ta = ra ? ra.getBoundingClientRect().top : a.getBoundingClientRect().top;
         const tb = rb ? rb.getBoundingClientRect().top : b.getBoundingClientRect().top;
         if (Math.abs(ta - tb) > 4) return ta - tb;
-        // 同一行内先滑块后静音键，保证上下键从主音量进入静音键而非反过来
-        if (a.id === 'a-mute-btn' || b.id === 'a-mute-btn') return a.id === 'a-mute-btn' ? 1 : -1;
         return a.getBoundingClientRect().left - b.getBoundingClientRect().left;
       });
     let anchor = items.indexOf(focusEl);
@@ -4943,6 +4929,7 @@ let micTimer = null;
 let audioMuted = false;
 let audioVolumeBusy = false;
 let audioVolumePending = null;
+let audioUserInteractingUntil = 0;
 let micVolumeBusy = false;
 let micVolumePending = null;
 
@@ -5055,6 +5042,7 @@ async function refreshAudioInfo() {
 
 async function setAudioVolume(value) {
   const v = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+  audioUserInteractingUntil = Date.now() + 600;
   updateAudioBar(v);
   if (v > 0) setAudioMutedUI(false);
   if (audioVolumeBusy) { audioVolumePending = v; return; }
@@ -5100,6 +5088,7 @@ async function setAudioMicVolume(value) {
 }
 
 async function toggleAudioMute() {
+  audioUserInteractingUntil = Date.now() + 600;
   try {
     const r = await api.audioSetMute(!audioMuted);
     if (r && r.ok) setAudioMutedUI(!!r.muted);
@@ -6557,11 +6546,13 @@ function bind() {
     if (el) el.onchange = () => applyControllerChange(id);
   });
   $('#a-volume').addEventListener('input', (e) => {
+    audioUserInteractingUntil = Date.now() + 1000;
     updateAudioBar(e.target.value);
     clearTimeout(volumeTimer);
     volumeTimer = setTimeout(() => setAudioVolume(e.target.value), 180);
   });
   $('#a-volume').addEventListener('change', (e) => {
+    audioUserInteractingUntil = Date.now() + 1000;
     clearTimeout(volumeTimer);
     setAudioVolume(e.target.value);
   });
@@ -6754,6 +6745,17 @@ async function init() {
   window.addEventListener('gamepadconnected', refreshStatusBarIcons);
   window.addEventListener('gamepaddisconnected', refreshStatusBarIcons);
   api.onToast(p => toast(p.message));
+  // 硬件音量键 / 系统混音器改动音量时实时同步主音量显示与静音图标
+  if (api.onAudioChanged) api.onAudioChanged(e => {
+    if (!e || audioVolumeBusy || Date.now() < audioUserInteractingUntil) return;
+    updateAudioBar(e.volume);
+    setAudioMutedUI(!!e.muted);
+  });
+  if (api.onAudioDeviceChanged) api.onAudioDeviceChanged(() => {
+    if (currentView === 'settings' && !$('#view-settings .set-panel[data-panel="audio"]').classList.contains('hidden')) {
+      refreshAudioInfo();
+    }
+  });
   api.onGameExited(async (p) => {
     games = await api.getGames();
     await api.showFrontend();

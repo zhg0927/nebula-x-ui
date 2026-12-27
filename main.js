@@ -316,6 +316,7 @@ app.on('will-quit', () => {
   globalShortcut.unregisterAll();
   // 若亮度采用 Gamma 软件兜底，退出时恢复默认曲线，避免系统画面残留偏暗
   try { systempanel.displayRestore(); } catch (e) { /* ignore */ }
+  try { systempanel.audioWatchStop(); } catch (e) { /* ignore */ }
 });
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
@@ -816,6 +817,16 @@ ipcMain.handle('audio:set-volume', (_, value) => systempanel.audioSetVolume(valu
 ipcMain.handle('audio:set-device', (_, id) => systempanel.audioSetDevice(id));
 ipcMain.handle('audio:set-mute', (_, muted) => systempanel.audioSetMute(!!muted));
 ipcMain.handle('audio:set-mic-volume', (_, value) => systempanel.audioSetMicVolume(value));
+// 硬件音量键 / 系统混音器 / 其他程序改动音量时，实时同步到前端
+function sendAudioEvent(channel, payload) {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed()) win.webContents.send(channel, payload);
+  }
+}
+systempanel.audioWatch(
+  (e) => sendAudioEvent('audio:changed', e),
+  () => sendAudioEvent('audio:device-changed', {})
+);
 ipcMain.handle('network:info', () => systempanel.networkInfo());
 ipcMain.handle('network:speed', () => systempanel.networkSpeed());
 ipcMain.handle('network:scan', () => systempanel.networkScan());

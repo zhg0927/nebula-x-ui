@@ -1,20 +1,20 @@
 {
-  "version": "0.5.118",
+  "version": "0.5.119",
   "runtimeVersion": "0.5.78",
-  "generatedAt": "2026-12-27T13:39:59.937Z",
+  "generatedAt": "2026-12-27T13:48:39.757Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "c1250df93e61f51e3edd7d0f7080273d4e026dc81baf9987700b03e35738b8c0",
+      "sha256": "fa54b7433fd0c715943b7b800c81e3051f463f586c2d08bfd30fa5c4fd437967",
       "size": 27
     },
     "main.js": {
-      "sha256": "5065625a45633d8a44906399dcf1de7ceeab0e8825520104f991bf3da7d177b3",
-      "size": 50837
+      "sha256": "85f48ede9c5ffca8a801879230086a5a16224e95c53367c00d6a85043de202e7",
+      "size": 51289
     },
     "preload.js": {
-      "sha256": "00154882ae63a7d1b3e5d49ef0f2ae05fa327d1e1d43f0975067f334cac97890",
-      "size": 8049
+      "sha256": "11c72b45e02610b737d48bf026754e0872461543646de3a64e05ea4b401eba4f",
+      "size": 8238
     },
     "emu-preload.js": {
       "sha256": "c8a6d9a2856081810e879ddc985449886056fcbf2f677ae67dfb8a65f1f10a2a",
@@ -41,8 +41,8 @@
       "size": 11212
     },
     "lib/systempanel.js": {
-      "sha256": "a364fa4ac4e64bea9c272d1f85824e7a38704c7d38e2c8616e34e80a3a85cc1e",
-      "size": 66254
+      "sha256": "64719601cd11e7110da6d906f22891c20e7bbd4c6a97a9f1a59e28ef6c8edde2",
+      "size": 72337
     },
     "lib/updater.js": {
       "sha256": "90257a906e755410846f807da47b2a115ce9d678b546d70de41490639e9af792",
@@ -77,12 +77,12 @@
       "size": 11509
     },
     "src/index.html": {
-      "sha256": "7766b10f31e2deee072a72d4e1f95d8bea61e6b8c885d02ffee0aa53134a28b1",
-      "size": 66627
+      "sha256": "3d582b453dd355126561e0a12ea02cec269f2b68b6987408fcfc9337769715c6",
+      "size": 66554
     },
     "src/renderer.js": {
-      "sha256": "a776c0dbe114f2791cee7cbf4ee7d51a93448aa2e5075bd46dc6594a9fbf91b8",
-      "size": 296443
+      "sha256": "8b00532a99a106286398bd631eb63795072fa1a83e93605f476c54400dc01995",
+      "size": 296436
     },
     "src/styles.css": {
       "sha256": "81e3369fc6d202cfb672df51b9dd3bcefb8bdc3d8d239da8228d669d0a2200e2",
