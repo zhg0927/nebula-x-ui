@@ -1715,6 +1715,7 @@ function render() {
   const hero = document.querySelector('#hero');
   if (hero) hero.classList.toggle('recent-mode', filter === 'recent');
   const cats = document.querySelector('.nx-cats');
+  if (hero) hero.classList.toggle('no-cats', filter !== 'favorites');
   if (cats) {
     if (filter === 'favorites') {
       cats.classList.add('fav-cats');
@@ -1726,13 +1727,7 @@ function render() {
       });
     } else {
       cats.classList.remove('fav-cats');
-      cats.innerHTML = HOME_CATS.map((id, idx) =>
-        '<button class="nx-cat' + (id === homeCategory ? ' active' : '') + '" data-cat="' + id + '">' +
-        escapeAttr(t(['全部游戏', '已安装', '云端', '独立游戏', '动作角色扮演'][idx])) + '</button>'
-      ).join('');
-      cats.querySelectorAll('[data-cat]').forEach(b => {
-        b.onclick = () => setHomeCategory(b.dataset.cat);
-      });
+      cats.innerHTML = '';
     }
   }
   renderGrid();
@@ -5010,11 +5005,6 @@ function back() {
 // LB/RB 专属：切换底部六个菜单并把手柄焦点高亮落到对应菜单按钮上
 function cycleTab(delta) {
   if (overlayOpen()) return;
-  if (currentView === 'home') {
-    const i = HOME_CATS.indexOf(homeCategory);
-    setHomeCategory(HOME_CATS[(i + delta + HOME_CATS.length) % HOME_CATS.length]);
-    return;
-  }
   if (currentView === 'favorites' && FAV_CATS.length) {
     const ids = FAV_CATS.map(([id]) => id);
     const i = ids.indexOf(favCategory);

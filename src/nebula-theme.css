@@ -107,6 +107,12 @@ body {
 #topbar .status-battery.is-low .chip-text { color: var(--nx-danger); }
 #topbar .status-battery.is-charging .chip-text { color: var(--cyan); }
 #topbar .nx-battery-ico { width: 32px; height: 32px; object-fit: contain; display: block; }
+/* 状态栏图标按设计图统一为纯白单色，保留透明通道与明暗状态 */
+#topbar .nx-mode-badge img,
+#topbar .nx-status-ico,
+#topbar .nx-battery-ico {
+  filter: brightness(0) invert(1);
+}
 #topbar .battery-ico, #topbar .wifi-ico { display: none; }
 #topbar .status-battery.pct-inside .chip-text,
 #topbar .status-battery.pct-none .chip-text { display: inline; }
@@ -327,6 +333,9 @@ body {
   width: 26px; height: 26px; fill: none; stroke: #E8DFFF; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
 .nx-round-btn .nx-filter-ico circle { fill: rgba(20, 14, 44, .9); }
+/* 首页已移除分类行，保留标题与卡片之间的呼吸间距 */
+#hero.no-cats:not(.recent-mode) { margin-bottom: 34px; }
+#hero.no-cats .nx-cats { display: none !important; }
 .nx-cats {
   display: flex; align-items: center; gap: 32px;
   margin-top: 38px; height: 42px; flex: 0 0 42px;
