@@ -1,11 +1,11 @@
 {
-  "version": "0.5.93",
+  "version": "0.5.94",
   "runtimeVersion": "0.5.78",
-  "generatedAt": "2026-12-27T02:27:55.323Z",
+  "generatedAt": "2026-12-27T02:35:58.755Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "05c357bd3ef4a5fcc2d6d98561c9dcc49a42bba9d6d9dee43ec923c053f00ef5",
+      "sha256": "b7c2a207b9b669e677f3e27a156dbe2568a1efdf94ac465e434f46f35e804757",
       "size": 26
     },
     "main.js": {
@@ -89,8 +89,8 @@
       "size": 98640
     },
     "src/nebula-theme.css": {
-      "sha256": "f83de0d85ccf39a1f83963985a04303fc3e350d1c87335ac131638ff5d9a3c7f",
-      "size": 38429
+      "sha256": "44798caf24c1defbd7b85e4b304a8185027b4ba31f6241b88cffee8032d32cb0",
+      "size": 38464
     },
     "src/nebula-pages.css": {
       "sha256": "eae9b1c27eb0c56b0272998f8c4813df1f32abc276caf4558f2c224e3dacc81b",
@@ -349,32 +349,32 @@
       "size": 3800
     },
     "src/assets/nx-icons/statusbar/battery-charging.png": {
-      "sha256": "8d0d04b90658f09eb542452cf020710da3270edf154ace4b11267d4296b6ea7c",
-      "size": 877
+      "sha256": "439609158bf1261d9a610d5a99d7e465e86f7aa7b152410831e93c8278c7d570",
+      "size": 1144
     },
     "src/assets/nx-icons/statusbar/battery-full.png": {
-      "sha256": "92508bd069d567809f1685b9fd4c0265c2abcde970c288743b3e1956c0d851df",
-      "size": 979
+      "sha256": "172f126c1f61df86db4729760e381c782b7de8344b27a9f4ab92f81cd0152248",
+      "size": 1314
     },
     "src/assets/nx-icons/statusbar/battery-low.png": {
-      "sha256": "089652bd8c069206731d9b8ee23e28479a0c65e69bafa2e563f384377abdea47",
-      "size": 254
+      "sha256": "e576658c2ec7973126c2a3d06bb446ace548fff6eac60ed1d726a5f3cceceb0f",
+      "size": 250
     },
     "src/assets/nx-icons/statusbar/bell.png": {
       "sha256": "4d04ad0828f3502addffae8471b8bb4b71154e543c54f0c79101c714c6b78ceb",
       "size": 4336
     },
     "src/assets/nx-icons/statusbar/bluetooth.png": {
-      "sha256": "9644959088b2c2158ca06da3f48d6df8dd5523a03bd3452fa47230014d02274f",
-      "size": 1920
+      "sha256": "43dcd9d69dcb6685b79c689e29113d999691f41115ade8a7828b3d15bdff5e5a",
+      "size": 1780
     },
     "src/assets/nx-icons/statusbar/brightness.png": {
       "sha256": "a16ad67843d58008300e55a1e4f90f4d027a1afda90852e5c50e1d8134d1babf",
       "size": 5193
     },
     "src/assets/nx-icons/statusbar/cpu.png": {
-      "sha256": "10bba4e29a1fdc8d04ecc4051d35a9f65422d78b54a5faad29198837353be53a",
-      "size": 2217
+      "sha256": "47d2093ca855e1111ac1a5094ee436addba3d670d8e20ef4e178c45e3c627857",
+      "size": 1930
     },
     "src/assets/nx-icons/statusbar/eye-care.png": {
       "sha256": "72409ac852544e8fcad53d9042c0c1db5c02bf6044ae49b06496fa47a91e7540",
@@ -385,8 +385,8 @@
       "size": 4096
     },
     "src/assets/nx-icons/statusbar/mode-beast.png": {
-      "sha256": "6d5051b8cb8502ef311c0c714da0c58219164496a4481f3cdd60ca644ec6fada",
-      "size": 2056
+      "sha256": "59cabd98cbc488820d354a1acd204fbb9e23c2c969fac3f09e3d8f043ed4c4a4",
+      "size": 2473
     },
     "src/assets/nx-icons/statusbar/mode-quiet.png": {
       "sha256": "31640258c897234d89f2e8db5168a472f58559c14497d82a5da86239cffbec5c",
@@ -397,12 +397,12 @@
       "size": 5669
     },
     "src/assets/nx-icons/statusbar/pad-battery.png": {
-      "sha256": "841c83271942d1f4a60afcc0965175c02cb8eb3cf1719654f5cfee143eb57c9c",
-      "size": 1537
+      "sha256": "b2955954c4d0ed8785797e60fd11f98f47cade59b60d784c7d0857bdd2c48f45",
+      "size": 2048
     },
     "src/assets/nx-icons/statusbar/pad-connected.png": {
-      "sha256": "197aaec73fee5914f4680c49d8c611d975d02abf2681edcc04ef1d6e416e9c30",
-      "size": 1634
+      "sha256": "7baf27daa4808bf14c8d13b425a291f0f19d7a83502dbb2324f3e583130aace7",
+      "size": 2138
     },
     "src/assets/nx-icons/statusbar/plug.png": {
       "sha256": "6d9427137ef31c9d3d16c05e7b3e236ee884f83df85d5b518e15dd47dea8a47f",
@@ -425,16 +425,16 @@
       "size": 4716
     },
     "src/assets/nx-icons/statusbar/wifi-off.png": {
-      "sha256": "41abfb0fe475e0461a2782957e8290b92959e26d702b2fbc20c85da4616bbc80",
-      "size": 482
+      "sha256": "a5f77cc2161395356b62f19e0de26011966c0d38f06f6a5d071e25f9b2c11d7b",
+      "size": 1763
     },
     "src/assets/nx-icons/statusbar/wifi-strong.png": {
-      "sha256": "7905a5622054316fac9967a50f6a4bc59ae292b4ab0535a3436cda947839d97d",
-      "size": 418
+      "sha256": "7248d5bf97d1cd7636c44733955cf42d60b8d26d92cebb11e945f4f873c10156",
+      "size": 2045
     },
     "src/assets/nx-icons/statusbar/wifi-weak.png": {
-      "sha256": "5f8afab815aadd035664265732c5eff4ce6c4cb94411d441b88037aeccd0ba37",
-      "size": 342
+      "sha256": "0cca1c88aad7f2fa2658ef607d290773b4a693f62729e6620fbbbf4b02b84fb0",
+      "size": 1744
     },
     "src/assets/nx-icons/system/backup.png": {
       "sha256": "e5466afa9905ad99e1a23fb574a23afe371a351b14a32a45eef0160cc3368b7e",
