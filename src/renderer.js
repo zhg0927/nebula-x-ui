@@ -13,11 +13,7 @@ let selected = 0;
 let currentView = 'home';
 let filter = 'all';
 let homeCategory = 'all';
-let favCategory = 'all';
 const HOME_CATS = ['all', 'installed', 'cloud', 'indie', 'arpg'];
-const FAV_CATS = [
-  ['all', '全部'], ['action', '动作'], ['rpg', '角色扮演'], ['indie', '独立']
-];
 let detailReturnView = 'home';
 let detailReturnSelected = 0;
 let currentGame = null;
@@ -360,10 +356,6 @@ function visibleGames() {
   if (currentView === 'home' && homeCategory !== 'all') list = list.filter(g => matchHomeCategory(g, homeCategory));
   if (filter === 'favorites') {
     list = list.filter(g => g.favorite);
-    const genreText = g => (Array.isArray(g.genres) ? g.genres.join(' ') : String(g.genres || ''));
-    if (favCategory === 'action') list = list.filter(g => /动作|action/i.test(genreText(g) + ' ' + (g.platform || '')));
-    if (favCategory === 'rpg') list = list.filter(g => /角色扮演|rpg|arpg/i.test(genreText(g)));
-    if (favCategory === 'indie') list = list.filter(g => /独立|indie/i.test(genreText(g) + ' ' + (g.platform || '') + ' ' + (g.source || '')));
   }
   if (filter === 'recent') list = list.filter(g => g.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed);
   const sort = settings.sortBy || 'name';
@@ -772,7 +764,7 @@ function navigate(dir) {
 
   // 通用 / 网络 / 数据管理 / 模拟器配置页：内容区按从上到下逐项命中，左右键不横跳，到首尾不绕回
   const linearPanels = currentView === 'settings' && !overlayOpen()
-    ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="network"], #view-settings .set-panel[data-panel="data"], #view-settings .set-panel[data-panel="cores"]') : [];
+    ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="network"], #view-settings .set-panel[data-panel="data"]') : [];
   const linearPanel = linearPanels.find(p => p.contains(focusEl));
   if (linearPanel) {
     if (dir !== 'up' && dir !== 'down') return;
@@ -1712,33 +1704,16 @@ function render() {
   const titles = { all: t('我的游戏库'), recent: t('最近游玩'), favorites: t('游戏收藏') };
   $('#lib-title').textContent = titles[filter] || t('我的游戏库');
   const hero = document.querySelector('#hero');
-  if (hero) hero.classList.toggle('recent-mode', filter === 'recent');
+  if (hero) {
+    hero.classList.toggle('recent-mode', filter === 'recent');
+    hero.classList.add('no-cats');
+  }
   const cats = document.querySelector('.nx-cats');
-  if (hero) hero.classList.toggle('no-cats', filter !== 'favorites');
   if (cats) {
-    if (filter === 'favorites') {
-      cats.classList.add('fav-cats');
-      cats.innerHTML = FAV_CATS.map(([id, label]) =>
-        '<button class="nx-cat' + (id === favCategory ? ' active' : '') + '" data-fav-cat="' + id + '">' + escapeAttr(t(label)) + '</button>'
-      ).join('');
-      cats.querySelectorAll('[data-fav-cat]').forEach(b => {
-        b.onclick = () => setFavCategory(b.dataset.favCat);
-      });
-    } else {
-      cats.classList.remove('fav-cats');
-      cats.innerHTML = '';
-    }
+    cats.classList.remove('fav-cats');
+    cats.innerHTML = '';
   }
   renderGrid();
-}
-
-function setFavCategory(cat) {
-  if (!FAV_CATS.some(([id]) => id === cat)) return;
-  favCategory = cat;
-  selected = 0;
-  render();
-  const card = document.querySelector('#grid .game-card.selected');
-  if (card) setFocus(card);
 }
 
 function switchView(view) {
@@ -1754,7 +1729,6 @@ function switchView(view) {
   $('#view-study').classList.toggle('hidden', view !== 'study');
   $('#view-apps').classList.toggle('hidden', view !== 'apps');
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view || (view === 'detail' && b.dataset.view === 'home')));
-  document.querySelectorAll('.nx-cat').forEach(b => b.classList.toggle('active', b.dataset.cat === homeCategory));
 
   if (view === 'home' || view === 'recent' || view === 'favorites') {
     filter = view === 'home' ? 'all' : view;
@@ -3487,8 +3461,100 @@ function openPcDetail(idx) {
   setFocus(focusables()[0]);
 }
 
-/* ---------- 模拟器内核 ---------- */
+/* ---------- 模拟器配置（设计图 14）与内核管理 ---------- */
+const EMU_LIST = [
+  { id: 'retroarch', name: 'RetroArch', version: '1.19.0', ico: 'assets/nx-icons/emu/retroarch.png', platform: '', core: 'mesen' },
+  { id: 'psspp', name: 'PSSPP', version: '1.17', ico: 'assets/nx-icons/emu/psspp.png', platform: 'psp', core: 'ppsspp' },
+  { id: 'dolphin', name: 'Dolphin', version: '5.0', ico: 'assets/nx-icons/emu/dolphin.png', platform: 'n64', core: 'mupen64plus_next' },
+  { id: 'yuzu', name: 'Yuzu EA 4176', version: '4.17', ico: 'assets/nx-icons/emu/yuzu.png', platform: 'nds', core: 'melonds' },
+  { id: 'duckstation', name: 'DuckStation', version: '0.1', ico: 'assets/nx-icons/emu/duckstation.png', platform: 'psx', core: 'pcsx_rearmed' }
+];
+let selectedEmu = 'retroarch';
+let coresStatusCache = null;
 let coresPoll = null;
+
+const EMU_ROW_ICONS = {
+  core: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>',
+  bios: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 14h6"/></svg>',
+  perf: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.2l2.8 2.8L16 9.5"/></svg>',
+  gfx: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17.5V21"/><path d="M6 14l4-4 3 2.5 5-5"/></svg>',
+  pad: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7h9a4.5 4.5 0 0 1 4.3 3.2l1.1 4.6a2.4 2.4 0 0 1-4.1 2.2L15.5 15h-7l-2.3 2a2.4 2.4 0 0 1-4.1-2.2l1.1-4.6A4.5 4.5 0 0 1 7.5 7z"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>'
+};
+
+function emuCoreValue(emu) {
+  const st = coresStatusCache;
+  if (st && st.platforms && emu.platform) {
+    const p = st.platforms.find(x => x.id === emu.platform);
+    const active = p && (p.cores.find(c => c.id === p.default) || p.cores[0]);
+    if (active) return active.id;
+  }
+  return emu.core;
+}
+
+function renderEmuPanel() {
+  const list = $('#emu-list'), rows = $('#emu-rows'), nameEl = $('#emu-detail-name');
+  if (!list || !rows) return;
+  list.innerHTML = EMU_LIST.map(e =>
+    '<button class="emu-card' + (e.id === selectedEmu ? ' active' : '') + '" data-emu="' + escapeAttr(e.id) + '">'
+    + '<img class="emu-ico" src="' + escapeAttr(e.ico) + '" alt="">'
+    + '<span class="emu-txt"><span class="emu-name">' + escapeAttr(e.name + ' ' + e.version) + '</span>'
+    + '<span class="emu-ver">' + escapeAttr(e.version) + '</span></span>'
+    + '<span class="emu-arrow" aria-hidden="true">›</span>'
+    + '</button>'
+  ).join('');
+  const emu = EMU_LIST.find(e => e.id === selectedEmu) || EMU_LIST[0];
+  if (nameEl) nameEl.textContent = emu.name;
+  const defs = [
+    { k: 'core', label: t('核心'), val: emuCoreValue(emu), action: 'cores' },
+    { k: 'bios', label: t('BIOS 路径'), val: '/bios', action: 'cores' },
+    { k: 'perf', label: t('性能预设'), val: t('性能优先'), action: '' },
+    { k: 'gfx', label: t('图形后端'), val: 'Vulkan', action: '' },
+    { k: 'pad', label: t('手柄映射'), val: t('按模拟器'), action: 'controller' }
+  ];
+  rows.innerHTML = defs.map(d =>
+    '<button class="emu-row" data-action="' + escapeAttr(d.action) + '">'
+    + '<span class="emu-row-ico">' + EMU_ROW_ICONS[d.k] + '</span>'
+    + '<span class="emu-row-label">' + escapeAttr(d.label) + '</span>'
+    + '<span class="emu-row-val">' + escapeAttr(d.val) + '</span>'
+    + '<span class="emu-row-arrow" aria-hidden="true">›</span>'
+    + '</button>'
+  ).join('');
+  $$('#emu-list .emu-card').forEach(b => {
+    b.onclick = () => {
+      if (selectedEmu === b.dataset.emu) return;
+      selectedEmu = b.dataset.emu;
+      renderEmuPanel();
+      const active = document.querySelector('#emu-list .emu-card.active');
+      if (active) setFocus(active);
+    };
+  });
+  $$('#emu-rows .emu-row').forEach(b => {
+    b.onclick = () => {
+      if (b.dataset.action === 'cores') openCoresModal();
+      else if (b.dataset.action === 'controller') {
+        switchView('settings');
+        switchSettingsTab('controller', true);
+        const first = settingsContentFocusables()[0];
+        if (first) setFocus(first);
+      }
+    };
+  });
+  const scan = $('#emu-scan');
+  if (scan) scan.onclick = () => openPlatformScan();
+}
+
+function openCoresModal() {
+  const tpl = $('#cores-modal-tpl');
+  if (!tpl) return;
+  openModal(t('内核管理'), tpl.innerHTML, true);
+  $('#cores-refresh').onclick = loadCoresPanel;
+  $('#cores-download-common').onclick = async () => {
+    const r = await api.coresDownloadMany([], false);
+    if (r && r.job) { toast(t('开始下载常用内核')); coresProgressShow(r.job); }
+    else toast(t('下载失败：') + ((r && r.error) || t('未知错误')));
+  };
+  loadCoresPanel();
+}
 
 function coresProgressShow(jobId) {
   const box = $('#cores-progress');
@@ -3528,10 +3594,16 @@ function syncStoreSourceInput() {
 
 async function loadCoresPanel() {
   const env = $('#cores-env'), list = $('#cores-list');
-  if (!env || !list) return;
   let st;
   try { st = await api.coresStatus(); }
-  catch (e) { env.textContent = t('无法读取内核状态：') + e.message; return; }
+  catch (e) {
+    if (env) env.textContent = t('无法读取内核状态：') + e.message;
+    renderEmuPanel();
+    return;
+  }
+  coresStatusCache = st;
+  renderEmuPanel();
+  if (!env || !list) return;
   if (st && st.runtime) {
     const ok = !!st.runtime.ok;
     env.textContent = ok ? t('运行环境正常 · ') + (st.version || '—') : t('运行环境异常');
@@ -5001,12 +5073,6 @@ function back() {
 // LB/RB 专属：切换左侧主菜单并把手柄焦点高亮落到对应菜单按钮上
 function cycleTab(delta) {
   if (overlayOpen()) return;
-  if (currentView === 'favorites' && FAV_CATS.length) {
-    const ids = FAV_CATS.map(([id]) => id);
-    const i = ids.indexOf(favCategory);
-    setFavCategory(ids[(i + delta + ids.length) % ids.length]);
-    return;
-  }
   const tabs = ['home', 'recent', 'favorites', 'apps', 'store', 'study', 'settings'];
   let i = tabs.indexOf(currentView);
   if (i < 0) i = 0;
@@ -5640,9 +5706,6 @@ function bind() {
   document.querySelectorAll('.nx-sub-item').forEach(b => {
     b.onclick = () => { switchView('settings'); switchSettingsTab(b.dataset.jumpTab, true); };
   });
-  document.querySelectorAll('.nx-cat').forEach(b => {
-    b.onclick = () => b.dataset.favCat ? setFavCategory(b.dataset.favCat) : setHomeCategory(b.dataset.cat);
-  });
 
   // 我的应用：点击图标直接启动；导入与删除由手柄 X/Y 触发
   $('#apps-grid').onclick = (e) => {
@@ -5748,12 +5811,6 @@ function bind() {
     if (e.target.closest('#btn-cancel-time')) { closeModal(); return; }
     const tp = e.target.closest('[data-tp]');
     if (tp) { timePadInput(tp.dataset.tp); return; }
-  };
-  $('#cores-refresh').onclick = loadCoresPanel;
-  $('#cores-download-common').onclick = async () => {
-    const r = await api.coresDownloadMany([], false);
-    if (r && r.job) { toast(t('开始下载常用内核')); coresProgressShow(r.job); }
-    else toast(t('下载失败：') + ((r && r.error) || t('未知错误')));
   };
   $('#about-check-update').onclick = aboutCheckUpdate;
   $('#about-reset-btn').onclick = openResetConfirmModal;

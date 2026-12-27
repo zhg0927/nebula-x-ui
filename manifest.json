@@ -1,11 +1,11 @@
 {
-  "version": "0.5.96",
+  "version": "0.5.97",
   "runtimeVersion": "0.5.78",
-  "generatedAt": "2026-12-27T03:34:00.256Z",
+  "generatedAt": "2026-12-27T04:16:34.890Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "d86b411f188304dfcc8dab0b76e5fbfc13fb12c642fa95874f8c44db6345d7db",
+      "sha256": "26e0f3643ca0a57a3c993e60e80726f8fb0b5f70ff41c305f3e57d91b1491118",
       "size": 26
     },
     "main.js": {
@@ -77,12 +77,12 @@
       "size": 11509
     },
     "src/index.html": {
-      "sha256": "bf33c70e1088b9b6b198734a8ac8ca6c8f22e73f856d3213a2a76890fc12fa8f",
-      "size": 52540
+      "sha256": "3d1d582d6f8cd18c453744814826b9509667b7d500a906da467c9765d4e986e1",
+      "size": 53097
     },
     "src/renderer.js": {
-      "sha256": "d8f50b67ebe3435507b0672162b48fc9e2a73f1dbbb6d1383046ec9df42ddf36",
-      "size": 262036
+      "sha256": "03882c68f65e337785a8f1f8ef51e0f09e967f22b10afb6a57cac7e79e297bc6",
+      "size": 264865
     },
     "src/styles.css": {
       "sha256": "81e3369fc6d202cfb672df51b9dd3bcefb8bdc3d8d239da8228d669d0a2200e2",
@@ -93,12 +93,12 @@
       "size": 38586
     },
     "src/nebula-pages.css": {
-      "sha256": "4e1505624a0421e532e289465c1a031349e41f75fb426e960d77ea555e5773f1",
-      "size": 29260
+      "sha256": "a51bc719d1c1903b4e536098d3b5e8ab19e6dc4a91c760851a5b301ccac0eb51",
+      "size": 33183
     },
     "src/i18n.js": {
-      "sha256": "d2bb6fb18c82c175241b5129c1dd21e40c821a9be54be639f434918f76e887f2",
-      "size": 177230
+      "sha256": "5faef26ba861ff0bd3453dc72f25a58a7ed48e98abe9b57f94088dbd97c01a15",
+      "size": 178170
     },
     "src/pad-art.js": {
       "sha256": "b01b0479e9992f31e3cdabd8ed604a9badb11c477ce3a718869efabf16e4c2b7",
@@ -247,6 +247,26 @@
     "src/assets/nx-icons/controller/stick-right.png": {
       "sha256": "9093a465582102e48dc832c8b79a3e6923faac215bdc71458a84c2421b1a807e",
       "size": 5495
+    },
+    "src/assets/nx-icons/emu/dolphin.png": {
+      "sha256": "989b9f745943b2f984d94a332d4c07394c0b3dbeaff8f1ae6853f9a5dd434332",
+      "size": 6096
+    },
+    "src/assets/nx-icons/emu/duckstation.png": {
+      "sha256": "9a72ae77b8e679951685b3d018163465a2ef2f1ca8e16fe780a399bf24a06730",
+      "size": 6671
+    },
+    "src/assets/nx-icons/emu/psspp.png": {
+      "sha256": "f97d2a60e375a909aefa0201a8247990179305397699c6df4959d07ef5bf22aa",
+      "size": 5337
+    },
+    "src/assets/nx-icons/emu/retroarch.png": {
+      "sha256": "91850d1db8992d7f0730114e43b1e80a54a44dd5f5e5a6c83fda623dc7d8ee5d",
+      "size": 6814
+    },
+    "src/assets/nx-icons/emu/yuzu.png": {
+      "sha256": "8af1e137a343eb534be171c7d26e475ead4044c87f459a2aaaf657b722140a88",
+      "size": 6677
     },
     "src/assets/nx-icons/nav/apps.png": {
       "sha256": "c21189a62245fe433306d86ca396e87775d7d4467de71c785076c05f79db4169",

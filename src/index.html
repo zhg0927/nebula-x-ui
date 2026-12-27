@@ -492,25 +492,18 @@
 
         <div class="set-panel hidden" data-panel="cores">
           <h2 data-i18n="模拟器配置">模拟器配置</h2>
-          <div class="set-group">
-            <div class="set-group-title" data-i18n="内核管理">内核管理</div>
-            <div class="set-row">
-              <div class="set-row-info">
-                <div class="row-label" data-i18n="运行环境">运行环境</div>
-                <div id="cores-env" class="set-row-desc core-env-tag" data-i18n="检查中…">检查中…</div>
+          <div class="cores-layout">
+            <div id="emu-list" class="emu-list"></div>
+            <div class="emu-detail">
+              <div class="emu-detail-head">
+                <div class="emu-detail-kicker" data-i18n="当前模拟器">当前模拟器</div>
+                <div id="emu-detail-name" class="emu-detail-name"></div>
               </div>
-              <div class="set-row-ctrl"><button id="cores-refresh" class="btn" data-i18n="刷新">刷新</button></div>
+              <div id="emu-rows" class="emu-rows"></div>
+              <button id="emu-scan" class="emu-scan-btn" data-i18n="扫描游戏目录">扫描游戏目录</button>
             </div>
-            <div class="set-row">
-              <div class="set-row-info">
-                <div class="row-label" data-i18n="常用内核">常用内核</div>
-                <div class="set-row-desc" data-i18n="一键下载所有常用平台的内核">一键下载所有常用平台的内核</div>
-              </div>
-              <div class="set-row-ctrl"><button id="cores-download-common" class="btn primary" data-i18n="一键下载">一键下载</button></div>
-            </div>
-            <div id="cores-progress" class="cores-progress hidden"><div class="cores-bar-slot"><div id="cores-bar" class="cores-bar"></div></div><span id="cores-pct">0%</span></div>
-            <div id="cores-list" class="cores-list"></div>
           </div>
+          <div id="cores-progress" class="cores-progress hidden"><div class="cores-bar-slot"><div id="cores-bar" class="cores-bar"></div></div><span id="cores-pct">0%</span></div>
         </div>
 
         <div class="set-panel hidden" data-panel="power">
@@ -590,6 +583,28 @@
       <p><b data-i18n="6. 协议变更：">6. 协议变更：</b>本协议可随版本更新调整，继续使用本软件即视为接受最新条款；若不同意上述任意条款，请停止使用并删除本软件及其全部副本。</p>
     </div>
     <div class="settings-actions"><button id="disclaimer-close" class="btn primary" data-i18n="我已阅读">我已阅读</button></div>
+  </template>
+
+  <!-- 模拟器内核管理弹窗模板 -->
+  <template id="cores-modal-tpl">
+    <div class="set-group">
+      <div class="set-group-title" data-i18n="内核管理">内核管理</div>
+      <div class="set-row">
+        <div class="set-row-info">
+          <div class="row-label" data-i18n="运行环境">运行环境</div>
+          <div id="cores-env" class="set-row-desc core-env-tag" data-i18n="检查中…">检查中…</div>
+        </div>
+        <div class="set-row-ctrl"><button id="cores-refresh" class="btn" data-i18n="刷新">刷新</button></div>
+      </div>
+      <div class="set-row">
+        <div class="set-row-info">
+          <div class="row-label" data-i18n="常用内核">常用内核</div>
+          <div class="set-row-desc" data-i18n="一键下载所有常用平台的内核">一键下载所有常用平台的内核</div>
+        </div>
+        <div class="set-row-ctrl"><button id="cores-download-common" class="btn primary" data-i18n="一键下载">一键下载</button></div>
+      </div>
+      <div id="cores-list" class="cores-list"></div>
+    </div>
   </template>
 
   <!-- 更新设置弹窗模板 -->
