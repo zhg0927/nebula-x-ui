@@ -2837,10 +2837,22 @@ function dlTickerStatus(j) {
   if (j.phase === 'media') return t('补资料中');
   return dlPhaseName(j);
 }
+function updateDownloadEntryBadge(active) {
+  const entries = $$('.nx-download-entry');
+  if (!entries.length) return;
+  const pct = active.length ? Math.round(Math.max(0, Math.min(100, Number(active[0].progress) || 0))) + '%' : '';
+  entries.forEach(btn => {
+    const badge = btn.querySelector('.nx-dl-badge');
+    if (!badge) return;
+    badge.textContent = pct;
+    badge.classList.toggle('hidden', !active.length);
+  });
+}
 function renderDlQueueCard() {
   const box = $('#dl-queue-card');
   if (!box) return;
   const active = storeUI.dl.jobs.filter(dlActive);
+  updateDownloadEntryBadge(active);
   const idx = active.length ? Math.min(storeUI.dl.showIndex, active.length - 1) : 0;
   storeUI.dl.showIndex = idx;
   if (active.length) dlRotateEnsure(); else dlRotateStop();
