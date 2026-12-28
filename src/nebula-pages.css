@@ -1549,29 +1549,21 @@ input:focus, select:focus, textarea:focus {
 /* 设置内容区底部留白：手柄焦点到最后一项时，卡片底边、描述与焦点光晕均完整可见 */
 #view-settings .settings-content { padding-bottom: 30px; }
 
-/* 10 控制器：与通用/数据管理页统一为分组卡片 + 右对齐文字/箭头样式 */
-#view-settings .set-panel[data-panel="controller"] h2 { font-size: 28px; margin: 0 0 4px; }
-#view-settings .set-panel[data-panel="controller"] .set-group {
-  padding: 3px 14px; margin-bottom: 5px; margin-left: 0; max-width: none;
-  border-radius: 16px; background: rgba(255, 255, 255, .045); border: 1px solid rgba(155, 92, 255, .16);
-}
-#view-settings .set-panel[data-panel="controller"] .set-group-title {
-  font-size: 12px; font-weight: 700; padding-bottom: 0; color: #EDE7FF;
-}
-#view-settings .set-panel[data-panel="controller"] .set-row { min-height: 30px; padding: 0 2px; }
-#view-settings .set-panel[data-panel="controller"] .row-label { font-size: 14px; font-weight: 600; color: #F4F1FF; }
-#view-settings .set-panel[data-panel="controller"] .set-row-ctrl {
-  flex: 0 0 240px; width: 240px; justify-content: flex-end; text-align: right;
-}
+/* 10 控制器：各项完全按设置-通用页样式（分组卡片、行高、字号、右对齐选项与开关尺寸） */
+#view-settings .set-panel[data-panel="controller"] h2 { font-size: 28px; margin: 0 0 10px; }
+#view-settings .set-panel[data-panel="controller"] .set-group { padding: 10px 18px; margin-bottom: 12px; }
+#view-settings .set-panel[data-panel="controller"] .set-group-title { font-size: 16px; padding-bottom: 6px; }
+#view-settings .set-panel[data-panel="controller"] .set-row { min-height: 46px; padding: 4px 2px; }
+#view-settings .set-panel[data-panel="controller"] .row-label { font-size: 16px; }
+#view-settings .set-panel[data-panel="controller"] .set-row-ctrl { justify-content: flex-end; text-align: right; }
 #view-settings .set-panel[data-panel="controller"] .set-row-val {
-  font-size: 14px; font-weight: 600; color: #EDE8FF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 16px; font-weight: 700; color: #EDE8FF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-#view-settings .set-panel[data-panel="controller"] .nx-value-ctrl select { text-align: right; font-size: 14px; }
-#view-settings .set-panel[data-panel="controller"] .nx-val-btn { font-size: 14px; font-weight: 700; color: #EDE8FF; }
-#view-settings .set-panel[data-panel="controller"] .nx-chev { font-size: 18px; }
-#view-settings .set-panel[data-panel="controller"] .set-row input[type="checkbox"] { width: 46px; height: 26px; }
-#view-settings .set-panel[data-panel="controller"] .set-row input[type="checkbox"]::after { width: 20px; height: 20px; }
-#view-settings .set-panel[data-panel="controller"] .set-row input[type="checkbox"]:checked::after { transform: translateX(20px); }
+#view-settings .set-panel[data-panel="controller"] .nx-value-ctrl select { text-align: right; font-size: 16px; }
+#view-settings .set-panel[data-panel="controller"] .nx-val-btn { font-size: 16px; }
+#view-settings .set-panel[data-panel="controller"] .set-row input[type="checkbox"] { width: 54px; height: 30px; }
+#view-settings .set-panel[data-panel="controller"] .set-row input[type="checkbox"]::after { width: 24px; height: 24px; }
+#view-settings .set-panel[data-panel="controller"] .set-row input[type="checkbox"]:checked::after { transform: translateX(24px); }
 
 /* 11 模拟器配置：「其他可下载核心」列表与下方按钮焦点框统一为全局霓虹粉紫焦点色 */
 #view-settings .set-panel[data-panel="cores"] .emu-row.gp-focus,

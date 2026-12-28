@@ -274,6 +274,22 @@
                 <option value="none" data-i18n="不显示">不显示</option>
               </select><span class="nx-chev">›</span></div>
             </div>
+            <div class="set-row" id="nx-row-ui-scale">
+              <div class="set-row-info"><div class="row-label" data-i18n="界面缩放">界面缩放</div></div>
+              <div class="set-row-ctrl nx-value-ctrl"><select id="nx-ui-scale" class="nx-tile-select" data-i18n-aria="界面缩放" aria-label="界面缩放"><option value="85">85%</option><option value="100">100%</option><option value="115">115%</option><option value="125">125%</option></select><span class="nx-chev">›</span></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="显示时钟">显示时钟</div></div>
+              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-clock"></label></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="显示电量">显示电量</div></div>
+              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-battery"></label></div>
+            </div>
+            <div class="set-row">
+              <div class="set-row-info"><div class="row-label" data-i18n="启动时播放片头动画">启动时播放片头动画</div></div>
+              <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-intro"></label></div>
+            </div>
           </div>
           <div class="hidden" aria-hidden="true">
             <select id="s-clock24"><option value="24">24</option><option value="12">12</option></select>
@@ -326,25 +342,6 @@
               <div class="set-row" id="nx-row-vrr">
                 <div class="set-row-info"><div class="row-label" data-i18n="可变刷新率">可变刷新率</div></div>
                 <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="nx-vrr-toggle"></label></div>
-              </div>
-            </div>
-            <div class="set-group nx-display-extra">
-              <div class="set-group-title" data-i18n="界面与提示">界面与提示</div>
-              <div class="set-row" id="nx-row-ui-scale">
-                <div class="set-row-info"><div class="row-label" data-i18n="界面缩放">界面缩放</div></div>
-                <div class="set-row-ctrl nx-value-ctrl"><select id="nx-ui-scale" class="nx-tile-select" data-i18n-aria="界面缩放" aria-label="界面缩放"><option value="85">85%</option><option value="100">100%</option><option value="115">115%</option><option value="125">125%</option></select><span class="nx-chev">›</span></div>
-              </div>
-              <div class="set-row">
-                <div class="set-row-info"><div class="row-label" data-i18n="显示时钟">显示时钟</div></div>
-                <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-clock"></label></div>
-              </div>
-              <div class="set-row">
-                <div class="set-row-info"><div class="row-label" data-i18n="显示电量">显示电量</div></div>
-                <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-battery"></label></div>
-              </div>
-              <div class="set-row">
-                <div class="set-row-info"><div class="row-label" data-i18n="启动时播放片头动画">启动时播放片头动画</div></div>
-                <div class="set-row-ctrl"><label class="check"><input type="checkbox" id="s-intro"></label></div>
               </div>
             </div>
           </div>
