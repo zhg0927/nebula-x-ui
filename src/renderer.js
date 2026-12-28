@@ -3256,6 +3256,7 @@ function openPcLogin(platform) {
 async function pcSyncLibrary() {
   let timer = 0;
   try {
+    toast(t('已开始抓取，可继续浏览其它页面'));
     timer = setInterval(async () => {
       try { storeUI.pc.status = await api.pcStatus(); renderPcStatus(); } catch (e) { /* ignore */ }
     }, 700);
@@ -3263,14 +3264,14 @@ async function pcSyncLibrary() {
     await loadPcStatus();
     const s = storeUI.pc.status && storeUI.pc.status.steam;
     const firstErr = (r && r.errors && r.errors[0]) || (r && r.error) || '';
-    if (!r || !r.ok) toast((r && r.error) || t('同步失败'));
-    else toast(t('已同步 ') + r.count + t(' 款 PC 游戏') + (firstErr ? '（' + firstErr + '）' : ''));
+    if (!r || !r.ok) toast(t('抓取失败：') + ((r && r.error) || t('同步失败')));
+    else toast(t('游戏库更新完成') + (firstErr ? '（' + firstErr + '）' : ''));
     if (s && s.loggedIn && /Web API Key|Steam|游戏详情/i.test(firstErr)) {
       toast(t('Steam 同步遇到问题，可填写或更换 Web API Key 后重试'));
       openSteamKeyModal();
     }
     loadPcList();
-  } catch (e) { toast(t('同步失败：') + e.message); }
+  } catch (e) { toast(t('抓取失败：') + e.message); }
   finally { clearInterval(timer); }
 }
 
