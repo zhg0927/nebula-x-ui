@@ -1592,7 +1592,10 @@ input:focus, select:focus, textarea:focus {
   background: rgba(255, 255, 255, .05); border: 1px solid rgba(155, 92, 255, .18);
   display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; color: #F2F0FF;
 }
-#view-settings .set-panel[data-panel="power"] .nx-pwr-profile span { font-size: 18px; }
+#view-settings .set-panel[data-panel="power"] .nx-pwr-profile .nx-pwr-ico {
+  width: 26px; height: 26px; flex: 0 0 26px; object-fit: contain;
+  filter: brightness(0) invert(1);
+}
 #view-settings .set-panel[data-panel="power"] .nx-pwr-profile b { font-size: 14px; font-weight: 800; }
 #view-settings .set-panel[data-panel="power"] .nx-pwr-profile em { font-size: 12px; font-style: normal; color: #A99FD0; }
 #view-settings .set-panel[data-panel="power"] .nx-pwr-profile.active {
