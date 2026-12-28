@@ -89,6 +89,9 @@ let gpCool = 0;
 let keyCapture = null; // { action, lastKey, holdStart, confirmed }
 let gpPrevMatch = {};  // 各 action 上一帧是否匹配，用于边沿触发
 let gpPrevPressed = new Set(); // 上一帧按下的按键集合，用于判断"新按键按下"
+// 肩键（LB/RB）独立锁存与去抖：不依赖共享 gpPrevPressed，避免轮询卡顿/其它分支污染导致偶发漏翻页
+const gpShoulderLatch = { lb: false, rb: false };
+const gpShoulderLast = { lb: 0, rb: 0 };
 
 const FOCUS_SEL = 'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), .game-card, .store-card, .app-card, .radio-card, .scan-row, .detail-shot, [tabindex="0"]';
 
@@ -230,15 +233,6 @@ function bindingMatches(action, pressedSet) {
   const combo = bindings()[action] || [];
   if (!combo.length || combo.length !== pressedSet.size) return false;
   return combo.every(id => pressedSet.has(id));
-}
-
-// 肩键（LB/RB 翻页）专用边沿检测：组合键全部按下且至少一个在本帧新按下即可触发。
-// 不依赖 gpPrevMatch，也不因摇杆微漂移等额外按键导致精确匹配失败，避免偶发漏翻页。
-function bindingEdge(action, pressedSet, prevPressed) {
-  const combo = bindings()[action] || [];
-  if (!combo.length) return false;
-  return combo.every(id => pressedSet.has(id)) &&
-    combo.some(id => pressedSet.has(id) && !prevPressed.has(id));
 }
 
 const HINT_KEY_COLORS = {
@@ -2796,12 +2790,59 @@ function cycleStoreTab(delta) {
 function storePageStep(delta) {
   if (currentView !== 'store' || overlayOpen()) return;
   const st = storeUI.tab === 'pc' ? storeUI.pc : storeUI;
+  // 页数元数据可能滞后于实际总数，按总条数兜底修正，避免误判"已到末页"
+  if (st.total > 0 && st.pageSize > 0) st.pages = Math.max(st.pages || 1, Math.ceil(st.total / st.pageSize));
   const n = st.page + delta;
   if (n < 1 || n > st.pages || n === st.page) return;
   st.page = n;
   storeUI.pendingEnter = true;
   if (storeUI.tab === 'pc') loadPcList(true);
   else loadStoreList(true);
+}
+
+// 肩键统一动作：-1=LB，1=RB；60ms 去抖，硬件事件与轮询共用
+function shoulderAction(delta, ts) {
+  const key = delta < 0 ? 'lb' : 'rb';
+  if (ts - gpShoulderLast[key] < 60) return;
+  if (introActive || storeSearching || keyCapture || padTestOpen || editingText() || smModalOpen()) return;
+  if (lightboxOpen()) {
+    gpShoulderLast[key] = ts;
+    lightboxStep(delta);
+    return;
+  }
+  if (overlayOpen()) return;
+  if (currentView === 'detail') {
+    gpShoulderLast[key] = ts;
+    stepDetailGame(delta);
+  } else if (currentView === 'store') {
+    gpShoulderLast[key] = ts;
+    storePageStep(delta);
+  }
+}
+
+// 同步肩键锁存状态（用于屏蔽分支，避免恢复后残留按键被误判为新按下）
+function syncShoulderLatch(pressedSet) {
+  const kb = bindings();
+  gpShoulderLatch.lb = (kb.prevTab || []).length > 0 && kb.prevTab.every(id => pressedSet.has(id));
+  gpShoulderLatch.rb = (kb.nextTab || []).length > 0 && kb.nextTab.every(id => pressedSet.has(id));
+}
+
+// 独立锁存肩键按下边沿，不受 gpPrevPressed / gpPrevMatch 影响
+function pollShoulder(pressedSet, ts) {
+  const kb = bindings();
+  const lbHeld = (kb.prevTab || []).length > 0 && kb.prevTab.every(id => pressedSet.has(id));
+  const rbHeld = (kb.nextTab || []).length > 0 && kb.nextTab.every(id => pressedSet.has(id));
+  const lbNew = lbHeld && !gpShoulderLatch.lb;
+  const rbNew = rbHeld && !gpShoulderLatch.rb;
+  gpShoulderLatch.lb = lbHeld;
+  gpShoulderLatch.rb = rbHeld;
+  if (lbNew && rbNew) return; // 两侧同时按下视为误触/抖动
+  if (lbNew) shoulderAction(-1, ts);
+  else if (rbNew) shoulderAction(1, ts);
+  // 长按自愈/连续翻页：肩键按住超过 700ms 仍未收到松开帧时，按一次新按下处理，
+  // 避免渲染卡顿漏采松开边沿后锁存永久卡住导致后续按 RB 无反应
+  if (lbHeld && !lbNew && ts - gpShoulderLast.lb >= 700) shoulderAction(-1, ts);
+  if (rbHeld && !rbNew && ts - gpShoulderLast.rb >= 700) shoulderAction(1, ts);
 }
 
 /* ---------- 电视式首字母搜索（X 键） ---------- */
@@ -6411,7 +6452,8 @@ function vibrate(kind) {
   } catch (e) { toast(t('震动调用失败')); }
 }
 
-// 手柄轮询永不因单次界面异常中断：把每帧逻辑包在 gamepadTick 中，由本循环兜底
+// 手柄轮询永不因单次界面异常中断：把每次轮询逻辑包在 gamepadTick 中，由本函数兜底
+// 使用独立 16ms 定时器而非 requestAnimationFrame，避免商店加载/渲染卡顿导致肩键按下边沿漏采
 function gamepadLoop(ts) {
   try {
     gamepadTick(ts);
@@ -6419,8 +6461,6 @@ function gamepadLoop(ts) {
     console.error('[NebulaX UI] gamepadTick error', e);
     gpPrevMatch = {};
     gpPrevPressed = new Set();
-  } finally {
-    requestAnimationFrame(gamepadLoop);
   }
 }
 
@@ -6433,6 +6473,7 @@ function gamepadTick(ts) {
   if (introActive || storeSearching) {
     gpPrevMatch = {};
     gpPrevPressed = new Set(pressedSet);
+    syncShoulderLatch(pressedSet);
     return;
   }
   // 检测面板打开时独占手柄：按键只用于检测图点亮与原始数据展示，
@@ -6472,6 +6513,7 @@ function gamepadTick(ts) {
     }
     gpPrevMatch = {};
     gpPrevPressed = new Set(pressedSet);
+    syncShoulderLatch(pressedSet);
     return;
   }
   if (currentView === 'settings') {
@@ -6500,6 +6542,7 @@ function gamepadTick(ts) {
     updateCaptureDisplay(pressedSet);
     gpPrevMatch = {};
     gpPrevPressed = new Set(pressedSet);
+    syncShoulderLatch(pressedSet);
     return;
   }
 
@@ -6516,8 +6559,7 @@ function gamepadTick(ts) {
     };
     // 截图放大期间：仅支持页面提示的按键（LB/RB 翻页、B 关闭），方向键不翻页
     if (lightboxOpen()) {
-      if (bindingEdge('prevTab', pressedSet, gpPrevPressed)) lightboxStep(-1);
-      if (bindingEdge('nextTab', pressedSet, gpPrevPressed)) lightboxStep(1);
+      pollShoulder(pressedSet, ts);
       if (fire('cancel')) back();
       gpPrevMatch = {};
       gpPrevPressed = new Set(pressedSet);
@@ -6531,6 +6573,7 @@ function gamepadTick(ts) {
       fire('favorite'); fire('media'); fire('prevTab'); fire('nextTab');
       fire('settings'); fire('home'); fire('taskmgr'); fire('showFrontend');
       gpPrevPressed = new Set(pressedSet);
+      syncShoulderLatch(pressedSet);
       return;
     }
 
@@ -6551,6 +6594,7 @@ function gamepadTick(ts) {
       if (fire('cancel')) smBack();
       if (fire('confirm')) activate();
       gpPrevPressed = new Set(pressedSet);
+      syncShoulderLatch(pressedSet);
       return;
     }
 
@@ -6560,14 +6604,7 @@ function gamepadTick(ts) {
     if (fire('favorite')) { if (vkState && modalOpen()) vkPress('BKSP'); else if (currentView === 'home' && !overlayOpen()) openHomeSort(); else quickFavorite(); }
     if (fire('media')) { if (vkState && modalOpen()) vkPress('SYM'); else if (currentView === 'home' && !overlayOpen()) openTvSearch(); else quickDownload(); }
     // LB/RB 不再切换主菜单：详情页切换上/下一个游戏，商店页对当前游戏库翻页
-    if (bindingEdge('prevTab', pressedSet, gpPrevPressed)) {
-      if (currentView === 'detail') stepDetailGame(-1);
-      else if (currentView === 'store') storePageStep(-1);
-    }
-    if (bindingEdge('nextTab', pressedSet, gpPrevPressed)) {
-      if (currentView === 'detail') stepDetailGame(1);
-      else if (currentView === 'store') storePageStep(1);
-    }
+    pollShoulder(pressedSet, ts);
     if (fire('prevStoreTab') && currentView === 'store' && !overlayOpen()) cycleStoreTab(-1);
     if (fire('nextStoreTab') && currentView === 'store' && !overlayOpen()) cycleStoreTab(1);
     if (fire('settings') && !overlayOpen()) switchView('settings');
@@ -6948,6 +6985,19 @@ async function init() {
   setInterval(refreshStatusBarIcons, 30000);
   window.addEventListener('gamepadconnected', refreshStatusBarIcons);
   window.addEventListener('gamepaddisconnected', refreshStatusBarIcons);
+  // 支持 Gamepad Button Events 时作为肩键硬件事件补充，避免轮询漏采短按；
+  // 与轮询共用独立锁存与 60ms 去抖，不会重复翻页
+  if ('ongamepadbuttondown' in window) {
+    window.addEventListener('gamepadbuttondown', e => {
+      if (e.button !== 4 && e.button !== 5) return;
+      const k = e.button === 4 ? 'lb' : 'rb';
+      gpShoulderLatch[k] = true;
+      shoulderAction(e.button === 4 ? -1 : 1, performance.now());
+    });
+    window.addEventListener('gamepadbuttonup', e => {
+      if (e.button === 4 || e.button === 5) gpShoulderLatch[e.button === 4 ? 'lb' : 'rb'] = false;
+    });
+  }
   api.onToast(p => toast(p.message));
   // 硬件音量键 / 系统混音器改动音量时实时同步主音量显示与静音图标
   if (api.onAudioChanged) api.onAudioChanged(e => {
@@ -6973,7 +7023,7 @@ async function init() {
     if (smModalOpen()) renderMapModal();
     toast(t('模拟器手柄映射已同步'));
   });
-  requestAnimationFrame(gamepadLoop);
+  setInterval(() => gamepadLoop(performance.now()), 16);
 }
 
 init().catch(err => {
