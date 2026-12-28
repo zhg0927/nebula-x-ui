@@ -454,12 +454,10 @@
       try { if (emu.menu && emu.menu.mousemoveListener) emu.removeEventListener(emu.menu.mousemoveListener); } catch (e) {}
       if (emu.menu) { emu.menu.open = () => {}; emu.menu.toggle = () => {}; emu.menu.close = () => {}; }
       if (emu.menuToggle) emu.menuToggle.remove();
-      // 禁用控制设置、缓存管理器、Disks 菜单的实例入口
+      // 禁用缓存管理器入口；注意不能置空/禁用 EJS 的 diskParent 与 setupDisksMenu，
+      // 否则 EJS 在内核加载完成后的 startGame() 中访问 diskParent.style 会抛异常导致「无法启动游戏」。
+      // 只把原菜单条（含磁盘/控制设置面板）从可见 DOM 摘除，EJS 内部引用保持完整。
       emu.openCacheMenu = () => {};
-      emu.setupDisksMenu = () => {};
-      if (emu.disksMenu) emu.disksMenu.remove();
-      if (emu.diskParent) emu.diskParent.remove();
-      emu.disksMenu = null; emu.diskParent = null;
       if (emu.controlMenu) emu.controlMenu.style.display = 'none';
       // 2. 建立中央菜单容器
       const dim = document.createElement('div'); dim.id = 'nx-emu-dim';
@@ -510,9 +508,10 @@
         box.appendChild(row);
         volumeEl = vol;
       }
-      // 5. 仅保留设置子面板与音量容器的 EJS 原生引用（磁盘菜单容器彻底丢弃）
+      // 5. 仅迁移设置子面板与音量容器的 EJS 原生引用；磁盘容器留在原菜单条内随其一并摘除，
+      //    但保留 diskParent.parentElement 链条，避免 EJS 内部尺寸回调空引用。
       [...bar.children].forEach(ch => {
-        if (ch.id === 'ejs_disksMenu') { ch.remove(); return; }
+        if (ch.id === 'ejs_disksMenu') return;
         ch.classList.add('nx-ejs-host'); box.appendChild(ch);
       });
       document.body.appendChild(dim);
