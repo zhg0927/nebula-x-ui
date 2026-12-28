@@ -244,22 +244,26 @@ function hintKeyHtml(txt) {
   }).join('');
 }
 
+// 各页面实际生效的手柄功能：按 gamepadTick / activate / back / quickFavorite / quickDownload 对齐，
+// 页面上用不上的按键不再出现在底部提示中；用到但原先漏掉的按键补进提示。
+function gpHintItems() {
+  return {
+    home:      [['A', '开始游戏'], ['B', '返回'], ['X', '排序'], ['Y', '搜索'], ['LB/RB', '切换菜单']],
+    recent:    [['A', '开始游戏'], ['B', '返回'], ['Y', '移除记录'], ['LB/RB', '切换菜单']],
+    favorites: [['A', '开始游戏'], ['B', '返回'], ['Y', '取消收藏'], ['LB/RB', '切换菜单']],
+    apps:      [['A', '开始游戏'], ['B', '返回'], ['X', '导入应用'], ['Y', '删除应用'], ['LB/RB', '切换菜单']],
+    store:     [['A', '购买'], ['B', '返回'], ['X', '搜索'], ['Y', '更新游戏库'], ['LB/RB', '切换菜单'], ['LT/RT', '切换商店']],
+    study:     [['A', '确认'], ['B', '返回'], ['LB/RB', '切换菜单']],
+    settings:  [['A', '确认'], ['B', '返回'], ['LB/RB', '切换菜单']],
+    detail:    [['A', '开始游戏'], ['B', '返回'], ['X', '收藏'], ['Y', '更新素材'], ['LB/RB', '切换游戏']]
+  };
+}
 function updateGpHint() {
   const hint = $('#gp-hint');
   if (!hint) return;
   const key = (txt, label) => '<span class="gp-key">' + hintKeyHtml(txt) + '</span><span>' + label + '</span>';
-  const viewName = { home: t('全部游戏'), recent: t('最近游玩'), favorites: t('游戏收藏'), apps: t('我的应用'), store: t('游戏商店'), study: t('学习园地'), settings: t('设置'), detail: t('游戏详情') }[currentView] || t('全部游戏');
-  hint.innerHTML = currentView === 'settings'
-    ? key('A', t('确认')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换菜单'))
-    : currentView === 'detail'
-    ? key('A', t('开始游戏')) + key('B', t('返回')) + key('X', t('收藏')) + key('Y', t('更多'))
-    : currentView === 'apps'
-    ? key('A', t('开始游戏')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换菜单'))
-    : currentView === 'store'
-    ? key('A', t('购买')) + key('B', t('返回')) + key('X', t('愿望单')) + key('Y', t('搜索'))
-    : currentView === 'study'
-    ? key('A', t('确认')) + key('B', t('返回')) + key('LB/RB', t('切换菜单'))
-    : key('A', t('开始游戏')) + key('B', t('返回')) + key('X', t('排序')) + key('Y', t('搜索')) + key('LB/RB', t('切换菜单'));
+  const list = gpHintItems()[currentView] || gpHintItems().home;
+  hint.innerHTML = list.map(([txt, label]) => key(txt, label)).join('');
 }
 
 // 把当前手柄类型与自定义按键映射转成提示文字（例如 Xbox 的 LB / B）
