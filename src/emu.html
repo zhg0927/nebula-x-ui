@@ -17,8 +17,37 @@
   #err b{font-size:18px;color:#ff5f6d}
   #err p{font-size:13px;color:#98a1b0;max-width:560px;line-height:1.7}
   #err button{margin-top:10px;padding:10px 26px;background:#1c2130;border:1px solid #3a4356;color:#e8edf5;border-radius:10px;font-size:14px;cursor:pointer}
-  /* ===== Select + A 暂停游戏，屏幕中央方形按钮菜单（逐项对照原触摸菜单，原触摸菜单已删除） ===== */
-  .ejs_menu_toggle { display: none !important; }
+  /* ===== Select + A 暂停游戏，屏幕中央方形按钮菜单（原触摸菜单已彻底删除） ===== */
+  /* 原底部触摸菜单条、悬浮菜单按钮、磁盘/控制设置面板一律不可见，点击屏幕不会再唤出 */
+  .ejs_menu_bar, .ejs_menu_bar_hidden, .ejs_menu_toggle, #ejs_disksMenu, .ejs_control_body { display: none !important; }
+  /* 退出确认弹窗：与中央菜单同风格的方形按钮（确定 / 取消） */
+  #nx-exit-confirm {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 560px; box-sizing: border-box; z-index: 10005;
+    display: none; flex-direction: column;
+    background: #141822; border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .72);
+    padding: 24px 24px 28px;
+  }
+  body.nx-ejs-exit-confirm-open #nx-exit-confirm { display: flex; }
+  #nx-exit-confirm .nx-ejs-confirm-title {
+    font-size: 20px; font-weight: 700; color: #fff; text-align: center; padding: 8px 0 22px;
+  }
+  #nx-exit-confirm .nx-ejs-confirm-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+  }
+  #nx-exit-confirm .nx-ejs-confirm-btn {
+    height: 96px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .09);
+    background: #1c2230; color: #dbe3f0; font-size: 16px; font-weight: 600; cursor: pointer;
+    outline: none; box-shadow: none;
+  }
+  #nx-exit-confirm .nx-ejs-confirm-btn:hover { background: #252d40; color: #fff; }
+  #nx-exit-confirm .nx-ejs-confirm-btn.nx-ejs-gp-focus,
+  #nx-exit-confirm .nx-ejs-confirm-btn.nx-ejs-gp-focus:hover {
+    outline: 2px solid #93faf7 !important; outline-offset: -2px;
+    box-shadow: 0 0 8px rgba(147, 250, 247, .45) !important;
+    background: rgba(147, 250, 247, .16) !important; color: #FFFFFF !important;
+  }
   #nx-emu-dim {
     position: fixed; inset: 0; z-index: 9998;
     background: rgba(0, 0, 0, .72); pointer-events: none; display: none;
@@ -222,11 +251,19 @@
     window.EJS_language = cfg.language || 'zh-CN';
     window.EJS_volume = 0.8;
     window.EJS_defaultOptions = {};
-    // 模拟器手柄映射双向同步：
-    // EJS 自带 GamepadHandler 统一处理游戏输入与内置「控制设置」按键映射（不能 terminate）。
-    // UI「设置 → 控制器 → 控制器设置 → 模拟器手柄」(settings.emuBindings) 为唯一真源：
+    // 从 EJS 构建阶段就关掉不需要的按钮，确保底部触摸菜单中也不再生成：
+    // 暂停/开始/全屏、控制设置、缓存管理器、Disks 全部移除。
+    window.EJS_Buttons = {
+      playPause: false,
+      fullscreen: false,
+      gamepad: false,
+      cacheManager: false,
+      diskButton: false
+    };
+    // 模拟器手柄映射单向同步：
+    // UI「设置 → 控制器 → 控制器设置 → 模拟器手柄」(settings.emuBindings) 为唯一真源。
     // 进入模拟器时按 UI 绑定注入 EJS 原生 controls[0][id].value2（EJS 原生标签字符串），
-    // 用户在 EJS 内置「控制设置」改键时再回写 UI，避免 EJS 每游戏独立存档反向覆盖 UI 设置。
+    // 运行中若 EJS 端映射与之不符立即纠正，不再从 EJS 反向回写 UI。
     const EMU_ID = {
       emuB: 0, emuY: 1, emuSelect: 2, emuStart: 3,
       emuUp: 4, emuDown: 5, emuLeft: 6, emuRight: 7,
@@ -278,22 +315,21 @@
       }
       return Number.isInteger(idx) && idx >= 0 && idx <= 15 ? (IDX_PAD_KEY[idx] || null) : null;
     }
-    // 只读取当前内核方案存在的控制项，避免把该方案不支持的键以 [] 回写 UI 导致绑定丢失
-    function readEjsBindings(emu) {
+    // 只比对当前内核方案存在的控制项；UI 绑定是唯一真源，发现不一致即纠正，不反向回写 UI
+    function bindingsMatch(emu, bindings) {
       const c = emu && emu.controls && emu.controls[0];
-      if (!c) return null;
-      const used = new Set();
-      const out = {};
-      let any = false;
-      emuActions.forEach(act => {
+      if (!c) return true;
+      const usedIdx = new Set();
+      for (const act of emuActions) {
         const id = EMU_ID[act];
-        if (!c[id]) return;
-        any = true;
-        const key = ejsValue2ToKey(c[id].value2);
-        if (key && !used.has(key)) { used.add(key); out[act] = [key]; }
-        else out[act] = [];
-      });
-      return any ? out : null;
+        if (!c[id]) continue;
+        const key = (bindings[act] || [])[0];
+        const idx = PAD_KEY_IDX[key];
+        const expectKey = (idx === undefined || usedIdx.has(idx)) ? null : key;
+        if (idx !== undefined && !usedIdx.has(idx)) usedIdx.add(idx);
+        if (ejsValue2ToKey(c[id].value2) !== expectKey) return false;
+      }
+      return true;
     }
     function applyEjsBindings(emu, bindings) {
       const c = emu && emu.controls && emu.controls[0];
@@ -327,18 +363,19 @@
     }
     let desiredBindings = normalizeBindings(cfg.emuBindings || DEFAULT_EMU_BINDINGS);
 
-    // ===== Select + A 暂停游戏，屏幕中央方形按钮菜单（逐项对照原触摸菜单，原触摸菜单已删除） =====
+    // ===== Select + A 暂停游戏，屏幕中央方形按钮菜单（原触摸菜单已彻底删除） =====
     let menuGpInstalled = false;
     let menuActive = false;
     let menuFocus = null;
     let menuLayoutDone = false;
     let volumeEl = null;
     let settingsBtnEl = null;
-    let diskBtnEl = null;
+    let exitBtnEl = null;
+    let exitConfirmEl = null;
     const heldBtns = new Set();
     const removedBtns = new Set();
     const autoResumeBtns = new Set();
-    const MENU_FOCUS_SEL = '.ejs_settings_main_bar, .ejs_back_button, .ejs_option_row, .ejs_menu_button, .ejs_button_style, a.ejs_button, .ejs_button_button, .ejs_popup_submit, .ejs_cheat_row label, .ejs_cheat_row_button, .ejs_control_set_button, .ejs_control_player_bar li a, .ejs_netplay_join_button, .ejs_context_menu li a, button, input[type="range"], input[type="text"]';
+    const MENU_FOCUS_SEL = '.ejs_settings_main_bar, .ejs_back_button, .ejs_option_row, .ejs_menu_button, .ejs_button_style, a.ejs_button, .ejs_button_button, .ejs_popup_submit, .ejs_cheat_row label, .ejs_cheat_row_button, .ejs_netplay_join_button, .ejs_context_menu li a, button, input[type="range"], input[type="text"]';
     const idxSet = acts => {
       const s = new Set();
       acts.forEach(a => { const i = PAD_KEY_IDX[(desiredBindings[a] || [])[0]]; if (i !== undefined) s.add(i); });
@@ -368,38 +405,99 @@
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0;
     };
-    // 逐项迁移 EJS 原触摸菜单，重排为屏幕中央方形按钮网格；删除暂停/开始/进入全屏/退出全屏
+    // 退出确认弹窗：确定 / 取消（与中央菜单同风格，默认聚焦取消避免误触）
+    function createExitConfirm(emu) {
+      if (exitConfirmEl) return exitConfirmEl;
+      const box = document.createElement('div');
+      box.id = 'nx-exit-confirm';
+      const title = document.createElement('div');
+      title.className = 'nx-ejs-confirm-title';
+      title.textContent = '确定要退出模拟器吗？';
+      const grid = document.createElement('div');
+      grid.className = 'nx-ejs-confirm-grid';
+      const ok = document.createElement('button');
+      ok.type = 'button'; ok.className = 'nx-ejs-confirm-btn nx-ejs-confirm-ok'; ok.textContent = '确定';
+      const cancel = document.createElement('button');
+      cancel.type = 'button'; cancel.className = 'nx-ejs-confirm-btn nx-ejs-confirm-cancel'; cancel.textContent = '取消';
+      ok.addEventListener('click', () => {
+        closeExitConfirm(emu, false);
+        if (typeof emu.callEvent === 'function') emu.callEvent('exit');
+        setTimeout(() => {
+          if (window.emuApi && window.emuApi.close) window.emuApi.close();
+          else window.close();
+        }, 400);
+      });
+      cancel.addEventListener('click', () => closeExitConfirm(emu, true));
+      grid.appendChild(ok); grid.appendChild(cancel);
+      box.appendChild(title); box.appendChild(grid);
+      document.body.appendChild(box);
+      exitConfirmEl = box;
+      return box;
+    }
+    function openExitConfirm(emu) {
+      createExitConfirm(emu);
+      document.body.classList.add('nx-ejs-exit-confirm-open');
+      syncMenuFocus(emu);
+    }
+    function closeExitConfirm(emu, backToMenu = true) {
+      document.body.classList.remove('nx-ejs-exit-confirm-open');
+      syncMenuFocus(emu);
+      if (backToMenu && exitBtnEl && isShown(exitBtnEl)) setMenuFocus(exitBtnEl);
+    }
+    // 启动即执行：彻底删除原触摸菜单条与唤出入口，把按钮重排为中央方形网格
     const ensureEjsMenuLayout = emu => {
       if (menuLayoutDone || !emu || !emu.elements || !emu.elements.menu) return;
       const bar = emu.elements.menu;
       const bb = emu.elements.bottomBar || {};
-      // 1. 彻底关闭 EJS 原触摸菜单的唤出入口（鼠标移至底部、点击、Start、虚拟菜单按钮）
+      // 1. 彻底关闭 EJS 原触摸菜单的全部唤出入口（鼠标移动/点击、Start、悬浮菜单按钮、定时显示）
       emu.createBottomMenuBarListeners = () => {};
       try { if (emu.menu && emu.menu.mousemoveListener) emu.removeEventListener(emu.menu.mousemoveListener); } catch (e) {}
-      if (emu.menuToggle) emu.menuToggle.style.display = 'none';
+      if (emu.menu) { emu.menu.open = () => {}; emu.menu.toggle = () => {}; emu.menu.close = () => {}; }
+      if (emu.menuToggle) emu.menuToggle.remove();
+      // 禁用控制设置、缓存管理器、Disks 菜单的实例入口
+      emu.openCacheMenu = () => {};
+      emu.setupDisksMenu = () => {};
+      if (emu.disksMenu) emu.disksMenu.remove();
+      if (emu.diskParent) emu.diskParent.remove();
+      emu.disksMenu = null; emu.diskParent = null;
+      if (emu.controlMenu) emu.controlMenu.style.display = 'none';
       // 2. 建立中央菜单容器
       const dim = document.createElement('div'); dim.id = 'nx-emu-dim';
       const box = document.createElement('div'); box.id = 'nx-emu-menu';
       const title = document.createElement('div'); title.className = 'nx-ejs-menu-title'; title.textContent = '游戏菜单';
       const grid = document.createElement('div'); grid.className = 'nx-ejs-grid';
       box.appendChild(title); box.appendChild(grid);
-      // 3. 删除暂停/开始/进入全屏/退出全屏，其余按原触摸菜单顺序逐项迁移
+      // 3. 删除暂停/开始/全屏、控制设置、缓存管理器、磁盘；其余按原触摸菜单顺序逐项迁移
+      const pickBtn = v => { const b = Array.isArray(v) ? v[0] : v; return b && b.tagName ? b : null; };
       const rmBtn = v => {
-        const btn = Array.isArray(v) ? v[0] : v;
-        if (btn && btn.tagName) { btn.remove(); removedBtns.add(btn); }
+        const btn = pickBtn(v);
+        if (btn) { btn.remove(); removedBtns.add(btn); }
       };
       [...(bb.playPause || []), ...(bb.fullscreen || [])].forEach(rmBtn);
+      [bb.gamepad, bb.cacheManager, bb.diskButton].forEach(rmBtn);
       [bb.restart, bb.loadState, bb.loadSavFiles].forEach(v => {
-        const btn = Array.isArray(v) ? v[0] : v;
-        if (btn && btn.tagName) autoResumeBtns.add(btn);
+        const btn = pickBtn(v);
+        if (btn) autoResumeBtns.add(btn);
       });
-      const pickBtn = v => { const b = Array.isArray(v) ? v[0] : v; return b && b.tagName ? b : null; };
       const sb = bb.settings && bb.settings[0];
       settingsBtnEl = Array.isArray(sb) ? sb[0] : sb;
-      diskBtnEl = pickBtn(bb.diskButton) || bar.querySelector('.ejs_disk_parent .ejs_menu_button, #ejs_disksMenu .ejs_menu_button');
+      const nativeExitBtn = pickBtn(bb.exit);
       [...bar.querySelectorAll('.ejs_menu_button')]
-        .filter(btn => !removedBtns.has(btn))
-        .forEach(btn => grid.appendChild(btn));
+        .filter(btn => !removedBtns.has(btn) && !btn.closest('#ejs_disksMenu'))
+        .forEach(btn => {
+          if (btn === nativeExitBtn) {
+            // 移除 EJS 原生退出按钮（其自带确认弹窗无新确定/取消），换成中央确认弹窗入口
+            const clone = btn.cloneNode(true);
+            clone.classList.add('nx-ejs-exit-btn');
+            clone.addEventListener('click', () => openExitConfirm(emu));
+            grid.appendChild(clone);
+            exitBtnEl = clone;
+            removedBtns.add(btn);
+            btn.remove();
+            return;
+          }
+          grid.appendChild(btn);
+        });
       // 4. 迁移原触摸菜单的音量滑块，支持手柄左右键调节
       const vol = bar.querySelector('input[data-range="volume"]');
       if (vol) {
@@ -412,23 +510,28 @@
         box.appendChild(row);
         volumeEl = vol;
       }
-      // 5. 迁移原菜单条内的子容器（设置/磁盘/音量等），保留 EJS 原生面板与事件链路
-      [...bar.children].forEach(ch => { ch.classList.add('nx-ejs-host'); box.appendChild(ch); });
+      // 5. 仅保留设置子面板与音量容器的 EJS 原生引用（磁盘菜单容器彻底丢弃）
+      [...bar.children].forEach(ch => {
+        if (ch.id === 'ejs_disksMenu') { ch.remove(); return; }
+        ch.classList.add('nx-ejs-host'); box.appendChild(ch);
+      });
       document.body.appendChild(dim);
       document.body.appendChild(box);
       // 6. 从 DOM 删除原触摸菜单条本身：EJS 引用仍有效，但不再显示、不响应触摸
       if (bar.parentNode) bar.parentNode.removeChild(bar);
       menuLayoutDone = true;
     };
-    // 当前激活的子菜单/弹窗（优先级由高到低）
+    // 当前激活的子菜单/弹窗（优先级由高到低，退出确认弹窗最高）
     const activeSubPanel = emu => {
       if (!emu) return null;
+      const confirm = document.getElementById('nx-exit-confirm');
       const extra = [...document.querySelectorAll('#game > .ejs_popup_container, #game > .ejs_cheat_parent, #nx-emu-menu .ejs_settings_parent')];
       const list = [
+        confirm && isShown(confirm) ? confirm : null,
         emu.currentPopup,
         emu.elements && emu.elements.contextmenu,
         ...extra,
-        emu.cheatMenu, emu.controlMenu, emu.netplayMenu, emu.disksMenu, emu.settingsMenu
+        emu.cheatMenu, emu.netplayMenu, emu.settingsMenu
       ];
       return list.find(el => el && isShown(el)) || null;
     };
@@ -442,7 +545,9 @@
       if (!root) return [];
       const sel = root.id === 'nx-emu-menu'
         ? '.nx-ejs-grid .ejs_menu_button, .nx-ejs-volume input[type="range"]'
-        : MENU_FOCUS_SEL;
+        : root.id === 'nx-exit-confirm'
+          ? '.nx-ejs-confirm-btn'
+          : MENU_FOCUS_SEL;
       const out = [];
       root.querySelectorAll(sel).forEach(el => {
         if (isShown(el) && !removedBtns.has(el) && !out.includes(el)) out.push(el);
@@ -472,7 +577,9 @@
         if (first) pick = first;
       } else if (sub) {
         // 退出确认等弹窗默认聚焦「取消」，避免误触退出
-        const cancel = [...sub.querySelectorAll('a.ejs_button, button')].find(b => /cancel|取消/i.test(b.textContent || ''));
+        const cancel = sub.id === 'nx-exit-confirm'
+          ? sub.querySelector('.nx-ejs-confirm-cancel')
+          : [...sub.querySelectorAll('a.ejs_button, button')].find(b => /cancel|取消/i.test(b.textContent || ''));
         if (cancel) pick = cancel;
       }
       setMenuFocus(pick);
@@ -523,11 +630,11 @@
     const closeEjsMenu = (emu, resume = true) => {
       clearMenuFocus();
       menuActive = false;
-      document.body.classList.remove('nx-ejs-menu-open', 'nx-ejs-sub-open');
+      document.body.classList.remove('nx-ejs-menu-open', 'nx-ejs-sub-open', 'nx-ejs-exit-confirm-open');
       if (!emu) return;
       if (emu.closeSettingsMenu) emu.closeSettingsMenu();
       if (emu.closePopup) emu.closePopup();
-      [emu.elements && emu.elements.contextmenu, emu.cheatMenu, emu.controlMenu, emu.netplayMenu, emu.disksMenu,
+      [emu.elements && emu.elements.contextmenu, emu.cheatMenu, emu.netplayMenu,
        ...document.querySelectorAll('#game > .ejs_cheat_parent')].forEach(el => {
         if (el) el.style.display = 'none';
       });
@@ -549,15 +656,11 @@
       if (!emu) return closeEjsMenu(emu);
       const sub = activeSubPanel(emu);
       if (!sub) return closeEjsMenu(emu);
+      if (sub.id === 'nx-exit-confirm') return closeExitConfirm(emu, true);
       if (sub.classList.contains('ejs_settings_parent')) {
         const panel = [...sub.querySelectorAll('.ejs_parent_option_div')].find(isShown);
         const back = panel && [...panel.querySelectorAll('.ejs_back_button')].find(isShown);
         if (back) { back.click(); syncMenuFocus(emu); return; }
-        if (sub === emu.disksMenu && emu.closeDisksMenu) {
-          emu.closeDisksMenu(); syncMenuFocus(emu);
-          if (diskBtnEl && isShown(diskBtnEl)) setMenuFocus(diskBtnEl);
-          return;
-        }
         if (emu.closeSettingsMenu) {
           emu.closeSettingsMenu(); syncMenuFocus(emu);
           if (settingsBtnEl && isShown(settingsBtnEl)) setMenuFocus(settingsBtnEl);
@@ -632,7 +735,6 @@
     }
     let bootSynced = false;
     let startedSynced = false;
-    let lastSnapshot = '';
 
     function syncOnBoot(emu) {
       if (!emu || !emu.settingsLoaded || !emu.controls || !emu.controls[0]) return false;
@@ -640,31 +742,27 @@
       if (!bootSynced) {
         bootSynced = true;
         applyEjsBindings(emu, desiredBindings);
-        lastSnapshot = JSON.stringify(readEjsBindings(emu) || desiredBindings);
       }
       // EJS 的 saveSettings() 要求 started 才落盘，游戏真正启动后再注入并保存一次
       if (emu.started && !startedSynced) {
         startedSynced = true;
         applyEjsBindings(emu, desiredBindings);
         if (typeof emu.saveSettings === 'function') emu.saveSettings();
-        lastSnapshot = JSON.stringify(readEjsBindings(emu) || desiredBindings);
       }
       return startedSynced;
     }
-    // 轮询：兜底手柄选中 + 捕获 EJS 内置「控制设置」的主动改键（回写 UI）
+    // 轮询：尽早删除原触摸菜单 + 兜底手柄选中 + 强制保持 UI 手柄按键设置为唯一真源
     setInterval(() => {
       const emu = window.EJS_emulator;
-      if (!emu || !emu.settingsLoaded) return;
+      if (!emu) return;
+      ensureEjsMenuLayout(emu);
+      if (!emu.settingsLoaded) return;
       ensureGamepadSelection(emu);
       installMenuGamepad(emu);
       if (!syncOnBoot(emu)) return;
-      const cur = readEjsBindings(emu);
-      if (!cur) return;
-      const snap = JSON.stringify(cur);
-      if (snap === lastSnapshot) return;
-      lastSnapshot = snap;
-      desiredBindings = Object.assign({}, desiredBindings, cur);
-      if (window.emuApi && window.emuApi.syncBindings) window.emuApi.syncBindings(cur);
+      if (bindingsMatch(emu, desiredBindings)) return;
+      applyEjsBindings(emu, desiredBindings);
+      if (emu.started && typeof emu.saveSettings === 'function') emu.saveSettings();
     }, 200);
     // UI 改动「模拟器手柄」时实时写回 EJS 控制设置并持久化
     if (window.emuApi && window.emuApi.onBindingsChanged) {
@@ -674,7 +772,6 @@
         if (emu && emu.settingsLoaded && emu.controls && emu.controls[0]) {
           applyEjsBindings(emu, desiredBindings);
           if (emu.started && typeof emu.saveSettings === 'function') emu.saveSettings();
-          lastSnapshot = JSON.stringify(readEjsBindings(emu) || desiredBindings);
         }
       });
     }
@@ -687,10 +784,11 @@
     });
 
     // 退出游戏后自动关闭模拟器窗口，返回游戏前端。
-    // EmulatorJS 点菜单「退出」时会 callEvent("exit")；用 EJS_ready 钩子在实例就绪时注册，轮询兜底。
+    // 中央菜单「退出」→ 新确认弹窗「确定」时 callEvent("exit")；用 EJS_ready 钩子注册，轮询兜底。
     let exitHooked = false;
     const hookExit = () => {
       const emu = window.EJS_emulator;
+      ensureEjsMenuLayout(emu);
       installMenuGamepad(emu);
       syncOnBoot(emu);
       if (exitHooked) return;
@@ -721,7 +819,7 @@
     const t = setInterval(() => {
       hides++;
       syncOnBoot(window.EJS_emulator);
-      hookExit(); // 兜底：确保实例就绪后注册退出钩子并双向同步手柄映射
+      hookExit(); // 兜底：确保实例就绪后删除原触摸菜单、注册退出钩子并套用 UI 手柄映射
       if (window.EJS_emulator || hides > 120) { $('#loading').classList.add('hide'); }
       if (bootSynced || hides > 120) clearInterval(t);
     }, 500);
