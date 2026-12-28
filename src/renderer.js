@@ -2513,7 +2513,8 @@ function renderStoreDetailJob() {
   const doneTip = j.phase === 'done'
     ? '<p class="hint">' + (j.skipped ? t('完成：已用本地文件入库，更新 ') : t('完成：已入库，下载 ')) + (j.okCount || 0) +
       t(' 项素材') + (j.descOk ? t('，简介已更新') : '') + (j.warn && !j.skipped ? '（' + j.warn + '）' : '') + '</p>'
-    : (j.phase === 'error' && j.error ? '<p class="hint">' + escapeAttr(j.error) + '</p>' : '');
+    : ((j.phase === 'error' || j.phase === 'partial') && (j.error || j.warn)
+      ? '<p class="hint">' + escapeAttr(j.error || j.warn) + '</p>' : '');
   state.innerHTML = dlBarHtml(j) + doneTip;
   const key = j.id + '|' + j.phase;
   if (actions.dataset.boundKey === key) return;
@@ -2521,9 +2522,9 @@ function renderStoreDetailJob() {
   if (j.phase === 'done') {
     actions.innerHTML = '<div class="modal-actions"><button class="btn primary" id="store-dl-close">完成</button></div>';
     $('#store-dl-close').onclick = closeModal;
-  } else if (j.phase === 'error') {
+  } else if (j.phase === 'error' || j.phase === 'partial') {
     actions.innerHTML = '<div class="modal-actions"><button class="btn" id="store-dl-back">返回</button>' +
-      '<button class="btn primary" id="store-dl-retry">重试下载</button></div>';
+      '<button class="btn primary" id="store-dl-retry">' + (j.phase === 'partial' ? t('重试补资料') : t('重试下载')) + '</button></div>';
     $('#store-dl-back').onclick = () => { storeUI.activeJob = ''; storeUI.detailError = ''; renderStoreDetailJob(); setFocus(focusables()[0]); };
     $('#store-dl-retry').onclick = () => { storeUI.activeJob = ''; storeUI.detailError = ''; renderStoreDetailJob(); startStoreDownload(item); };
   } else {
@@ -2545,7 +2546,7 @@ async function startStoreDownload(item) {
   try { r = await api.storeDownload(item.slug, item.platform); }
   catch (e) { fail(e.message); return; }
   if (!r || !r.ok) { fail((r && r.error) || t('未知错误')); return; }
-  const job = { id: r.job, slug: item.slug, name: item.title || item.slug,
+  const job = { id: r.job, slug: item.slug, platform: item.platform, name: item.title || item.slug,
     phase: 'queued', progress: 0, step: t('正在加入下载队列…') };
   dlAddJob('retro', job);
   storeUI.activeJob = job.id;
@@ -2785,7 +2786,7 @@ async function runTvSearch() {
 const DL_RETRO_ACTIVE = ['queued', 'downloading', 'media'];
 const DL_RETRO_PHASE = {
   queued: t('准备中…'), downloading: t('正在下载游戏文件…'), media: t('正在下载封面与资料…'),
-  done: t('已完成'), error: t('下载失败'), unknown: t('任务已失效')
+  done: t('已完成'), partial: t('资料未下载成功'), error: t('下载失败'), unknown: t('任务已失效')
 };
 function dlActive(j) {
   return j.source === 'retro' ? DL_RETRO_ACTIVE.includes(j.phase) : PC_DL_ACTIVE.includes(j.phase);
@@ -2799,10 +2800,17 @@ function dlNormalize(source, st) {
   }
   return o;
 }
+// 同一游戏只保留一条下载记录：怀旧商店按 slug+platform，其余按 source+id
+function dlJobKey(j) {
+  if (!j) return '';
+  if (j.source === 'retro') return 'retro:' + String(j.slug || '') + '|' + String(j.platform || '');
+  return String(j.source || '') + ':' + String(j.id || '');
+}
 function dlAddJob(source, job) {
   job.source = source;
   if (source === 'retro') Object.assign(job, dlNormalize('retro', job));
-  storeUI.dl.jobs = storeUI.dl.jobs.filter(j => !(j.source === source && j.id === job.id));
+  const key = dlJobKey(job);
+  storeUI.dl.jobs = storeUI.dl.jobs.filter(j => dlJobKey(j) !== key);
   storeUI.dl.jobs.unshift(job);
   if (storeUI.dl.jobs.length > 40) storeUI.dl.jobs.length = 40;
   if (source === 'pc') {
@@ -2829,7 +2837,7 @@ function dlBarHtml(j) {
   else if (j.source === 'retro' && j.total) metas.push(dlSizeText(j.got, j.total));
   if (j.speed) metas.push(j.speed);
   if (j.eta) metas.push(t('剩余 ') + j.eta);
-  const showPct = !['media', 'done', 'error', 'canceled', 'need_steam_auth', 'need_guard'].includes(j.phase);
+  const showPct = !['media', 'done', 'partial', 'error', 'canceled', 'need_steam_auth', 'need_guard'].includes(j.phase);
   return '<div class="pc-dl-progress">' +
     '<div class="pc-dl-top"><span>' + escapeAttr(dlPhaseName(j)) + '</span><span>' + (showPct ? pct.toFixed(1) + '%' : '') + '</span></div>' +
     '<div class="pc-dl-track"><div class="pc-dl-fill" style="width:' + (j.phase === 'done' ? 100 : pct) + '%"></div></div>' +
@@ -2927,7 +2935,7 @@ function dlStartPoll() {
           const prev = j.phase;
           Object.assign(j, dlNormalize(j.source, st));
           if (st.phase !== prev) changed = true;
-          if (st.phase === 'done' && prev !== 'done') {
+          if ((st.phase === 'done' || st.phase === 'partial') && prev !== st.phase) {
             try { games = await api.getGames(); } catch (e) { /* ignore */ }
             // 下载完成后素材与按所选语言翻译的名称已落库，立即刷新主游戏列表与详情页
             render();
@@ -2950,8 +2958,14 @@ function dlStartPoll() {
 function dlRenderDownloadsModal() {
   const box = $('#dl-downloads-list');
   if (!box) return;
-  const jobs = storeUI.dl.jobs.filter(j => !String(j.id).startsWith('need-auth-'))
-    .sort((a, b) => (Number(dlActive(b)) - Number(dlActive(a))));
+  const seen = new Set();
+  const jobs = storeUI.dl.jobs.filter(j => {
+    if (String(j.id).startsWith('need-auth-')) return false;
+    const key = dlJobKey(j);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).sort((a, b) => (Number(dlActive(b)) - Number(dlActive(a))));
   if (!jobs.length) {
     box.innerHTML = '<p class="hint">暂无下载任务。在怀旧游戏商店或 PC 游戏商店选择游戏下载，即可在此查看进度。</p>';
     return;
