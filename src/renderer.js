@@ -1630,8 +1630,12 @@ function makeCoverNodes(g) {
   ph.textContent = (g.name || '?').slice(0, 1).toUpperCase();
   ph.style.display = 'none';
   img.onerror = () => { img.remove(); ph.style.display = 'flex'; };
+  const haveMark = document.createElement('span');
+  haveMark.className = 'card-have-mark';
+  haveMark.textContent = t('已入库');
   coverWrap.appendChild(img);
   coverWrap.appendChild(ph);
+  coverWrap.appendChild(haveMark);
   return coverWrap;
 }
 
@@ -2236,24 +2240,20 @@ function deleteFocusedApp() {
 
 /* ---------- 在线游戏商店 ---------- */
 
-// 商店卡片状态徽章：琥珀「下载到托盘」= 已下载未入库；绿色「实心对勾」= 已下载已入库
-const STORE_MARK_DOWNLOADED = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
-  '<path d="M5 12.6l4.4 4.4L19 7.2"/></svg>';
-const STORE_MARK_IN_LIBRARY = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
-  '<path d="M5.5 12.6l4.2 4.2L18.6 7.6"/></svg>';
+// 商店卡片状态小标志：已下载（未入库）/ 已入库，替代原先的对勾角标
 function appendStoreHaveMarks(card, it) {
   if (it.have || it.installed) {
     const dl = document.createElement('span');
     dl.className = 'store-have downloaded';
     dl.title = t('已下载，未入库（点击入库）');
-    dl.innerHTML = STORE_MARK_DOWNLOADED;
+    dl.textContent = t('已下载');
     card.appendChild(dl);
   }
   if (it.inLibrary) {
     const lib = document.createElement('span');
     lib.className = 'store-have in-library';
     lib.title = t('已下载并入库');
-    lib.innerHTML = STORE_MARK_IN_LIBRARY;
+    lib.textContent = t('已入库');
     card.appendChild(lib);
   }
 }

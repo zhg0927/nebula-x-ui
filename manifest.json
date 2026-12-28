@@ -1,11 +1,11 @@
 {
-  "version": "0.6.18",
+  "version": "0.6.19",
   "runtimeVersion": "0.6.0",
-  "generatedAt": "2026-12-28T13:28:58.938Z",
+  "generatedAt": "2026-12-28T13:38:13.101Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "5d72a2d17192b0477fe771cbfd45643939bc69e929e8e64ce3f57e988d714f17",
+      "sha256": "610c3038dc4a9b62f467b6f5ef1aace86a2241c24f49afdfc4231e2ca07b1f6d",
       "size": 26
     },
     "main.js": {
@@ -81,28 +81,28 @@
       "size": 63586
     },
     "src/renderer.js": {
-      "sha256": "ab6fa37c35ccccf1eff47238adf3d8544783080b38e31a2a9192e1599af86d11",
-      "size": 298832
+      "sha256": "72d8d854ba7571584be78c25f023e054ff17b96ee78d77712e8e3f43c57d345a",
+      "size": 298710
     },
     "src/styles.css": {
       "sha256": "b0848deeea1a45bcb31b581f8e29dbac8335758c965fdf40b7c27e2fab9dfd6e",
       "size": 98691
     },
     "src/nebula-theme.css": {
-      "sha256": "f1ff0495e1e6563cf3c008d455ee8740c9a1e5a62dad163a948542b5ff5fbe9b",
-      "size": 39217
+      "sha256": "9f88909503f92fa882b3857d1cdc33f6ac0a4f3a2f42297bba4c417ee6b804ac",
+      "size": 39381
     },
     "src/nebula-pages.css": {
-      "sha256": "b04c0ecfd5ed1dec3609b37e895fa9f8ff5ab438cb80709bf8f511f4e815f811",
-      "size": 85582
+      "sha256": "49d68e7414aa4fb94494fee5de690a871cb1f8ba964b565f1fab714980e4caa3",
+      "size": 85202
     },
     "src/nebula-themes.css": {
-      "sha256": "8f3ea322b85394bbef6e96227578fecf472a4e57a7ab4342920a1e7b34cdbbaf",
-      "size": 67719
+      "sha256": "5c158afef7ba785b59c73efc41ca9319f3f8ca0401435a01c26588194679f312",
+      "size": 67528
     },
     "src/i18n.js": {
-      "sha256": "f0477260412ba19f22469f2d35c303c3f8b52f498ddd5e29d1f577b6ef8a8b88",
-      "size": 191321
+      "sha256": "e81f171a48cd20d97450aa4c3b6f88a270e9b2346a91e4c723cf22c9e6bed6a9",
+      "size": 191427
     },
     "src/pad-art.js": {
       "sha256": "b01b0479e9992f31e3cdabd8ed604a9badb11c477ce3a718869efabf16e4c2b7",

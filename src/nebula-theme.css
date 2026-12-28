@@ -477,16 +477,21 @@ body {
   outline: none !important; border: none !important; box-shadow: none !important;
 }
 .game-card.selected .name, .game-card.gp-focus .name { color: #fff; }
-/* 选中卡片左上角白色圆形对勾徽章（按设计图 01） */
-.game-card.selected .cover-wrap::after {
-  content: '✓';
-  position: absolute; top: 10px; left: 10px; z-index: 3;
-  width: 26px; height: 26px; border-radius: 50%;
-  background: #FFFFFF; color: #7B3FE4;
-  font-size: 17px; font-weight: 900; line-height: 26px;
-  text-align: center;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .45);
+/* 选中卡片左上角「已入库」小标志，替代白色圆形对勾 */
+.game-card .card-have-mark {
+  position: absolute; top: 8px; left: 8px; z-index: 3;
+  display: none; align-items: center;
+  height: 22px; padding: 0 9px;
+  border-radius: 6px;
+  background: rgba(19, 123, 193, .92);
+  border: 1px solid rgba(147, 250, 247, .45);
+  color: #FFFFFF;
+  font-size: 11px; font-weight: 700; line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+  pointer-events: none;
 }
+.game-card.selected .card-have-mark { display: inline-flex; }
 #grid .game-card .plat-badge, #grid .game-card .fav-star { display: none; }
 .sort-opts { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
 .empty, .empty .empty { color: var(--muted); font-size: 15px; line-height: 1.8; }

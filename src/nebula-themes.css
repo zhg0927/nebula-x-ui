@@ -1089,8 +1089,6 @@
   color: #111418 !important;
   text-shadow: none !important;
 }
-:root[data-theme="dark"] .game-card.selected .cover-wrap::after { color: #000000 !important; }
-:root[data-theme="light"] .game-card.selected .cover-wrap::after { color: #111418 !important; }
 :root[data-theme="dark"] .game-card .fav-star,
 :root[data-theme="light"] .game-card .fav-star,
 :root[data-theme="dark"] #grid.favorites-mode .game-card.selected .fav-star,

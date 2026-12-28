@@ -158,8 +158,8 @@
   font-size: 16px; color: #D9CFEF;
 }
 #grid.favorites-mode .game-card.selected .fav-star { color: #FF4FD8; background: rgba(255, 79, 216, .18); }
-#grid.favorites-mode .game-card.selected .cover-wrap::after {
-  top: 10px; left: 10px; width: 24px; height: 24px; font-size: 15px; line-height: 24px;
+#grid.favorites-mode .game-card.selected .card-have-mark {
+  top: 10px; left: 10px;
 }
 
 /* ---------- 04 我的应用（4×2 圆角图标格） ---------- */
@@ -333,30 +333,28 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #view-store .store-card .store-desc { display: none; }
-/* 已下载未入库（左上斜切角标白勾）/ 已下载并入库（右上圆角方块白勾），对齐 UI 图 05 */
+/* 已下载（左上）/ 已入库（右上）小标志，替代原先的对勾角标 */
 #view-store .store-card .store-have {
-  position: absolute; z-index: 4; margin: 0; padding: 0;
-  display: flex; align-items: center; justify-content: center;
+  position: absolute; z-index: 4; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 22px; padding: 0 9px;
+  border-radius: 6px;
+  font-size: 11px; font-weight: 700; line-height: 1;
+  white-space: nowrap;
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+  pointer-events: none;
 }
 #view-store .store-card .store-have.downloaded {
-  top: 0; left: 0; width: 56px; height: 56px;
-  border-radius: 14px 0 100% 0;
+  top: 8px; left: 8px;
   background: rgba(18, 12, 42, .86);
-  justify-content: flex-start; align-items: flex-start;
-  padding: 8px 0 0 8px;
-}
-#view-store .store-card .store-have.downloaded svg,
-#view-store .store-card .store-have.in-library svg {
-  width: 20px; height: 20px; color: #FFFFFF;
-  fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  border: 1px solid rgba(255, 255, 255, .22);
 }
 #view-store .store-card .store-have.in-library {
-  top: 10px; right: 10px; width: 34px; height: 34px;
-  border-radius: 10px;
-  background: rgba(20, 14, 44, .8);
-  border: 1px solid rgba(255, 255, 255, .16);
+  top: 8px; right: 8px;
+  background: rgba(19, 123, 193, .92);
+  border: 1px solid rgba(147, 250, 247, .45);
 }
-#view-store .store-card .store-have.in-library svg { width: 19px; height: 19px; stroke-width: 2.8; }
 #view-store .store-card.gp-focus {
   border: 3px solid transparent;
   background-image: linear-gradient(rgba(20, 14, 44, .3), rgba(20, 14, 44, .3)), var(--nx-grad-focus);
