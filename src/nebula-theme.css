@@ -107,12 +107,12 @@ body {
 #topbar .status-battery.is-low .chip-text { color: var(--nx-danger); }
 #topbar .status-battery.is-charging .chip-text { color: var(--cyan); }
 #topbar .nx-battery-ico { width: 32px; height: 32px; object-fit: contain; display: block; }
-/* 状态栏图标已按设计图 01 替换为实心白图标；野兽模式徽章保留紫色实心手柄 */
+/* 状态栏图标（含左上角模式徽章）统一按实心白图标显示 */
 #topbar .nx-status-ico,
-#topbar .nx-battery-ico {
+#topbar .nx-battery-ico,
+#topbar .nx-mode-badge img {
   filter: brightness(0) invert(1);
 }
-#topbar .nx-mode-badge img { filter: none; }
 #topbar .battery-ico, #topbar .wifi-ico { display: none; }
 /* 电池百分比三种模式：图标外 / 图标内 / 不显示 */
 #topbar .nx-battery-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
@@ -749,16 +749,7 @@ body {
 #view-settings .set-tab[data-tab="storage"]   { --tab-ico: url("assets/nx-icons/system/disk.png"); }
 #view-settings .set-tab[data-tab="data"]      { --tab-ico: url("assets/nx-icons/system/cloud.png"); }
 #view-settings .set-tab[data-tab="cores"]     { --tab-ico: url("assets/nx-icons/nav/emulator.png"); }
-#view-settings .set-tab[data-tab="power"]     { --tab-ico: none; }
-/* 系统电源按 UI 图 15 使用紫→青渐变电源符号，替代原温度计图标 */
-#view-settings .set-tab[data-tab="power"] .tab-ico::before { display: none; }
-#view-settings .set-tab[data-tab="power"] .tab-ico svg {
-  display: block; width: 22px; height: 22px;
-  fill: none; stroke: url(#nx-pwr-grad); stroke-width: 2.3;
-  stroke-linecap: round; stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px rgba(155, 92, 255, .45));
-}
-#view-settings .set-tab[data-tab="power"].active .tab-ico svg { filter: brightness(0) invert(1) drop-shadow(0 0 3px rgba(255, 255, 255, .4)); }
+#view-settings .set-tab[data-tab="power"]     { --tab-ico: url("assets/nx-icons/system/power.png"); }
 #view-settings .set-tab[data-tab="about"]     { --tab-ico: url("assets/nx-icons/status/clock.png"); }
 #view-settings .set-tab.active .tab-ico::before { filter: brightness(.35) saturate(.4); }
 
