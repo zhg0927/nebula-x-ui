@@ -17,38 +17,36 @@
   #err b{font-size:18px;color:#ff5f6d}
   #err p{font-size:13px;color:#98a1b0;max-width:560px;line-height:1.7}
   #err button{margin-top:10px;padding:10px 26px;background:#1c2130;border:1px solid #3a4356;color:#e8edf5;border-radius:10px;font-size:14px;cursor:pointer}
-  /* ===== Select + A 暂停游戏，屏幕中央方形按钮菜单 ===== */
-  .nx-ejs-menu-dim {
+  /* ===== Select + A 暂停游戏，屏幕中央方形按钮菜单（逐项对照原触摸菜单，原触摸菜单已删除） ===== */
+  .ejs_menu_toggle { display: none !important; }
+  #nx-emu-dim {
     position: fixed; inset: 0; z-index: 9998;
-    background: rgba(0, 0, 0, .68); pointer-events: none;
+    background: rgba(0, 0, 0, .72); pointer-events: none; display: none;
   }
-  .nx-ejs-centered-menu.ejs_menu_bar:not(.ejs_menu_bar_hidden) {
-    position: fixed !important;
-    left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important;
-    transform: translate(-50%, -50%) !important;
-    width: 940px !important; height: 540px !important; max-height: none !important;
-    margin: 0 !important; padding: 16px 20px 20px !important;
-    background: #141822 !important; background-image: none !important;
-    border: 1px solid rgba(255, 255, 255, .14) !important;
-    border-radius: 18px !important;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, .72) !important;
-    display: flex !important; flex-direction: column !important;
-    align-items: stretch !important; justify-content: flex-start !important;
-    text-align: center !important; overflow: hidden !important;
-    opacity: 1 !important; color: #e8edf5 !important;
-    transition: none !important;
+  body.nx-ejs-menu-open #nx-emu-dim { display: block; }
+  #nx-emu-menu {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 940px; height: 560px; box-sizing: border-box; z-index: 9999;
+    background: #141822; border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .72);
+    color: #e8edf5; display: none; flex-direction: column;
+    padding: 14px 20px 18px; overflow: hidden;
   }
-  .nx-ejs-menu-title {
+  body.nx-ejs-menu-open #nx-emu-menu { display: flex; }
+  body.nx-ejs-sub-open #nx-emu-menu > .nx-ejs-menu-title,
+  body.nx-ejs-sub-open #nx-emu-menu > .nx-ejs-grid,
+  body.nx-ejs-sub-open #nx-emu-menu > .nx-ejs-volume { visibility: hidden !important; }
+  #nx-emu-menu .nx-ejs-menu-title {
     font-size: 18px; font-weight: 700; color: #fff;
-    padding: 2px 0 14px; letter-spacing: .5px; flex: 0 0 auto;
+    padding: 0 0 12px; text-align: center; letter-spacing: .5px; flex: 0 0 auto;
   }
-  .nx-ejs-grid {
+  #nx-emu-menu .nx-ejs-grid {
     flex: 1; display: grid; grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: 112px; gap: 14px; align-content: start;
+    grid-auto-rows: 100px; gap: 12px; align-content: start;
     overflow-y: auto; padding: 2px;
   }
-  .nx-ejs-grid .ejs_menu_button {
-    display: flex; flex-direction: column !important;
+  #nx-emu-menu .nx-ejs-grid .ejs_menu_button {
+    display: flex !important; flex-direction: column !important;
     align-items: center !important; justify-content: center !important; gap: 10px;
     width: 100% !important; height: 100% !important; margin: 0 !important; padding: 10px !important;
     border: 1px solid rgba(255, 255, 255, .09) !important; border-radius: 14px !important;
@@ -56,52 +54,94 @@
     font-size: 14px !important; font-weight: 600 !important;
     box-shadow: none !important; outline: none !important;
   }
-  .nx-ejs-grid .ejs_menu_button svg { width: 26px; height: 26px; flex: 0 0 26px; }
-  .nx-ejs-grid .ejs_menu_text,
-  .nx-ejs-grid .ejs_menu_text_right,
-  .nx-ejs-grid .ejs_settings_text {
+  #nx-emu-menu .nx-ejs-grid .ejs_menu_button svg { width: 26px; height: 26px; flex: 0 0 26px; }
+  #nx-emu-menu .nx-ejs-grid .ejs_menu_text,
+  #nx-emu-menu .nx-ejs-grid .ejs_menu_text_right,
+  #nx-emu-menu .nx-ejs-grid .ejs_settings_text {
     position: static !important; display: inline !important;
     transform: none !important; opacity: 1 !important;
     background: transparent !important; color: inherit !important;
     padding: 0 !important; font-size: 14px !important; white-space: normal !important;
     box-shadow: none !important;
   }
-  .nx-ejs-grid .ejs_menu_text::before { display: none !important; }
-  .nx-ejs-grid .ejs_menu_button:hover { background: #252d40 !important; color: #fff !important; }
-  .nx-ejs-removed { display: none !important; }
-  /* 子菜单打开时隐藏主菜单网格，子面板本身居中显示同款方形按钮 */
-  body.nx-ejs-sub-open .nx-ejs-grid,
-  body.nx-ejs-sub-open .nx-ejs-menu-title { visibility: hidden !important; }
-  body.nx-ejs-menu-open .ejs_settings_parent,
-  body.nx-ejs-menu-open .ejs_popup_container,
-  body.nx-ejs-menu-open .ejs_context_menu {
+  #nx-emu-menu .nx-ejs-grid .ejs_menu_text::before { display: none !important; }
+  #nx-emu-menu .nx-ejs-grid .ejs_menu_button:hover { background: #252d40 !important; color: #fff !important; }
+  /* EJS 通过内联 display:none 控制互斥/不适用按钮，必须压过上面的方形按钮 !important */
+  #nx-emu-menu .ejs_menu_button[style*="display: none"],
+  body.nx-ejs-menu-open .ejs_menu_button[style*="display: none"] { display: none !important; }
+  /* 迁移过来的原菜单条子容器不占中央卡片布局空间，保留 EJS 原生子面板引用 */
+  #nx-emu-menu > .nx-ejs-host {
+    position: absolute !important; width: 0 !important; height: 0 !important;
+    padding: 0 !important; margin: 0 !important; overflow: visible !important;
+  }
+  /* 音量行：原触摸菜单中的音量滑块，改为中央菜单内可用左右键调节 */
+  #nx-emu-menu .nx-ejs-volume {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 14px;
+    margin-top: 10px; padding: 10px 16px; border-radius: 12px;
+    background: #1c2230; border: 1px solid rgba(255, 255, 255, .09);
+    font-size: 14px; font-weight: 600; color: #dbe3f0;
+  }
+  #nx-emu-menu .nx-ejs-volume .nx-ejs-vol-label { flex: 0 0 56px; }
+  #nx-emu-menu .nx-ejs-volume input[type="range"] {
+    flex: 1; height: 6px; accent-color: #93faf7; cursor: pointer;
+  }
+  #nx-emu-menu .nx-ejs-volume .nx-ejs-vol-val { flex: 0 0 44px; text-align: right; color: #93faf7; }
+  /* 所有子菜单/弹窗统一居中 940×560 卡片，方形按钮网格 */
+  body.nx-ejs-menu-open #game > .ejs_settings_parent,
+  body.nx-ejs-menu-open #game > .ejs_popup_container,
+  body.nx-ejs-menu-open #game > .ejs_context_menu,
+  body.nx-ejs-menu-open #nx-emu-menu .ejs_settings_parent {
     position: fixed !important;
     left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important;
     transform: translate(-50%, -50%) !important;
     width: 940px !important; max-width: 940px !important;
-    height: 540px !important; max-height: 540px !important;
-    margin: 0 !important; padding: 20px !important; box-sizing: border-box !important;
+    height: 560px !important; max-height: 560px !important;
+    margin: 0 !important; padding: 18px 20px !important; box-sizing: border-box !important;
     background: #141822 !important; border: 1px solid rgba(255, 255, 255, .14) !important;
     border-radius: 18px !important; box-shadow: 0 24px 70px rgba(0, 0, 0, .72) !important;
     z-index: 10002 !important; overflow: auto !important;
     color: #e8edf5 !important; animation: none !important; backdrop-filter: none !important;
-    flex-direction: column !important;
+    opacity: 1 !important;
   }
-  body.nx-ejs-menu-open .ejs_settings_parent::before,
-  body.nx-ejs-menu-open .ejs_settings_parent::after { display: none !important; }
   body.nx-ejs-menu-open .ejs_settings_transition,
-  body.nx-ejs-menu-open .ejs_parent_option_div { display: block !important; width: 100% !important; height: auto !important; max-height: none !important; }
+  body.nx-ejs-menu-open .ejs_parent_option_div,
   body.nx-ejs-menu-open .ejs_setting_menu,
   body.nx-ejs-menu-open .ejs_popup_body,
   body.nx-ejs-menu-open .ejs_cheat_rows,
+  body.nx-ejs-menu-open .ejs_control_body,
   body.nx-ejs-menu-open .ejs_context_menu ul {
     display: grid !important; grid-template-columns: repeat(4, 1fr) !important;
-    gap: 12px !important; align-content: start !important;
+    grid-auto-rows: 100px !important; gap: 12px !important;
+    align-content: start !important;
     width: 100% !important; height: auto !important; max-height: none !important;
     padding: 0 !important; margin: 0 !important; overflow: visible !important;
     list-style: none !important;
   }
+  body.nx-ejs-menu-open .ejs_settings_parent > .ejs_settings_transition:first-child { margin-top: 0 !important; }
+  body.nx-ejs-menu-open .ejs_settings_transition > .ejs_parent_option_div,
+  body.nx-ejs-menu-open .ejs_settings_transition > .ejs_setting_menu,
+  body.nx-ejs-menu-open .ejs_parent_option_div > .ejs_setting_menu { grid-column: 1 / -1 !important; }
+  /* 弹窗容器：标题与内容占整行，底部 a.ejs_button 按 4 列方形按钮排布 */
+  body.nx-ejs-menu-open .ejs_popup_container {
+    display: grid !important; grid-template-columns: repeat(4, 1fr) !important;
+    grid-auto-rows: 100px !important; gap: 12px !important; align-content: start !important;
+  }
+  body.nx-ejs-menu-open .ejs_popup_container h4,
+  body.nx-ejs-menu-open .ejs_popup_container > .ejs_popup_body,
+  body.nx-ejs-menu-open .ejs_popup_container > .ejs_control_body { grid-column: 1 / -1 !important; }
+  body.nx-ejs-menu-open .ejs_popup_container > div[style*="padding-top"] { display: none !important; }
+  body.nx-ejs-menu-open .ejs_popup_container > div:not([hidden]):not(.ejs_popup_body):not(.ejs_control_body):not(.ejs_popup_box) {
+    position: fixed !important; left: 50% !important; top: 50% !important;
+    transform: translate(-50%, -50%) !important; z-index: 10010 !important;
+    background: #141822; border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 14px; padding: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .72);
+  }
   body.nx-ejs-menu-open [hidden] { display: none !important; }
+  /* EJS 通过内联 display:none 关闭子菜单/弹窗，必须压过上面的居中与网格 !important */
+  body.nx-ejs-menu-open .ejs_popup_container[style*="display: none"],
+  body.nx-ejs-menu-open .ejs_settings_parent[style*="display: none"],
+  body.nx-ejs-menu-open .ejs_context_menu[style*="display: none"],
+  body.nx-ejs-menu-open .ejs_cheat_parent[style*="display: none"] { display: none !important; }
   body.nx-ejs-menu-open .ejs_settings_main_bar,
   body.nx-ejs-menu-open .ejs_back_button,
   body.nx-ejs-menu-open .ejs_option_row,
@@ -109,11 +149,15 @@
   body.nx-ejs-menu-open .ejs_button_button,
   body.nx-ejs-menu-open .ejs_popup_submit,
   body.nx-ejs-menu-open a.ejs_button,
+  body.nx-ejs-menu-open .ejs_control_player_bar li a,
+  body.nx-ejs-menu-open .ejs_control_set_button,
   body.nx-ejs-menu-open .ejs_cheat_row label,
+  body.nx-ejs-menu-open .ejs_cheat_row_button,
+  body.nx-ejs-menu-open .ejs_netplay_join_button,
   body.nx-ejs-menu-open .ejs_context_menu li a {
     display: flex !important; align-items: center !important; justify-content: center !important;
-    min-height: 112px !important; height: 112px !important; width: 100% !important;
-    padding: 10px !important; margin: 0 !important;
+    min-height: 100px !important; height: 100px !important; width: 100% !important;
+    padding: 10px !important; margin: 0 !important; box-sizing: border-box !important;
     border: 1px solid rgba(255, 255, 255, .09) !important; border-radius: 14px !important;
     background: #1c2230 !important; color: #dbe3f0 !important;
     font-size: 14px !important; font-weight: 600 !important;
@@ -127,9 +171,27 @@
   body.nx-ejs-menu-open .ejs_back_button:hover,
   body.nx-ejs-menu-open .ejs_option_row:hover,
   body.nx-ejs-menu-open .ejs_button_button:hover,
-  body.nx-ejs-menu-open a.ejs_button:hover { background: #252d40 !important; color: #fff !important; }
-  body.nx-ejs-menu-open .ejs_popup_container h4 { color: #fff !important; font-size: 18px !important; }
-  /* 焦点淡蓝单圈，优先级高于方形按钮中性样式 */
+  body.nx-ejs-menu-open a.ejs_button:hover,
+  body.nx-ejs-menu-open .ejs_control_set_button:hover { background: #252d40 !important; color: #fff !important; }
+  body.nx-ejs-menu-open .ejs_popup_container h4 { color: #fff !important; font-size: 18px !important; text-align: center; }
+  body.nx-ejs-menu-open .ejs_popup_container .ejs_cheat_header { grid-column: 1 / -1 !important; display: flex !important; align-items: center; justify-content: center; gap: 12px; }
+  body.nx-ejs-menu-open .ejs_popup_container .ejs_cheat_header .ejs_cheat_close { min-height: 40px !important; height: 40px !important; width: 40px !important; flex: 0 0 40px !important; }
+  body.nx-ejs-menu-open .ejs_popup_container footer { grid-column: 1 / -1 !important; display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 12px !important; }
+  body.nx-ejs-menu-open .ejs_popup_container footer > span { display: none !important; }
+  /* 控制设置改键捕获小窗、作弊新增表单：居中弹层 */
+  body.nx-ejs-menu-open #game > .ejs_popup_container .ejs_popup_box,
+  body.nx-ejs-menu-open #game > .ejs_popup_container [hidden] + .ejs_popup_box {
+    position: fixed !important; left: 50% !important; top: 50% !important;
+    transform: translate(-50%, -50%) !important; z-index: 10010 !important;
+    min-width: 360px; padding: 22px 28px; border-radius: 14px;
+    background: #1c2230 !important; border: 1px solid rgba(255, 255, 255, .2);
+    color: #fff; text-align: center; font-size: 16px;
+  }
+  body.nx-ejs-menu-open .ejs_control_body,
+  body.nx-ejs-menu-open .ejs_cheat_rows { grid-column: 1 / -1 !important; }
+  /* 焦点淡蓝单圈，优先级高于方形按钮中性样式（含 id 选择器权重） */
+  body.nx-ejs-menu-open #nx-emu-menu .nx-ejs-grid .nx-ejs-gp-focus,
+  body.nx-ejs-menu-open #nx-emu-menu .nx-ejs-grid .nx-ejs-gp-focus:hover,
   body.nx-ejs-menu-open .nx-ejs-gp-focus,
   body.nx-ejs-menu-open .nx-ejs-gp-focus:hover {
     outline: 2px solid #93faf7 !important;
@@ -265,20 +327,25 @@
     }
     let desiredBindings = normalizeBindings(cfg.emuBindings || DEFAULT_EMU_BINDINGS);
 
-    // ===== Select + A 暂停游戏，屏幕中央方形按钮菜单（全量梳理 EJS 菜单层级） =====
+    // ===== Select + A 暂停游戏，屏幕中央方形按钮菜单（逐项对照原触摸菜单，原触摸菜单已删除） =====
     let menuGpInstalled = false;
     let menuActive = false;
     let menuFocus = null;
     let menuLayoutDone = false;
+    let volumeEl = null;
+    let settingsBtnEl = null;
+    let diskBtnEl = null;
     const heldBtns = new Set();
     const removedBtns = new Set();
-    const MENU_FOCUS_SEL = '.ejs_settings_main_bar, .ejs_back_button, .ejs_option_row, .ejs_menu_button, .ejs_button_style, a.ejs_button, .ejs_button_button, .ejs_popup_submit, .ejs_cheat_row label, .ejs_context_menu li a, button';
+    const autoResumeBtns = new Set();
+    const MENU_FOCUS_SEL = '.ejs_settings_main_bar, .ejs_back_button, .ejs_option_row, .ejs_menu_button, .ejs_button_style, a.ejs_button, .ejs_button_button, .ejs_popup_submit, .ejs_cheat_row label, .ejs_cheat_row_button, .ejs_control_set_button, .ejs_control_player_bar li a, .ejs_netplay_join_button, .ejs_context_menu li a, button, input[type="range"], input[type="text"]';
     const idxSet = acts => {
       const s = new Set();
       acts.forEach(a => { const i = PAD_KEY_IDX[(desiredBindings[a] || [])[0]]; if (i !== undefined) s.add(i); });
       return s;
     };
     const selectIdxs = idxSet(['emuSelect']); selectIdxs.add(8);
+    const startIdxs = idxSet(['emuStart']); startIdxs.add(9);
     const aIdxs = idxSet(['emuA']); aIdxs.add(0);
     const bIdxs = idxSet(['emuB']); bIdxs.add(1);
     const upIdxs = idxSet(['emuUp']); upIdxs.add(12);
@@ -301,83 +368,81 @@
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0;
     };
-    // EJS elements.bottomBar.settings 为 [ [button, svg, text] ]，真正可点击的是 settings[0][0]
-    const settingsBtn = emu => {
-      const sb = emu && emu.elements && emu.elements.bottomBar && emu.elements.bottomBar.settings;
-      const s = sb && sb[0];
-      return s ? (Array.isArray(s) ? s[0] : s) : null;
-    };
-    // 把 EJS 原菜单重排为屏幕中央方形按钮网格；删除暂停/开始/进入全屏/退出全屏
+    // 逐项迁移 EJS 原触摸菜单，重排为屏幕中央方形按钮网格；删除暂停/开始/进入全屏/退出全屏
     const ensureEjsMenuLayout = emu => {
       if (menuLayoutDone || !emu || !emu.elements || !emu.elements.menu) return;
       const bar = emu.elements.menu;
-      bar.classList.add('nx-ejs-centered-menu');
       const bb = emu.elements.bottomBar || {};
-      [...(bb.playPause || []), ...(bb.fullscreen || [])].forEach(b => {
-        if (!b) return;
-        b.classList.add('nx-ejs-removed');
-        b.style.display = 'none';
-        removedBtns.add(b);
-      });
-      const title = document.createElement('div');
-      title.className = 'nx-ejs-menu-title'; title.textContent = '游戏菜单';
+      // 1. 彻底关闭 EJS 原触摸菜单的唤出入口（鼠标移至底部、点击、Start、虚拟菜单按钮）
+      emu.createBottomMenuBarListeners = () => {};
+      try { if (emu.menu && emu.menu.mousemoveListener) emu.removeEventListener(emu.menu.mousemoveListener); } catch (e) {}
+      if (emu.menuToggle) emu.menuToggle.style.display = 'none';
+      // 2. 建立中央菜单容器
+      const dim = document.createElement('div'); dim.id = 'nx-emu-dim';
+      const box = document.createElement('div'); box.id = 'nx-emu-menu';
+      const title = document.createElement('div'); title.className = 'nx-ejs-menu-title'; title.textContent = '游戏菜单';
       const grid = document.createElement('div'); grid.className = 'nx-ejs-grid';
-      bar.insertBefore(title, bar.firstChild);
-      bar.insertBefore(grid, title.nextSibling);
-      // 按稳定功能顺序集中到方形网格（含 settingParent 内的「设置」按钮），「设置」与「退出」排在末行
-      const order = { restart:1, saveState:2, loadState:3, saveSavFiles:4, loadSavFiles:5,
-        gamepad:6, cheat:7, cacheManager:8, mute:9, unmute:9, contextMenu:10, diskButton:11,
-        netplay:12, settings:13, exit:14 };
-      const rank = new Map();
-      Object.keys(bb).forEach(k => {
-        const v = bb[k];
+      box.appendChild(title); box.appendChild(grid);
+      // 3. 删除暂停/开始/进入全屏/退出全屏，其余按原触摸菜单顺序逐项迁移
+      const rmBtn = v => {
         const btn = Array.isArray(v) ? v[0] : v;
-        if (btn && order[k]) rank.set(btn, order[k]);
+        if (btn && btn.tagName) { btn.remove(); removedBtns.add(btn); }
+      };
+      [...(bb.playPause || []), ...(bb.fullscreen || [])].forEach(rmBtn);
+      [bb.restart, bb.loadState, bb.loadSavFiles].forEach(v => {
+        const btn = Array.isArray(v) ? v[0] : v;
+        if (btn && btn.tagName) autoResumeBtns.add(btn);
       });
-      bar.querySelectorAll('.ejs_volume_parent .ejs_menu_button').forEach(b => rank.set(b, 9));
-      bar.querySelectorAll('.ejs_disk_parent .ejs_menu_button').forEach(b => rank.set(b, 11));
+      const pickBtn = v => { const b = Array.isArray(v) ? v[0] : v; return b && b.tagName ? b : null; };
+      const sb = bb.settings && bb.settings[0];
+      settingsBtnEl = Array.isArray(sb) ? sb[0] : sb;
+      diskBtnEl = pickBtn(bb.diskButton) || bar.querySelector('.ejs_disk_parent .ejs_menu_button, #ejs_disksMenu .ejs_menu_button');
       [...bar.querySelectorAll('.ejs_menu_button')]
         .filter(btn => !removedBtns.has(btn))
-        .sort((a, b) => (rank.get(a) || 99) - (rank.get(b) || 99))
         .forEach(btn => grid.appendChild(btn));
-      // 原按钮容器（settingParent / diskParent / volumeParent 等）缩为零尺寸，
-      // 其内部的设置面板由 fixed 居中覆盖显示，不改变原有事件链路
-      [...bar.children].forEach(ch => {
-        if (ch !== title && ch !== grid) {
-          ch.style.position = 'absolute';
-          ch.style.width = '0'; ch.style.height = '0';
-          ch.style.overflow = 'visible';
-        }
-      });
-      const dim = document.createElement('div');
-      dim.className = 'nx-ejs-menu-dim';
+      // 4. 迁移原触摸菜单的音量滑块，支持手柄左右键调节
+      const vol = bar.querySelector('input[data-range="volume"]');
+      if (vol) {
+        const row = document.createElement('div'); row.className = 'nx-ejs-volume';
+        const lab = document.createElement('span'); lab.className = 'nx-ejs-vol-label'; lab.textContent = '音量';
+        const val = document.createElement('span'); val.className = 'nx-ejs-vol-val';
+        const sync = () => { val.textContent = Math.round((+vol.value || 0) * 100) + '%'; };
+        vol.addEventListener('input', sync); vol.addEventListener('change', sync); sync();
+        row.appendChild(lab); row.appendChild(vol); row.appendChild(val);
+        box.appendChild(row);
+        volumeEl = vol;
+      }
+      // 5. 迁移原菜单条内的子容器（设置/磁盘/音量等），保留 EJS 原生面板与事件链路
+      [...bar.children].forEach(ch => { ch.classList.add('nx-ejs-host'); box.appendChild(ch); });
       document.body.appendChild(dim);
+      document.body.appendChild(box);
+      // 6. 从 DOM 删除原触摸菜单条本身：EJS 引用仍有效，但不再显示、不响应触摸
+      if (bar.parentNode) bar.parentNode.removeChild(bar);
       menuLayoutDone = true;
     };
     // 当前激活的子菜单/弹窗（优先级由高到低）
     const activeSubPanel = emu => {
       if (!emu) return null;
-      const extra = [...document.querySelectorAll('#game > .ejs_popup_container, #game > .ejs_cheat_parent')];
+      const extra = [...document.querySelectorAll('#game > .ejs_popup_container, #game > .ejs_cheat_parent, #nx-emu-menu .ejs_settings_parent')];
       const list = [
         emu.currentPopup,
         emu.elements && emu.elements.contextmenu,
         ...extra,
-        emu.cheatMenu, emu.controlMenu, emu.netplayMenu, emu.disksMenu
+        emu.cheatMenu, emu.controlMenu, emu.netplayMenu, emu.disksMenu, emu.settingsMenu
       ];
-      const hit = list.find(el => el && isShown(el));
-      if (hit) return hit;
-      if (emu.settingsMenu && emu.settingsMenuOpen && isShown(emu.settingsMenu)) return emu.settingsMenu;
-      return null;
+      return list.find(el => el && isShown(el)) || null;
     };
     const menuRoot = emu => {
       const sub = activeSubPanel(emu);
       if (sub) return sub;
-      if (emu.elements && emu.elements.menu && !emu.elements.menu.classList.contains('ejs_menu_bar_hidden') && isShown(emu.elements.menu)) return emu.elements.menu;
-      return null;
+      const box = document.getElementById('nx-emu-menu');
+      return box && isShown(box) ? box : null;
     };
     const menuItems = root => {
       if (!root) return [];
-      const sel = root.classList.contains('ejs_menu_bar') ? '.nx-ejs-grid .ejs_menu_button' : MENU_FOCUS_SEL;
+      const sel = root.id === 'nx-emu-menu'
+        ? '.nx-ejs-grid .ejs_menu_button, .nx-ejs-volume input[type="range"]'
+        : MENU_FOCUS_SEL;
       const out = [];
       root.querySelectorAll(sel).forEach(el => {
         if (isShown(el) && !removedBtns.has(el) && !out.includes(el)) out.push(el);
@@ -400,24 +465,36 @@
       if (!items.length) { clearMenuFocus(); return null; }
       if (menuFocus && items.includes(menuFocus)) return menuFocus;
       let pick = items[0];
-      if (sub === emu.settingsMenu) {
+      if (sub && sub.classList.contains('ejs_settings_parent')) {
         const panel = [...sub.querySelectorAll('.ejs_parent_option_div')].find(isShown);
-        const scope = panel || [...sub.querySelectorAll('.ejs_setting_menu')].find(isShown);
-        const first = scope && [...scope.querySelectorAll(MENU_FOCUS_SEL)].find(isShown);
+        const scope = panel || sub.querySelector('.ejs_settings_transition') || sub;
+        const first = [...scope.querySelectorAll(MENU_FOCUS_SEL)].find(el => isShown(el) && !el.classList.contains('ejs_back_button'));
         if (first) pick = first;
-      } else if (sub && sub.classList.contains('ejs_cheat_parent')) {
-        // 退出确认弹窗默认聚焦「取消」，避免误触退出
-        const cancel = [...sub.querySelectorAll('button')].find(b => /cancel|取消/i.test(b.textContent || ''));
+      } else if (sub) {
+        // 退出确认等弹窗默认聚焦「取消」，避免误触退出
+        const cancel = [...sub.querySelectorAll('a.ejs_button, button')].find(b => /cancel|取消/i.test(b.textContent || ''));
         if (cancel) pick = cancel;
       }
       setMenuFocus(pick);
       return menuFocus;
+    };
+    // 音量滑块：左右键直接调节，不移动网格焦点
+    const stepVolume = dir => {
+      if (!volumeEl) return false;
+      const next = Math.max(0, Math.min(1, (+volumeEl.value || 0) + (dir === 'right' ? 0.05 : -0.05)));
+      volumeEl.value = String(next);
+      volumeEl.dispatchEvent(new Event('input', { bubbles: true }));
+      volumeEl.dispatchEvent(new Event('change', { bubbles: true }));
+      const label = volumeEl.parentElement && volumeEl.parentElement.querySelector('.nx-ejs-vol-val');
+      if (label) label.textContent = Math.round(next * 100) + '%';
+      return true;
     };
     // 方形按钮网格按几何方向移动焦点，保证上下左右都准确
     const gridStep = (emu, dir) => {
       const items = menuItems(menuRoot(emu));
       if (!items.length) return;
       if (!menuFocus || !items.includes(menuFocus)) { setMenuFocus(items[0]); return; }
+      if (menuFocus === volumeEl && (dir === 'left' || dir === 'right')) { stepVolume(dir); return; }
       const r = menuFocus.getBoundingClientRect();
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       let best = null, bestScore = Infinity;
@@ -436,12 +513,11 @@
       if (best) setMenuFocus(best);
     };
     const openEjsMenu = emu => {
-      if (!emu || !emu.menu || !emu.elements || !emu.elements.menu) return;
+      if (!emu || !emu.elements) return;
       ensureEjsMenuLayout(emu);
       menuActive = true;
       document.body.classList.add('nx-ejs-menu-open');
       if (!emu.paused && typeof emu.pause === 'function') emu.pause(); // 暂停游戏后再展示菜单
-      emu.menu.open(true); // 常驻显示，避免 3 秒自动收起
       syncMenuFocus(emu);
     };
     const closeEjsMenu = (emu, resume = true) => {
@@ -455,7 +531,6 @@
        ...document.querySelectorAll('#game > .ejs_cheat_parent')].forEach(el => {
         if (el) el.style.display = 'none';
       });
-      if (emu.menu) emu.menu.close();
       if (resume && emu.paused && typeof emu.play === 'function') emu.play(); // 关闭菜单后恢复游戏
     };
     const activateMenuFocus = emu => {
@@ -463,7 +538,9 @@
       if (!menuFocus) return;
       const el = menuFocus;
       clearMenuFocus();
+      if (el === volumeEl) return;
       el.click();
+      if (autoResumeBtns.has(el)) setTimeout(() => closeEjsMenu(emu, true), 150);
       syncMenuFocus(emu);
       setTimeout(() => syncMenuFocus(emu), 60);
     };
@@ -472,11 +549,20 @@
       if (!emu) return closeEjsMenu(emu);
       const sub = activeSubPanel(emu);
       if (!sub) return closeEjsMenu(emu);
-      if (sub === emu.settingsMenu) {
+      if (sub.classList.contains('ejs_settings_parent')) {
         const panel = [...sub.querySelectorAll('.ejs_parent_option_div')].find(isShown);
         const back = panel && [...panel.querySelectorAll('.ejs_back_button')].find(isShown);
         if (back) { back.click(); syncMenuFocus(emu); return; }
-        if (emu.closeSettingsMenu) { emu.closeSettingsMenu(); syncMenuFocus(emu); return; }
+        if (sub === emu.disksMenu && emu.closeDisksMenu) {
+          emu.closeDisksMenu(); syncMenuFocus(emu);
+          if (diskBtnEl && isShown(diskBtnEl)) setMenuFocus(diskBtnEl);
+          return;
+        }
+        if (emu.closeSettingsMenu) {
+          emu.closeSettingsMenu(); syncMenuFocus(emu);
+          if (settingsBtnEl && isShown(settingsBtnEl)) setMenuFocus(settingsBtnEl);
+          return;
+        }
       }
       if (sub === emu.currentPopup && emu.closePopup) {
         emu.closePopup(); syncMenuFocus(emu); return;
@@ -484,12 +570,12 @@
       if (sub === emu.elements.contextmenu) {
         sub.style.display = 'none'; syncMenuFocus(emu); return;
       }
-      const cancel = [...sub.querySelectorAll('button')].find(b => /cancel|取消/i.test(b.textContent || ''));
+      const cancel = [...sub.querySelectorAll('button, a.ejs_button')].find(b => /cancel|取消/i.test(b.textContent || ''));
       if (cancel) { cancel.click(); syncMenuFocus(emu); return; }
       const close = [...sub.querySelectorAll('.ejs_back_button, .ejs_cheat_close')].find(isShown);
       if (close && close.click) { close.click(); syncMenuFocus(emu); return; }
       sub.style.display = 'none';
-      if (sub !== emu.currentPopup && sub.parentNode) sub.parentNode.removeChild(sub);
+      if (sub === emu.currentPopup) emu.currentPopup = null;
       syncMenuFocus(emu);
     };
     function installMenuGamepad(emu) {
@@ -499,6 +585,10 @@
       const origDown = gp.listeners.buttondown;
       const origUp = gp.listeners.buttonup;
       const origAxis = gp.listeners.axischanged;
+      // 控制设置改键捕获期间：放行按键给 EJS 原生改键逻辑
+      const capturingInput = () => !!(emu.controlPopup && emu.controlPopup.parentElement &&
+        emu.controlPopup.parentElement.parentElement &&
+        !emu.controlPopup.parentElement.parentElement.hasAttribute('hidden'));
       gp.on('buttondown', e => {
         const idx = e.index;
         heldBtns.add(idx);
@@ -509,6 +599,7 @@
           if (origDown) origDown(e);
           return;
         }
+        if (capturingInput()) { if (origDown) origDown(e); return; }
         if (hasIdx(upIdxs, idx) || hasIdx(lbIdxs, idx)) gridStep(emu, 'up');
         else if (hasIdx(downIdxs, idx) || hasIdx(rbIdxs, idx)) gridStep(emu, 'down');
         else if (hasIdx(leftIdxs, idx)) gridStep(emu, 'left');
@@ -519,10 +610,10 @@
       });
       gp.on('buttonup', e => {
         heldBtns.delete(e.index);
-        if (!menuActive && origUp) origUp(e);
+        if (!menuActive || capturingInput()) { if (origUp) origUp(e); }
       });
       gp.on('axischanged', e => {
-        if (!menuActive) { if (origAxis) origAxis(e); return; }
+        if (!menuActive || capturingInput()) { if (origAxis) origAxis(e); return; }
         const lab = String(e.label || '');
         const v = e.value || 0;
         let dir = '';
@@ -536,13 +627,9 @@
         if (dir) gridStep(emu, dir);
       });
       setInterval(() => {
-        if (menuActive && emu && emu.menu) {
-          emu.menu.open(true); // 防止 EJS 自动收起菜单
-          syncMenuFocus(emu);
-        }
+        if (menuActive) syncMenuFocus(emu);
       }, 400);
     }
-
     let bootSynced = false;
     let startedSynced = false;
     let lastSnapshot = '';
