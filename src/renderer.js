@@ -38,6 +38,8 @@ const storeUI = {
   dl: { jobs: [], pollTimer: 0, rotateTimer: 0, showIndex: 0 }
 };
 let storeSearching = false; // 电视式搜索进行中：全屏转圈并屏蔽所有操作
+let storeListSeq = 0; // 怀旧商店列表请求序号，防止快速翻页时旧响应覆盖新页
+let pcListSeq = 0;    // PC 商店列表请求序号，同上
 let tvSearchQuery = '';
 let settingsLoading = false; // 设置页正在读取系统数据：遮罩转圈，加载完毕后再展示
 let settingsLoadSeq = 0;
@@ -228,6 +230,15 @@ function bindingMatches(action, pressedSet) {
   const combo = bindings()[action] || [];
   if (!combo.length || combo.length !== pressedSet.size) return false;
   return combo.every(id => pressedSet.has(id));
+}
+
+// 肩键（LB/RB 翻页）专用边沿检测：组合键全部按下且至少一个在本帧新按下即可触发。
+// 不依赖 gpPrevMatch，也不因摇杆微漂移等额外按键导致精确匹配失败，避免偶发漏翻页。
+function bindingEdge(action, pressedSet, prevPressed) {
+  const combo = bindings()[action] || [];
+  if (!combo.length) return false;
+  return combo.every(id => pressedSet.has(id)) &&
+    combo.some(id => pressedSet.has(id) && !prevPressed.has(id));
 }
 
 const HINT_KEY_COLORS = {
@@ -2424,17 +2435,20 @@ async function loadStoreList(force = false) {
   const grid = $('#store-grid');
   if (!grid) return;
   if (!force && storeUI.loading) return;
+  const seq = ++storeListSeq;
   storeUI.loading = true;
   grid.classList.add('loading');
   let r;
   try {
     r = await api.storeList(storeUI.platform, storeUI.q, storeUI.page, storeUI.pageSize);
   } catch (e) {
+    if (seq !== storeListSeq) return;
     grid.classList.remove('loading');
     storeUI.loading = false;
     grid.innerHTML = '<div class="store-empty">读取失败，请重试</div>';
     return;
   }
+  if (seq !== storeListSeq) return;
   grid.classList.remove('loading');
   storeUI.loading = false;
   storeUI.items = (r && r.items) || [];
@@ -2443,6 +2457,7 @@ async function loadStoreList(force = false) {
   storeUI.page = Math.max(1, Math.min(storeUI.pages, (r && r.page) || 1));
 
   await resolveStoreCovers(storeUI.items);
+  if (seq !== storeListSeq) return;
   renderStoreFeatured();
   renderStorePager();
 
@@ -3159,16 +3174,19 @@ async function loadPcStatus() {
 async function loadPcList(force = false) {
   const grid = $('#pc-grid');
   if (!grid || (!force && storeUI.pc.loading)) return;
+  const seq = ++pcListSeq;
   storeUI.pc.loading = true;
   grid.classList.add('loading');
   let r;
   try {
     r = await api.pcList(storeUI.pc.platform, storeUI.pc.q, storeUI.pc.installedOnly, storeUI.pc.page, storeUI.pc.pageSize);
   } catch (e) {
+    if (seq !== pcListSeq) return;
     grid.classList.remove('loading'); storeUI.pc.loading = false;
     grid.innerHTML = '<div class="store-empty">读取 PC 游戏库失败，请重试</div>';
     return;
   }
+  if (seq !== pcListSeq) return;
   grid.classList.remove('loading');
   storeUI.pc.loading = false;
   storeUI.pc.items = (r && r.items) || [];
@@ -3176,6 +3194,7 @@ async function loadPcList(force = false) {
   storeUI.pc.pages = Math.max(1, (r && r.pages) || 1);
   storeUI.pc.page = Math.max(1, Math.min(storeUI.pc.pages, (r && r.page) || 1));
   await resolvePcCovers(storeUI.pc.items);
+  if (seq !== pcListSeq) return;
   renderPcPager();
   if (!storeUI.pc.items.length) {
     const s = storeUI.pc.status || {};
@@ -3871,6 +3890,7 @@ function openModal(title, html, wide) {
 function closeModal() {
   clearResetCountdown();
   padTestOpen = false;
+  padTestBHoldStart = 0;
   mapDraft = null;
   emuMapDraft = null;
   mapTab = null;
@@ -6049,6 +6069,8 @@ let padLayoutOverride = 'auto';
 let padDiscovered = new Set();
 let padLastSig = '';
 let padKnownIdx = new Set();
+let padTestBHoldStart = 0; // 按键检测页长按 B 退出的起始时间戳
+const PAD_TEST_B_HOLD_MS = 1500; // 长按 B 退出所需时长
 
 function padCurrentGamepad() {
   const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
@@ -6063,6 +6085,7 @@ function padActiveProfile() {
 
 function openPadTest() {
   padTestOpen = true;
+  padTestBHoldStart = 0;
   padSeen = new Set();
   padPlayer = 0;
   padPeak = { ls: 0, rs: 0 };
@@ -6071,7 +6094,7 @@ function openPadTest() {
   padDiscovered = new Set();
   padLastSig = '';
   openModal(t('手柄按键检测'), `
-    <p class="hint">${escapeAttr(t('按下手柄任意按键后自动识别型号，并按该手柄的真实按键布局标红。检测期间手柄按键仅用于检测，不会操作其它界面；完成后请点击「关闭检测」退出。'))}</p>
+    <p class="hint">${escapeAttr(t('按下手柄任意按键后自动识别型号，并按该手柄的真实按键布局标红。检测期间手柄按键仅用于检测，不会操作其它界面；完成后点击「关闭检测」或长按 B 键退出。'))}</p>
     <div class="pad-top">
       <div class="pad-slots" id="pad-slots"></div>
       <span class="pad-dev" id="pad-name">${escapeAttr(t('等待手柄 · 按任意键识别'))}</span>
@@ -6409,6 +6432,31 @@ function gamepadTick(ts) {
       const nm = $('#pad-name');
       if (nm) nm.textContent = t('等待手柄 · 按任意键识别');
     }
+    // 长按 B 键 1.5 秒退出检测；短按 B 只作为普通检测按键点亮图形
+    const closeBtn = $('#pad-test-close');
+    if (pressedSet.has('b')) {
+      if (!padTestBHoldStart) padTestBHoldStart = ts;
+      const held = ts - padTestBHoldStart;
+      if (closeBtn) {
+        closeBtn.classList.add('holding');
+        closeBtn.style.setProperty('--pad-hold-pct', Math.min(100, held / PAD_TEST_B_HOLD_MS * 100) + '%');
+        closeBtn.textContent = t('长按 B 退出') + ' · ' + Math.max(0, (PAD_TEST_B_HOLD_MS - held) / 1000).toFixed(1) + 's';
+      }
+      if (held >= PAD_TEST_B_HOLD_MS) {
+        padTestBHoldStart = 0;
+        closeModal();
+        gpPrevMatch = {};
+        gpPrevPressed = new Set(pressedSet);
+        return;
+      }
+    } else if (padTestBHoldStart) {
+      padTestBHoldStart = 0;
+      if (closeBtn) {
+        closeBtn.classList.remove('holding');
+        closeBtn.style.removeProperty('--pad-hold-pct');
+        closeBtn.textContent = t('关闭检测');
+      }
+    }
     gpPrevMatch = {};
     gpPrevPressed = new Set(pressedSet);
     return;
@@ -6455,8 +6503,8 @@ function gamepadTick(ts) {
     };
     // 截图放大期间：仅支持页面提示的按键（LB/RB 翻页、B 关闭），方向键不翻页
     if (lightboxOpen()) {
-      if (fire('prevTab')) lightboxStep(-1);
-      if (fire('nextTab')) lightboxStep(1);
+      if (bindingEdge('prevTab', pressedSet, gpPrevPressed)) lightboxStep(-1);
+      if (bindingEdge('nextTab', pressedSet, gpPrevPressed)) lightboxStep(1);
       if (fire('cancel')) back();
       gpPrevMatch = {};
       gpPrevPressed = new Set(pressedSet);
@@ -6499,11 +6547,11 @@ function gamepadTick(ts) {
     if (fire('favorite')) { if (vkState && modalOpen()) vkPress('BKSP'); else if (currentView === 'home' && !overlayOpen()) openHomeSort(); else quickFavorite(); }
     if (fire('media')) { if (vkState && modalOpen()) vkPress('SYM'); else if (currentView === 'home' && !overlayOpen()) openTvSearch(); else quickDownload(); }
     // LB/RB 不再切换主菜单：详情页切换上/下一个游戏，商店页对当前游戏库翻页
-    if (fire('prevTab')) {
+    if (bindingEdge('prevTab', pressedSet, gpPrevPressed)) {
       if (currentView === 'detail') stepDetailGame(-1);
       else if (currentView === 'store') storePageStep(-1);
     }
-    if (fire('nextTab')) {
+    if (bindingEdge('nextTab', pressedSet, gpPrevPressed)) {
       if (currentView === 'detail') stepDetailGame(1);
       else if (currentView === 'store') storePageStep(1);
     }
