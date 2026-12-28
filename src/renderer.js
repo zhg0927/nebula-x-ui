@@ -4018,7 +4018,16 @@ async function applyDownloadDir(dir) {
   await loadDownloadPanel();
 }
 
+// 通用页主题：NebulaX（默认星云）/ 黑色主题（黑底白字）/ 白色主题（白底黑字）
+function applyTheme(name) {
+  const theme = ['nebula', 'dark', 'light'].includes(name) ? name : 'nebula';
+  document.documentElement.dataset.theme = theme;
+  const sel = $('#s-theme');
+  if (sel && sel.value !== theme) sel.value = theme;
+}
+
 async function renderSettings() {
+  applyTheme(settings.theme || 'nebula');
   $('#s-clock').checked = !!settings.showClock;
   $('#s-battery').checked = !!settings.showBattery;
   $('#s-intro').checked = settings.showIntro !== false;
@@ -4179,9 +4188,11 @@ function applyLanguageLive() {
 }
 
 // 通用页五项配置：选择后立即保存并生效
-const GENERAL_AUTO_KEYS = ['s-language', 's-battery-pct', 's-timezone', 's-clock24', 's-autostart'];
+const GENERAL_AUTO_KEYS = ['s-theme', 's-language', 's-battery-pct', 's-timezone', 's-clock24', 's-autostart'];
 async function applyGeneralChange(id) {
-  if (id === 's-language') {
+  if (id === 's-theme') {
+    settings.theme = $('#s-theme').value || 'nebula';
+  } else if (id === 's-language') {
     const v = $('#s-language').value || 'zh-CN';
     settings.language = DOWNLOAD_LANG_LABELS[v] ? v : 'zh-CN';
   } else if (id === 's-battery-pct') {
@@ -4199,7 +4210,11 @@ async function applyGeneralChange(id) {
     toast(t('设置保存失败：') + (e && e.message ? e.message : t('未知错误')));
     return;
   }
-  if (id === 's-language') {
+  if (id === 's-theme') {
+    applyTheme(settings.theme);
+    toast(t('主题已切换'));
+    return;
+  } else if (id === 's-language') {
     // 原地切换语言：不重载渲染进程，避免缩放/画面跳变与焦点丢失
     applyLanguageLive();
     return;
@@ -6757,6 +6772,7 @@ function playIntro() {
 
 async function init() {
   settings = await api.getSettings();
+  applyTheme(settings.theme || 'nebula');
   applyPowerModeUI(settings.tdp != null ? settings.tdp : 28);
   // 全局界面语言：按所选语言应用所有静态文案与动态模板
   window.I18N.setLang(settings.language || 'zh-CN');

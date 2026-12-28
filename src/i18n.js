@@ -4,6 +4,10 @@
   const DICT = {
  "zh-CN": {},
  "en": {
+  "主题": "Theme",
+  "黑色主题": "Black Theme",
+  "白色主题": "White Theme",
+  "主题已切换": "Theme updated",
   " · 按任意键识别": " · Press any key to detect",
   " · 已保存 Web API Key": " · Web API Key saved",
   " 登录状态": " Sign-in status",
@@ -1057,6 +1061,10 @@
   "当前显示设备不支持软件色彩调节": "Software color adjustment is not supported by this display",
  },
  "ja": {
+  "主题": "テーマ",
+  "黑色主题": "ブラックテーマ",
+  "白色主题": "ホワイトテーマ",
+  "主题已切换": "テーマを切り替えました",
   " · 按任意键识别": " · 任意のキーで検出",
   " · 已保存 Web API Key": " · Web API Key を保存しました",
   " 登录状态": " ログイン状態",
@@ -2040,6 +2048,10 @@
   "当前显示设备不支持软件色彩调节": "このディスプレイはソフトウェア色彩調整に対応していません",
  },
  "zh-TW": {
+  "主题": "主題",
+  "黑色主题": "黑色主題",
+  "白色主题": "白色主題",
+  "主题已切换": "主題已切換",
   " · 按任意键识别": " · 按任意鍵辨識",
   " · 已保存 Web API Key": " · 已儲存 Web API Key",
   " 登录状态": " 登入狀態",
