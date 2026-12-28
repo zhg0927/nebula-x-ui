@@ -1206,3 +1206,10 @@
 :root[data-theme="light"] #view-settings .set-loading-text { color: #111418 !important; text-shadow: none !important; }
 :root[data-theme="dark"] .search-busy { background: rgba(0, 0, 0, .84) !important; }
 :root[data-theme="light"] .search-busy { background: rgba(255, 255, 255, .90) !important; }
+
+/* 系统电源「电源操作」按钮：焦点淡蓝单圈，不被通用 Neutral 卡片的 box-shadow:none 吞掉 */
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="power"] .nx-pwr-act.gp-focus,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="power"] .nx-pwr-act.gp-focus {
+  border-color: var(--nx-focus-blue) !important;
+  box-shadow: var(--nx-glow-focus) !important;
+}
