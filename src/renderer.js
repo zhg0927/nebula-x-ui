@@ -2431,6 +2431,12 @@ function renderStorePager() {
     '<button class="pg-btn" data-pg="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>下一页 ›</button>';
 }
 
+// 商店翻页/加载转圈：与设置页读取遮罩同款，仅在对应列表加载期间展示
+function setStoreLoading(tab, on) {
+  const el = $(tab === 'pc' ? '#pc-loading' : '#store-loading');
+  if (el) el.classList.toggle('hidden', !on);
+}
+
 async function loadStoreList(force = false) {
   const grid = $('#store-grid');
   if (!grid) return;
@@ -2438,18 +2444,21 @@ async function loadStoreList(force = false) {
   const seq = ++storeListSeq;
   storeUI.loading = true;
   grid.classList.add('loading');
+  setStoreLoading('retro', true);
   let r;
   try {
     r = await api.storeList(storeUI.platform, storeUI.q, storeUI.page, storeUI.pageSize);
   } catch (e) {
     if (seq !== storeListSeq) return;
     grid.classList.remove('loading');
+    setStoreLoading('retro', false);
     storeUI.loading = false;
     grid.innerHTML = '<div class="store-empty">读取失败，请重试</div>';
     return;
   }
   if (seq !== storeListSeq) return;
   grid.classList.remove('loading');
+  setStoreLoading('retro', false);
   storeUI.loading = false;
   storeUI.items = (r && r.items) || [];
   storeUI.total = (r && r.total) || 0;
@@ -2766,6 +2775,8 @@ function switchStoreTab(tab, fromPad = false) {
   storeUI.pc.q = ''; storeUI.pc.platform = ''; storeUI.pc.installedOnly = false; storeUI.pc.page = 1;
   $('#store-retro').classList.toggle('hidden', tab !== 'retro');
   $('#store-pc').classList.toggle('hidden', tab !== 'pc');
+  setStoreLoading('retro', false);
+  setStoreLoading('pc', false);
   $$('.store-tab').forEach(b => b.classList.toggle('on', b.dataset.storeTab === tab));
   renderStore();
   dlStartPoll();
@@ -3177,17 +3188,19 @@ async function loadPcList(force = false) {
   const seq = ++pcListSeq;
   storeUI.pc.loading = true;
   grid.classList.add('loading');
+  setStoreLoading('pc', true);
   let r;
   try {
     r = await api.pcList(storeUI.pc.platform, storeUI.pc.q, storeUI.pc.installedOnly, storeUI.pc.page, storeUI.pc.pageSize);
   } catch (e) {
     if (seq !== pcListSeq) return;
-    grid.classList.remove('loading'); storeUI.pc.loading = false;
+    grid.classList.remove('loading'); setStoreLoading('pc', false); storeUI.pc.loading = false;
     grid.innerHTML = '<div class="store-empty">读取 PC 游戏库失败，请重试</div>';
     return;
   }
   if (seq !== pcListSeq) return;
   grid.classList.remove('loading');
+  setStoreLoading('pc', false);
   storeUI.pc.loading = false;
   storeUI.pc.items = (r && r.items) || [];
   storeUI.pc.total = (r && r.total) || 0;

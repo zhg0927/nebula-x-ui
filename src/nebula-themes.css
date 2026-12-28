@@ -1204,6 +1204,20 @@
 :root[data-theme="light"] #view-settings .set-loading-text { color: #111418 !important; text-shadow: none !important; }
 :root[data-theme="dark"] .search-busy { background: rgba(0, 0, 0, .84) !important; }
 :root[data-theme="light"] .search-busy { background: rgba(255, 255, 255, .90) !important; }
+:root[data-theme="dark"] #view-store .store-loading,
+:root[data-theme="light"] #view-store .store-loading { background: var(--t-surface-2) !important; }
+:root[data-theme="dark"] #view-store .store-loading-ring {
+  border-color: rgba(255, 255, 255, .18) !important;
+  border-top-color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] #view-store .store-loading-text { color: #FFFFFF !important; text-shadow: none !important; }
+:root[data-theme="light"] #view-store .store-loading-ring {
+  border-color: rgba(0, 0, 0, .14) !important;
+  border-top-color: #111418 !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] #view-store .store-loading-text { color: #111418 !important; text-shadow: none !important; }
 
 /* 系统电源「电源操作」按钮：焦点淡蓝单圈，不被通用 Neutral 卡片的 box-shadow:none 吞掉 */
 :root[data-theme="dark"] #view-settings .set-panel[data-panel="power"] .nx-pwr-act.gp-focus,

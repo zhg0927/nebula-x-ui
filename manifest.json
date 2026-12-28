@@ -1,11 +1,11 @@
 {
-  "version": "0.6.21",
+  "version": "0.6.22",
   "runtimeVersion": "0.6.0",
-  "generatedAt": "2026-12-28T14:09:17.246Z",
+  "generatedAt": "2026-12-28T14:14:46.055Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "814e77ba17c13e137b8b9230026b814eeb4413a5492b870aa51dcbb89a07f637",
+      "sha256": "385401d5d97fcdbf249bd95ee0e1e9842bb91f51691247baee067c59c60a9085",
       "size": 26
     },
     "main.js": {
@@ -77,12 +77,12 @@
       "size": 11509
     },
     "src/index.html": {
-      "sha256": "f05594c907325a930e967e6c90ea118d5742d7edb541b9a93ddadf37bce863ba",
-      "size": 63586
+      "sha256": "5a835e5cdd0eb361a8284da69ea7c06b2c6cb07cb2010f46ffe678c7af2a15b5",
+      "size": 64041
     },
     "src/renderer.js": {
-      "sha256": "7281a8b52bfe7eb431887e97c4dabaf8ca59b389f41883a3421f47b12ccb3cc0",
-      "size": 303591
+      "sha256": "6b1f71e7bd85653659896a9f94fc3327d7fa4b30846c3e71b386266ae80f9c85",
+      "size": 304108
     },
     "src/styles.css": {
       "sha256": "b0848deeea1a45bcb31b581f8e29dbac8335758c965fdf40b7c27e2fab9dfd6e",
@@ -93,16 +93,16 @@
       "size": 39381
     },
     "src/nebula-pages.css": {
-      "sha256": "908f68c6bab755cfc4ee4e4554e5f853fdf73504ae05f83af5a9a58325563a63",
-      "size": 86811
+      "sha256": "234feebb8dcafebeb988172297c99d2bda37f9af42ba2b102003e90d483e9ba0",
+      "size": 87574
     },
     "src/nebula-themes.css": {
-      "sha256": "801e96a1d4530c6781d90c788322264f12c26a4c5b4c90badf98a973c22696d3",
-      "size": 68697
+      "sha256": "3349e62bf8a3c8c0afcc239606961273f3bfc8782c70062a57a3e3311510aaa2",
+      "size": 69452
     },
     "src/i18n.js": {
-      "sha256": "87a92051a428cfa2ba0724aab5262c4a80ad38efd089c606c4a36b62ce9c14aa",
-      "size": 192965
+      "sha256": "49b2108575eb9bd9b8ee86e03625ad9e5d3a2df9561f532b9c7b2b64f97c2c21",
+      "size": 193086
     },
     "src/pad-art.js": {
       "sha256": "b01b0479e9992f31e3cdabd8ed604a9badb11c477ce3a718869efabf16e4c2b7",

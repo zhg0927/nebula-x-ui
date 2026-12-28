@@ -1667,3 +1667,20 @@ input:focus, select:focus, textarea:focus {
 #modal .modal-box.wide:has(#pad-visual) #pad-test-close.holding {
   outline: 1px solid var(--nx-focus-blue, #93faf7);
 }
+
+/* 游戏商店翻页/加载转圈：覆盖当前商店面板（怀旧 / PC），与设置页读取圈同款 */
+#view-store .store-pane { position: relative; }
+#view-store .store-loading {
+  position: absolute; inset: 0; z-index: 20;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: rgba(18, 12, 38, .62);
+  border-radius: 18px;
+  pointer-events: none;
+}
+#view-store .store-loading.hidden { display: none; }
+#view-store .store-loading-ring {
+  width: 56px; height: 56px; border-radius: 50%;
+  border: 4px solid rgba(155, 92, 255, .22); border-top-color: #FF4FD8;
+  animation: search-spin .85s linear infinite;
+}
+#view-store .store-loading-text { font-size: 16px; font-weight: 700; color: #EDE7FF; }
