@@ -248,13 +248,13 @@ function hintKeyHtml(txt) {
 // 页面上用不上的按键不再出现在底部提示中；用到但原先漏掉的按键补进提示。
 function gpHintItems() {
   return {
-    home:      [['A', '开始游戏'], ['B', '返回'], ['X', '排序'], ['Y', '搜索'], ['LB/RB', '切换菜单']],
-    recent:    [['A', '开始游戏'], ['B', '返回'], ['Y', '移除记录'], ['LB/RB', '切换菜单']],
-    favorites: [['A', '开始游戏'], ['B', '返回'], ['Y', '取消收藏'], ['LB/RB', '切换菜单']],
-    apps:      [['A', '开始游戏'], ['B', '返回'], ['X', '导入应用'], ['Y', '删除应用'], ['LB/RB', '切换菜单']],
-    store:     [['A', '购买'], ['B', '返回'], ['X', '搜索'], ['Y', '更新游戏库'], ['LB/RB', '切换菜单'], ['LT/RT', '切换商店']],
-    study:     [['A', '确认'], ['B', '返回'], ['LB/RB', '切换菜单']],
-    settings:  [['A', '确认'], ['B', '返回'], ['LB/RB', '切换菜单']],
+    home:      [['A', '开始游戏'], ['B', '返回'], ['X', '排序'], ['Y', '搜索']],
+    recent:    [['A', '开始游戏'], ['B', '返回'], ['Y', '移除记录']],
+    favorites: [['A', '开始游戏'], ['B', '返回'], ['Y', '取消收藏']],
+    apps:      [['A', '开始游戏'], ['B', '返回'], ['X', '导入应用'], ['Y', '删除应用']],
+    store:     [['A', '购买'], ['B', '返回'], ['X', '搜索'], ['Y', '更新游戏库'], ['LT/RT', '切换商店']],
+    study:     [['A', '确认'], ['B', '返回']],
+    settings:  [['A', '确认'], ['B', '返回']],
     detail:    [['A', '开始游戏'], ['B', '返回'], ['X', '收藏'], ['Y', '更新素材'], ['LB/RB', '切换游戏']]
   };
 }
@@ -400,7 +400,7 @@ function focusables() {
     const sr = el.closest('.scan-row');
     return !(rc && rc !== el) && !(sr && sr !== el) && !el.closest('.nx-nav-sub');
   });
-  // 底部六个菜单按钮不进入方向键候选列表，只能用 LB/RB 切换选择
+  // 底部六个菜单按钮不进入方向键候选列表，第一层菜单由方向键选择、A 确认进入
   return list;
 }
 
@@ -5879,17 +5879,6 @@ function back() {
   // 第一层按 B 停留在本层
 }
 
-// LB/RB 专属：切换左侧主菜单并把手柄焦点高亮落到对应菜单按钮上
-function cycleTab(delta) {
-  if (overlayOpen()) return;
-  const tabs = ['home', 'recent', 'favorites', 'apps', 'store', 'study', 'settings'];
-  let i = tabs.indexOf(currentView);
-  if (i < 0) i = 0;
-  switchView(tabs[(i + delta + tabs.length) % tabs.length]);
-  const nav = document.querySelector('#bottombar .nav-item.active');
-  if (nav) setFocus(nav);
-}
-
 // 详情页收藏：按 X 或点星标都走这里，气泡明确提示收藏结果
 async function detailFavorite() {
   if (currentView !== 'detail' || !currentGame || overlayOpen()) return;
@@ -6452,14 +6441,9 @@ function gamepadTick(ts) {
 
     if (fire('favorite')) { if (vkState && modalOpen()) vkPress('BKSP'); else if (currentView === 'home' && !overlayOpen()) openHomeSort(); else quickFavorite(); }
     if (fire('media')) { if (vkState && modalOpen()) vkPress('SYM'); else if (currentView === 'home' && !overlayOpen()) openTvSearch(); else quickDownload(); }
-    if (fire('prevTab')) {
-      if (currentView === 'detail') stepDetailGame(-1);
-      else cycleTab(-1);
-    }
-    if (fire('nextTab')) {
-      if (currentView === 'detail') stepDetailGame(1);
-      else cycleTab(1);
-    }
+    // LB/RB 不再切换主菜单，仅详情页切换上/下一个游戏
+    if (fire('prevTab') && currentView === 'detail') stepDetailGame(-1);
+    if (fire('nextTab') && currentView === 'detail') stepDetailGame(1);
     if (fire('prevStoreTab') && currentView === 'store' && !overlayOpen()) cycleStoreTab(-1);
     if (fire('nextStoreTab') && currentView === 'store' && !overlayOpen()) cycleStoreTab(1);
     if (fire('settings') && !overlayOpen()) switchView('settings');
