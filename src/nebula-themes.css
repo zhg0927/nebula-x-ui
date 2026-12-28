@@ -424,3 +424,153 @@
 :root[data-theme="light"] #view-settings .set-tab.active { color: #FFFFFF !important; }
 :root[data-theme="light"] #bottombar .nav-item:not(.active),
 :root[data-theme="light"] #bottombar .nav-item.gp-focus:not(.active) { color: #111418 !important; }
+
+/* ==========================================================================
+   选项框底色：焦点选项行、下拉选项弹层、胶囊选项全部跟随黑/白主题
+   （淡蓝 #93faf7 仅用于手柄焦点框，不再作为选项底 / 紫色残留）
+   ========================================================================== */
+:root[data-theme="dark"] {
+  --nx-focus-row: rgba(255, 255, 255, .08);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --nx-focus-row: rgba(0, 0, 0, .06);
+  color-scheme: light;
+}
+
+/* 下拉选择框本体与弹出选项列表 */
+:root[data-theme="dark"] #view-settings select,
+:root[data-theme="dark"] #view-settings input[type="text"],
+:root[data-theme="dark"] #view-settings input[type="date"] {
+  background: #121212 !important;
+  border-color: rgba(255, 255, 255, .24) !important;
+}
+:root[data-theme="dark"] #view-settings .nx-value-ctrl select,
+:root[data-theme="dark"] #view-settings .nx-tile-select {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+:root[data-theme="dark"] select option,
+:root[data-theme="dark"] select optgroup,
+:root[data-theme="dark"] #view-settings .nx-value-ctrl select option,
+:root[data-theme="dark"] #view-settings .nx-tile-select option {
+  background: #121212 !important;
+  color: #FFFFFF !important;
+}
+:root[data-theme="dark"] select option:checked { background: #2E2E2E !important; color: #FFFFFF !important; }
+
+:root[data-theme="light"] #view-settings select,
+:root[data-theme="light"] #view-settings input[type="text"],
+:root[data-theme="light"] #view-settings input[type="date"] {
+  background: #FFFFFF !important;
+  border-color: rgba(0, 0, 0, .2) !important;
+}
+:root[data-theme="light"] #view-settings .nx-value-ctrl select,
+:root[data-theme="light"] #view-settings .nx-tile-select {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+:root[data-theme="light"] select option,
+:root[data-theme="light"] select optgroup,
+:root[data-theme="light"] #view-settings .nx-value-ctrl select option,
+:root[data-theme="light"] #view-settings .nx-tile-select option {
+  background: #FFFFFF !important;
+  color: #111418 !important;
+}
+:root[data-theme="light"] select option:checked { background: #1B1F26 !important; color: #FFFFFF !important; }
+
+/* 胶囊选项（刷新率、音量、输出模式等） */
+:root[data-theme="dark"] #view-settings .nx-pill {
+  background: #1A1A1A !important;
+  border-color: rgba(255, 255, 255, .2) !important;
+  color: #FFFFFF !important;
+}
+:root[data-theme="dark"] #view-settings .nx-pill.active {
+  background: #2E2E2E !important;
+  border-color: rgba(255, 255, 255, .3) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] #view-settings .nx-pill {
+  background: #F4F6F9 !important;
+  border-color: rgba(0, 0, 0, .16) !important;
+  color: #111418 !important;
+}
+:root[data-theme="light"] #view-settings .nx-pill.active {
+  background: #1B1F26 !important;
+  border-color: rgba(0, 0, 0, .28) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+/* 焦点胶囊：淡蓝内框保留，文字颜色仍跟随黑白主题 */
+:root[data-theme="light"] #view-settings .set-panel[data-panel="display"] .set-row:has(> .set-row-ctrl .gp-focus) .nx-pill.gp-focus:not(.active),
+:root[data-theme="light"] #view-settings .set-panel[data-panel="audio"] .set-row:has(> .set-row-ctrl .gp-focus) .nx-pill.gp-focus:not(.active) {
+  color: #111418 !important;
+}
+
+/* 设置页信息框 / 选项箭头 / 数值文字跟随主题 */
+:root[data-theme="dark"] #view-settings .status-box,
+:root[data-theme="dark"] #view-settings .nx-extra,
+:root[data-theme="dark"] #view-settings .pad-detect,
+:root[data-theme="dark"] #view-settings .pad-extra {
+  background: #121212 !important;
+  border-color: rgba(255, 255, 255, .16) !important;
+}
+:root[data-theme="light"] #view-settings .status-box,
+:root[data-theme="light"] #view-settings .nx-extra,
+:root[data-theme="light"] #view-settings .pad-detect,
+:root[data-theme="light"] #view-settings .pad-extra {
+  background: #F4F6F9 !important;
+  border-color: rgba(0, 0, 0, .14) !important;
+}
+:root[data-theme="dark"] #view-settings .nx-val-txt,
+:root[data-theme="dark"] #view-settings .nx-chev,
+:root[data-theme="dark"] #view-settings .nx-val-btn,
+:root[data-theme="dark"] #view-settings .nx-val-btn i,
+:root[data-theme="dark"] #view-settings .nx-extra-toggle { color: #FFFFFF !important; }
+:root[data-theme="light"] #view-settings .nx-val-txt,
+:root[data-theme="light"] #view-settings .nx-chev,
+:root[data-theme="light"] #view-settings .nx-val-btn,
+:root[data-theme="light"] #view-settings .nx-val-btn i,
+:root[data-theme="light"] #view-settings .nx-extra-toggle { color: #111418 !important; }
+:root[data-theme="dark"] #view-settings .nx-extra-toggle:hover,
+:root[data-theme="dark"] #view-settings .nx-extra-toggle.gp-focus { color: #FFFFFF !important; }
+:root[data-theme="light"] #view-settings .nx-extra-toggle:hover,
+:root[data-theme="light"] #view-settings .nx-extra-toggle.gp-focus { color: #111418 !important; }
+
+/* 其余选项行 / 卡片 / 弹窗选项底（清除残留紫色） */
+:root[data-theme="dark"] #view-settings .net-row.connected,
+:root[data-theme="dark"] #view-settings .net-row.gp-focus,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-card:hover,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-row:hover,
+:root[data-theme="dark"] #modal .sm-bind-row.selected,
+:root[data-theme="dark"] .tv-key.gp-focus,
+:root[data-theme="dark"] #view-settings .set-tab:hover,
+:root[data-theme="dark"] #view-settings .settings-content .btn:hover,
+:root[data-theme="dark"] #bottombar .nav-item:hover {
+  background: rgba(255, 255, 255, .1) !important;
+  border-color: rgba(255, 255, 255, .24) !important;
+}
+:root[data-theme="light"] #view-settings .net-row.connected,
+:root[data-theme="light"] #view-settings .net-row.gp-focus,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-card:hover,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-row:hover,
+:root[data-theme="light"] #modal .sm-bind-row.selected,
+:root[data-theme="light"] .tv-key.gp-focus,
+:root[data-theme="light"] #view-settings .set-tab:hover,
+:root[data-theme="light"] #view-settings .settings-content .btn:hover,
+:root[data-theme="light"] #bottombar .nav-item:hover {
+  background: rgba(0, 0, 0, .07) !important;
+  border-color: rgba(0, 0, 0, .18) !important;
+}
+/* 焦点选项行的文字 / 箭头 / 数值不因行内底色而发紫 */
+:root[data-theme="dark"] #view-settings .set-row .row-label,
+:root[data-theme="dark"] #view-settings .set-row .set-row-val,
+:root[data-theme="dark"] #view-settings .net-row { color: #FFFFFF !important; }
+:root[data-theme="light"] #view-settings .set-row .row-label,
+:root[data-theme="light"] #view-settings .set-row .set-row-val,
+:root[data-theme="light"] #view-settings .net-row { color: #111418 !important; }
+:root[data-theme="light"] #view-settings .net-row-name > span { color: #111418 !important; }
+:root[data-theme="dark"] #view-settings .net-row.connected .net-badge,
+:root[data-theme="light"] #view-settings .net-row.connected .net-badge { color: #FFFFFF !important; }
+:root[data-theme="light"] #view-settings .net-row.connected .net-sig-ico rect.on { fill: #111418 !important; }
