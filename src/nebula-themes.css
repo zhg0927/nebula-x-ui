@@ -12,13 +12,56 @@
   --nx-focus-row: rgba(147, 250, 247, .12);
 }
 
-/* ---------- Switch 淡蓝色手柄焦点框（两套主题共用） ---------- */
+/* ---------- Switch 淡蓝色手柄焦点框（两套主题共用：单圈，绝不框套框） ---------- */
 :root[data-theme="dark"] .gp-focus,
 :root[data-theme="light"] .gp-focus {
-  outline: var(--nx-focus-outline) !important;
-  outline-offset: 3px;
+  outline: none !important;
   box-shadow: var(--nx-glow-focus) !important;
+  border-color: var(--nx-focus-blue) !important;
   filter: none !important;
+}
+:root[data-theme="dark"] #topbar .gp-focus,
+:root[data-theme="dark"] #bottombar .gp-focus,
+:root[data-theme="light"] #topbar .gp-focus,
+:root[data-theme="light"] #bottombar .gp-focus {
+  box-shadow: var(--nx-glow-focus) !important;
+}
+/* 设置页整行焦点（含亮度/音量行）：只由整行画一圈淡蓝框，行内控件不再重复描边 */
+:root[data-theme="dark"] #view-settings .set-row:has(> .set-row-ctrl .gp-focus):not(:has(.pc-actions)),
+:root[data-theme="light"] #view-settings .set-row:has(> .set-row-ctrl .gp-focus):not(:has(.pc-actions)) {
+  background: var(--nx-focus-row) !important;
+  border-radius: 10px;
+  box-shadow: var(--nx-glow-focus) !important;
+}
+:root[data-theme="dark"] #view-settings .set-row:has(> .set-row-ctrl .gp-focus):not(:has(.pc-actions)) .gp-focus,
+:root[data-theme="light"] #view-settings .set-row:has(> .set-row-ctrl .gp-focus):not(:has(.pc-actions)) .gp-focus {
+  box-shadow: none !important;
+  outline: none !important;
+  border-color: transparent !important;
+}
+/* 刷新率/音量胶囊：仅用淡蓝内框标识当前档位，避免与整行框叠加 */
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="display"] .set-row:has(> .set-row-ctrl .gp-focus) .nx-pill.gp-focus,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="audio"] .set-row:has(> .set-row-ctrl .gp-focus) .nx-pill.gp-focus,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="display"] .set-row:has(> .set-row-ctrl .gp-focus) .nx-pill.gp-focus,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="audio"] .set-row:has(> .set-row-ctrl .gp-focus) .nx-pill.gp-focus {
+  box-shadow: inset 0 0 0 2px var(--nx-focus-blue) !important;
+  border-color: var(--nx-focus-blue) !important;
+  transform: scale(1.04);
+}
+/* 卡片焦点：单圈淡蓝边框，不再叠加渐变边框 + 外发光 */
+:root[data-theme="dark"] .game-card.gp-focus .cover-wrap,
+:root[data-theme="dark"] .game-card.selected .cover-wrap,
+:root[data-theme="light"] .game-card.gp-focus .cover-wrap,
+:root[data-theme="light"] .game-card.selected .cover-wrap,
+:root[data-theme="dark"] .app-card.gp-focus,
+:root[data-theme="dark"] .app-card.selected,
+:root[data-theme="light"] .app-card.gp-focus,
+:root[data-theme="light"] .app-card.selected,
+:root[data-theme="dark"] #view-store .store-card.gp-focus,
+:root[data-theme="light"] #view-store .store-card.gp-focus {
+  border: 3px solid var(--nx-focus-blue) !important;
+  background-image: none !important;
+  box-shadow: var(--nx-glow-focus) !important;
 }
 :root[data-theme="dark"] .game-card.gp-focus .cover,
 :root[data-theme="dark"] .game-card.gp-focus .cover-ph,
@@ -28,40 +71,9 @@
 :root[data-theme="light"] .game-card.gp-focus .cover-ph,
 :root[data-theme="light"] .game-card.selected .cover,
 :root[data-theme="light"] .game-card.selected .cover-ph {
-  outline: 4px solid var(--nx-focus-blue) !important;
-  outline-offset: 0;
-  border-color: var(--nx-focus-blue) !important;
-  box-shadow: var(--nx-glow-focus) !important;
-}
-:root[data-theme="dark"] #topbar .gp-focus,
-:root[data-theme="dark"] #bottombar .gp-focus,
-:root[data-theme="light"] #topbar .gp-focus,
-:root[data-theme="light"] #bottombar .gp-focus {
-  box-shadow: var(--nx-glow-focus) !important;
-}
-:root[data-theme="dark"] #view-settings .set-row:has(> .set-row-ctrl .gp-focus):not(:has(.brightness-bar)):not(:has(.pc-actions)),
-:root[data-theme="light"] #view-settings .set-row:has(> .set-row-ctrl .gp-focus):not(:has(.brightness-bar)):not(:has(.pc-actions)) {
-  background: var(--nx-focus-row) !important;
-  border-radius: 10px;
-  box-shadow: 0 0 0 2px rgba(147, 250, 247, .92), 0 0 0 5px rgba(147, 250, 247, .22), 0 0 18px rgba(19, 123, 193, .45) !important;
-}
-:root[data-theme="dark"] #view-settings .set-row:has(> .set-row-ctrl .gp-focus) .gp-focus,
-:root[data-theme="light"] #view-settings .set-row:has(> .set-row-ctrl .gp-focus) .gp-focus,
-:root[data-theme="dark"] #view-settings .set-tab.gp-focus,
-:root[data-theme="light"] #view-settings .set-tab.gp-focus,
-:root[data-theme="dark"] .store-tab.gp-focus,
-:root[data-theme="light"] .store-tab.gp-focus,
-:root[data-theme="dark"] .nx-pwr-profile.gp-focus,
-:root[data-theme="light"] .nx-pwr-profile.gp-focus,
-:root[data-theme="dark"] #view-settings .set-row input[type="checkbox"].gp-focus,
-:root[data-theme="light"] #view-settings .set-row input[type="checkbox"].gp-focus,
-:root[data-theme="dark"] #view-settings .nx-val-btn.gp-focus,
-:root[data-theme="light"] #view-settings .nx-val-btn.gp-focus,
-:root[data-theme="dark"] #view-settings .nx-value-ctrl select.gp-focus,
-:root[data-theme="light"] #view-settings .nx-value-ctrl select.gp-focus {
-  box-shadow: var(--nx-glow-focus) !important;
   outline: none !important;
-  border-color: var(--nx-focus-blue) !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 /* ==========================================================================
@@ -253,7 +265,7 @@
   box-shadow: 0 12px 30px rgba(0, 0, 0, .10) !important;
 }
 :root[data-theme="light"] #bottombar .nav-item { color: #3C4450 !important; }
-:root[data-theme="light"] #bottombar .nav-item::before { filter: none !important; opacity: .85; }
+:root[data-theme="light"] #bottombar .nav-item::before { filter: brightness(0) !important; opacity: .78; }
 :root[data-theme="light"] #bottombar .nav-item:hover { background: rgba(0, 0, 0, .06) !important; color: #111418 !important; }
 :root[data-theme="light"] #bottombar .nav-item.active,
 :root[data-theme="light"] #view-settings .set-tab.active,
@@ -321,16 +333,16 @@
 :root[data-theme="light"] #view-settings .set-row input[type="checkbox"]::after { background: #FFFFFF !important; }
 :root[data-theme="light"] #view-settings .set-row input[type="checkbox"]:checked { background: #137bc1 !important; border-color: #137bc1 !important; box-shadow: none !important; }
 :root[data-theme="light"] #view-settings .set-tab { color: #3C4450 !important; }
-:root[data-theme="light"] #view-settings .set-tab .tab-ico::before { filter: none !important; opacity: .8 !important; }
+:root[data-theme="light"] #view-settings .set-tab .tab-ico::before { filter: brightness(0) !important; opacity: .78 !important; }
 :root[data-theme="light"] #view-settings .set-tab[data-tab="power"] .tab-ico::before { filter: brightness(0) !important; }
 :root[data-theme="light"] #view-settings .settings-content { scrollbar-color: rgba(0, 0, 0, .28) transparent; }
 :root[data-theme="light"] #view-settings .nx-pwr-profile {
   background: #F4F6F9 !important;
   border-color: rgba(0, 0, 0, .14) !important;
 }
-:root[data-theme="light"] #view-settings .nx-pwr-profile.active .nx-pwr-ico { filter: none !important; }
+:root[data-theme="light"] #view-settings .nx-pwr-profile:not(.active) .nx-pwr-ico { filter: brightness(0) !important; }
+:root[data-theme="light"] #view-settings .nx-pwr-profile.active .nx-pwr-ico { filter: brightness(0) invert(1) !important; }
 :root[data-theme="light"] #view-settings .nx-pwr-profile.active em { color: #FFFFFF !important; }
-:root[data-theme="light"] #view-settings .set-row .check input[type="checkbox"].gp-focus { box-shadow: var(--nx-glow-focus) !important; }
 :root[data-theme="light"] .game-card .name,
 :root[data-theme="light"] .store-card .name,
 :root[data-theme="light"] .app-card .name,
@@ -360,3 +372,55 @@
 :root[data-theme="light"] .view-title { color: #111418 !important; text-shadow: none !important; }
 :root[data-theme="light"] .empty { color: #596270 !important; }
 :root[data-theme="light"] .empty b { color: #137bc1 !important; }
+
+/* ==========================================================================
+   图标颜色：跟随当前主题文字色
+   黑色主题（白字）→ 白色图标；白色主题（黑字）→ 黑色图标
+   ========================================================================== */
+:root[data-theme="dark"] #topbar .nx-status-ico,
+:root[data-theme="dark"] #topbar .nx-battery-ico,
+:root[data-theme="dark"] #topbar .nx-mode-badge img,
+:root[data-theme="dark"] .nx-round-btn svg,
+:root[data-theme="dark"] #view-settings .nx-pwr-profile .nx-pwr-ico,
+:root[data-theme="dark"] .bb-ico,
+:root[data-theme="dark"] #view-settings .nx-slider-only .bb-ico {
+  filter: brightness(0) invert(1) !important;
+}
+:root[data-theme="dark"] .nx-round-btn .nx-search-ico,
+:root[data-theme="dark"] .nx-round-btn .nx-filter-ico,
+:root[data-theme="dark"] .nx-round-btn .nx-download-ico,
+:root[data-theme="dark"] .bb-ico,
+:root[data-theme="dark"] #view-settings .nx-slider-only .bb-ico { stroke: #FFFFFF !important; }
+
+:root[data-theme="light"] #topbar .nx-status-ico,
+:root[data-theme="light"] #topbar .nx-battery-ico,
+:root[data-theme="light"] #topbar .nx-mode-badge img,
+:root[data-theme="light"] .nx-round-btn svg,
+:root[data-theme="light"] #view-settings .nx-pwr-profile:not(.active) .nx-pwr-ico,
+:root[data-theme="light"] .bb-ico,
+:root[data-theme="light"] #view-settings .nx-slider-only .bb-ico {
+  filter: brightness(0) !important;
+}
+:root[data-theme="light"] .nx-round-btn .nx-search-ico,
+:root[data-theme="light"] .nx-round-btn .nx-filter-ico,
+:root[data-theme="light"] .nx-round-btn .nx-download-ico,
+:root[data-theme="light"] .bb-ico,
+:root[data-theme="light"] #view-settings .nx-slider-only .bb-ico { stroke: #111418 !important; }
+
+/* 性能模式档位：文字与图标同色，选中档深色底配白字白图标 */
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="power"] .nx-pwr-profile em { color: #B6B6B6 !important; }
+:root[data-theme="light"] #view-settings .set-panel[data-panel="power"] .nx-pwr-profile,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="power"] .nx-pwr-profile b { color: #111418 !important; }
+:root[data-theme="light"] #view-settings .set-panel[data-panel="power"] .nx-pwr-profile em { color: #596270 !important; }
+:root[data-theme="light"] #view-settings .set-panel[data-panel="power"] .nx-pwr-profile.active {
+  background: #1B1F26 !important;
+  border-color: rgba(0, 0, 0, .28) !important;
+}
+:root[data-theme="light"] #view-settings .set-panel[data-panel="power"] .nx-pwr-profile.active b,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="power"] .nx-pwr-profile.active em { color: #FFFFFF !important; }
+
+/* 深色选中胶囊：文字与图标同为白色；普通项文字与图标同为黑色 */
+:root[data-theme="light"] #bottombar .nav-item.active,
+:root[data-theme="light"] #view-settings .set-tab.active { color: #FFFFFF !important; }
+:root[data-theme="light"] #bottombar .nav-item:not(.active),
+:root[data-theme="light"] #bottombar .nav-item.gp-focus:not(.active) { color: #111418 !important; }
