@@ -252,7 +252,7 @@ function gpHintItems() {
     recent:    [['A', '开始游戏'], ['B', '返回'], ['Y', '移除记录']],
     favorites: [['A', '开始游戏'], ['B', '返回'], ['Y', '取消收藏']],
     apps:      [['A', '开始游戏'], ['B', '返回'], ['X', '导入应用'], ['Y', '删除应用']],
-    store:     [['A', '购买'], ['B', '返回'], ['X', '搜索'], ['Y', '更新游戏库'], ['LT/RT', '切换商店']],
+    store:     [['A', '购买'], ['B', '返回'], ['X', '搜索'], ['Y', '更新游戏库'], ['LB/RB', '翻页'], ['LT/RT', '切换商店']],
     study:     [['A', '确认'], ['B', '返回']],
     settings:  [['A', '确认'], ['B', '返回']],
     detail:    [['A', '开始游戏'], ['B', '返回'], ['X', '收藏'], ['Y', '更新素材'], ['LB/RB', '切换游戏']]
@@ -579,6 +579,15 @@ function ensureSettingsFocusVisible(el) {
   const sc = $('#view-settings .settings-content');
   if (!sc || !el.closest || !sc.contains(el)) return false;
   const row = el.closest('.set-row') || el.closest('.emu-card') || el.closest('.emu-row') || el;
+  // 模拟器配置内嵌滚动列表（模拟器类型 / 其他可下载核心）：焦点超出时滚动内层列表
+  const inner = row.closest('.emu-list, .emu-rows');
+  if (inner && inner !== sc) {
+    const ir = row.getBoundingClientRect();
+    const ic = inner.getBoundingClientRect();
+    if (ir.top < ic.top + 4) inner.scrollTop -= (ic.top + 4 - ir.top);
+    else if (ir.bottom > ic.bottom - 4) inner.scrollTop += (ir.bottom - (ic.bottom - 4));
+    return true;
+  }
   const r = row.getBoundingClientRect();
   const c = sc.getBoundingClientRect();
   const topSafe = c.top + 84;
@@ -774,18 +783,30 @@ function navigate(dir) {
   const linearPanels = currentView === 'settings' && !overlayOpen()
     ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="display"], #view-settings .set-panel[data-panel="audio"], #view-settings .set-panel[data-panel="controller"], #view-settings .set-panel[data-panel="data"], #view-settings .set-panel[data-panel="power"]') : [];
   const linearPanel = linearPanels.find(p => p.contains(focusEl));
-  if (linearPanel) {
-    // 电源档位：左右键在静音/均衡/野兽之间切换并立即生效
-    if (focusEl && focusEl.classList.contains('nx-pwr-profile') && (dir === 'left' || dir === 'right')) {
-      const profiles = $$('#view-settings .set-panel[data-panel="power"] .nx-pwr-profile');
-      const i = profiles.indexOf(focusEl);
-      const ni = i + (dir === 'right' ? 1 : -1);
-      if (ni >= 0 && ni < profiles.length) {
-        setFocus(profiles[ni]);
-        profiles[ni].click();
-      }
-      return;
+  if (linearPanel && linearPanel.dataset.panel === 'power') {
+    // 系统电源：性能档位与六个电源操作按钮均支持上下左右移动焦点，按 A 才生效
+    const items = list.filter(el => linearPanel.contains(el));
+    const cur = focusEl.getBoundingClientRect();
+    const cx = cur.left + cur.width / 2, cy = cur.top + cur.height / 2;
+    let best = null, bestScore = Infinity;
+    for (const el of items) {
+      if (el === focusEl) continue;
+      const r = el.getBoundingClientRect();
+      const dx = (r.left + r.width / 2) - cx;
+      const dy = (r.top + r.height / 2) - cy;
+      if (dir === 'left' && dx >= -3) continue;
+      if (dir === 'right' && dx <= 3) continue;
+      if (dir === 'up' && dy >= -3) continue;
+      if (dir === 'down' && dy <= 3) continue;
+      const primary = (dir === 'left' || dir === 'right') ? Math.abs(dx) : Math.abs(dy);
+      const secondary = (dir === 'left' || dir === 'right') ? Math.abs(dy) : Math.abs(dx);
+      const score = primary + secondary * 2.2;
+      if (score < bestScore) { bestScore = score; best = el; }
     }
+    if (best) setFocus(best);
+    return;
+  }
+  if (linearPanel) {
     // 胶囊组：上下键整组算一行；刷新率左右键仅移动候选焦点，按 A 才真正切换；输出设备左右键即时切换
     const pillRow = focusEl && focusEl.closest('.nx-pill-row');
     if (pillRow && (dir === 'left' || dir === 'right')) {
@@ -819,6 +840,30 @@ function navigate(dir) {
     const ni = anchor + (dir === 'down' ? 1 : -1);
     if (ni >= 0 && ni < items.length) setFocus(items[ni]);
     return;
+  }
+
+  // 模拟器配置：模拟器类型 / 其他可下载核心列表上下键逐项移动，并滚动内层列表
+  if (currentView === 'settings' && !overlayOpen() && focusEl && (dir === 'up' || dir === 'down')) {
+    const emuList = focusEl.closest('#emu-list');
+    if (emuList) {
+      const cards = $$('#emu-list .emu-card').filter(isShown);
+      const i = cards.indexOf(focusEl);
+      if (i >= 0) {
+        const ni = i + (dir === 'down' ? 1 : -1);
+        if (ni >= 0 && ni < cards.length) setFocus(cards[ni]);
+        return;
+      }
+    }
+    const emuRows = focusEl.closest('#emu-rows');
+    if (emuRows) {
+      const rows = $$('#emu-rows .emu-row').filter(isShown);
+      const i = rows.indexOf(focusEl);
+      if (i >= 0) {
+        const ni = i + (dir === 'down' ? 1 : -1);
+        if (ni >= 0 && ni < rows.length) setFocus(rows[ni]);
+        return;
+      }
+    }
   }
 
   // 第二/三层：方向键只在当前页面内容内移动，不跨回左侧菜单或设置分类
@@ -2719,6 +2764,18 @@ function cycleStoreTab(delta) {
   const tabs = ['retro', 'pc'];
   const i = tabs.indexOf(storeUI.tab);
   switchStoreTab(tabs[((i < 0 ? 0 : i) + delta + tabs.length) % tabs.length], true);
+}
+
+// 商店页 LB/RB：对当前游戏库（怀旧 / PC）翻页
+function storePageStep(delta) {
+  if (currentView !== 'store' || overlayOpen()) return;
+  const st = storeUI.tab === 'pc' ? storeUI.pc : storeUI;
+  const n = st.page + delta;
+  if (n < 1 || n > st.pages || n === st.page) return;
+  st.page = n;
+  storeUI.pendingEnter = true;
+  if (storeUI.tab === 'pc') loadPcList(true);
+  else loadStoreList(true);
 }
 
 /* ---------- 电视式首字母搜索（X 键） ---------- */
@@ -6441,9 +6498,15 @@ function gamepadTick(ts) {
 
     if (fire('favorite')) { if (vkState && modalOpen()) vkPress('BKSP'); else if (currentView === 'home' && !overlayOpen()) openHomeSort(); else quickFavorite(); }
     if (fire('media')) { if (vkState && modalOpen()) vkPress('SYM'); else if (currentView === 'home' && !overlayOpen()) openTvSearch(); else quickDownload(); }
-    // LB/RB 不再切换主菜单，仅详情页切换上/下一个游戏
-    if (fire('prevTab') && currentView === 'detail') stepDetailGame(-1);
-    if (fire('nextTab') && currentView === 'detail') stepDetailGame(1);
+    // LB/RB 不再切换主菜单：详情页切换上/下一个游戏，商店页对当前游戏库翻页
+    if (fire('prevTab')) {
+      if (currentView === 'detail') stepDetailGame(-1);
+      else if (currentView === 'store') storePageStep(-1);
+    }
+    if (fire('nextTab')) {
+      if (currentView === 'detail') stepDetailGame(1);
+      else if (currentView === 'store') storePageStep(1);
+    }
     if (fire('prevStoreTab') && currentView === 'store' && !overlayOpen()) cycleStoreTab(-1);
     if (fire('nextStoreTab') && currentView === 'store' && !overlayOpen()) cycleStoreTab(1);
     if (fire('settings') && !overlayOpen()) switchView('settings');

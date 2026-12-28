@@ -1211,3 +1211,25 @@
   border-color: var(--nx-focus-blue) !important;
   box-shadow: var(--nx-glow-focus) !important;
 }
+
+/* 商店选中标签：黑白主题同样不显示背景色与焦点框，仅保留以文字居中的彩色横杠 */
+:root[data-theme="dark"] #view-store .store-tab.on,
+:root[data-theme="dark"] #view-store .store-tab.on:hover,
+:root[data-theme="dark"] #view-store .store-tab.gp-focus,
+:root[data-theme="light"] #view-store .store-tab.on,
+:root[data-theme="light"] #view-store .store-tab.on:hover,
+:root[data-theme="light"] #view-store .store-tab.gp-focus {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  color: var(--t-text) !important;
+}
+:root[data-theme="dark"] #view-store .store-tab.on .store-tab-label,
+:root[data-theme="light"] #view-store .store-tab.on .store-tab-label { color: var(--t-text) !important; }
+:root[data-theme="dark"] #view-store .store-tab.on .store-tab-ico,
+:root[data-theme="light"] #view-store .store-tab.on .store-tab-ico { color: var(--t-text) !important; }
+:root[data-theme="dark"] #view-store .store-tab.on .store-tab-label::after,
+:root[data-theme="light"] #view-store .store-tab.on .store-tab-label::after {
+  background: var(--nx-grad-focus) !important;
+}
