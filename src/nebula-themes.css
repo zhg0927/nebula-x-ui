@@ -574,3 +574,613 @@
 :root[data-theme="dark"] #view-settings .net-row.connected .net-badge,
 :root[data-theme="light"] #view-settings .net-row.connected .net-badge { color: #FFFFFF !important; }
 :root[data-theme="light"] #view-settings .net-row.connected .net-sig-ico rect.on { fill: #111418 !important; }
+
+/* ==========================================================================
+   全页面黑白主题规范化：商店 / 详情 / 关于 / 模拟器配置 / 存储 / 下载 / 弹窗
+   ========================================================================== */
+:root[data-theme="dark"] {
+  --t-bg: #000000;
+  --t-surface: #121212;
+  --t-surface-2: #1B1B1B;
+  --t-border: rgba(255, 255, 255, .18);
+  --t-text: #FFFFFF;
+  --t-muted: #B6B6B6;
+  --t-accent-bg: #2E2E2E;
+  --t-accent-text: #FFFFFF;
+  --t-bar: #FFFFFF;
+}
+:root[data-theme="light"] {
+  --t-bg: #F4F6F9;
+  --t-surface: #FFFFFF;
+  --t-surface-2: #F4F6F9;
+  --t-border: rgba(0, 0, 0, .14);
+  --t-text: #111418;
+  --t-muted: #596270;
+  --t-accent-bg: #1B1F26;
+  --t-accent-text: #FFFFFF;
+  --t-bar: #111418;
+}
+
+/* ---------- 面板 / 卡片 / 弹窗底色 ---------- */
+:root[data-theme="dark"] #detail-bg,
+:root[data-theme="dark"] #view-detail .detail-info-panel,
+:root[data-theme="dark"] #view-store .store-feat,
+:root[data-theme="dark"] #view-store .store-tabs,
+:root[data-theme="dark"] #view-store .store-card,
+:root[data-theme="dark"] .store-card,
+:root[data-theme="dark"] #view-store #dl-queue-card .dl-ticker-screen,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="about"] .about-card,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-list,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-detail,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-card,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="storage"] .storage-card,
+:root[data-theme="dark"] #view-settings .nx-stor-donut,
+:root[data-theme="dark"] #view-settings .nx-stor-card,
+:root[data-theme="dark"] #view-settings .nx-pwr-card,
+:root[data-theme="dark"] #view-settings .nx-pwr-batt,
+:root[data-theme="dark"] #view-settings .nx-pwr-act,
+:root[data-theme="dark"] #view-settings .nx-tile,
+:root[data-theme="dark"] #view-settings .nx-eq-card,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-card,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-top,
+:root[data-theme="dark"] #view-settings .status-box,
+:root[data-theme="dark"] #modal .modal-box,
+:root[data-theme="dark"] #modal .modal-box.wide.map-modal,
+:root[data-theme="dark"] #modal .sm-side,
+:root[data-theme="dark"] #modal .sm-main,
+:root[data-theme="dark"] #modal .sm-bind-row,
+:root[data-theme="dark"] #modal .sm-cmd,
+:root[data-theme="dark"] #modal .sm-cmd-opt,
+:root[data-theme="dark"] #modal .sm-picker-tab,
+:root[data-theme="dark"] #modal .picker-opt,
+:root[data-theme="dark"] #modal #cores-list .core-row,
+:root[data-theme="dark"] #modal .picker-combo,
+:root[data-theme="dark"] #modal .picker-list,
+:root[data-theme="dark"] #modal .sm-picker-search input,
+:root[data-theme="dark"] #toast,
+:root[data-theme="dark"] .search-busy,
+:root[data-theme="dark"] .tv-search-display,
+:root[data-theme="dark"] .tv-key,
+:root[data-theme="dark"] .pc-dl-item,
+:root[data-theme="dark"] #grid.recent-mode .game-card.recent-row,
+:root[data-theme="dark"] #apps-grid .app-card,
+:root[data-theme="dark"] .app-card,
+:root[data-theme="dark"] .modal-box {
+  background: var(--t-surface) !important;
+  border-color: var(--t-border) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] #detail-bg,
+:root[data-theme="light"] #view-detail .detail-info-panel,
+:root[data-theme="light"] #view-store .store-feat,
+:root[data-theme="light"] #view-store .store-tabs,
+:root[data-theme="light"] #view-store .store-card,
+:root[data-theme="light"] .store-card,
+:root[data-theme="light"] #view-store #dl-queue-card .dl-ticker-screen,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="about"] .about-card,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-list,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-detail,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-card,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="storage"] .storage-card,
+:root[data-theme="light"] #view-settings .nx-stor-donut,
+:root[data-theme="light"] #view-settings .nx-stor-card,
+:root[data-theme="light"] #view-settings .nx-pwr-card,
+:root[data-theme="light"] #view-settings .nx-pwr-batt,
+:root[data-theme="light"] #view-settings .nx-pwr-act,
+:root[data-theme="light"] #view-settings .nx-tile,
+:root[data-theme="light"] #view-settings .nx-eq-card,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-card,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-top,
+:root[data-theme="light"] #view-settings .status-box,
+:root[data-theme="light"] #modal .modal-box,
+:root[data-theme="light"] #modal .modal-box.wide.map-modal,
+:root[data-theme="light"] #modal .sm-side,
+:root[data-theme="light"] #modal .sm-main,
+:root[data-theme="light"] #modal .sm-bind-row,
+:root[data-theme="light"] #modal .sm-cmd,
+:root[data-theme="light"] #modal .sm-cmd-opt,
+:root[data-theme="light"] #modal .sm-picker-tab,
+:root[data-theme="light"] #modal .picker-opt,
+:root[data-theme="light"] #modal #cores-list .core-row,
+:root[data-theme="light"] #modal .picker-combo,
+:root[data-theme="light"] #modal .picker-list,
+:root[data-theme="light"] #modal .sm-picker-search input,
+:root[data-theme="light"] #toast,
+:root[data-theme="light"] .search-busy,
+:root[data-theme="light"] .tv-search-display,
+:root[data-theme="light"] .tv-key,
+:root[data-theme="light"] .pc-dl-item,
+:root[data-theme="light"] #grid.recent-mode .game-card.recent-row,
+:root[data-theme="light"] #apps-grid .app-card,
+:root[data-theme="light"] .app-card,
+:root[data-theme="light"] .modal-box {
+  background: var(--t-surface) !important;
+  border-color: var(--t-border) !important;
+  box-shadow: none !important;
+}
+
+/* ---------- 次级块（分组、标签、徽章、按键）底色 ---------- */
+:root[data-theme="dark"] #view-settings .set-group,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="data"] .set-group,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="power"] .set-group,
+:root[data-theme="dark"] #view-settings .nx-pill,
+:root[data-theme="dark"] #view-settings .nx-pwr-profile,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-card .emu-cat-ico,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-detail-sub .emu-cat-tag,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="storage"] #storage-groups .storage-card:first-child,
+:root[data-theme="dark"] #view-store .store-tab-key,
+:root[data-theme="dark"] #modal .sm-hint kbd,
+:root[data-theme="dark"] .nx-pad-key,
+:root[data-theme="dark"] .store-pager .pg-num,
+:root[data-theme="dark"] #view-settings .net-row.gp-focus,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-pager button,
+:root[data-theme="dark"] #view-settings .settings-content,
+:root[data-theme="dark"] #view-settings .settings-nav,
+:root[data-theme="dark"] #bottombar .bar-foot,
+:root[data-theme="dark"] #bottombar .cat-strip {
+  background: var(--t-surface-2) !important;
+  border-color: var(--t-border) !important;
+}
+:root[data-theme="light"] #view-settings .set-group,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="data"] .set-group,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="power"] .set-group,
+:root[data-theme="light"] #view-settings .nx-pill,
+:root[data-theme="light"] #view-settings .nx-pwr-profile,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-card .emu-cat-ico,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-detail-sub .emu-cat-tag,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="storage"] #storage-groups .storage-card:first-child,
+:root[data-theme="light"] #view-store .store-tab-key,
+:root[data-theme="light"] #modal .sm-hint kbd,
+:root[data-theme="light"] .nx-pad-key,
+:root[data-theme="light"] .store-pager .pg-num,
+:root[data-theme="light"] #view-settings .net-row.gp-focus,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-pager button,
+:root[data-theme="light"] #view-settings .settings-content,
+:root[data-theme="light"] #view-settings .settings-nav,
+:root[data-theme="light"] #bottombar .bar-foot,
+:root[data-theme="light"] #bottombar .cat-strip {
+  background: var(--t-surface-2) !important;
+  border-color: var(--t-border) !important;
+}
+
+/* ---------- 深色选中胶囊 / 主按钮：统一黑底白字（白色主题）或深灰底白字（黑色主题） ---------- */
+:root[data-theme="dark"] #view-store .store-tab.on,
+:root[data-theme="dark"] #view-store .store-pager .pg-num.on,
+:root[data-theme="dark"] .store-tab.on,
+:root[data-theme="dark"] .store-pager .pg-num.on,
+:root[data-theme="dark"] #bottombar .nav-item.active,
+:root[data-theme="dark"] #view-settings .set-tab.active,
+:root[data-theme="dark"] #view-settings .settings-content .btn.primary,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .cores-head-btn,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-scan-btn,
+:root[data-theme="dark"] #view-settings .nx-pad-calibrate,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="about"] .about-update-btn,
+:root[data-theme="dark"] #view-settings .nx-pill.active,
+:root[data-theme="dark"] #view-settings .nx-pwr-profile.active,
+:root[data-theme="dark"] #modal .sm-side-item.active,
+:root[data-theme="dark"] #modal .sm-cmd.selected,
+:root[data-theme="dark"] #modal .sm-cmd-opt.active,
+:root[data-theme="dark"] #modal .sm-picker-tab.active,
+:root[data-theme="dark"] #modal .picker-opt.gp-focus,
+:root[data-theme="dark"] .btn.primary,
+:root[data-theme="dark"] .tv-key.go,
+:root[data-theme="light"] #view-store .store-tab.on,
+:root[data-theme="light"] #view-store .store-pager .pg-num.on,
+:root[data-theme="light"] .store-tab.on,
+:root[data-theme="light"] .store-pager .pg-num.on,
+:root[data-theme="light"] #bottombar .nav-item.active,
+:root[data-theme="light"] #view-settings .set-tab.active,
+:root[data-theme="light"] #view-settings .settings-content .btn.primary,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .cores-head-btn,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-scan-btn,
+:root[data-theme="light"] #view-settings .nx-pad-calibrate,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="about"] .about-update-btn,
+:root[data-theme="light"] #view-settings .nx-pill.active,
+:root[data-theme="light"] #view-settings .nx-pwr-profile.active,
+:root[data-theme="light"] #modal .sm-side-item.active,
+:root[data-theme="light"] #modal .sm-cmd.selected,
+:root[data-theme="light"] #modal .sm-cmd-opt.active,
+:root[data-theme="light"] #modal .sm-picker-tab.active,
+:root[data-theme="light"] #modal .picker-opt.gp-focus,
+:root[data-theme="light"] .btn.primary,
+:root[data-theme="light"] .tv-key.go {
+  background: var(--t-accent-bg) !important;
+  background-image: none !important;
+  border-color: var(--t-border) !important;
+  color: var(--t-accent-text) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] #view-store .store-tab.on .store-tab-ico,
+:root[data-theme="dark"] #modal .sm-side-item.active .sm-side-ico,
+:root[data-theme="light"] #view-store .store-tab.on .store-tab-ico,
+:root[data-theme="light"] #modal .sm-side-item.active .sm-side-ico {
+  color: #FFFFFF !important;
+}
+/* 选中项下划线 / 强调色跟随主题 */
+:root[data-theme="dark"] #view-store .store-tab.on::after,
+:root[data-theme="dark"] .nx-cat.active::after,
+:root[data-theme="light"] #view-store .store-tab.on::after,
+:root[data-theme="light"] .nx-cat.active::after {
+  background: var(--t-text) !important;
+  box-shadow: none !important;
+}
+
+/* ---------- 文字颜色：浅紫 / 白色文字统一跟随黑白主题 ---------- */
+:root[data-theme="dark"] .store-page-title,
+:root[data-theme="dark"] #view-store .nx-hero-row::after,
+:root[data-theme="dark"] #view-store .store-tab,
+:root[data-theme="dark"] #view-store .nx-store-total,
+:root[data-theme="dark"] #view-store .store-section-title,
+:root[data-theme="dark"] #view-store .store-tab-arrow,
+:root[data-theme="dark"] .store-status,
+:root[data-theme="dark"] .nx-store-total,
+:root[data-theme="dark"] #detail-name,
+:root[data-theme="dark"] #detail-desc,
+:root[data-theme="dark"] #detail-meta,
+:root[data-theme="dark"] .detail-desc,
+:root[data-theme="dark"] .detail-facts,
+:root[data-theme="dark"] .detail-fact .fk,
+:root[data-theme="dark"] .detail-fact .fv,
+:root[data-theme="dark"] .meta,
+:root[data-theme="dark"] .game-card .name,
+:root[data-theme="dark"] .app-card .name,
+:root[data-theme="dark"] .store-card .name,
+:root[data-theme="dark"] .modal-head,
+:root[data-theme="dark"] #modal .modal-box,
+:root[data-theme="dark"] #modal .sm-main-titles h3,
+:root[data-theme="dark"] #modal .sm-main-titles h3 span,
+:root[data-theme="dark"] #modal .sm-main-titles p,
+:root[data-theme="dark"] #modal .sm-group-title,
+:root[data-theme="dark"] #modal .sm-side-item,
+:root[data-theme="dark"] #modal .sm-picker-tab,
+:root[data-theme="dark"] #modal .sm-hint,
+:root[data-theme="dark"] #modal .picker-opt,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="about"] .about-row span,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="about"] .about-row b,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="about"] .about-link,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-card .emu-name,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-card .emu-ver,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-card .emu-arrow,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-detail-kicker,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-detail-name,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-detail-sub .emu-cat-tag,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-detail-sub .emu-ver,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-row .emu-row-label,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-row .emu-row-val,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-row .emu-row-arrow,
+:root[data-theme="dark"] #view-settings .nx-stor-donut-txt b,
+:root[data-theme="dark"] #view-settings .nx-stor-donut-txt span,
+:root[data-theme="dark"] #view-settings .nx-stor-donut-txt small,
+:root[data-theme="dark"] #view-settings .nx-stor-card-top b,
+:root[data-theme="dark"] #view-settings .nx-stor-card-top span,
+:root[data-theme="dark"] #view-settings .nx-stor-card-foot,
+:root[data-theme="dark"] #view-settings .nx-pwr-card-head,
+:root[data-theme="dark"] #view-settings .nx-pwr-card-head b,
+:root[data-theme="dark"] #view-settings .nx-pwr-card-head em,
+:root[data-theme="dark"] #view-settings .nx-pwr-batt,
+:root[data-theme="dark"] #view-settings .nx-pwr-batt b,
+:root[data-theme="dark"] #view-settings .nx-pwr-act,
+:root[data-theme="dark"] #view-settings .nx-pwr-act span,
+:root[data-theme="dark"] #view-settings .nx-tile,
+:root[data-theme="dark"] #view-settings .nx-tile-val,
+:root[data-theme="dark"] #view-settings .nx-tile-val em,
+:root[data-theme="dark"] #view-settings .nx-tile-val i,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-speed,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .net-row-name > span,
+:root[data-theme="dark"] #view-store #dl-queue-card .dl-ticker-screen,
+:root[data-theme="dark"] #view-store #dl-queue-card .dl-ticker-name,
+:root[data-theme="dark"] #view-store #dl-queue-card .dl-ticker-status,
+:root[data-theme="dark"] #view-store #dl-queue-card .dl-ticker-pct,
+:root[data-theme="dark"] .pc-dl-name,
+:root[data-theme="dark"] #view-settings .set-row-desc,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="about"] .about-update-note { color: var(--t-text) !important; text-shadow: none !important; }
+
+:root[data-theme="light"] .store-page-title,
+:root[data-theme="light"] #view-store .nx-hero-row::after,
+:root[data-theme="light"] #view-store .store-tab,
+:root[data-theme="light"] #view-store .nx-store-total,
+:root[data-theme="light"] #view-store .store-section-title,
+:root[data-theme="light"] #view-store .store-tab-arrow,
+:root[data-theme="light"] .store-status,
+:root[data-theme="light"] .nx-store-total,
+:root[data-theme="light"] #detail-name,
+:root[data-theme="light"] #detail-desc,
+:root[data-theme="light"] #detail-meta,
+:root[data-theme="light"] .detail-desc,
+:root[data-theme="light"] .detail-facts,
+:root[data-theme="light"] .detail-fact .fk,
+:root[data-theme="light"] .detail-fact .fv,
+:root[data-theme="light"] .meta,
+:root[data-theme="light"] .game-card .name,
+:root[data-theme="light"] .app-card .name,
+:root[data-theme="light"] .store-card .name,
+:root[data-theme="light"] .modal-head,
+:root[data-theme="light"] #modal .modal-box,
+:root[data-theme="light"] #modal .sm-main-titles h3,
+:root[data-theme="light"] #modal .sm-main-titles h3 span,
+:root[data-theme="light"] #modal .sm-main-titles p,
+:root[data-theme="light"] #modal .sm-group-title,
+:root[data-theme="light"] #modal .sm-side-item,
+:root[data-theme="light"] #modal .sm-picker-tab,
+:root[data-theme="light"] #modal .sm-hint,
+:root[data-theme="light"] #modal .picker-opt,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="about"] .about-row span,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="about"] .about-row b,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="about"] .about-link,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-card .emu-name,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-card .emu-ver,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-card .emu-arrow,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-detail-kicker,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-detail-name,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-detail-sub .emu-cat-tag,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-detail-sub .emu-ver,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-row .emu-row-label,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-row .emu-row-val,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-row .emu-row-arrow,
+:root[data-theme="light"] #view-settings .nx-stor-donut-txt b,
+:root[data-theme="light"] #view-settings .nx-stor-donut-txt span,
+:root[data-theme="light"] #view-settings .nx-stor-donut-txt small,
+:root[data-theme="light"] #view-settings .nx-stor-card-top b,
+:root[data-theme="light"] #view-settings .nx-stor-card-top span,
+:root[data-theme="light"] #view-settings .nx-stor-card-foot,
+:root[data-theme="light"] #view-settings .nx-pwr-card-head,
+:root[data-theme="light"] #view-settings .nx-pwr-card-head b,
+:root[data-theme="light"] #view-settings .nx-pwr-card-head em,
+:root[data-theme="light"] #view-settings .nx-pwr-batt,
+:root[data-theme="light"] #view-settings .nx-pwr-batt b,
+:root[data-theme="light"] #view-settings .nx-pwr-act,
+:root[data-theme="light"] #view-settings .nx-pwr-act span,
+:root[data-theme="light"] #view-settings .nx-tile,
+:root[data-theme="light"] #view-settings .nx-tile-val,
+:root[data-theme="light"] #view-settings .nx-tile-val em,
+:root[data-theme="light"] #view-settings .nx-tile-val i,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-speed,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .net-row-name > span,
+:root[data-theme="light"] #view-store #dl-queue-card .dl-ticker-screen,
+:root[data-theme="light"] #view-store #dl-queue-card .dl-ticker-name,
+:root[data-theme="light"] #view-store #dl-queue-card .dl-ticker-status,
+:root[data-theme="light"] #view-store #dl-queue-card .dl-ticker-pct,
+:root[data-theme="light"] .pc-dl-name,
+:root[data-theme="light"] #view-settings .set-row-desc,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="about"] .about-update-note { color: var(--t-text) !important; text-shadow: none !important; }
+
+/* 次要文字（说明 / 提示） */
+:root[data-theme="dark"] .store-status,
+:root[data-theme="dark"] #view-store .store-tab-key,
+:root[data-theme="dark"] #view-settings .nx-pwr-card-head em,
+:root[data-theme="dark"] #view-settings .nx-stor-card-foot,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-card .emu-ver,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-detail-kicker,
+:root[data-theme="dark"] #modal .sm-main-titles p,
+:root[data-theme="dark"] #modal .sm-hint,
+:root[data-theme="light"] .store-status,
+:root[data-theme="light"] #view-store .store-tab-key,
+:root[data-theme="light"] #view-settings .nx-pwr-card-head em,
+:root[data-theme="light"] #view-settings .nx-stor-card-foot,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-card .emu-ver,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-detail-kicker,
+:root[data-theme="light"] #modal .sm-main-titles p,
+:root[data-theme="light"] #modal .sm-hint { color: var(--t-muted) !important; }
+
+/* 进度条 / 开关 / 角标 / 装饰线 */
+:root[data-theme="dark"] .brightness-bar.win11 .bb-fill,
+:root[data-theme="dark"] #view-store #dl-queue-card .dl-ticker-bar i,
+:root[data-theme="dark"] .pc-dl-progress i,
+:root[data-theme="dark"] #view-settings .nx-stor-bar i,
+:root[data-theme="dark"] #view-settings .brightness-bar.win11 .bb-fill,
+:root[data-theme="light"] .brightness-bar.win11 .bb-fill,
+:root[data-theme="light"] #view-store #dl-queue-card .dl-ticker-bar i,
+:root[data-theme="light"] .pc-dl-progress i,
+:root[data-theme="light"] #view-settings .nx-stor-bar i,
+:root[data-theme="light"] #view-settings .brightness-bar.win11 .bb-fill {
+  background: var(--t-bar) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] #view-settings .set-row input[type="checkbox"]:checked,
+:root[data-theme="light"] #view-settings .set-row input[type="checkbox"]:checked {
+  background: var(--t-accent-bg) !important;
+  border-color: var(--t-border) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] #view-settings .set-row input[type="checkbox"]:checked::after { background: #000000 !important; }
+:root[data-theme="light"] #view-settings .set-row input[type="checkbox"]:checked::after { background: #FFFFFF !important; }
+:root[data-theme="dark"] #view-store .store-card .store-have.downloaded,
+:root[data-theme="dark"] #view-store .store-card .store-have.in-library,
+:root[data-theme="light"] #view-store .store-card .store-have.downloaded,
+:root[data-theme="light"] #view-store .store-card .store-have.in-library {
+  background: var(--t-accent-bg) !important;
+  border-color: var(--t-border) !important;
+}
+:root[data-theme="dark"] #view-store .store-card .store-have svg,
+:root[data-theme="light"] #view-store .store-card .store-have svg { color: #FFFFFF !important; }
+:root[data-theme="dark"] .pc-dl-progress,
+:root[data-theme="light"] .pc-dl-progress {
+  background: var(--t-surface-2) !important;
+  border-color: var(--t-border) !important;
+}
+:root[data-theme="dark"] #detail-bg::after,
+:root[data-theme="dark"] #view-store .nx-hero-row::after,
+:root[data-theme="dark"] #view-study .nx-hero-row::after,
+:root[data-theme="dark"] #view-settings .set-panel h2::after,
+:root[data-theme="light"] #detail-bg::after,
+:root[data-theme="light"] #view-store .nx-hero-row::after,
+:root[data-theme="light"] #view-study .nx-hero-row::after,
+:root[data-theme="light"] #view-settings .set-panel h2::after { display: none !important; }
+
+/* 商店封面卡片：占位渐变与底部文字遮罩跟随黑白主题 */
+:root[data-theme="dark"] #view-store .store-card .store-thumb,
+:root[data-theme="dark"] .store-thumb-ph,
+:root[data-theme="dark"] #view-detail .detail-cover-ph,
+:root[data-theme="dark"] #view-detail .detail-cover-wrap img {
+  background: linear-gradient(150deg, #262626 0%, #121212 100%) !important;
+}
+:root[data-theme="light"] #view-store .store-card .store-thumb,
+:root[data-theme="light"] .store-thumb-ph,
+:root[data-theme="light"] #view-detail .detail-cover-ph,
+:root[data-theme="light"] #view-detail .detail-cover-wrap img {
+  background: linear-gradient(150deg, #E7ECF2 0%, #D9E0E9 100%) !important;
+}
+:root[data-theme="dark"] #view-store .store-card::after,
+:root[data-theme="dark"] #view-store .store-feat::after {
+  display: block !important;
+  background: linear-gradient(180deg, transparent 35%, rgba(0, 0, 0, .88) 100%) !important;
+}
+:root[data-theme="light"] #view-store .store-card::after,
+:root[data-theme="light"] #view-store .store-feat::after {
+  display: block !important;
+  background: linear-gradient(180deg, transparent 35%, rgba(255, 255, 255, .94) 100%) !important;
+}
+:root[data-theme="dark"] #view-store .store-card .name,
+:root[data-theme="dark"] #view-store .store-feat-title { color: #FFFFFF !important; text-shadow: 0 2px 6px rgba(0, 0, 0, .7) !important; }
+:root[data-theme="light"] #view-store .store-card .name,
+:root[data-theme="light"] #view-store .store-feat-title { color: #111418 !important; text-shadow: none !important; }
+:root[data-theme="dark"] #grid.recent-mode .game-card.recent-hero .recent-hero-shade,
+:root[data-theme="light"] #grid.recent-mode .game-card.recent-hero .recent-hero-shade {
+  background: linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, .85) 100%) !important;
+}
+:root[data-theme="light"] #grid.recent-mode .game-card.recent-hero .recent-hero-shade {
+  background: linear-gradient(180deg, transparent 30%, rgba(255, 255, 255, .92) 100%) !important;
+}
+
+/* 零散浅紫文字与徽章 */
+:root[data-theme="dark"] .meta,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-sec-title,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="about"] .about-device-sn,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="about"] .about-device-name,
+:root[data-theme="light"] .meta,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-sec-title,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="about"] .about-device-sn,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="about"] .about-device-name {
+  color: var(--t-text) !important;
+  text-shadow: none !important;
+}
+:root[data-theme="dark"] .meta,
+:root[data-theme="light"] .meta {
+  background: var(--t-surface-2) !important;
+  border-color: var(--t-border) !important;
+}
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="about"] .about-device-sn,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="about"] .about-device-sn { color: var(--t-muted) !important; }
+:root[data-theme="dark"] .pc-badge.steam,
+:root[data-theme="dark"] .pc-badge.epic,
+:root[data-theme="dark"] .pc-badge.dl,
+:root[data-theme="light"] .pc-badge.steam,
+:root[data-theme="light"] .pc-badge.epic,
+:root[data-theme="light"] .pc-badge.dl,
+:root[data-theme="dark"] .pc-dl-tag.done,
+:root[data-theme="light"] .pc-dl-tag.done {
+  background: var(--t-accent-bg) !important;
+  border-color: var(--t-border) !important;
+  color: var(--t-accent-text) !important;
+}
+:root[data-theme="light"] #modal { background: rgba(0, 0, 0, .28) !important; }
+:root[data-theme="dark"] #modal { background: rgba(0, 0, 0, .82) !important; }
+
+/* 游戏库封面占位与底部文字遮罩 */
+:root[data-theme="dark"] .game-card .cover-ph { background: linear-gradient(150deg, #242424, #121212) !important; }
+:root[data-theme="light"] .game-card .cover-ph { background: linear-gradient(150deg, #E7ECF2, #D9E0E9) !important; }
+:root[data-theme="dark"] .game-card .name {
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .9) 55%) !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .8) !important;
+}
+:root[data-theme="light"] .game-card .name {
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .96) 55%) !important;
+  color: #111418 !important;
+  text-shadow: none !important;
+}
+:root[data-theme="dark"] .game-card.selected .cover-wrap::after { color: #000000 !important; }
+:root[data-theme="light"] .game-card.selected .cover-wrap::after { color: #111418 !important; }
+:root[data-theme="dark"] .game-card .fav-star,
+:root[data-theme="light"] .game-card .fav-star,
+:root[data-theme="dark"] #grid.favorites-mode .game-card.selected .fav-star,
+:root[data-theme="light"] #grid.favorites-mode .game-card.selected .fav-star {
+  color: var(--t-text) !important;
+  background: transparent !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .6) !important;
+}
+
+/* 网络页：状态条 / 开关 / 实时速率图 */
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-top,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-speed,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-top,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-speed {
+  background: var(--t-surface-2) !important;
+  border-color: var(--t-border) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-top-label,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-conn,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-speed-head,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-speed-legend,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-y-axis,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-speed-ticks,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-speed-val,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-top-label,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-conn,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-speed-head,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-speed-legend,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-y-axis,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-speed-ticks,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-speed-val {
+  color: var(--t-text) !important;
+}
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-switch,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-switch {
+  background: var(--t-accent-bg) !important;
+  border: 1px solid var(--t-border) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-switch.off,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-switch.off {
+  background: var(--t-surface-2) !important;
+}
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-switch::after,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-switch::after {
+  background: var(--t-text) !important;
+}
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-switch.off::after,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-switch.off::after {
+  background: var(--t-muted) !important;
+}
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-grid-lines line { stroke: rgba(255, 255, 255, .14) !important; }
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-grid-lines line { stroke: rgba(0, 0, 0, .12) !important; }
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-line-down,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-line-up,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-speed-legend i.nx-down,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-speed-legend i.nx-up { stroke: #FFFFFF !important; background: #FFFFFF !important; }
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-line-down,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-line-up,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-speed-legend i.nx-down,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-speed-legend i.nx-up { stroke: #111418 !important; background: #111418 !important; }
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-line-up { stroke: #596270 !important; }
+:root[data-theme="light"] #view-settings .set-panel[data-panel="network"] .nx-net-speed-legend i.nx-up { background: #596270 !important; }
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-line-up { stroke: #B6B6B6 !important; }
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-speed-legend i.nx-up { background: #B6B6B6 !important; }
+
+/* 顶栏占位文字 */
+:root[data-theme="dark"] #topbar .chip-text,
+:root[data-theme="light"] #topbar .chip-text { color: var(--t-text) !important; }
+
+/* 清除卡片焦点残留的紫粉渐变描边，仅保留淡蓝单圈 */
+:root[data-theme="dark"] #view-store .store-card.gp-focus,
+:root[data-theme="light"] #view-store .store-card.gp-focus,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-card.active,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-card.gp-focus,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-card.active,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-card.gp-focus {
+  background: var(--t-surface) !important;
+  background-image: none !important;
+  border: 3px solid var(--nx-focus-blue) !important;
+  box-shadow: var(--nx-glow-focus) !important;
+}
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .emu-row.gp-focus,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .emu-row.gp-focus {
+  background: var(--nx-focus-row) !important;
+  box-shadow: var(--nx-glow-focus) !important;
+}
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="data"] .pc-act .nx-val-btn.gp-focus,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="data"] .pc-act .nx-val-btn.gp-focus {
+  background: transparent !important;
+  box-shadow: var(--nx-glow-focus) !important;
+}
