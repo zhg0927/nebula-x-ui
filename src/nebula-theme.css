@@ -749,7 +749,16 @@ body {
 #view-settings .set-tab[data-tab="storage"]   { --tab-ico: url("assets/nx-icons/system/disk.png"); }
 #view-settings .set-tab[data-tab="data"]      { --tab-ico: url("assets/nx-icons/system/cloud.png"); }
 #view-settings .set-tab[data-tab="cores"]     { --tab-ico: url("assets/nx-icons/nav/emulator.png"); }
-#view-settings .set-tab[data-tab="power"]     { --tab-ico: url("assets/nx-icons/statusbar/thermometer.png"); }
+#view-settings .set-tab[data-tab="power"]     { --tab-ico: none; }
+/* 系统电源按 UI 图 15 使用紫→青渐变电源符号，替代原温度计图标 */
+#view-settings .set-tab[data-tab="power"] .tab-ico::before { display: none; }
+#view-settings .set-tab[data-tab="power"] .tab-ico svg {
+  display: block; width: 22px; height: 22px;
+  fill: none; stroke: url(#nx-pwr-grad); stroke-width: 2.3;
+  stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(155, 92, 255, .45));
+}
+#view-settings .set-tab[data-tab="power"].active .tab-ico svg { filter: brightness(0) invert(1) drop-shadow(0 0 3px rgba(255, 255, 255, .4)); }
 #view-settings .set-tab[data-tab="about"]     { --tab-ico: url("assets/nx-icons/status/clock.png"); }
 #view-settings .set-tab.active .tab-ico::before { filter: brightness(.35) saturate(.4); }
 

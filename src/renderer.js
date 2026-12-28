@@ -590,7 +590,13 @@ function setFocus(el) {
   focusEl = el;
   el.classList.add('gp-focus');
   if (!ensureSettingsFocusVisible(el)) {
-    el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const recentGrid = el.closest && el.closest('#grid.recent-mode');
+    if (recentGrid) {
+      // 最近游玩为固定 1+4 两列布局，禁止焦点触发横向滚动
+      recentGrid.scrollLeft = 0;
+    } else {
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
   }
   // 手柄回到设置页首个选项时滚回顶部，避免吸顶的页面标题遮住分组标题（如显示页「屏幕」）
   if (currentView === 'settings') {
@@ -1626,8 +1632,9 @@ function makeCoverNodes(g) {
 }
 
 function renderRecentMode(grid, list) {
-  const maxPlay = Math.max(1, ...list.map(g => g.playtimeMinutes || 0));
-  list.forEach((g, i) => {
+  const shown = list.slice(0, 5); // 1 张大卡 + 4 行列表，固定两列不产生横向滚动
+  const maxPlay = Math.max(1, ...shown.map(g => g.playtimeMinutes || 0));
+  shown.forEach((g, i) => {
     const card = document.createElement('div');
     card.className = 'game-card ' + (i === selected ? 'recent-hero selected' : 'recent-row');
     card.appendChild(makeCoverNodes(g));
@@ -1685,6 +1692,7 @@ function renderGrid() {
   grid.classList.toggle('empty-state', !list.length);
   grid.classList.toggle('recent-mode', filter === 'recent' && !!list.length);
   grid.classList.toggle('favorites-mode', filter === 'favorites' && !!list.length);
+  if (filter === 'recent') selected = Math.min(selected, 4);
   if (selected >= list.length) selected = Math.max(0, list.length - 1);
 
   if (!list.length) {
@@ -1721,7 +1729,11 @@ function renderGrid() {
   }
 
   const active = grid.children[selected];
-  if (active && active.scrollIntoView) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  if (grid.classList.contains('recent-mode')) {
+    grid.scrollLeft = 0;
+  } else if (active && active.scrollIntoView) {
+    active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }
   if (hadCardFocus && active) { clearFocus(); setFocus(active); }
   renderHero();
 }
@@ -1730,6 +1742,7 @@ function setSelected(i, rerender = true) {
   const list = visibleGames();
   if (!list.length) return;
   selected = (i + list.length) % list.length;
+  if (filter === 'recent') selected = Math.min(selected, 4, list.length - 1);
   if (rerender) renderGrid();
   else { updateCardSelection(); renderHero(); }
 }
@@ -2221,11 +2234,25 @@ function deleteFocusedApp() {
 
 // 商店卡片状态徽章：琥珀「下载到托盘」= 已下载未入库；绿色「实心对勾」= 已下载已入库
 const STORE_MARK_DOWNLOADED = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
-  '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/>' +
-  '<path d="M12 6.8v7.2M9.1 11.3l2.9 2.9 2.9-2.9M7.6 17.6h8.8"/></svg>';
+  '<path d="M5 12.6l4.4 4.4L19 7.2"/></svg>';
 const STORE_MARK_IN_LIBRARY = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
-  '<rect class="mark-bg" x="2.5" y="2.5" width="19" height="19" rx="5.5"/>' +
-  '<path class="mark-tick" d="M7.4 12.4l3.1 3.1 6.1-6.5"/></svg>';
+  '<path d="M5.5 12.6l4.2 4.2L18.6 7.6"/></svg>';
+function appendStoreHaveMarks(card, it) {
+  if (it.have || it.installed) {
+    const dl = document.createElement('span');
+    dl.className = 'store-have downloaded';
+    dl.title = t('已下载，未入库（点击入库）');
+    dl.innerHTML = STORE_MARK_DOWNLOADED;
+    card.appendChild(dl);
+  }
+  if (it.inLibrary) {
+    const lib = document.createElement('span');
+    lib.className = 'store-have in-library';
+    lib.title = t('已下载并入库');
+    lib.innerHTML = STORE_MARK_IN_LIBRARY;
+    card.appendChild(lib);
+  }
+}
 
 function storeCoverUrl(item) {
   if (typeof item.cover !== 'string' || !item.cover) return '';
@@ -2413,13 +2440,7 @@ async function loadStoreList(force = false) {
     body.appendChild(desc);
     card.appendChild(thumb);
     card.appendChild(body);
-    if (it.inLibrary || it.have) {
-      const done = document.createElement('span');
-      done.className = 'store-have ' + (it.inLibrary ? 'in-library' : 'downloaded');
-      done.title = it.inLibrary ? t('已下载并入库') : t('已下载，未入库（点击入库）');
-      done.innerHTML = it.inLibrary ? STORE_MARK_IN_LIBRARY : STORE_MARK_DOWNLOADED;
-      card.appendChild(done);
-    }
+    appendStoreHaveMarks(card, it);
     frag.appendChild(card);
   });
   grid.replaceChildren(frag);
@@ -3116,13 +3137,7 @@ async function loadPcList(force = false) {
     body.appendChild(desc);
     card.appendChild(thumb);
     card.appendChild(body);
-    if (it.inLibrary || it.installed) {
-      const mark = document.createElement('span');
-      mark.className = 'store-have ' + (it.inLibrary ? 'in-library' : 'downloaded');
-      mark.title = it.inLibrary ? t('已下载并入库') : t('已下载，未入库（点击入库）');
-      mark.innerHTML = it.inLibrary ? STORE_MARK_IN_LIBRARY : STORE_MARK_DOWNLOADED;
-      card.appendChild(mark);
-    }
+    appendStoreHaveMarks(card, it);
     frag.appendChild(card);
   });
   grid.replaceChildren(frag);
