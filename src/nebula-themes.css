@@ -203,7 +203,7 @@
 :root[data-theme="dark"] .brightness-bar.win11 .bb-fill { background: #93faf7 !important; box-shadow: none !important; }
 :root[data-theme="dark"] .brightness-bar.win11 .bb-thumb { background: #FFFFFF !important; box-shadow: 0 0 0 2px rgba(147, 250, 247, .65) !important; }
 :root[data-theme="dark"] #view-settings .settings-nav { background: #121212 !important; box-shadow: 0 12px 30px rgba(0, 0, 0, .65) !important; }
-:root[data-theme="dark"] #view-settings .set-panel h2 { background: rgba(0, 0, 0, .97) !important; box-shadow: 0 6px 16px rgba(0, 0, 0, .55) !important; }
+:root[data-theme="dark"] #view-settings .set-panel h2 { background: var(--t-surface-2) !important; box-shadow: none !important; backdrop-filter: none !important; border-radius: 0 !important; }
 :root[data-theme="dark"] #view-settings .set-panel h2::after { background: #93faf7 !important; }
 :root[data-theme="dark"] #bottombar .nav-item::before,
 :root[data-theme="dark"] #view-settings .set-tab .tab-ico::before { filter: brightness(0) invert(1) !important; opacity: .85; }
@@ -364,7 +364,7 @@
 :root[data-theme="light"] .brightness-bar.win11 .bb-fill { background: #137bc1 !important; box-shadow: none !important; }
 :root[data-theme="light"] .brightness-bar.win11 .bb-thumb { background: #FFFFFF !important; border: 2px solid #137bc1 !important; box-shadow: 0 2px 6px rgba(0, 0, 0, .25) !important; }
 :root[data-theme="light"] #view-settings .settings-nav { background: #FFFFFF !important; box-shadow: 0 12px 30px rgba(0, 0, 0, .08) !important; }
-:root[data-theme="light"] #view-settings .set-panel h2 { background: #FFFFFF !important; box-shadow: 0 6px 16px rgba(0, 0, 0, .08) !important; }
+:root[data-theme="light"] #view-settings .set-panel h2 { background: var(--t-surface-2) !important; box-shadow: none !important; backdrop-filter: none !important; border-radius: 0 !important; }
 :root[data-theme="light"] #view-settings .set-panel h2::after { background: #137bc1 !important; }
 :root[data-theme="light"] #view-settings .set-tab:hover { background: rgba(0, 0, 0, .06) !important; color: #111418 !important; }
 :root[data-theme="light"] .lib-title,
@@ -1184,3 +1184,25 @@
   background: transparent !important;
   box-shadow: var(--nx-glow-focus) !important;
 }
+
+/* ---------- 读取中遮罩 / 搜索加载圈：清除紫灰底与紫粉圈，跟随黑白主题 ---------- */
+:root[data-theme="dark"] #view-settings .set-loading,
+:root[data-theme="light"] #view-settings .set-loading {
+  background: var(--t-surface-2) !important;
+}
+:root[data-theme="dark"] #view-settings .set-loading-ring,
+:root[data-theme="dark"] .search-spinner {
+  border-color: rgba(255, 255, 255, .18) !important;
+  border-top-color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] #view-settings .set-loading-text { color: #FFFFFF !important; text-shadow: none !important; }
+:root[data-theme="light"] #view-settings .set-loading-ring,
+:root[data-theme="light"] .search-spinner {
+  border-color: rgba(0, 0, 0, .14) !important;
+  border-top-color: #111418 !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] #view-settings .set-loading-text { color: #111418 !important; text-shadow: none !important; }
+:root[data-theme="dark"] .search-busy { background: rgba(0, 0, 0, .84) !important; }
+:root[data-theme="light"] .search-busy { background: rgba(255, 255, 255, .90) !important; }
