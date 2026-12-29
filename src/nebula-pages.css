@@ -870,7 +870,11 @@
   padding: 12px; display: flex; flex-direction: column;
   min-height: 0; overflow: hidden;
 }
-#view-settings .set-panel[data-panel="cores"] .emu-list { gap: 6px; overflow-y: auto; }
+#view-settings .set-panel[data-panel="cores"] .emu-list {
+  gap: 6px; overflow-x: hidden; overflow-y: auto;
+  overscroll-behavior: contain; scrollbar-width: thin;
+  scrollbar-color: rgba(155, 92, 255, .35) transparent;
+}
 #view-settings .set-panel[data-panel="cores"] .emu-card {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; flex: 0 0 auto;
   padding: 5px 12px; border-radius: 14px;
@@ -928,8 +932,11 @@
   font-size: 14px; font-weight: 700; color: #C4B9E6; padding: 12px 6px 6px;
 }
 #view-settings .set-panel[data-panel="cores"] .emu-rows {
-  flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
-  padding: 3px 4px;
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  overflow-x: hidden; overflow-y: auto;
+  overscroll-behavior: contain; scrollbar-width: thin;
+  scrollbar-color: rgba(155, 92, 255, .35) transparent;
+  scroll-padding: 4px 0; padding: 3px 6px;
 }
 #view-settings .set-panel[data-panel="cores"] .emu-row {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; flex: 0 0 auto;

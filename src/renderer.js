@@ -905,27 +905,45 @@ function navigate(dir) {
     return;
   }
 
-  // 模拟器配置：模拟器类型 / 其他可下载核心列表上下键逐项移动，并滚动内层列表
-  if (currentView === 'settings' && !overlayOpen() && focusEl && (dir === 'up' || dir === 'down')) {
-    const emuList = focusEl.closest('#emu-list');
-    if (emuList) {
+  // 模拟器配置：左核心类别 + 右当前核心/其他可下载核心/下载本类别内核，双列焦点互不串跳；
+  // 上下键逐项移动并由 ensureSettingsFocusVisible 滚动内层列表，左右键在两列间切换
+  if (currentView === 'settings' && !overlayOpen() && focusEl) {
+    const inEmuList = !!focusEl.closest('#emu-list');
+    const inEmuDetail = !!focusEl.closest('.emu-detail');
+    if (inEmuList || inEmuDetail) {
       const cards = $$('#emu-list .emu-card').filter(isShown);
-      const i = cards.indexOf(focusEl);
-      if (i >= 0) {
-        const ni = i + (dir === 'down' ? 1 : -1);
-        if (ni >= 0 && ni < cards.length) setFocus(cards[ni]);
-        return;
-      }
-    }
-    const emuRows = focusEl.closest('#emu-rows');
-    if (emuRows) {
       const rows = $$('#emu-rows .emu-row').filter(isShown);
-      const i = rows.indexOf(focusEl);
-      if (i >= 0) {
-        const ni = i + (dir === 'down' ? 1 : -1);
-        if (ni >= 0 && ni < rows.length) setFocus(rows[ni]);
+      const catBtn = $('#cores-download-cat');
+      if (inEmuList) {
+        if (dir === 'up' || dir === 'down') {
+          const i = cards.indexOf(focusEl);
+          const ni = i + (dir === 'down' ? 1 : -1);
+          if (ni >= 0 && ni < cards.length) setFocus(cards[ni]);
+          return;
+        }
+        if (dir === 'right') {
+          const target = rows[0] || catBtn;
+          if (target) setFocus(target);
+          return;
+        }
         return;
       }
+      if (dir === 'left') {
+        const active = $('#emu-list .emu-card.active') || cards[0];
+        if (active) setFocus(active);
+        return;
+      }
+      if (dir === 'up' || dir === 'down') {
+        const rightItems = rows.concat(catBtn ? [catBtn] : []);
+        const ri = rightItems.indexOf(focusEl);
+        if (ri >= 0) {
+          const ni = ri + (dir === 'down' ? 1 : -1);
+          if (ni >= 0 && ni < rightItems.length) setFocus(rightItems[ni]);
+          return;
+        }
+        if (rows[0]) setFocus(rows[0]);
+      }
+      return;
     }
   }
 
