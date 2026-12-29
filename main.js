@@ -3,6 +3,12 @@ const path = require('path');
 const { app, BrowserWindow, ipcMain, dialog, protocol, globalShortcut, shell, safeStorage } = require('electron');
 const { exec, execFile, execFileSync } = require('child_process');
 
+// Windows 全屏应用会触发 ms-gamingoverlay（Xbox Game Bar）协议；若系统组件缺失会弹
+// 「需要使用新应用以打开此 ms-gamingoverlay 链接」。本进程被注册为静默占位处理器。
+if (process.argv.includes('--noop-protocol')) {
+  app.exit(0);
+}
+
 // 防止个别异步事件回调异常直接导致整个客户端闪退
 process.on('uncaughtException', (e) => console.error('[uncaught]', (e && e.stack) || e));
 process.on('unhandledRejection', (e) => console.error('[unhandled]', (e && e.stack) || e));
