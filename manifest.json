@@ -1,11 +1,11 @@
 {
-  "version": "0.6.45",
+  "version": "0.6.46",
   "runtimeVersion": "0.6.0",
-  "generatedAt": "2026-12-29T05:16:16.719Z",
+  "generatedAt": "2026-12-29T05:41:33.149Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "64a740d146daade77f24d6fe1031addfff0232d57e16e9f31afae21c736938c7",
+      "sha256": "591f71239b3b76a84e6d908410b987e6c9beddaed6ab7085730b480aea5c6554",
       "size": 26
     },
     "main.js": {
@@ -73,8 +73,8 @@
       "size": 11509
     },
     "src/index.html": {
-      "sha256": "e379abc27e27c4becdcc7509794a2845b6e2622de0ebcdf2b0d10f610a752467",
-      "size": 63998
+      "sha256": "d686e6626ddef49209d15aba98eed91b5817cf700f39b9249d28e23fa39167e7",
+      "size": 64010
     },
     "src/renderer.js": {
       "sha256": "86a79eb9d5a74bba50aef668582d34a4ba3a46a13ed4fcf64218615751c3ff71",
@@ -97,8 +97,8 @@
       "size": 71752
     },
     "src/i18n.js": {
-      "sha256": "ffc71c1a9d38ab1b351b7ace318c181b3b2c3bc5e3b2fad06230c67d55546eea",
-      "size": 194502
+      "sha256": "c4067018a442ce299e054086defe407d5a9e287465c02c4a264326309361c160",
+      "size": 194613
     },
     "src/pad-art.js": {
       "sha256": "b01b0479e9992f31e3cdabd8ed604a9badb11c477ce3a718869efabf16e4c2b7",
