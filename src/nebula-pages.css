@@ -446,7 +446,14 @@
 #view-detail .detail-cover-actions .btn.primary { border: none; color: #FFF; }
 #view-detail .detail-cover-actions .btn .btn-ico { display: inline-flex; align-items: center; }
 #view-detail .detail-cover-actions .tool-svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#view-detail .detail-cover-actions .star-svg { fill: currentColor; stroke: none; }
+/* 收藏按钮：与封面右上角收藏标志同款爱心，未收藏描边、已收藏粉紫实心 */
+#view-detail .detail-cover-actions .fav-heart-svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
+#view-detail .detail-cover-actions #detail-fav.is-fav {
+  color: #FF4FD8; border-color: rgba(255, 79, 216, .65); background: rgba(255, 79, 216, .14);
+}
+#view-detail .detail-cover-actions #detail-fav.is-fav .fav-heart-svg {
+  fill: #FF4FD8; stroke: none; filter: drop-shadow(0 0 5px rgba(255, 79, 216, .55));
+}
 #view-detail .detail-shots {
   display: flex; gap: 12px;
   height: 92px; flex: 0 0 92px;

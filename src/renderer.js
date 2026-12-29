@@ -1012,7 +1012,7 @@ const KEY_ACTION_META = [
   { id: 'right', name: t('向右'), group: t('导航'), ico: '→' },
   { id: 'confirm', name: t('选择 / 确认'), group: t('导航'), ico: '✓' },
   { id: 'cancel', name: t('取消 / 返回'), group: t('导航'), ico: '↩' },
-  { id: 'favorite', name: t('收藏'), group: t('导航'), ico: '★' },
+  { id: 'favorite', name: t('收藏'), group: t('导航'), ico: '♥' },
   { id: 'media', name: t('下载素材'), group: t('导航'), ico: '⇩' },
   { id: 'prevTab', name: t('上一个标签'), group: t('导航'), ico: '◀' },
   { id: 'nextTab', name: t('下一个标签'), group: t('导航'), ico: '▶' },
