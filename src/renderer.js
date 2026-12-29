@@ -936,6 +936,25 @@ function navigate(dir) {
     }
   }
 
+  // 游戏商店网格（怀旧 / PC 均为 4 列 × 3 行）：左右键只在同一视觉行的卡片间移动。
+  // 通用几何评分会把下方居中的翻页按钮算得比同行右邻更近，导致最后一行第 2 张按右键
+  // 直接跳进翻页区；此处按行限定左右候选，上下键仍可正常进出翻页区与顶部按钮。
+  if (currentView === 'store' && !overlayOpen() && focusEl && focusEl.classList.contains('store-card')) {
+    const grid = focusEl.closest('#store-grid, #pc-grid');
+    if (grid && (dir === 'left' || dir === 'right')) {
+      const cards = Array.from(grid.querySelectorAll('.store-card')).filter(isShown);
+      const cy = center(focusEl, 'y');
+      const rowTolerance = focusEl.getBoundingClientRect().height / 2;
+      const sameRow = cards.filter(c => Math.abs(center(c, 'y') - cy) < rowTolerance);
+      const i = sameRow.indexOf(focusEl);
+      if (i >= 0) {
+        const ni = i + (dir === 'right' ? 1 : -1);
+        if (ni >= 0 && ni < sameRow.length) setFocus(sameRow[ni]);
+        return;
+      }
+    }
+  }
+
   // 第二/三层：方向键只在当前页面内容内移动，不跨回左侧菜单或设置分类
   const scope = layer === 3 ? $('#view-settings .settings-content') : focusScope();
   list = list.filter(el => scope && scope.contains(el));
