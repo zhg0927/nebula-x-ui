@@ -209,7 +209,7 @@ function bindings() {
   return Object.assign({}, DEFAULT_BINDINGS, settings.keyBindings || {});
 }
 
-// 模拟器手柄映射：功能与 RetroArch/EJS 输入位编号对齐 8 位牛（仅运行模拟器游戏时生效）
+// 模拟器手柄映射：settings.emuBindings 为唯一真源，启动 RetroArch 时转换为其 xinput 驱动编号
 const EMU_ACTION_META = [
   { id: 'emuA', name: 'A', bit: 8, group: t('模拟器功能'), ico: 'A' }, { id: 'emuB', name: 'B', bit: 0, group: t('模拟器功能'), ico: 'B' },
   { id: 'emuX', name: 'X', bit: 9, group: t('模拟器功能'), ico: 'X' }, { id: 'emuY', name: 'Y', bit: 1, group: t('模拟器功能'), ico: 'Y' },
@@ -225,7 +225,9 @@ const DEFAULT_EMU_BINDINGS = {
   emuSelect: ['back'], emuStart: ['start'],
   emuUp: ['up'], emuDown: ['down'], emuLeft: ['left'], emuRight: ['right'],
   emuL: ['lb'], emuR: ['rb'], emuL2: ['lt'], emuR2: ['rt'],
-  emuL3: ['l3'], emuR3: ['r3']
+  emuL3: ['l3'], emuR3: ['r3'],
+  // 关闭游戏（关闭 RetroArch 窗口）组合键：select + A，对应物理键 back + a
+  emuCloseGame: ['back', 'a']
 };
 
 function emuBindings() {
@@ -674,7 +676,7 @@ function center(el, axis) {
 }
 
 // SteamOS 控制器设置弹窗导航：与设置页一致的两段式焦点
-// 左侧菜单只上下切换，按 A 选中操作集后才进入右侧；右侧上下线性遍历、左右不跨回左侧
+// 左侧菜单只上下切换，按 A 选中操作集后才进入右侧；右上角「取消 / 完成配置」纳入上下焦点链
 function smNavigate(dir) {
   const root = $('#sm-modal');
   if (!root || !focusEl || !smModalOpen()) return false;
@@ -688,18 +690,29 @@ function smNavigate(dir) {
     }
     return true;
   }
+  // 监听按键页面：仅在「取消 / 确定」间左右切换，方向键不落到弹窗外
+  if ($('#sm-modal .sm-capture')) {
+    if (dir === 'left' || dir === 'right') {
+      const other = root.querySelector(focusEl.id === 'cap-cancel' ? '#cap-ok' : '#cap-cancel');
+      if (other && !other.disabled) setFocus(other);
+    }
+    return true;
+  }
   // 未选择左侧操作集时右侧不提供任何可聚焦内容，焦点无法移入右侧
   if (mapTab === null) return true;
   if (smPicker) {
-    if (focusEl.id === 'sm-search') {
-      if (dir === 'down' || dir === 'up') {
-        const first = root.querySelector('.sm-cmd-opt');
-        if (first) setFocus(first);
-      }
-      return true;
-    }
     const tabs = $$('.sm-picker-tab').filter(el => root.contains(el) && isShown(el));
     const opts = $$('.sm-cmd-opt').filter(el => root.contains(el) && isShown(el));
+    if (focusEl.id === 'sm-picker-back') {
+      if (dir === 'down' || dir === 'right') { const s = $('#sm-search'); if (s) setFocus(s); }
+      return true;
+    }
+    if (focusEl.id === 'sm-search') {
+      if (dir === 'up') { const b = $('#sm-picker-back'); if (b) setFocus(b); }
+      else if (dir === 'down') { if (opts[0]) setFocus(opts[0]); }
+      else if (dir === 'left' || dir === 'right') { if (tabs[0]) setFocus(tabs[0]); }
+      return true;
+    }
     if (focusEl.classList.contains('sm-picker-tab')) {
       if (dir === 'left' || dir === 'right') {
         const i = tabs.indexOf(focusEl);
@@ -723,31 +736,31 @@ function smNavigate(dir) {
       }
       return true;
     }
-    if (focusEl.id === 'sm-picker-back' && (dir === 'down' || dir === 'right')) {
-      const s = $('#sm-search'); if (s) setFocus(s);
-    }
     return true;
   }
+  const cancel = root.querySelector('#sm-cancel');
   if (focusEl.id === 'sm-cancel' || focusEl.id === 'sm-apply') {
     if (dir === 'left' || dir === 'right') {
       const other = root.querySelector(focusEl.id === 'sm-cancel' ? '#sm-apply' : '#sm-cancel');
       if (other) setFocus(other);
     } else if (dir === 'down') {
       const first = root.querySelector('.sm-cmd');
-      if (first) setFocus(first);
+      if (first) { setFocus(first); smSelectKey(smRowKey(first), false); }
     }
     return true;
   }
-  const cmds = $$('.sm-cmd').filter(el => root.contains(el) && isShown(el));
-  const gears = $$('.sm-gear').filter(el => root.contains(el) && isShown(el));
+  const cmds = $$('#sm-main .sm-cmd').filter(el => root.contains(el) && isShown(el));
+  const gears = $$('#sm-main .sm-gear').filter(el => root.contains(el) && isShown(el));
   if (focusEl.classList.contains('sm-gear')) {
     if (dir === 'left') {
-      const cmd = root.querySelector('.sm-cmd[data-k="' + focusEl.dataset.gear + '"]');
-      if (cmd) setFocus(cmd);
+      const gid = focusEl.dataset.gearAct || focusEl.dataset.gear;
+      const cmd = cmds.find(c => smRowKey(c) === gid);
+      if (cmd) { setFocus(cmd); smSelectKey(gid, false); }
     } else if (dir === 'up' || dir === 'down') {
       const i = gears.indexOf(focusEl);
       const ni = i + (dir === 'down' ? 1 : -1);
       if (ni >= 0 && ni < gears.length) setFocus(gears[ni]);
+      else if (dir === 'up' && cancel) setFocus(cancel);
     }
     return true;
   }
@@ -755,9 +768,10 @@ function smNavigate(dir) {
   if (i >= 0) {
     if (dir === 'up' || dir === 'down') {
       const ni = i + (dir === 'down' ? 1 : -1);
-      if (ni >= 0 && ni < cmds.length) { setFocus(cmds[ni]); smSelectKey(cmds[ni].dataset.k, false); }
+      if (ni >= 0 && ni < cmds.length) { setFocus(cmds[ni]); smSelectKey(smRowKey(cmds[ni]), false); }
+      else if (dir === 'up' && cancel) setFocus(cancel);
     } else if (dir === 'right') {
-      const gear = root.querySelector('.sm-gear[data-gear="' + focusEl.dataset.k + '"]');
+      const gear = root.querySelector('.sm-gear[data-gear="' + smRowKey(focusEl) + '"]');
       if (gear) setFocus(gear);
     }
   }
@@ -1126,7 +1140,7 @@ function activeMapMeta() { return mapTab === 'emu' ? EMU_ACTION_META : KEY_ACTIO
 function activeMapBindings() { return mapTab === 'emu' ? (emuMapDraft || emuBindings()) : mapBindings(); }
 function setActiveMapDraft(b) { if (mapTab === 'emu') emuMapDraft = b; else mapDraft = b; }
 
-function smModalOpen() { return !!(mapDraft && $('#sm-modal .sm-shell')); }
+function smModalOpen() { return !!(mapDraft && $('#sm-modal')); }
 function smApplyHintLabels() {
   const L = padLabels();
   // 底部提示条固定对应「前端功能」操作集（X 移除 / Y 监听 / A 选择 / B 返回），
@@ -1137,6 +1151,16 @@ function smApplyHintLabels() {
   });
 }
 function padKeyText(key) { return key === 'home' ? t('主页') : (padLabels()[key] || key); }
+// 模拟器手柄设置中统一使用 select / start 命名，与 RetroArch 及设置页功能命名一致
+function smPadLabel(key) {
+  if (key === 'back') return 'select';
+  if (key === 'start') return 'start';
+  return padLabels()[key] || key;
+}
+function smComboLabel(ids) {
+  return (ids || []).map(id => (mapTab === 'emu' ? smPadLabel(id) : (padLabels()[id] || id))).join(' + ');
+}
+function smRowKey(el) { return el ? (el.dataset.k || el.dataset.act || el.dataset.closeGame || '') : ''; }
 
 // 按键 -> 唯一命令（组合键返回 null）
 function smSingleAction(key) {
@@ -1152,16 +1176,20 @@ function smKeyLabel(key) {
   const s = smSingleAction(key);
   if (s) return s.name;
   const b = activeMapBindings();
+  if (mapTab === 'emu' && (b.emuCloseGame || []).includes(key)) return t('组合键');
   return activeMapMeta().some(m => (b[m.id] || []).includes(key)) ? t('组合键') : t('未绑定');
 }
 
 // 命令 -> 当前绑定的按键组合文字
 function smActionKeys(action) {
-  return comboLabel((activeMapBindings()[action] || [])) || t('未绑定');
+  return smComboLabel(activeMapBindings()[action] || []) || t('未绑定');
 }
 
 function smSelectedOrDefaultKey() {
-  if (!SM_KEYS.includes(smSelectedKey)) smSelectedKey = 'a';
+  const valid = mapTab === 'frontend'
+    ? KEY_ACTION_META.some(m => m.id === smSelectedKey)
+    : smSelectedKey === '__close_game__' || SM_KEYS.includes(smSelectedKey);
+  if (!valid) smSelectedKey = mapTab === 'frontend' ? 'confirm' : 'a';
   return smSelectedKey;
 }
 
@@ -1187,7 +1215,9 @@ function renderMapModal() {
   if (!root || !mapDraft) return;
   keyCapture = null;
   const prevFocus = focusEl && root.contains(focusEl) && focusEl.matches(FOCUS_SEL)
-    ? (focusEl.dataset.k ? 'k:' + focusEl.dataset.k
+    ? (focusEl.dataset.closeGame ? 'close:1'
+      : focusEl.dataset.k ? 'k:' + focusEl.dataset.k
+      : focusEl.dataset.fnAct ? 'fn:' + focusEl.dataset.fnAct
       : focusEl.dataset.gear ? 'gear:' + focusEl.dataset.gear
       : focusEl.dataset.mtab ? 'mtab:' + focusEl.dataset.mtab
       : focusEl.dataset.act ? 'act:' + focusEl.dataset.act
@@ -1227,10 +1257,12 @@ function restoreSmFocus(root, prevFocus) {
   if (focusEl && !document.contains(focusEl)) clearFocus();
   let sel = null;
   if (prevFocus) {
-    if (prevFocus.startsWith('k:')) sel = '.sm-cmd[data-k="' + prevFocus.slice(2) + '"], .sm-cmd-opt[data-act="' + prevFocus.slice(2) + '"]';
+    if (prevFocus === 'close:1') sel = '.sm-cmd[data-close-game], .sm-gear[data-gear="__close_game__"]';
+    else if (prevFocus.startsWith('k:')) sel = '.sm-cmd[data-k="' + prevFocus.slice(2) + '"]';
+    else if (prevFocus.startsWith('fn:')) sel = '.sm-cmd[data-act="' + prevFocus.slice(3) + '"]';
     else if (prevFocus.startsWith('gear:')) sel = '.sm-gear[data-gear="' + prevFocus.slice(5) + '"]';
     else if (prevFocus.startsWith('mtab:')) sel = '[data-mtab="' + prevFocus.slice(5) + '"]';
-    else if (prevFocus.startsWith('act:')) sel = '[data-act="' + prevFocus.slice(4) + '"]';
+    else if (prevFocus.startsWith('act:')) sel = '.sm-cmd-opt[data-act="' + prevFocus.slice(4) + '"]';
     else if (prevFocus.startsWith('id:')) sel = '#' + prevFocus.slice(3);
   }
   const el = sel ? root.querySelector(sel) : null;
@@ -1239,11 +1271,15 @@ function restoreSmFocus(root, prevFocus) {
     ? root.querySelector('.sm-side-item[data-mtab]')
     : smPicker
       ? (root.querySelector('.sm-picker-tab') || root.querySelector('.sm-cmd-opt'))
-      : (root.querySelector('.sm-cmd[data-k="' + smSelectedOrDefaultKey() + '"]') || root.querySelector('.sm-cmd'));
+      : ($('#sm-main .sm-cmd[data-k="' + smSelectedOrDefaultKey() + '"]')
+        || $('#sm-main .sm-cmd[data-act="' + smSelectedOrDefaultKey() + '"]')
+        || root.querySelector('.sm-cmd') || root.querySelector('#sm-cancel'));
   if (first) setFocus(first);
 }
 
-// SteamOS 右侧：按键 / 方向键 / 肩键与扳机 / 系统 全部分组整合展示
+const SM_GEAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg>';
+
+// SteamOS 右侧：前端功能按「功能 → 按键」列出，模拟器手柄按「按键 → 功能」列出
 function renderSmBindings() {
   const main = $('#sm-main');
   if (!main) return;
@@ -1253,14 +1289,12 @@ function renderSmBindings() {
       '<span class="sm-hint"><kbd data-pad="media"></kbd>' + escapeAttr(t('监听')) + '</span>' +
       '<span class="sm-hint"><kbd data-pad="confirm"></kbd>' + escapeAttr(t('选择')) + '</span>' +
       '<span class="sm-hint"><kbd data-pad="cancel"></kbd>' + escapeAttr(t('返回')) + '</span>' +
-      '<span class="sm-hint sm-hint-extra">' + escapeAttr(t('LT/RT 切换操作集')) + '</span>' +
     '</footer>';
   if (mapTab === null) {
     const emptyHintbar =
       '<footer class="sm-hintbar">' +
         '<span class="sm-hint"><kbd data-pad="confirm"></kbd>' + escapeAttr(t('选择操作集')) + '</span>' +
         '<span class="sm-hint"><kbd data-pad="cancel"></kbd>' + escapeAttr(t('关闭')) + '</span>' +
-        '<span class="sm-hint sm-hint-extra">' + escapeAttr(t('LT/RT 切换操作集')) + '</span>' +
       '</footer>';
     main.innerHTML =
       '<header class="sm-main-head">' +
@@ -1273,27 +1307,58 @@ function renderSmBindings() {
     smApplyHintLabels();
     return;
   }
-  const L = padLabels();
   const cur = smSelectedOrDefaultKey();
-  const rows = SM_CATS.map(cat =>
-    '<div class="sm-group-title">' + escapeAttr(cat.name()) + '</div>' +
-    cat.keys.map((k, i) => {
-      const groupTitle = cat.id === 'sys' && i === 3 ? '<div class="sm-group-title sm-sub-title">' + escapeAttr(t('摇杆按下')) + '</div>' : '';
-      const sel = k === cur ? ' selected' : '';
+  let rows, setName, sub;
+  if (mapTab === 'frontend') {
+    // 前端功能：列出功能，右侧显示当前绑定的按键，点击即进入监听按键设置该功能的按键
+    let lastGroup = null;
+    rows = KEY_ACTION_META.map(m => {
+      const groupTitle = m.group !== lastGroup ? '<div class="sm-group-title">' + escapeAttr(m.group) + '</div>' : '';
+      lastGroup = m.group;
+      const sel = m.id === cur ? ' selected' : '';
       return groupTitle +
-        '<div class="sm-bind-row' + sel + '" data-row="' + k + '">' +
-          '<span class="sm-badge">' + escapeAttr(L[k] || k) + '</span>' +
-          '<button type="button" class="sm-cmd' + sel + '" data-k="' + k + '" title="' + escapeAttr(smKeyLabel(k)) + '">' +
-            '<span>' + escapeAttr(smKeyLabel(k)) + '</span>' +
+        '<div class="sm-bind-row sm-fn-row' + sel + '" data-row="' + m.id + '">' +
+          '<span class="sm-badge">' + escapeAttr(m.ico || '◆') + '</span>' +
+          '<button type="button" class="sm-cmd' + sel + '" data-act="' + m.id + '" title="' + escapeAttr(t('点击设置按键')) + '">' +
+            '<span>' + escapeAttr(m.name) + '</span>' +
           '</button>' +
-          '<button type="button" class="sm-gear" data-gear="' + k + '" title="' + escapeAttr(t('监听按键')) + '">' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg>' +
-          '</button>' +
+          '<span class="sm-keys-val">' + escapeAttr(smActionKeys(m.id)) + '</span>' +
+          '<button type="button" class="sm-gear" data-gear="' + m.id + '" data-gear-act="' + m.id + '" title="' + escapeAttr(t('监听按键')) + '">' + SM_GEAR_SVG + '</button>' +
         '</div>';
-    }).join('')
-  ).join('');
-  const setName = mapTab === 'emu' ? t('模拟器手柄') : t('前端功能');
-  const sub = SM_CATS.map(c => c.name()).join(' · ');
+    }).join('');
+    setName = t('前端功能');
+    sub = t('设置功能对应的按键');
+  } else {
+    rows = SM_CATS.map(cat =>
+      '<div class="sm-group-title">' + escapeAttr(cat.name()) + '</div>' +
+      cat.keys.map((k, i) => {
+        const groupTitle = cat.id === 'sys' && i === 3 ? '<div class="sm-group-title sm-sub-title">' + escapeAttr(t('摇杆按下')) + '</div>' : '';
+        const sel = k === cur ? ' selected' : '';
+        return groupTitle +
+          '<div class="sm-bind-row' + sel + '" data-row="' + k + '">' +
+            '<span class="sm-badge">' + escapeAttr(smPadLabel(k)) + '</span>' +
+            '<button type="button" class="sm-cmd' + sel + '" data-k="' + k + '" title="' + escapeAttr(smKeyLabel(k)) + '">' +
+              '<span>' + escapeAttr(smKeyLabel(k)) + '</span>' +
+            '</button>' +
+            '<button type="button" class="sm-gear" data-gear="' + k + '" title="' + escapeAttr(t('监听按键')) + '">' + SM_GEAR_SVG + '</button>' +
+          '</div>';
+      }).join('')
+    ).join('');
+    const closeSel = cur === '__close_game__' ? ' selected' : '';
+    const closeKeys = smComboLabel((emuMapDraft || emuBindings()).emuCloseGame || DEFAULT_EMU_BINDINGS.emuCloseGame);
+    rows +=
+      '<div class="sm-group-title sm-sub-title">' + escapeAttr(t('系统')) + '</div>' +
+      '<div class="sm-bind-row sm-fn-row' + closeSel + '" data-row="__close_game__">' +
+        '<span class="sm-badge">⏻</span>' +
+        '<button type="button" class="sm-cmd' + closeSel + '" data-close-game="1" title="' + escapeAttr(t('点击设置关闭游戏组合键')) + '">' +
+          '<span>' + escapeAttr(t('关闭游戏')) + '</span>' +
+        '</button>' +
+        '<span class="sm-keys-val">' + escapeAttr(closeKeys) + '</span>' +
+        '<button type="button" class="sm-gear" data-gear="__close_game__" title="' + escapeAttr(t('监听按键')) + '">' + SM_GEAR_SVG + '</button>' +
+      '</div>';
+    setName = t('模拟器手柄');
+    sub = SM_CATS.map(c => c.name()).join(' · ');
+  }
   main.innerHTML =
     '<header class="sm-main-head">' +
       '<div class="sm-main-titles"><h3>' + escapeAttr(setName) + '</h3><p>' + escapeAttr(sub) + '</p></div>' +
@@ -1334,8 +1399,8 @@ function renderSmPicker() {
 
   main.innerHTML =
     '<header class="sm-main-head sm-picker-head">' +
-      '<div class="sm-main-titles"><h3>' + escapeAttr(t('选择命令')) + ' · <span>' + escapeAttr(padKeyText(key)) + '</span></h3>' +
-      '<p>' + escapeAttr(t('为 {key} 选择一个功能命令', { key: padKeyText(key) })) + '</p></div>' +
+      '<div class="sm-main-titles"><h3>' + escapeAttr(t('选择命令')) + ' · <span>' + escapeAttr(smPadLabel(key)) + '</span></h3>' +
+      '<p>' + escapeAttr(t('为 {key} 选择一个功能命令', { key: smPadLabel(key) })) + '</p></div>' +
       '<button type="button" class="btn" id="sm-picker-back">' + escapeAttr(t('返回')) + '</button>' +
     '</header>' +
     '<div class="sm-picker-search">' +
@@ -1379,10 +1444,9 @@ function renderSmPickerList() {
 }
 
 function smSelectKey(key, rerender) {
-  if (!SM_KEYS.includes(key)) return;
   smSelectedKey = key;
   if (rerender) { renderSmBindings(); return; }
-  $$('.sm-bind-row, .sm-cmd').forEach(el => el.classList.toggle('selected', el.dataset.row === key || el.dataset.k === key));
+  $$('.sm-bind-row, .sm-cmd').forEach(el => el.classList.toggle('selected', el.dataset.row === key || smRowKey(el) === key));
 }
 
 function bindSmEvents(root) {
@@ -1413,14 +1477,23 @@ function bindSmEvents(root) {
       if (first) setFocus(first);
       return;
     }
-    const actEl = e.target.closest('[data-act]');
+    const actEl = e.target.closest('.sm-cmd-opt[data-act]');
     if (actEl && smPicker) {
       if (actEl.dataset.act === '__clear__') smRemoveCommand();
       else assignPadKey(smPicker.key, actEl.dataset.act);
       return;
     }
     const gearEl = e.target.closest('[data-gear]');
-    if (gearEl) { smListenKey(gearEl.dataset.gear); return; }
+    if (gearEl) {
+      if (gearEl.dataset.gear === '__close_game__') openKeyCapture('emuCloseGame', true, true);
+      else if (gearEl.dataset.gearAct) { smSelectedKey = gearEl.dataset.gearAct; openKeyCapture(gearEl.dataset.gearAct, true); }
+      else smListenKey(gearEl.dataset.gear);
+      return;
+    }
+    const closeEl = e.target.closest('[data-close-game]');
+    if (closeEl) { smSelectedKey = '__close_game__'; openKeyCapture('emuCloseGame', true, true); return; }
+    const fnEl = e.target.closest('.sm-cmd[data-act]');
+    if (fnEl) { smSelectedKey = fnEl.dataset.act; openKeyCapture(fnEl.dataset.act, true); return; }
     const kEl = e.target.closest('[data-k]');
     if (kEl) {
       smSelectedKey = kEl.dataset.k;
@@ -1445,21 +1518,51 @@ function assignPadKey(key, action) {
   if (prevFocus && $('#sm-main .sm-cmd[data-k="' + key + '"]')) setFocus($('#sm-main .sm-cmd[data-k="' + key + '"]'));
 }
 
+function smFocusRowById(id) {
+  return $('#sm-main .sm-cmd[data-k="' + id + '"]')
+    || $('#sm-main .sm-cmd[data-act="' + id + '"]')
+    || (id === '__close_game__' ? $('#sm-main .sm-cmd[data-close-game]') : null);
+}
+
 function smRemoveCommand() {
   if (mapTab === null) return;
+  if (mapTab === 'frontend') {
+    const act = smSelectedOrDefaultKey();
+    const meta = KEY_ACTION_META.find(m => m.id === act);
+    const b = cloneBindings(activeMapBindings());
+    if ((b[act] || []).length) {
+      b[act] = [];
+      setActiveMapDraft(b);
+      toast(t('已清除 {name} 的按键', { name: meta ? meta.name : act }));
+    }
+    renderMapModal();
+    const el = smFocusRowById(act);
+    if (el) setFocus(el);
+    return;
+  }
+  if (smSelectedOrDefaultKey() === '__close_game__' && !smPicker) {
+    const b = cloneBindings(activeMapBindings());
+    b.emuCloseGame = [];
+    setActiveMapDraft(b);
+    renderMapModal();
+    const el = $('#sm-main .sm-cmd[data-close-game]');
+    if (el) setFocus(el);
+    toast(t('已清除关闭游戏组合键'));
+    return;
+  }
   const key = smPicker ? smPicker.key : smSelectedOrDefaultKey();
   const b = cloneBindings(activeMapBindings());
   let changed = false;
   Object.keys(b).forEach(a => {
-    if ((b[a] || []).includes(key)) { b[a] = []; changed = true; }
+    if (a !== 'emuCloseGame' && (b[a] || []).includes(key)) { b[a] = []; changed = true; }
   });
   if (changed) {
     setActiveMapDraft(b);
-    toast(t('已移除 {key} 的命令', { key: padKeyText(key) }));
+    toast(t('已移除 {key} 的命令', { key: smPadLabel(key) }));
   }
   smPicker = null;
   renderMapModal();
-  const el = $('#sm-main .sm-cmd[data-k="' + key + '"]');
+  const el = smFocusRowById(key);
   if (el) setFocus(el);
 }
 
@@ -1468,7 +1571,7 @@ function smBack() {
   if (smPicker) {
     smPicker = null;
     renderMapModal();
-    const el = $('#sm-main .sm-cmd[data-k="' + smSelectedOrDefaultKey() + '"]');
+    const el = smFocusRowById(smSelectedOrDefaultKey());
     if (el) setFocus(el);
     return;
   }
@@ -1479,20 +1582,6 @@ function smBack() {
     return;
   }
   closeModal();
-}
-
-function smSwitchActionSet(delta) {
-  const sets = ['frontend', 'emu'];
-  const i = sets.indexOf(mapTab);
-  mapTab = i < 0 ? (delta > 0 ? 'frontend' : 'emu') : sets[(i + (delta > 0 ? 1 : sets.length - 1)) % sets.length];
-  smPicker = null;
-  toast(t('操作集：') + (mapTab === 'emu' ? t('模拟器手柄') : t('前端功能')));
-  const inMain = focusEl && focusEl.closest && focusEl.closest('.sm-main');
-  renderMapModal();
-  const el = inMain
-    ? $('#sm-main .sm-cmd[data-k="' + smSelectedOrDefaultKey() + '"]')
-    : $('#sm-modal [data-mtab="' + mapTab + '"]');
-  if (el) setFocus(el);
 }
 
 // 齿轮 / Y：监听该按键或其现有命令的新按键组合（按住 2 秒锁定）
@@ -1512,6 +1601,14 @@ function smListenKey(key) {
 
 function smListenShortcut() {
   if (mapTab === null) return;
+  const cur = focusEl && focusEl.closest('.sm-bind-row');
+  const row = cur ? cur.dataset.row : smSelectedOrDefaultKey();
+  if (row === '__close_game__') { smSelectedKey = row; openKeyCapture('emuCloseGame', true, true); return; }
+  if (mapTab === 'frontend') {
+    smSelectedKey = row;
+    openKeyCapture(row, true);
+    return;
+  }
   const key = smPicker ? smPicker.key : smSelectedOrDefaultKey();
   if (smPicker) { smPicker = null; renderMapModal(); }
   smListenKey(key);
@@ -1550,19 +1647,22 @@ async function applyKeyMapping() {
   }
 }
 
-function openKeyCapture(action, inMap) {
-  const meta = activeMapMeta().find(m => m.id === action);
+function openKeyCapture(action, inMap, isCombo) {
+  const meta = action === 'emuCloseGame'
+    ? { id: action, name: t('关闭游戏') }
+    : activeMapMeta().find(m => m.id === action);
   if (!meta) return;
   keyCapture = { action, lastKey: '', holdStart: 0, confirmed: false };
   const src = inMap && activeMapDraft() ? activeMapDraft() : (mapTab === 'emu' ? emuBindings() : bindings());
-  const cur = comboLabel((src[action] || []));
+  const cur = smComboLabel((src[action] || [])) || t('未绑定');
   const html =
     '<div class="sm-capture">' +
-      '<p class="hint">' + escapeAttr(t('请按下单独按键或组合按键并保持 2 秒进行设置。')) + '</p>' +
+      '<p class="hint">' + escapeAttr(isCombo ? t('请按下关闭游戏的组合按键并保持 2 秒进行设置。') : t('请按下单独按键或组合按键并保持 2 秒进行设置。')) + '</p>' +
       '<div class="capture-box"><div class="capture-title" id="capture-title">' + escapeAttr(t('等待按键…')) + '</div>' +
       '<div class="capture-keys" id="capture-keys">—</div>' +
       '<div class="capture-bar"><div id="capture-progress"></div></div>' +
-      '<div class="capture-status" id="capture-status">' + escapeAttr(t('当前：')) + escapeAttr(cur) + '</div></div>' +
+      '<div class="capture-status" id="capture-status">' + escapeAttr(t('保持 2 秒以确认')) + '</div>' +
+      '<div class="capture-current" id="capture-current">' + escapeAttr(t('当前：')) + escapeAttr(cur) + '</div></div>' +
       '<div class="modal-actions"><button class="btn" id="cap-cancel">' + escapeAttr(t('取消')) + '</button>' +
       '<button class="btn primary" id="cap-ok" disabled>' + escapeAttr(t('确定')) + '</button></div>' +
     '</div>';
@@ -1577,10 +1677,13 @@ function openKeyCapture(action, inMap) {
       if (!keyCapture || !keyCapture.confirmed) return;
       const ids = keyCapture.lastKey.split('+').filter(Boolean);
       const nb = cloneBindings(activeMapBindings());
-      Object.keys(nb).forEach(a => {
-        if (a !== action && (nb[a] || []).some(id => ids.includes(id))) nb[a] = [];
-      });
-      nb[action] = ids;
+      if (action === 'emuCloseGame') nb.emuCloseGame = ids;
+      else {
+        Object.keys(nb).forEach(a => {
+          if (a !== action && a !== 'emuCloseGame' && (nb[a] || []).some(id => ids.includes(id))) nb[a] = [];
+        });
+        nb[action] = ids;
+      }
       setActiveMapDraft(nb);
       keyCapture = null;
       renderMapModal();
@@ -1616,7 +1719,7 @@ function updateCaptureDisplay(pressedSet) {
   const shownIds = keyCapture.confirmed
     ? keyCapture.lastKey.split('+').filter(Boolean)
     : Array.from(pressedSet);
-  if (keys) keys.textContent = shownIds.length ? comboLabel(shownIds) : '—';
+  if (keys) keys.textContent = shownIds.length ? smComboLabel(shownIds) : '—';
   if (title) title.textContent = keyCapture.confirmed ? t('已锁定按键') : (pressedSet.size ? t('已检测到按键，请保持…') : t('请按下单独按键或组合按键'));
   if (status) status.textContent = keyCapture.confirmed ? t('已锁定，点击确定保存') : t('保持 2 秒以确认');
   if (prog) {
@@ -1630,7 +1733,7 @@ function showCaptureConfirmed(ids) {
   const status = $('#capture-status');
   const prog = $('#capture-progress');
   const ok = $('#cap-ok');
-  if (status) status.textContent = t('已锁定：') + comboLabel(ids) + t('，点击确定保存');
+  if (status) status.textContent = t('已锁定：') + smComboLabel(ids) + t('，点击确定保存');
   if (prog) prog.style.width = '100%';
   if (ok) ok.disabled = false;
 }
@@ -6989,12 +7092,10 @@ function gamepadTick(ts) {
     else if (bindingMatches('left', pressedSet)) nav('left');
     else if (bindingMatches('right', pressedSet)) nav('right');
 
-    // SteamOS 按键配置弹窗：X 移除命令、Y 监听、LT/RT 切操作集、B 逐级返回、A 选择
+    // SteamOS 按键配置弹窗：X 移除命令、Y 监听、B 逐级返回、A 选择
     if (smModalOpen()) {
       if (fire('favorite')) smRemoveCommand();
       if (fire('media')) smListenShortcut();
-      if (fire('prevStoreTab')) smSwitchActionSet(-1);
-      if (fire('nextStoreTab')) smSwitchActionSet(1);
       if (fire('cancel')) smBack();
       if (fire('confirm')) activate();
       gpPrevPressed = new Set(pressedSet);

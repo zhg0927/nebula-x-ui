@@ -953,9 +953,10 @@ body {
 }
 #modal .sm-bind-row.selected { background: rgba(155, 92, 255, .16); border-color: var(--line-strong); }
 #modal .sm-cmd.selected, #modal .sm-cmd-opt.active { background: var(--nx-grad-nebula); border-color: transparent; color: #0B0518; font-weight: 800; }
-#modal .sm-badge, #modal .sm-gear, #modal .sm-opt-ico {
+#modal .sm-badge, #modal .sm-gear, #modal .sm-opt-ico, #modal .sm-keys-val {
   background: rgba(255, 255, 255, .09); border-color: var(--line); color: var(--text);
 }
+#modal .sm-keys-val { background: rgba(155, 92, 255, .14); border-color: var(--line-strong); }
 #modal .sm-hintbar { background: rgba(10, 6, 24, .75); }
 #modal .sm-hint kbd { background: rgba(155, 92, 255, .25); color: #F2F0FF; border: 1px solid var(--line-strong); border-radius: 999px; }
 #modal .sm-picker-tab { background: rgba(255, 255, 255, .06); border-color: var(--line); color: var(--muted); border-radius: 999px; }
