@@ -50,13 +50,13 @@
   }
   /* 右下角常驻退出按钮：恢复 EJS 原右下角退出入口，点击走统一确定/取消确认弹窗 */
   #nx-emu-quit {
-    position: fixed; right: 22px; bottom: 22px; z-index: 9997;
+    position: fixed; right: 22px; bottom: 22px; z-index: 10010;
     display: none; flex-direction: column; align-items: center; justify-content: center;
-    gap: 6px; width: 84px; height: 84px; box-sizing: border-box;
-    border: 1px solid rgba(255, 255, 255, .16); border-radius: 14px;
-    background: rgba(20, 24, 34, .82); color: #e8edf5;
-    font-size: 12px; font-weight: 600; cursor: pointer;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+    gap: 6px; width: 92px; height: 92px; box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, .2); border-radius: 14px;
+    background: rgba(20, 24, 34, .9); color: #e8edf5;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .6);
     padding: 8px 6px; outline: none;
   }
   body.nx-ejs-quit-ready #nx-emu-quit { display: flex; }
@@ -516,6 +516,7 @@
           openExitConfirm(emu);
         });
         document.body.appendChild(quitBtn);
+        document.body.classList.add('nx-ejs-quit-ready');
       }
       [...bar.querySelectorAll('.ejs_menu_button')]
         .filter(btn => !removedBtns.has(btn) && !btn.closest('#ejs_disksMenu'))
@@ -792,7 +793,8 @@
       const emu = window.EJS_emulator;
       if (!emu) return;
       ensureEjsMenuLayout(emu);
-      document.body.classList.toggle('nx-ejs-quit-ready', !!emu.started);
+      // EJS 实例就绪即显示右下角退出按钮，不依赖 emu.started（部分内核/阶段该值一直为 false）
+      document.body.classList.add('nx-ejs-quit-ready');
       if (!emu.settingsLoaded) return;
       ensureGamepadSelection(emu);
       installMenuGamepad(emu);
