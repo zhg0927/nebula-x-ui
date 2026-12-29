@@ -7173,6 +7173,7 @@ function bind() {
   $('#about-update-settings').onclick = openUpdateSettingsModal;
   $('#btn-pad-test').onclick = openPadTest;
   $('#btn-vibe-test').onclick = openVibrateTest;
+  $('#btn-key-map').onclick = openKeyMapping;
   $('#s-brightness').addEventListener('input', (e) => {
     updateBrightnessBar(e.target.value);
     clearTimeout(brightnessTimer);
@@ -7259,7 +7260,8 @@ function bind() {
   document.addEventListener('click', (e) => {
     if (introActive || storeSearching) return;
     const el = e.target.closest(FOCUS_SEL);
-    if (el && !el.classList.contains('nav-item') && isShown(el) && el !== focusEl) setFocus(el);
+    const scope = focusScope();
+    if (el && scope.contains(el) && !el.classList.contains('nav-item') && isShown(el) && el !== focusEl) setFocus(el);
   });
 
   window.addEventListener('keydown', (e) => {
