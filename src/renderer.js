@@ -366,35 +366,6 @@ function openHomeSort() {
   if (closeBtn) closeBtn.onclick = closeModal;
 }
 
-// 商店排序：仅作用于当前怀旧游戏商店或 PC 游戏商店，不影响我的游戏库排序
-function openStoreSort() {
-  if (overlayOpen()) return;
-  const isPc = storeUI.tab === 'pc';
-  const opts = isPc
-    ? [['default', t('默认排序')], ['name', t('按名称')], ['playtime', t('按游玩时长')]]
-    : [['default', t('默认排序')], ['name', t('按名称')], ['rating', t('按评分')], ['year', t('按年份')]];
-  const cur = (isPc ? storeUI.pc.sort : storeUI.sort) || 'default';
-  openModal(t('排序'), `
-    <p class="hint">${escapeAttr(t('选择当前商店的排序方式'))}</p>
-    <div class="sort-opts">
-      ${opts.map(([v, label]) => '<button class="btn' + (v === cur ? ' primary' : '') + '" data-store-sort="' + v + '">' + escapeAttr(label) + '</button>').join('')}
-    </div>
-    <div class="modal-actions"><button class="btn" id="sort-close">${escapeAttr(t('关闭'))}</button></div>
-  `);
-  $$('#modal-body [data-store-sort]').forEach(b => {
-    b.onclick = async () => {
-      const v = b.dataset.storeSort;
-      if (isPc) { storeUI.pc.sort = v; storeUI.pc.page = 1; }
-      else { storeUI.sort = v; storeUI.page = 1; }
-      closeModal();
-      if (isPc) await loadPcList(true); else await loadStoreList(true);
-      toast(t('排序已更新'));
-    };
-  });
-  const closeBtn = $('#sort-close');
-  if (closeBtn) closeBtn.onclick = closeModal;
-}
-
 // 右上角圆形按钮按页面与筛选显示，避免最近/收藏/应用/商店出现无关入口
 function updateToolbarVisibility() {
   const apply = (view, allowed) => {
@@ -408,8 +379,8 @@ function updateToolbarVisibility() {
   apply('home', filter === 'all' ? ['import', 'search', 'sort'] : ['search']);
   // 游戏详情页（我的游戏库）：导入、搜索、排序
   apply('detail', ['import', 'search', 'sort']);
-  // 游戏商店：下载、搜索、排序（不显示导入游戏）
-  apply('store', ['download', 'search', 'sort']);
+  // 游戏商店：下载、搜索（不显示导入游戏与排序）
+  apply('store', ['download', 'search']);
   // 我的应用：仅搜索
   apply('apps', ['search']);
 }
