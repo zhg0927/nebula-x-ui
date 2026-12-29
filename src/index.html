@@ -594,6 +594,11 @@
             <h2 data-i18n="模拟器配置">模拟器配置</h2>
             <button id="cores-download-common" class="btn primary cores-head-btn" data-i18n="一键下载常用内核">一键下载常用内核</button>
           </div>
+          <div class="cores-runtime">
+            <span id="cores-rt-badge" class="core-badge missing">未安装</span>
+            <span id="cores-rt-text" class="cores-rt-text">RetroArch</span>
+            <button id="cores-rt-btn" class="btn cores-rt-btn">安装运行环境</button>
+          </div>
           <div class="cores-layout">
             <div id="emu-list" class="emu-list"></div>
             <div class="emu-detail">
@@ -607,7 +612,7 @@
               <button id="cores-download-cat" class="emu-scan-btn" data-i18n="下载本类别所有内核">下载本类别所有内核</button>
             </div>
           </div>
-          <div id="cores-progress" class="cores-progress hidden"><div class="cores-bar-slot"><div id="cores-bar" class="cores-bar"></div></div><span id="cores-pct">0%</span></div>
+          <div id="cores-progress" class="cores-progress hidden"><span id="cores-stage" class="cores-stage"></span><div class="cores-bar-slot"><div id="cores-bar" class="cores-bar"></div></div><span id="cores-pct">0%</span></div>
         </div>
 
         <div class="set-panel hidden" data-panel="power">

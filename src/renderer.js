@@ -3746,19 +3746,27 @@ function corePlatforms() {
   return CORE_CAT_FALLBACK.map(([id, name]) => ({ id, name, default: '', cores: [] }));
 }
 
+function coreDownloading(id) {
+  if (!id) return false;
+  if (coreJobTarget && coreJobTarget.core === id) return true;
+  const jobs = (coresStatusCache && coresStatusCache.jobs) || {};
+  return Object.values(jobs).some(j => j.core === id && ['downloading', 'extracting'].includes(j.phase));
+}
+
 function coreState(c) {
   if (!c) return 'missing';
+  if (coreDownloading(c.id)) return 'downloading';
   if (c.complete && c.upToDate) return 'ready';
   if (c.exists && !c.complete) return 'partial';
   return 'missing';
 }
 
 function coreStateLabel(s) {
-  return s === 'ready' ? t('已安装') : s === 'partial' ? t('待补齐') : t('未下载');
+  return s === 'ready' ? t('已安装') : s === 'partial' ? t('待补齐') : s === 'downloading' ? t('下载中') : t('未下载');
 }
 
 function coreActionLabel(s) {
-  return s === 'ready' ? t('设为当前') : s === 'partial' ? t('补齐') : t('下载');
+  return s === 'ready' ? t('设为当前') : s === 'partial' ? t('补齐') : s === 'downloading' ? t('下载中') : t('下载');
 }
 
 function renderEmuPanel() {
@@ -3769,10 +3777,11 @@ function renderEmuPanel() {
   list.innerHTML = platforms.map(p => {
     const active = p.cores.find(c => c.id === p.default) || p.cores[0];
     const activeName = active ? active.id : '—';
+    const ast = coreState(active);
     return '<button class="emu-card' + (p.id === selectedCoreCat ? ' active' : '') + '" data-cat="' + escapeAttr(p.id) + '">'
       + '<span class="emu-cat-ico">' + CORE_CHIP_ICO + '</span>'
       + '<span class="emu-txt"><span class="emu-name">' + escapeAttr(p.name) + '</span>'
-      + '<span class="emu-ver">' + escapeAttr(activeName) + '</span></span>'
+      + '<span class="emu-ver">' + escapeAttr(activeName) + ' · ' + coreStateLabel(ast) + '</span></span>'
       + '<span class="emu-arrow" aria-hidden="true">›</span>'
       + '</button>';
   }).join('');
@@ -3783,7 +3792,7 @@ function renderEmuPanel() {
   if (subEl) {
     subEl.innerHTML = '<span class="emu-cat-tag">' + escapeAttr(plat.name) + '</span>'
       + '<span class="core-badge ' + activeState + '">' + coreStateLabel(activeState) + '</span>'
-      + (active && active.version ? '<span class="emu-ver">' + escapeAttr(active.version) + '</span>' : '');
+      + (active && active.size ? '<span class="emu-ver">' + (active.size / 1048576).toFixed(1) + ' MB</span>' : '');
   }
   const others = plat.cores.filter(c => !active || c.id !== active.id);
   const shown = others.length ? others : plat.cores;
@@ -3814,6 +3823,60 @@ function renderEmuPanel() {
   if (catBtn) catBtn.onclick = () => downloadCoreList(plat.cores.map(c => c.id), t('开始下载本类别内核'));
 }
 
+function renderRuntimeStatus(st) {
+  const badge = $('#cores-rt-badge'), text = $('#cores-rt-text'), btn = $('#cores-rt-btn');
+  if (!badge || !text || !btn) return;
+  const rt = (st && st.runtime) || {};
+  const job = rt.job || null;
+  let state = 'missing', label = t('未安装'), desc = 'RetroArch ' + (rt.version || '') + ' · ' + label;
+  let act = t('安装运行环境'), busy = false, reinstall = false;
+  if (job && job.phase === 'error') {
+    label = t('安装失败');
+    desc = String(job.error || t('安装失败')).slice(0, 100);
+    act = t('重试');
+    reinstall = true;
+  } else if (job && ['downloading', 'extracting'].includes(job.phase)) {
+    state = 'downloading';
+    label = job.phase === 'extracting' ? t('解压中') : t('下载中');
+    const mb = job.total ? ' · ' + (job.got / 1048576).toFixed(1) + ' / ' + (job.total / 1048576).toFixed(1) + ' MB' : '';
+    desc = t('安装运行环境') + mb;
+    act = label; busy = true;
+  } else if (rt.ok) {
+    state = 'ok'; label = t('已安装');
+    desc = t('运行环境正常 · ') + 'RetroArch ' + (rt.version || '1.22.2');
+    act = t('重新安装'); reinstall = true;
+  }
+  badge.className = 'core-badge ' + state;
+  badge.textContent = label;
+  text.textContent = desc;
+  text.title = desc;
+  btn.textContent = act;
+  btn.disabled = busy;
+  btn.onclick = () => installRuntimeUi(reinstall);
+}
+
+async function installRuntimeUi(force) {
+  const btn = $('#cores-rt-btn');
+  if (btn) btn.disabled = true;
+  let r;
+  try { r = await api.coresInstallRuntime(!!force); }
+  catch (e) { r = { ok: false, error: e.message }; }
+  if (r && r.ok === false) {
+    if (btn) btn.disabled = false;
+    toast(t('安装失败：') + (r.error || t('未知错误')));
+    await loadCoresPanel();
+    return;
+  }
+  if (r && r.job) {
+    toast(t('开始安装 RetroArch 运行环境'));
+    coresProgressShow(r.job);
+    return;
+  }
+  if (btn) btn.disabled = false;
+  if (r && r.ok) toast(t('RetroArch 已是最新'));
+  await loadCoresPanel();
+}
+
 async function downloadCoreList(list, msg) {
   coreJobTarget = null;
   const r = await api.coresDownloadMany(list, false);
@@ -3830,6 +3893,7 @@ async function activateCore(pid, core, state) {
     return;
   }
   coreJobTarget = { pid, core };
+  renderEmuPanel();
   const r = await api.coresDownload(core, state === 'partial');
   if (r && r.job) coresProgressShow(r.job);
   else {
@@ -3855,14 +3919,27 @@ function coresProgressShow(jobId) {
   const box = $('#cores-progress');
   if (!box) return;
   box.classList.remove('hidden');
+  let ticks = 0;
   const tick = async () => {
     try {
       const p = await api.coresProgress(jobId);
       if (!p || p.phase === 'unknown') return;
       const pct = p.total ? Math.round((p.got || 0) / p.total * 100) : 0;
-      const bar = $('#cores-bar'), pctEl = $('#cores-pct');
+      const bar = $('#cores-bar'), pctEl = $('#cores-pct'), stageEl = $('#cores-stage');
       if (bar) bar.style.width = Math.min(100, pct) + '%';
       if (pctEl) pctEl.textContent = pct + '%';
+      if (stageEl) {
+        const phase = p.phase === 'downloading' ? t('下载中') : p.phase === 'extracting' ? t('解压中') : '';
+        const name = p.core && p.core !== '批量' ? p.core : '';
+        stageEl.textContent = name + (name && phase ? ' · ' : '') + phase;
+      }
+      if ((ticks === 1 || ticks % 3 === 0) && p.phase !== 'done' && p.phase !== 'error') {
+        try {
+          coresStatusCache = await api.coresStatus();
+          renderEmuPanel();
+          renderRuntimeStatus(coresStatusCache);
+        } catch (e) { /* ignore */ }
+      }
       if (p.phase === 'done' || p.phase === 'error') {
         clearTimeout(coresPoll);
         setTimeout(() => { if (box) box.classList.add('hidden'); }, 1200);
@@ -3898,10 +3975,12 @@ async function loadCoresPanel() {
   try { st = await api.coresStatus(); }
   catch (e) {
     if (env) env.textContent = t('无法读取内核状态：') + e.message;
+    renderRuntimeStatus(null);
     renderEmuPanel();
     return;
   }
   coresStatusCache = st;
+  renderRuntimeStatus(st);
   renderEmuPanel();
   if (!env || !list) return;
   if (st && st.runtime) {

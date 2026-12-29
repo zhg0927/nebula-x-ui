@@ -1072,6 +1072,14 @@
   "切换失败：": "Switch failed: ",
 
   "当前显示设备不支持软件色彩调节": "Software color adjustment is not supported by this display",
+ "安装运行环境": "Install runtime",
+ "开始安装 RetroArch 运行环境": "Installing RetroArch runtime",
+ "RetroArch 已是最新": "RetroArch is up to date",
+ "安装失败": "Installation failed",
+ "未安装": "Not installed",
+ "重试": "Retry",
+ "解压中": "Extracting",
+ "重新安装": "Reinstall",
  },
  "ja": {
   "主题": "テーマ",
@@ -2072,6 +2080,14 @@
 
 
   "当前显示设备不支持软件色彩调节": "このディスプレイはソフトウェア色彩調整に対応していません",
+ "安装运行环境": "実行環境をインストール",
+ "开始安装 RetroArch 运行环境": "RetroArch 実行環境のインストールを開始",
+ "RetroArch 已是最新": "RetroArch は最新です",
+ "安装失败": "インストール失敗",
+ "未安装": "未インストール",
+ "重试": "再試行",
+ "解压中": "展開中",
+ "重新安装": "再インストール",
  },
  "zh-TW": {
   "主题": "主題",
@@ -3086,6 +3102,14 @@
  "返回": "返回",
  "选择操作集": "選擇操作集",
  "当前显示设备不支持软件色彩调节": "此顯示裝置不支援軟體色彩調整",
+ "安装运行环境": "安裝執行環境",
+ "开始安装 RetroArch 运行环境": "開始安裝 RetroArch 執行環境",
+ "RetroArch 已是最新": "RetroArch 已是最新",
+ "安装失败": "安裝失敗",
+ "未安装": "未安裝",
+ "重试": "重試",
+ "解压中": "解壓中",
+ "重新安装": "重新安裝",
  }
 };
 

@@ -1269,3 +1269,29 @@ body.game-launching .recent-play-btn::after {
   animation: btn-spin .7s linear infinite;
   margin-right: 8px;
 }
+
+/* ===== 模拟器配置：运行环境状态条与下载中徽标（黑白主题统一） ===== */
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .cores-runtime,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .cores-runtime {
+  background: var(--t-surface-2) !important;
+  border-color: var(--t-border) !important;
+}
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .cores-rt-text,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .cores-rt-text,
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .cores-stage,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .cores-stage {
+  color: var(--t-text) !important;
+}
+:root[data-theme="dark"] #view-settings .set-panel[data-panel="cores"] .cores-rt-btn,
+:root[data-theme="light"] #view-settings .set-panel[data-panel="cores"] .cores-rt-btn {
+  background: var(--t-surface) !important;
+  border: 1px solid var(--t-border) !important;
+  color: var(--t-text) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] #view-settings .core-badge.downloading,
+:root[data-theme="light"] #view-settings .core-badge.downloading {
+  background: var(--nx-focus-row) !important;
+  color: var(--nx-focus-blue) !important;
+  border: 1px solid var(--nx-focus-blue) !important;
+}
