@@ -784,6 +784,36 @@ function navigate(dir) {
   // SteamOS 风格按键配置弹窗：侧栏/绑定行/命令选择器独立导航
   if (smModalOpen()) { smNavigate(dir); return; }
 
+  // 手动添加游戏弹窗：上下按 选择游戏文件 → 游戏名称 → 平台 → 操作按钮行；
+  // 底部「批量导入 / 取消 / 导入」三按钮左右移动，不跨行横跳
+  if (modalOpen() && $('#modal #mi-pick')) {
+    const actionRow = ['#mi-batch', '#mi-cancel', '#mi-save'].map(s => $('#modal ' + s)).filter(Boolean);
+    const rows = [$('#modal #mi-pick'), $('#modal #mi-name'), $('#modal #mi-plat'), actionRow];
+    const rowIdx = rows.findIndex(r => Array.isArray(r) ? r.includes(focusEl) : r === focusEl);
+    if (rowIdx < 0) return;
+    if (Array.isArray(rows[rowIdx])) {
+      if (dir === 'up' || dir === 'down') {
+        const nr = rowIdx + (dir === 'down' ? 1 : -1);
+        if (nr >= 0 && nr < rows.length) {
+          const target = rows[nr];
+          setFocus(Array.isArray(target) ? target[0] : target);
+        }
+        return;
+      }
+      const i = rows[rowIdx].indexOf(focusEl);
+      const ni = i + (dir === 'right' ? 1 : -1);
+      if (ni >= 0 && ni < rows[rowIdx].length) setFocus(rows[rowIdx][ni]);
+      return;
+    }
+    if (dir === 'left' || dir === 'right') return;
+    const nr = rowIdx + (dir === 'down' ? 1 : -1);
+    if (nr >= 0 && nr < rows.length) {
+      const target = rows[nr];
+      setFocus(Array.isArray(target) ? target[0] : target);
+    }
+    return;
+  }
+
   // 通用 / 显示 / 音频 / 控制器 / 数据管理 / 系统电源页：内容区按从上到下逐项命中，左右键不横跳，到首尾不绕回
   const linearPanels = currentView === 'settings' && !overlayOpen()
     ? $$('#view-settings .set-panel[data-panel="general"], #view-settings .set-panel[data-panel="display"], #view-settings .set-panel[data-panel="audio"], #view-settings .set-panel[data-panel="controller"], #view-settings .set-panel[data-panel="data"], #view-settings .set-panel[data-panel="power"]') : [];
