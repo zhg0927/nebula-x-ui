@@ -1,11 +1,11 @@
 {
-  "version": "0.6.38",
+  "version": "0.6.39",
   "runtimeVersion": "0.6.0",
-  "generatedAt": "2026-12-29T03:29:38.817Z",
+  "generatedAt": "2026-12-29T03:33:35.178Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "58400f073fd5e707dded5e6ceca83feab7171aecb46bafc7ba4e7cdb79c86a41",
+      "sha256": "ba8a34aa10c2c29dad8b82c0f0fd477e747f72684e4ca3e436707dc99c7598a3",
       "size": 26
     },
     "main.js": {
@@ -41,8 +41,8 @@
       "size": 76277
     },
     "lib/updater.js": {
-      "sha256": "ef1298a7ee8d00088de4d926b9da8df0c2cf84d6bbdf5c0550128dc76123cbc4",
-      "size": 34329
+      "sha256": "39c421de5a88591d30c883269e48bd2410f5df9e0bc70ff2a31a0bbb625ef8b7",
+      "size": 34348
     },
     "lib/scan-platforms.js": {
       "sha256": "60f3139b4910cd06c07f6d51d8c2e25898c6b2ffe1f41dc8067bfc99e7f24387",
@@ -61,8 +61,8 @@
       "size": 20955
     },
     "lib/retroarch.js": {
-      "sha256": "de810cfee2694435131c6809f1a0d2cba2494116201f26f84dc7bd76abd43f7b",
-      "size": 16334
+      "sha256": "077f965d2c83a2aa02d99fe0bb6743565459f0e51c9e8d399e1faa222d7806e9",
+      "size": 18541
     },
     "lib/paths.js": {
       "sha256": "8700b8041a6eaaee75d67bb6e11cb2831625401800ba7f29d9f7d248da7672b1",
@@ -73,8 +73,8 @@
       "size": 11509
     },
     "src/index.html": {
-      "sha256": "3babf25efc81e930e9656e617811e332689aaef75ad1412a0d8dae1e276a8546",
-      "size": 63062
+      "sha256": "2086f6d93431efc0a0e2be4c2096bd3d530c7d3b06cf2de3dd6dd1e942a1380f",
+      "size": 63279
     },
     "src/renderer.js": {
       "sha256": "f584f26292e9c00f037030caf16323408b226e5c5dd143e56f57effd16ae6cd6",
@@ -159,6 +159,10 @@
     "src/assets/icon.ico": {
       "sha256": "c19a7e5cf5d46787809ee1c9ee95aaac07a45ccffbb69ffb8a44f0c308246efa",
       "size": 98038
+    },
+    "tools/7zr.exe": {
+      "sha256": "256feca8e274e5da655e2a284fabafd9f554365eb164862089dacd4e8276d282",
+      "size": 602624
     },
     "tools/legendary.exe.part1": {
       "sha256": "fc8089361ba0b7b72293a7c70d2720f21fc06f1d7736576e9d065f71fc6a853f",
