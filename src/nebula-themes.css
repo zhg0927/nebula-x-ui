@@ -1247,3 +1247,17 @@
 :root[data-theme="light"] #view-store .store-tab.on .store-tab-label::after {
   background: var(--nx-grad-focus) !important;
 }
+
+/* ===== 游戏启动中：开始游戏按钮转圈（三种主题统一可见） ===== */
+body.game-launching #detail-play,
+body.game-launching .recent-play-btn { cursor: progress !important; opacity: .88; }
+body.game-launching #detail-play .btn-ico,
+body.game-launching .recent-play-btn::before { display: none !important; }
+body.game-launching #detail-play::after,
+body.game-launching .recent-play-btn::after {
+  content: ''; display: inline-flex; flex: 0 0 auto;
+  width: 17px; height: 17px; border-radius: 50%;
+  border: 2px solid rgba(147, 250, 247, .28); border-top-color: #93faf7;
+  animation: btn-spin .7s linear infinite;
+  margin-right: 8px;
+}

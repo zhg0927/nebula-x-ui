@@ -494,7 +494,10 @@ async function launchEmulator(game) {
     emuWin.webContents.executeJavaScript('window.__EMU_CONFIG__=' + JSON.stringify(cfg) + ';if(typeof window.__emuBoot==="function")window.__emuBoot()').catch(() => {});
   });
   emuWin.loadFile(path.join(__dirname, 'src', 'emu.html'));
-  emuWin.once('ready-to-show', () => emuWin.show());
+  emuWin.once('ready-to-show', () => {
+    emuWin.show();
+    if (win && !win.isDestroyed()) win.webContents.send('game:started', { id: game.id });
+  });
 
   const finish = ({ error } = {}) => {
     emuWin = null;
@@ -552,6 +555,9 @@ ipcMain.handle('game:launch', async (_, game) => {
       win.webContents.send('game:exited', { id: game.id, minutes, error });
     }
     if (!error) notify('游戏已关闭', (game.name || '游戏') + ' 本次游玩约 ' + minutes + ' 分钟');
+  }, () => {
+    // 游戏进程真正启动后才通知前端停止转圈并隐藏 UI 前端
+    if (win && !win.isDestroyed()) win.webContents.send('game:started', { id: game.id });
   });
 
   return { ok: true, pid: info.pid };

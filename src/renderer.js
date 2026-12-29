@@ -2078,21 +2078,37 @@ async function toggleFavorite() {
   toast(g.favorite ? t('已加入收藏') : t('已取消收藏'));
 }
 
+// 游戏启动中状态：点击开始游戏即转圈并常驻提示，直到主进程确认游戏真正启动（game:started）
+let launchingGame = false;
+function setLaunchingUI(on) {
+  document.body.classList.toggle('game-launching', !!on);
+  const btn = $('#detail-play');
+  if (btn) btn.disabled = !!on;
+  document.querySelectorAll('.recent-play-btn').forEach(el => { el.disabled = !!on; });
+}
+function clearLaunchingUI() {
+  launchingGame = false;
+  setLaunchingUI(false);
+  hideToast();
+}
+
 async function launchGame(g) {
-  if (!g) return;
-  // 模拟器游戏首次启动可能要下载内核（几秒），先给提示避免误以为卡死
-  if (g.platformId) {
-    try {
-      const st = await api.coresStatus();
-      const plat = st.platforms.find(p => p.id === g.platformId);
-      const active = plat && plat.cores.find(c => c.id === plat.default);
-      if (active && (!active.complete || !active.upToDate)) toast(t('正在准备游戏内核，请稍候…'));
-    } catch (e) { /* 状态查询失败不影响启动 */ }
+  if (!g || launchingGame) return;
+  launchingGame = true;
+  setLaunchingUI(true);
+  toast(t('正在启动游戏，请稍后'), true);
+  try {
+    const r = await api.launchGame(g);
+    if (!r.ok) {
+      clearLaunchingUI();
+      toast(r.error || t('启动失败'));
+      return;
+    }
+    // 此时不隐藏前端：等主进程 game:started（游戏真正启动）后再 showDesktop()
+  } catch (e) {
+    clearLaunchingUI();
+    toast(t('启动失败：') + (e && e.message ? e.message : t('未知错误')));
   }
-  const r = await api.launchGame(g);
-  if (!r.ok) { toast(r.error || t('启动失败')); return; }
-  toast(t('正在启动 ') + g.name);
-  setTimeout(() => api.showDesktop(), 500);
 }
 
 const DOWNLOAD_LANG_LABELS = { 'zh-CN': t('简体中文'), 'en': 'English', 'ja': t('日本語'), 'zh-TW': t('繁體中文') };
@@ -7010,7 +7026,13 @@ async function init() {
       refreshAudioInfo();
     }
   });
+  // 游戏进程真正启动后：停止开始游戏按钮转圈、关闭常驻提示，并把 UI 前端隐藏让出屏幕
+  if (api.onGameStarted) api.onGameStarted(() => {
+    clearLaunchingUI();
+    api.showDesktop();
+  });
   api.onGameExited(async (p) => {
+    clearLaunchingUI();
     games = await api.getGames();
     await api.showFrontend();
     render();

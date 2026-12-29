@@ -146,6 +146,7 @@ contextBridge.exposeInMainWorld('api', {
   updateClear: () => call('update:clear'),
 
   onPackageProgress: (cb) => ipcRenderer.on('update:pkg-progress', (_, payload) => cb(payload)),
+  onGameStarted: (cb) => ipcRenderer.on('game:started', (_, payload) => cb(payload)),
   onGameExited: (cb) => ipcRenderer.on('game:exited', (_, payload) => cb(payload)),
   onToast: (cb) => ipcRenderer.on('app:toast', (_, payload) => cb(payload)),
   onAudioChanged: (cb) => ipcRenderer.on('audio:changed', (_, payload) => cb(payload)),
