@@ -1,11 +1,11 @@
 {
-  "version": "0.6.58",
+  "version": "0.6.59",
   "runtimeVersion": "0.6.0",
-  "generatedAt": "2026-12-29T14:19:43.805Z",
+  "generatedAt": "2026-12-29T14:32:00.904Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "f771a4655be9c0323a5feddbecce4121d1dde0468cee703759ac626e7a801fa9",
+      "sha256": "1e1a943c743014ea743ced5c8810ed8fd51c38fda0492d1b3b108a9bff3709b8",
       "size": 26
     },
     "main.js": {
@@ -61,8 +61,8 @@
       "size": 20955
     },
     "lib/retroarch.js": {
-      "sha256": "67f0cfd150fb66bb45305d9e88414b5a4c1527950d72dd9e3b16a371da40e83e",
-      "size": 23696
+      "sha256": "c161d72b2a526bd252c9c28628569bc2a3f10cbc5a82ce3b5434bf841e2c6927",
+      "size": 24164
     },
     "lib/paths.js": {
       "sha256": "8700b8041a6eaaee75d67bb6e11cb2831625401800ba7f29d9f7d248da7672b1",
