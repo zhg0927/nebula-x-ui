@@ -1637,12 +1637,11 @@ function updateCardSelection() {
 }
 
 // 空库/空筛选时的准确提示：区分「库里没游戏」与「库里有游戏但没有游玩/收藏记录」
+// 全部游戏页 X=排序、Y=搜索，添加游戏走右上角「＋」导入入口（手动添加 / 批量导入）
 function emptyLibraryHint(forHero) {
-  const importKey = '<b data-pad-action="favorite">' + escapeAttr(padComboLabel('favorite')) + '</b>';
-  const scanKey = '<b data-pad-action="media">' + escapeAttr(padComboLabel('media')) + '</b>';
   const favKey = '<b data-pad-action="favorite">' + escapeAttr(padComboLabel('favorite')) + '</b>';
-  const addTip = t('按 {importKey} 手动导入游戏，或按 {scanKey} 扫描平台游戏，{action}', {
-    importKey, scanKey, action: forHero ? t('添加你的第一款游戏。') : t('开始添加。')
+  const addTip = t('点击右上角「＋」导入游戏，支持手动添加或批量导入，{action}', {
+    action: forHero ? t('添加你的第一款游戏。') : t('开始添加。')
   });
   const hasGames = games.length > 0;
   if (filter === 'recent') {
