@@ -48,6 +48,31 @@
     box-shadow: 0 0 8px rgba(147, 250, 247, .45) !important;
     background: rgba(147, 250, 247, .16) !important; color: #FFFFFF !important;
   }
+  /* 右下角常驻退出按钮：恢复 EJS 原右下角退出入口，点击走统一确定/取消确认弹窗 */
+  #nx-emu-quit {
+    position: fixed; right: 22px; bottom: 22px; z-index: 9997;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; width: 84px; height: 84px; box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, .16); border-radius: 14px;
+    background: rgba(20, 24, 34, .82); color: #e8edf5;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+    padding: 8px 6px; outline: none;
+  }
+  body.nx-ejs-quit-ready #nx-emu-quit { display: flex; }
+  body.nx-ejs-menu-open #nx-emu-quit,
+  body.nx-ejs-exit-confirm-open #nx-emu-quit { display: none !important; }
+  #nx-emu-quit:hover { background: rgba(37, 45, 64, .95); color: #fff; border-color: rgba(147, 250, 247, .55); }
+  #nx-emu-quit svg { width: 26px; height: 26px; flex: 0 0 26px; }
+  #nx-emu-quit .ejs_menu_text,
+  #nx-emu-quit .ejs_menu_text_right {
+    position: static !important; display: block !important; float: none !important;
+    transform: none !important; opacity: 1 !important;
+    background: transparent !important; color: inherit !important;
+    padding: 0 !important; margin: 0 !important; font-size: 12px !important;
+    white-space: nowrap !important; box-shadow: none !important;
+  }
+  #nx-emu-quit .ejs_menu_text::before { display: none !important; }
   #nx-emu-dim {
     position: fixed; inset: 0; z-index: 9998;
     background: rgba(0, 0, 0, .72); pointer-events: none; display: none;
@@ -480,6 +505,18 @@
       const sb = bb.settings && bb.settings[0];
       settingsBtnEl = Array.isArray(sb) ? sb[0] : sb;
       const nativeExitBtn = pickBtn(bb.exit);
+      // 右下角常驻退出按钮：复用 EJS 原生退出按钮（图标 + 文案），点击走统一确定/取消确认弹窗
+      if (nativeExitBtn && !document.getElementById('nx-emu-quit')) {
+        const quitBtn = nativeExitBtn.cloneNode(true);
+        quitBtn.id = 'nx-emu-quit';
+        quitBtn.className = 'nx-ejs-quit-btn';
+        quitBtn.setAttribute('type', 'button');
+        quitBtn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          openExitConfirm(emu);
+        });
+        document.body.appendChild(quitBtn);
+      }
       [...bar.querySelectorAll('.ejs_menu_button')]
         .filter(btn => !removedBtns.has(btn) && !btn.closest('#ejs_disksMenu'))
         .forEach(btn => {
@@ -755,6 +792,7 @@
       const emu = window.EJS_emulator;
       if (!emu) return;
       ensureEjsMenuLayout(emu);
+      document.body.classList.toggle('nx-ejs-quit-ready', !!emu.started);
       if (!emu.settingsLoaded) return;
       ensureGamepadSelection(emu);
       installMenuGamepad(emu);
