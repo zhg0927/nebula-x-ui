@@ -43,7 +43,7 @@ const FILES = [
   'src/assets/wallpaper-nebula.jpg', 'src/assets/nx-controller-hero.png', 'src/assets/about-device.png',
   'src/assets/nx-preview-screen.png', 'src/assets/nx-controller-panel.png',
   'src/assets/icon.svg', 'src/assets/icon-1024.png', 'src/assets/icon-256.png', 'src/assets/icon.ico',
-  'tools/7zr.exe', 'tools/legendary.exe.part1', 'tools/legendary.exe.part2', 'tools/legendary.exe.part3', 'tools/wifi-radio.exe'
+  'tools/7zr.exe', 'tools/chinese-fallback-font.ttf', 'tools/bitmap10x10_chn.bin', 'tools/legendary.exe.part1', 'tools/legendary.exe.part2', 'tools/legendary.exe.part3', 'tools/wifi-radio.exe'
 ];
 
 // 独立应用版本文件：随增量更新下发，供 UI 显示与更新版本比对。

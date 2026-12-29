@@ -1,11 +1,11 @@
 {
-  "version": "0.6.41",
+  "version": "0.6.42",
   "runtimeVersion": "0.6.0",
-  "generatedAt": "2026-12-29T03:42:26.778Z",
+  "generatedAt": "2026-12-29T03:47:38.500Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "ebf387519911c7214cb397c6c69ff66e1e503f377f610824a4a2e5fe6aee1c11",
+      "sha256": "9b47a0dd9717344062a4c1c15d223c5713306a69f608d42bbe0463c769c280d7",
       "size": 26
     },
     "main.js": {
@@ -41,8 +41,8 @@
       "size": 76277
     },
     "lib/updater.js": {
-      "sha256": "39c421de5a88591d30c883269e48bd2410f5df9e0bc70ff2a31a0bbb625ef8b7",
-      "size": 34348
+      "sha256": "db787587ecf51be847f902956efb9a9e6ece285be24933bd796fc3769366ac5d",
+      "size": 34412
     },
     "lib/scan-platforms.js": {
       "sha256": "60f3139b4910cd06c07f6d51d8c2e25898c6b2ffe1f41dc8067bfc99e7f24387",
@@ -61,8 +61,8 @@
       "size": 20955
     },
     "lib/retroarch.js": {
-      "sha256": "d2c0b46eeb53c28cb28698a30c012f0a00d94987fe7054d9673fb3cab8ffc4fa",
-      "size": 18946
+      "sha256": "ec9f37169fc23262476828d1b2880f8d4027fadd14d166aa231daafe440fd506",
+      "size": 20510
     },
     "lib/paths.js": {
       "sha256": "8700b8041a6eaaee75d67bb6e11cb2831625401800ba7f29d9f7d248da7672b1",
@@ -73,8 +73,8 @@
       "size": 11509
     },
     "src/index.html": {
-      "sha256": "3c1e9d63184ccb77ad2067d86c7393cfccce9837a13fad5afb7ef5465b62245f",
-      "size": 63633
+      "sha256": "cd3b4c79b977fd837a54b01c48840cfc69052902af208c05d801ed153361bdbc",
+      "size": 63960
     },
     "src/renderer.js": {
       "sha256": "86a79eb9d5a74bba50aef668582d34a4ba3a46a13ed4fcf64218615751c3ff71",
@@ -163,6 +163,14 @@
     "tools/7zr.exe": {
       "sha256": "256feca8e274e5da655e2a284fabafd9f554365eb164862089dacd4e8276d282",
       "size": 602624
+    },
+    "tools/chinese-fallback-font.ttf": {
+      "sha256": "63105561945dd64d0052d9deae87ea63e8e628dac9c1bd25b4cbb95a0e198a05",
+      "size": 4299076
+    },
+    "tools/bitmap10x10_chn.bin": {
+      "sha256": "d55f791e41cff9c1d7f677492693a663f9035a30db9a65b5fef32da74092411b",
+      "size": 226226
     },
     "tools/legendary.exe.part1": {
       "sha256": "fc8089361ba0b7b72293a7c70d2720f21fc06f1d7736576e9d065f71fc6a853f",
