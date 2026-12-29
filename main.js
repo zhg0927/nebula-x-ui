@@ -55,7 +55,7 @@ const store = require('./lib/store');
 const media = require('./lib/media');
 const storeOnline = require('./lib/store-online');
 const pcStore = require('./lib/pc-store');
-const cores = require('./lib/cores');
+const cores = require('./lib/retroarch');
 const launcher = require('./lib/launcher');
 const autostart = require('./lib/autostart');
 const systemtime = require('./lib/systemtime');
@@ -69,13 +69,11 @@ const apps = require('./lib/apps');
 const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/zhg0927/nebula-x-ui/master';
 
 let win = null;
-let emuWin = null; // 模拟器全屏窗口
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'media', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } },
   { scheme: 'storecover', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } },
-  { scheme: 'appicon', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } },
-  { scheme: 'emu', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true, corsEnabled: true } }
+  { scheme: 'appicon', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } }
 ]);
 
 if (!app.requestSingleInstanceLock()) {
@@ -226,31 +224,6 @@ app.whenReady().then(() => {
     }
   });
 
-  // 模拟器：emu://data/<file> -> 内嵌 ejs/ 或 userData/core-store/cores/
-  //          emu://rom/<encodedPath> -> 本地 ROM 文件
-  protocol.registerFileProtocol('emu', (request, callback) => {
-    try {
-      const u = new URL(request.url);
-      const host = u.hostname;
-      const rel = decodeURIComponent(u.pathname.replace(/^\//, ''));
-      if (host === 'data') {
-        let file;
-        if (rel.startsWith('cores/')) file = path.join(cores.dirs().cores, rel.slice(6));
-        else file = path.join(cores.dirs().ejs, rel);
-        if (fs.existsSync(file) && fs.statSync(file).isFile()) return callback({ path: file });
-        return callback({ error: -6 });
-      }
-      if (host === 'rom') {
-        const file = decodeURIComponent(rel);
-        if (fs.existsSync(file) && fs.statSync(file).isFile()) return callback({ path: file });
-        return callback({ error: -6 });
-      }
-      callback({ error: -6 });
-    } catch (e) {
-      callback({ error: -6 });
-    }
-  });
-
   // 启动自恢复：若上次更新脚本因文件占用/被中断未落地，用 Node 自身补齐差异文件。
   // 必须在 createWindow 之前同步完成，确保窗口加载到的是最新文件。
   try {
@@ -332,7 +305,6 @@ ipcMain.handle('settings:get', () => store.getSettings());
 ipcMain.handle('settings:save', (_, settings) => {
   const prev = store.getSettings().downloadDir || '';
   const prevLang = store.getSettings().language || 'zh-CN';
-  const prevEmuBindings = JSON.stringify(store.getSettings().emuBindings || {});
   store.saveSettings(settings);
   // 下载目录变化：清路径与各模块目录缓存，使新目录立即生效
   if ((settings.downloadDir || '') !== prev) {
@@ -343,10 +315,6 @@ ipcMain.handle('settings:save', (_, settings) => {
   // 界面语言变化：后台按新语言重译已同步的 PC 商店游戏名（不重新拉取账号数据）
   if (settings.language && settings.language !== prevLang) {
     setImmediate(() => { Promise.resolve(pcStore.relocalizeLibrary()).catch(() => {}); });
-  }
-  // UI 修改「模拟器手柄」后，实时推送给正在运行的模拟器窗口
-  if (emuWin && !emuWin.isDestroyed() && JSON.stringify(settings.emuBindings || {}) !== prevEmuBindings) {
-    emuWin.webContents.send('emu:bindings-changed', settings.emuBindings || {});
   }
   return { ok: true };
 });
@@ -454,54 +422,31 @@ ipcMain.handle('games:import:path', (_, source) => {
   }
 });
 
-// 启动模拟器游戏：全屏窗口加载内置 EJS 播放器 + 本地内核 + 本地 ROM
+// 启动模拟器游戏：RetroArch 原生后端 + 按 UI 手柄映射生成的临时 cfg + 本地 ROM
 async function launchEmulator(game) {
   const resolved = cores.resolveForPlatform(game.platformId);
   if (!resolved) return { ok: false, error: '未知的游戏主机类型: ' + (game.platformId || '') };
-  // 启动前自动补齐内核：EJS 会按 WebGL2/线程能力请求 legacy / thread 变体，
-  // 旧版本只下载了主文件时会报 "Error downloading core"。这里按需重新下载补齐全部变体。
-  if (!resolved.status.complete || !resolved.status.upToDate) {
+  // 首次游玩自动安装 RetroArch 本体，做到「打开就玩」
+  if (!cores.runtimeStatus().ok) {
+    const ins = await cores.installRuntime();
+    if (!ins.ok) {
+      return { ok: false, error: 'RetroArch 运行环境安装失败：' + (ins.error || '请到 设置 → 模拟器配置 重试') };
+    }
+  }
+  if (!resolved.status.upToDate) {
     const ens = await cores.ensureCore(resolved.core);
     if (!ens.ok) {
-      return { ok: false, error: '内核「' + resolved.core + '」准备失败（' + (ens.reason || 'error') + '）：' + (ens.error || '请到 设置 → 模拟器配置 重新下载') };
+      return { ok: false, error: '核心「' + resolved.core + '」准备失败：' + (ens.error || '请到 设置 → 模拟器配置 下载') };
     }
   }
-  if (!cores.ejsRuntimeStatus().ok) {
-    return { ok: false, error: '模拟器运行环境不完整（ejs 目录缺少文件），请重新安装应用' };
-  }
-  if (emuWin && !emuWin.isDestroyed()) emuWin.close();
-
-  const startedAt = Date.now();
-  emuWin = new BrowserWindow({
-    width: 1280, height: 720, fullscreen: true, frame: false,
-    backgroundColor: '#000000', icon: path.join(__dirname, 'src/assets/icon-1024.png'), show: false,
-    webPreferences: {
-      preload: path.join(__dirname, 'emu-preload.js'),
-      contextIsolation: true, nodeIntegration: false
-    }
-  });
   const emuSettings = store.getSettings();
-  const cfg = {
-    core: resolved.core,
-    rom: 'emu://rom/' + encodeURIComponent(game.exePath),
-    name: game.name || '游戏',
-    // EJS 内置本地化目前仅提供 zh-CN，其余语言使用其默认英文界面
-    language: emuSettings.language === 'zh-CN' ? 'zh-CN' : 'en-US',
-    emuBindings: emuSettings.emuBindings
-  };
-  // 通过 preload 注入配置（避免 URL 长度与编码问题）
-  emuWin.webContents.on('did-finish-load', () => {
-    emuWin.webContents.executeJavaScript('window.__EMU_CONFIG__=' + JSON.stringify(cfg) + ';if(typeof window.__emuBoot==="function")window.__emuBoot()').catch(() => {});
-  });
-  emuWin.loadFile(path.join(__dirname, 'src', 'emu.html'));
-  emuWin.once('ready-to-show', () => {
-    emuWin.show();
-    if (win && !win.isDestroyed()) win.webContents.send('game:started', { id: game.id });
-  });
-
-  const finish = ({ error } = {}) => {
-    emuWin = null;
-    const minutes = Math.max(1, Math.round((Date.now() - startedAt) / 60000));
+  const cfgPath = cores.writeRuntimeConfig(emuSettings.emuBindings);
+  const coreDll = cores.coreStatus(resolved.core).path;
+  const info = launcher.launch({
+    exePath: cores.runtimeStatus().exe,
+    args: ['-L', '"' + coreDll + '"', '--config', '"' + cfgPath + '"', '"' + game.exePath + '"'],
+    cwd: cores.dirs().ra
+  }, ({ minutes, error }) => {
     const games = store.getGames();
     const target = games.find(g => g.id === game.id);
     if (target) {
@@ -510,28 +455,14 @@ async function launchEmulator(game) {
       target.launchCount = (target.launchCount || 0) + 1;
       store.saveGames(games);
     }
-    if (win && !win.isDestroyed()) win.webContents.send('game:exited', { id: game.id, minutes, error: error || null });
+    if (win && !win.isDestroyed()) win.webContents.send('game:exited', { id: game.id, minutes, error });
     if (!error) notify('游戏已关闭', (game.name || '游戏') + ' 本次游玩约 ' + minutes + ' 分钟');
-  };
-  emuWin.on('closed', () => finish());
-  return { ok: true, pid: 0, emu: true, core: resolved.core };
-}
-
-ipcMain.on('emu:close', () => { if (emuWin && !emuWin.isDestroyed()) emuWin.close(); });
-
-// 模拟器内置「控制设置」改动手柄映射 -> 同步到 UI「设置 → 控制器 → 控制器设置 → 模拟器手柄」
-ipcMain.on('emu:sync-bindings', (_, bindings) => {
-  if (!bindings || typeof bindings !== 'object') return;
-  const s = store.getSettings();
-  const merged = Object.assign({}, s.emuBindings || {});
-  Object.keys(bindings).forEach(k => {
-    if (Array.isArray(bindings[k])) merged[k] = bindings[k].filter(x => typeof x === 'string');
+  }, () => {
+    // RetroArch 进程真正启动后才通知前端停止转圈并隐藏 UI 前端
+    if (win && !win.isDestroyed()) win.webContents.send('game:started', { id: game.id });
   });
-  if (JSON.stringify(merged) === JSON.stringify(s.emuBindings || {})) return;
-  s.emuBindings = merged;
-  store.saveSettings(s);
-  if (win && !win.isDestroyed()) win.webContents.send('emu:bindings-updated', merged);
-});
+  return { ok: true, pid: info.pid, emu: true, core: resolved.core };
+}
 
 ipcMain.handle('game:launch', async (_, game) => {
   if (!game || !game.exePath) return { ok: false, error: '未配置启动路径' };
@@ -774,7 +705,11 @@ ipcMain.handle('pcstore:clear-library', () => {
   catch (e) { return { ok: false, error: e.message }; }
 });
 
-// ---------- 模拟器内核 ----------
+// ---------- 模拟器内核（RetroArch 原生后端） ----------
+ipcMain.handle('cores:install-runtime', async (_, force) => {
+  try { return await cores.installRuntime(!!force); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
 ipcMain.handle('cores:status', () => cores.status());
 ipcMain.handle('cores:set-default', (_, platform, core) => {
   try { return cores.setDefault(platform, core); }

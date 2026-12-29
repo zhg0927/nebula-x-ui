@@ -36,16 +36,13 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 const FILES = [
   'app-version.json',
-  'main.js', 'preload.js', 'emu-preload.js',
-  'lib/store.js', 'lib/media.js', 'lib/launcher.js', 'lib/autostart.js', 'lib/systemtime.js', 'lib/systempanel.js', 'lib/updater.js', 'lib/scan-platforms.js', 'lib/store-online.js', 'lib/pc-store.js', 'lib/pc-downloader.js', 'lib/cores.js', 'lib/paths.js', 'lib/apps.js',
-  'src/index.html', 'src/renderer.js', 'src/styles.css', 'src/nebula-theme.css', 'src/nebula-pages.css', 'src/nebula-themes.css', 'src/i18n.js', 'src/pad-art.js', 'src/pad-profiles.js', 'src/emu.html',
+  'main.js', 'preload.js',
+  'lib/store.js', 'lib/media.js', 'lib/launcher.js', 'lib/autostart.js', 'lib/systemtime.js', 'lib/systempanel.js', 'lib/updater.js', 'lib/scan-platforms.js', 'lib/store-online.js', 'lib/pc-store.js', 'lib/pc-downloader.js', 'lib/retroarch.js', 'lib/paths.js', 'lib/apps.js',
+  'src/index.html', 'src/renderer.js', 'src/styles.css', 'src/nebula-theme.css', 'src/nebula-pages.css', 'src/nebula-themes.css', 'src/i18n.js', 'src/pad-art.js', 'src/pad-profiles.js',
   'src/assets/logo.png', 'src/assets/controller.png', 'src/assets/intro.mp4', 'src/assets/fonts/SwichFont.ttf',
   'src/assets/wallpaper-nebula.jpg', 'src/assets/nx-controller-hero.png', 'src/assets/about-device.png',
   'src/assets/nx-preview-screen.png', 'src/assets/nx-controller-panel.png',
   'src/assets/icon.svg', 'src/assets/icon-1024.png', 'src/assets/icon-256.png', 'src/assets/icon.ico',
-  'ejs/loader.js', 'ejs/emulator.min.js', 'ejs/emulator.min.css', 'ejs/emulator.css',
-  'ejs/compression/extract7z.js', 'ejs/compression/extractzip.js', 'ejs/compression/libunrar.js', 'ejs/compression/libunrar.wasm',
-  'ejs/localization/zh-CN.json',
   'tools/legendary.exe.part1', 'tools/legendary.exe.part2', 'tools/legendary.exe.part3', 'tools/wifi-radio.exe'
 ];
 

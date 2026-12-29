@@ -3906,9 +3906,8 @@ async function loadCoresPanel() {
   if (!env || !list) return;
   if (st && st.runtime) {
     const ok = !!st.runtime.ok;
-    env.textContent = ok ? t('运行环境正常 · ') + (st.version || '—') : t('运行环境异常');
+    env.textContent = ok ? t('运行环境正常 · ') + 'RetroArch ' + (st.version || '—') : t('运行环境异常') + ' · RetroArch';
     env.className = 'set-row-desc core-env-tag ' + (ok ? 'ok' : 'err');
-    if (!ok) toast(t('运行环境缺少文件，请重新安装应用'));
   }
   if (!st || !st.platforms) { list.innerHTML = ''; return; }
   let html = '';
