@@ -4126,12 +4126,17 @@ async function commitImportedGames(items) {
     '，' + t('正在下载资料…'), true);
 
   let okGames = 0, okCount = 0;
-  for (let i = 0; i < fresh.length; i++) {
-    toast(t('下载资料 ') + (i + 1) + '/' + fresh.length + '：' + fresh[i].name, true);
-    let r;
-    try { r = await api.importFetchMedia(fresh[i], settings, downloadLang()); }
-    catch (e) { r = { ok: false, error: e && e.message }; }
-    if (r && r.ok) { okGames++; okCount += (r.okCount || 0); }
+  try {
+    for (let i = 0; i < fresh.length; i++) {
+      toast(t('下载资料 ') + (i + 1) + '/' + fresh.length + '：' + fresh[i].name, true);
+      let r;
+      try { r = await api.importFetchMedia(fresh[i], settings, downloadLang()); }
+      catch (e) { r = { ok: false, error: e && e.message }; }
+      if (r && r.ok) { okGames++; okCount += (r.okCount || 0); }
+    }
+  } finally {
+    // 常驻进度条必须先清除，否则后续非 sticky 提示会被 toast() 直接忽略而一直挂在底部
+    hideToast();
   }
   games = await api.getGames();
   render();
@@ -4148,13 +4153,13 @@ function openLocalImport() {
   openModal(t('手动添加游戏'), `
     <h2 style="font-size:14px;margin-bottom:10px">${escapeAttr(t('支持 PC 与全部怀旧游戏格式，选择后可自动下载资料'))}</h2>
     <div class="form-grid" style="grid-template-columns:1fr">
-      <label>${escapeAttr(t('游戏名称'))}<input id="mi-name" type="text" data-input="text" placeholder="${escapeAttr(t('游戏名称'))}"></label>
       <label>${escapeAttr(t('游戏文件'))}
         <span class="mi-file-row">
           <span id="mi-file" class="mi-file" title="">${escapeAttr(t('未选择游戏文件'))}</span>
           <button class="btn" id="mi-pick" type="button">${escapeAttr(t('选择游戏文件'))}</button>
         </span>
       </label>
+      <label>${escapeAttr(t('游戏名称'))}<input id="mi-name" type="text" data-input="text" placeholder="${escapeAttr(t('游戏名称'))}"></label>
       <label>${escapeAttr(t('平台'))}<select id="mi-plat" class="mi-plat">${platOptions()}</select></label>
     </div>
     <div class="modal-actions">
@@ -4193,7 +4198,7 @@ function openLocalImport() {
       await commitImportedGames([{ name, path: picked, platformId: $('#mi-plat').value }]);
     } finally { setBtnLoading(btn, false); }
   };
-  setFocus($('#mi-name'));
+  setFocus($('#mi-pick'));
 }
 
 // 批量导入：选择文件或文件夹后，列出游戏名称（可改）与游戏文件，再统一导入
