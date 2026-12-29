@@ -464,7 +464,6 @@ ipcMain.handle('import:fetch-media', async (_, game, settings, lang) => {
     const target = store.getGames().find(x => x.id === g.id);
     if (!target) return { ok: false, error: '游戏未在库中找到' };
     const isRetro = !!(target.platformId && cores.PLATFORM_CORES[target.platformId]);
-    const importOpts = { localImport: true, kind: isRetro ? 'retro' : 'pc' };
     if (isRetro) {
       // 与怀旧游戏商店「下载完毕入库」走同一条资料链路：按用户输入名定位商店条目，
       // 复用 retroMediaOpts（源站简体中文简介 + 英文 slug 对齐 IGDB/Steam 素材与截图），
@@ -475,8 +474,12 @@ ipcMain.handle('import:fetch-media', async (_, game, settings, lang) => {
       const r = await storeOnline.fetchAndApplyRetroMedia(target, cfg, targetLang, null, retroOpts);
       return { ok: !!r.mediaOk, path: 'retro', ...r };
     }
+    // PC 游戏与 PC 商店入库走同一条资料链路：先按输入名解析 Steam 官方英文名/appId，
+    // 再由 fetchAndApplyMedia 走完整 Steam + IGDB 素材/截图流程，保留用户原名。
     const job = { phase: 'media', okCount: 0, warn: '' };
-    await pcStore.fetchAndApplyMedia(target, job, cfg, targetLang, importOpts);
+    const resolved = await pcStore.resolveImportMediaName(target.name, targetLang);
+    await pcStore.fetchAndApplyMedia(target, job, cfg, targetLang,
+      Object.assign({ keepName: true }, resolved));
     return { ok: !job.warn && !!job.okCount, path: 'pc', okCount: job.okCount || 0, warn: job.warn || '' };
   } catch (e) {
     return { ok: false, error: String(e.message || e).slice(0, 200) };
