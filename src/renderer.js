@@ -1664,9 +1664,10 @@ function recentAgo(ts) {
   return t('{n} 天前', { n: d });
 }
 
-function recentPct(g, maxPlay) {
-  if (typeof g.progress === 'number' && g.progress >= 0) return Math.min(100, Math.round(g.progress));
-  return Math.max(0, Math.min(100, Math.round(((g.playtimeMinutes || 0) / maxPlay) * 100)));
+// 相对游玩时长占比：该游戏累计游玩时长 ÷ 所有最近游玩游戏总游玩时长 × 100%
+function recentPct(g, totalPlay) {
+  if (!totalPlay || totalPlay <= 0) return 0;
+  return Math.max(0, Math.min(100, Math.round(((g.playtimeMinutes || 0) / totalPlay) * 100)));
 }
 
 function makeCoverNodes(g) {
@@ -1704,7 +1705,7 @@ function appendFavHeart(coverWrap, g) {
 
 function renderRecentMode(grid, list) {
   const shown = list.slice(0, 5); // 1 张大卡 + 4 行列表，固定两列不产生横向滚动
-  const maxPlay = Math.max(1, ...shown.map(g => g.playtimeMinutes || 0));
+  const totalPlay = shown.reduce((sum, g) => sum + (g.playtimeMinutes || 0), 0) || 1;
   shown.forEach((g, i) => {
     const card = document.createElement('div');
     card.className = 'game-card ' + (i === selected ? 'recent-hero selected' : 'recent-row');
@@ -1712,7 +1713,7 @@ function renderRecentMode(grid, list) {
     appendFavHeart(coverWrap, g);
     card.appendChild(coverWrap);
     if (i === selected) {
-      const pct = recentPct(g, maxPlay);
+      const pct = recentPct(g, totalPlay);
       const shade = document.createElement('div');
       shade.className = 'recent-hero-shade';
       const body = document.createElement('div');
@@ -1725,7 +1726,7 @@ function renderRecentMode(grid, list) {
         '<div class=recent-hero-stat>' +
           '<div class=lbl data-i18n=上次游玩>上次游玩</div>' +
           '<div class=big>' + escapeAttr(fmtMinutes(g.playtimeMinutes)) + '</div>' +
-          '<div class=recent-progress><i style=width: + pct + %></i></div>' +
+          '<div class=recent-progress><i style="width:' + pct + '%"></i></div>' +
           '<div class=recent-foot><span>' + escapeAttr(t('已游玩') + ' ' + fmtMinutes(g.playtimeMinutes)) + '</span><span>' + pct + '%</span></div>' +
         '</div>';
       card.appendChild(shade);
@@ -1734,7 +1735,7 @@ function renderRecentMode(grid, list) {
       playBtn.onclick = (e) => { e.stopPropagation(); launchGame(g); };
       card.onclick = () => { setSelected(i, false); setFocus(card); launchGame(g); };
     } else {
-      const pct = recentPct(g, maxPlay);
+      const pct = recentPct(g, totalPlay);
       const name = document.createElement('div');
       name.className = 'name';
       name.textContent = g.name || t('未命名');
