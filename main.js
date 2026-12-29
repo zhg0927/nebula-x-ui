@@ -426,25 +426,31 @@ ipcMain.handle('games:import:path', (_, source) => {
 async function launchEmulator(game) {
   const resolved = cores.resolveForPlatform(game.platformId);
   if (!resolved) return { ok: false, error: '未知的游戏主机类型: ' + (game.platformId || '') };
+  const launchStatus = (text) => {
+    if (win && !win.isDestroyed()) win.webContents.send('launch:status', text);
+  };
   // 首次游玩自动安装 RetroArch 本体，做到「打开就玩」
   if (!cores.runtimeStatus().ok) {
+    launchStatus('首次运行：正在安装 RetroArch 运行环境（约 61MB），请稍候');
     const ins = await cores.installRuntime();
     if (!ins.ok) {
       return { ok: false, error: 'RetroArch 运行环境安装失败：' + (ins.error || '请到 设置 → 模拟器配置 重试') };
     }
   }
   if (!resolved.status.upToDate) {
+    launchStatus('首次运行：正在下载「' + resolved.core + '」核心，请稍候');
     const ens = await cores.ensureCore(resolved.core);
     if (!ens.ok) {
       return { ok: false, error: '核心「' + resolved.core + '」准备失败：' + (ens.error || '请到 设置 → 模拟器配置 下载') };
     }
   }
+  launchStatus('正在启动游戏，请稍后');
   const emuSettings = store.getSettings();
   const cfgPath = cores.writeRuntimeConfig(emuSettings.emuBindings);
   const coreDll = cores.coreStatus(resolved.core).path;
   const info = launcher.launch({
     exePath: cores.runtimeStatus().exe,
-    args: ['-L', '"' + coreDll + '"', '--config', '"' + cfgPath + '"', '"' + game.exePath + '"'],
+    args: ['-L', coreDll, '--config', cfgPath, game.exePath],
     cwd: cores.dirs().ra
   }, ({ minutes, error }) => {
     const games = store.getGames();

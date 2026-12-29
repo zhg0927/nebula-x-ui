@@ -7037,6 +7037,10 @@ async function init() {
       refreshAudioInfo();
     }
   });
+  // 首次安装 RetroArch / 下载核心期间，把常驻提示更新为明确进度，避免误判为卡死
+  if (api.onLaunchStatus) api.onLaunchStatus(text => {
+    if (launchingGame && text) toast(text, true);
+  });
   // 游戏进程真正启动后：停止开始游戏按钮转圈、关闭常驻提示，并把 UI 前端隐藏让出屏幕
   if (api.onGameStarted) api.onGameStarted(() => {
     clearLaunchingUI();
