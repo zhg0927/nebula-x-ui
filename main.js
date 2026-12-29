@@ -409,6 +409,50 @@ ipcMain.handle('games:import', async () => {
   }
 });
 
+// 本地导入游戏：PC 可执行文件及全部受支持的怀旧 ROM 格式（可多选或选文件夹）
+const IMPORT_EXTS = new Set([
+  'exe', 'bat', 'cmd', 'lnk',
+  'zip', '7z', 'nes', 'fds', 'unf', 'sfc', 'smc', 'swc', 'fig',
+  'md', 'gen', 'gb', 'gbc', 'sgb', 'gba', 'n64', 'z64', 'v64',
+  'nds', 'dsi', 'cue', 'bin', 'chd', 'pbp', 'toc', 'm3u',
+  'iso', 'cso', 'pce', 'sgx'
+]);
+function collectImportFiles(dir, out, depth) {
+  if (depth > 3 || out.length >= 300) return;
+  let entries = [];
+  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+  for (const ent of entries) {
+    if (out.length >= 300) break;
+    const full = path.join(dir, ent.name);
+    if (ent.isDirectory()) collectImportFiles(full, out, depth + 1);
+    else if (ent.isFile() && IMPORT_EXTS.has(path.extname(ent.name).slice(1).toLowerCase())) out.push(full);
+  }
+}
+ipcMain.handle('games:pick-import', async (_, mode) => {
+  const isFolder = mode === 'folder';
+  const exts = Array.from(IMPORT_EXTS);
+  const opts = {
+    title: '导入游戏',
+    properties: isFolder ? ['openDirectory'] : ['openFile', 'multiSelections']
+  };
+  if (!isFolder) {
+    opts.filters = [
+      { name: '所有支持的游戏', extensions: exts },
+      { name: 'PC 游戏', extensions: ['exe', 'bat', 'cmd', 'lnk'] },
+      { name: '怀旧游戏 ROM', extensions: exts.filter(e => !['exe', 'bat', 'cmd', 'lnk'].includes(e)) },
+      { name: '所有文件', extensions: ['*'] }
+    ];
+  }
+  const result = await dialog.showOpenDialog(win, opts);
+  if (result.canceled || !result.filePaths.length) return { ok: false, canceled: true };
+  const files = [];
+  if (isFolder) collectImportFiles(result.filePaths[0], files, 0);
+  else for (const f of result.filePaths) {
+    if (IMPORT_EXTS.has(path.extname(f).slice(1).toLowerCase())) files.push(f);
+  }
+  return { ok: true, files };
+});
+
 ipcMain.handle('games:export:path', (_, games, target) => {
   try {
     fs.writeFileSync(target, JSON.stringify(games, null, 2), 'utf8');

@@ -302,6 +302,7 @@
 }
 :root[data-theme="light"] .nx-round-btn .nx-search-ico,
 :root[data-theme="light"] .nx-round-btn .nx-filter-ico,
+:root[data-theme="light"] .nx-round-btn .nx-import-ico,
 :root[data-theme="light"] .nx-round-btn .nx-download-ico { stroke: #111418 !important; }
 :root[data-theme="light"] .nx-round-btn:hover,
 :root[data-theme="light"] .btn:hover { background: rgba(0, 0, 0, .07) !important; }
@@ -388,6 +389,7 @@
 }
 :root[data-theme="dark"] .nx-round-btn .nx-search-ico,
 :root[data-theme="dark"] .nx-round-btn .nx-filter-ico,
+:root[data-theme="dark"] .nx-round-btn .nx-import-ico,
 :root[data-theme="dark"] .nx-round-btn .nx-download-ico,
 :root[data-theme="dark"] .bb-ico,
 :root[data-theme="dark"] #view-settings .nx-slider-only .bb-ico { stroke: #FFFFFF !important; }
@@ -403,6 +405,7 @@
 }
 :root[data-theme="light"] .nx-round-btn .nx-search-ico,
 :root[data-theme="light"] .nx-round-btn .nx-filter-ico,
+:root[data-theme="light"] .nx-round-btn .nx-import-ico,
 :root[data-theme="light"] .nx-round-btn .nx-download-ico,
 :root[data-theme="light"] .bb-ico,
 :root[data-theme="light"] #view-settings .nx-slider-only .bb-ico { stroke: #111418 !important; }

@@ -339,6 +339,7 @@ body {
 .nx-round-btn img { width: 26px; height: 26px; object-fit: contain; }
 .nx-round-btn .nx-search-ico,
 .nx-round-btn .nx-filter-ico,
+.nx-round-btn .nx-import-ico,
 .nx-round-btn .nx-download-ico {
   width: 26px; height: 26px; fill: none; stroke: #E8DFFF; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }

@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('api', {
   saveGames: (games) => call('games:save', games),
   exportGames: (games) => call('games:export', games),
   importGames: () => call('games:import'),
+  pickImport: (mode) => call('games:pick-import', mode),
 
   getSettings: () => call('settings:get'),
   saveSettings: (settings) => call('settings:save', settings),

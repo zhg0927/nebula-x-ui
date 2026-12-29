@@ -4065,6 +4065,138 @@ function closeModal() {
   setFocus(back);
 }
 
+// 本地导入：扩展名 -> 平台（与 lib/retroarch.js 的 12 个平台一致，其余按 PC 启动）
+const IMPORT_EXT_PLATFORM = {
+  exe: 'pc', bat: 'pc', cmd: 'pc', lnk: 'pc',
+  zip: 'arcade', '7z': 'arcade',
+  nes: 'nes', fds: 'nes', unf: 'nes',
+  sfc: 'snes', smc: 'snes', swc: 'snes', fig: 'snes',
+  md: 'md', gen: 'md',
+  gb: 'gb', gbc: 'gb', sgb: 'gb',
+  gba: 'gba',
+  n64: 'n64', z64: 'n64', v64: 'n64',
+  nds: 'nds', dsi: 'nds',
+  cue: 'psx', bin: 'psx', chd: 'psx', pbp: 'psx', toc: 'psx', m3u: 'psx',
+  iso: 'psp', cso: 'psp',
+  pce: 'pce', sgx: 'pce'
+};
+const IMPORT_PLATFORM_OPTIONS = [
+  ['pc', 'PC'], ['arcade', '街机'], ['nes', '红白机'], ['snes', '超级任天堂'],
+  ['md', '世嘉 MD'], ['gb', 'Game Boy'], ['gba', 'GBA'], ['n64', '任天堂 64'],
+  ['nds', '任天堂 DS'], ['psx', 'PlayStation'], ['psp', 'PSP'],
+  ['pce', 'PC Engine'], ['dos', 'DOS 电脑']
+];
+const IMPORT_PLATFORM_NAME = Object.fromEntries(IMPORT_PLATFORM_OPTIONS);
+function importPlatformOf(file) {
+  const ext = String(file || '').split('.').pop().toLowerCase();
+  return IMPORT_EXT_PLATFORM[ext] || 'pc';
+}
+
+function openLocalImport() {
+  let pending = [];
+  const renderList = () => {
+    const box = $('#li-list');
+    if (!box) return;
+    if (!pending.length) {
+      box.innerHTML = '<div class="li-empty">' + escapeAttr(t('未找到可导入的游戏文件')) + '</div>';
+      return;
+    }
+    box.innerHTML = pending.map((it, idx) =>
+      '<div class="li-row">' +
+        '<div class="li-name" title="' + escapeAttr(it.path) + '">' + escapeAttr(it.name) + '</div>' +
+        '<select class="li-plat" data-idx="' + idx + '">' +
+          IMPORT_PLATFORM_OPTIONS.map(([id, label]) =>
+            '<option value="' + id + '"' + (id === it.platformId ? ' selected' : '') + '>' + escapeAttr(label) + '</option>').join('') +
+        '</select>' +
+        '<button type="button" class="li-del" data-idx="' + idx + '" title="' + escapeAttr(t('移除')) + '">×</button>' +
+      '</div>'
+    ).join('');
+    $$('#li-list .li-plat').forEach(sel => {
+      sel.onchange = () => { pending[Number(sel.dataset.idx)].platformId = sel.value; };
+    });
+    $$('#li-list .li-del').forEach(btn => {
+      btn.onclick = () => { pending.splice(Number(btn.dataset.idx), 1); renderList(); };
+    });
+  };
+  const addFiles = (list) => {
+    for (const p of list || []) {
+      const lower = String(p).toLowerCase();
+      if (pending.some(x => x.path.toLowerCase() === lower)) continue;
+      const base = String(p).split(/[\\/]/).pop();
+      pending.push({ path: p, name: base.replace(/\.[^.]+$/, ''), platformId: importPlatformOf(p) });
+    }
+    renderList();
+  };
+  openModal(t('导入游戏'), `
+    <h2 style="font-size:14px;margin-bottom:10px">${escapeAttr(t('支持 PC 与全部怀旧游戏格式，选择后可自动下载资料'))}</h2>
+    <div class="modal-actions" style="justify-content:flex-start">
+      <button class="btn" id="li-files" type="button">${escapeAttr(t('选择游戏文件'))}</button>
+      <button class="btn" id="li-folder" type="button">${escapeAttr(t('选择文件夹'))}</button>
+      <button class="btn" id="li-manual" type="button">${escapeAttr(t('手动添加'))}</button>
+    </div>
+    <div id="li-list" class="scan-list"></div>
+    <div class="modal-actions">
+      <button class="btn" id="li-cancel" type="button">${escapeAttr(t('取消'))}</button>
+      <button class="btn primary" id="li-save" type="button">${escapeAttr(t('添加游戏并下载资料'))}</button>
+    </div>
+  `);
+  $('#li-files').onclick = async () => {
+    let r;
+    try { r = await api.pickImport('files'); } catch (e) { toast(t('导入失败：') + e.message); return; }
+    if (r && r.ok) addFiles(r.files);
+  };
+  $('#li-folder').onclick = async () => {
+    let r;
+    try { r = await api.pickImport('folder'); } catch (e) { toast(t('导入失败：') + e.message); return; }
+    if (r && r.ok) {
+      if (!r.files.length) toast(t('未找到可导入的游戏文件'));
+      else addFiles(r.files);
+    }
+  };
+  $('#li-manual').onclick = () => openImport();
+  $('#li-cancel').onclick = closeModal;
+  $('#li-save').onclick = async () => {
+    const btn = $('#li-save');
+    if (!pending.length) { toast(t('未找到可导入的游戏文件')); return; }
+    setBtnLoading(btn, true);
+    const existing = new Set(games.map(g => String(g.exePath || '').toLowerCase()));
+    const fresh = [];
+    let dup = 0;
+    for (const it of pending) {
+      const key = it.path.toLowerCase();
+      if (existing.has(key)) { dup++; continue; }
+      existing.add(key);
+      const plat = it.platformId;
+      const g = {
+        id: 'g' + Date.now() + Math.floor(Math.random() * 10000) + fresh.length,
+        name: it.name, exePath: it.path, args: '', appId: '', cwd: '',
+        platformId: plat, platform: IMPORT_PLATFORM_NAME[plat] || 'PC',
+        favorite: false, lastPlayed: null, playtimeMinutes: 0, launchCount: 0,
+        addedAt: Date.now(), description: ''
+      };
+      games.push(g);
+      fresh.push(g);
+    }
+    if (!fresh.length) {
+      setBtnLoading(btn, false);
+      closeModal();
+      toast(t('没有新增游戏（已存在或文件无效）'));
+      return;
+    }
+    await api.saveGames(games);
+    setBtnLoading(btn, false);
+    closeModal();
+    selected = 0;
+    render();
+    toast(t('已导入 ') + fresh.length + t(' 款游戏') +
+      (dup ? (t('，跳过 ') + dup + t(' 个重复项')) : '') +
+      t('，正在下载资料并翻译为') + downloadLangLabel() + '…');
+    for (const g of fresh) await downloadMediaSilent(g);
+  };
+  renderList();
+  setFocus($('#li-files'));
+}
+
 function openImport() {
   openModal(t('手动导入游戏'), `
     <h2 style="font-size:14px;margin-bottom:10px">手动添加</h2>
