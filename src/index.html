@@ -54,17 +54,17 @@
       <div class="nx-hero-row">
         <div class="lib-title" id="lib-title" data-i18n="全部游戏">全部游戏</div>
         <div id="library-head">
-          <button class="nx-round-btn nx-import-entry" onclick="openLocalImport()" data-i18n-title="导入游戏" title="导入游戏" aria-label="导入游戏">
+          <button class="nx-round-btn nx-import-entry" data-head-btn="import" onclick="openLocalImport()" data-i18n-title="导入游戏" title="导入游戏" aria-label="导入游戏">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-import-ico"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
           </button>
-          <button class="nx-round-btn nx-download-entry" id="nx-download-btn" onclick="openDownloads()" data-i18n-title="下载管理" title="下载管理" aria-label="下载管理">
+          <button class="nx-round-btn nx-download-entry" data-head-btn="download" id="nx-download-btn" onclick="openDownloads()" data-i18n-title="下载管理" title="下载管理" aria-label="下载管理">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-download-ico"><path d="M12 3.5v11"/><path d="M7.5 10L12 14.5 16.5 10"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
             <span class="nx-dl-badge hidden"></span>
           </button>
-          <button class="nx-round-btn" id="nx-search-btn" onclick="openTvSearch()" data-i18n-title="搜索" title="搜索" aria-label="搜索">
+          <button class="nx-round-btn" data-head-btn="search" id="nx-search-btn" onclick="openTvSearch()" data-i18n-title="搜索" title="搜索" aria-label="搜索">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-search-ico"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
           </button>
-          <button class="nx-round-btn" id="nx-filter-btn" onclick="openHomeSort()" data-i18n-title="排序与筛选" title="排序与筛选" aria-label="排序与筛选">
+          <button class="nx-round-btn" data-head-btn="sort" id="nx-filter-btn" onclick="openHomeSort()" data-i18n-title="排序与筛选" title="排序与筛选" aria-label="排序与筛选">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-filter-ico">
               <path d="M3 7h18M3 12h18M3 17h18"/>
               <circle cx="9" cy="7" r="2.4"/>
@@ -84,17 +84,17 @@
     <div class="nx-hero-row">
       <div class="lib-title" data-i18n="我的游戏库">我的游戏库</div>
       <div id="library-head">
-        <button class="nx-round-btn nx-import-entry" onclick="openLocalImport()" data-i18n-title="导入游戏" title="导入游戏" aria-label="导入游戏">
+        <button class="nx-round-btn nx-import-entry" data-head-btn="import" onclick="openLocalImport()" data-i18n-title="导入游戏" title="导入游戏" aria-label="导入游戏">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-import-ico"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         </button>
-        <button class="nx-round-btn nx-download-entry" onclick="openDownloads()" data-i18n-title="下载管理" title="下载管理" aria-label="下载管理">
+        <button class="nx-round-btn nx-download-entry" data-head-btn="download" onclick="openDownloads()" data-i18n-title="下载管理" title="下载管理" aria-label="下载管理">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-download-ico"><path d="M12 3.5v11"/><path d="M7.5 10L12 14.5 16.5 10"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
           <span class="nx-dl-badge hidden"></span>
         </button>
-        <button class="nx-round-btn" onclick="openTvSearch()" data-i18n-title="搜索" title="搜索" aria-label="搜索">
+        <button class="nx-round-btn" data-head-btn="search" onclick="openTvSearch()" data-i18n-title="搜索" title="搜索" aria-label="搜索">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-search-ico"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
         </button>
-        <button class="nx-round-btn" onclick="openHomeSort()" data-i18n-title="排序与筛选" title="排序与筛选" aria-label="排序与筛选">
+        <button class="nx-round-btn" data-head-btn="sort" onclick="openHomeSort()" data-i18n-title="排序与筛选" title="排序与筛选" aria-label="排序与筛选">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-filter-ico"><path d="M3 7h18M3 12h18M3 17h18"/><circle cx="9" cy="7" r="2.4"/><circle cx="16" cy="12" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>
         </button>
       </div>
@@ -129,17 +129,17 @@
     <div class="nx-hero-row">
       <div class="store-page-title" data-i18n="游戏商店">游戏商店</div>
       <div id="library-head">
-        <button class="nx-round-btn nx-import-entry" onclick="openLocalImport()" data-i18n-title="导入游戏" title="导入游戏" aria-label="导入游戏">
+        <button class="nx-round-btn nx-import-entry" data-head-btn="import" onclick="openLocalImport()" data-i18n-title="导入游戏" title="导入游戏" aria-label="导入游戏">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-import-ico"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         </button>
-        <button class="nx-round-btn nx-download-entry" onclick="openDownloads()" data-i18n-title="下载管理" title="下载管理" aria-label="下载管理">
+        <button class="nx-round-btn nx-download-entry" data-head-btn="download" onclick="openDownloads()" data-i18n-title="下载管理" title="下载管理" aria-label="下载管理">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-download-ico"><path d="M12 3.5v11"/><path d="M7.5 10L12 14.5 16.5 10"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
           <span class="nx-dl-badge hidden"></span>
         </button>
-        <button class="nx-round-btn" onclick="openTvSearch()" data-i18n-title="搜索" title="搜索" aria-label="搜索">
+        <button class="nx-round-btn" data-head-btn="search" onclick="openTvSearch()" data-i18n-title="搜索" title="搜索" aria-label="搜索">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-search-ico"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
         </button>
-        <button class="nx-round-btn" onclick="openHomeSort()" data-i18n-title="排序与筛选" title="排序与筛选" aria-label="排序与筛选">
+        <button class="nx-round-btn" data-head-btn="sort" onclick="openStoreSort()" data-i18n-title="排序与筛选" title="排序与筛选" aria-label="排序与筛选">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-filter-ico"><path d="M3 7h18M3 12h18M3 17h18"/><circle cx="9" cy="7" r="2.4"/><circle cx="16" cy="12" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>
         </button>
       </div>
@@ -202,17 +202,17 @@
     <div id="apps-head" class="nx-hero-row">
       <div class="apps-title" data-i18n="我的应用">我的应用</div>
       <div id="library-head">
-        <button class="nx-round-btn nx-import-entry" onclick="openLocalImport()" data-i18n-title="导入游戏" title="导入游戏" aria-label="导入游戏">
+        <button class="nx-round-btn nx-import-entry" data-head-btn="import" onclick="openLocalImport()" data-i18n-title="导入游戏" title="导入游戏" aria-label="导入游戏">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-import-ico"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         </button>
-        <button class="nx-round-btn nx-download-entry" onclick="openDownloads()" data-i18n-title="下载管理" title="下载管理" aria-label="下载管理">
+        <button class="nx-round-btn nx-download-entry" data-head-btn="download" onclick="openDownloads()" data-i18n-title="下载管理" title="下载管理" aria-label="下载管理">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-download-ico"><path d="M12 3.5v11"/><path d="M7.5 10L12 14.5 16.5 10"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
           <span class="nx-dl-badge hidden"></span>
         </button>
-        <button class="nx-round-btn" onclick="openTvSearch()" data-i18n-title="搜索" title="搜索" aria-label="搜索">
+        <button class="nx-round-btn" data-head-btn="search" onclick="openTvSearch()" data-i18n-title="搜索" title="搜索" aria-label="搜索">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-search-ico"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>
         </button>
-        <button class="nx-round-btn" onclick="importApps()" data-i18n-title="排序与筛选" title="排序与筛选" aria-label="排序与筛选">
+        <button class="nx-round-btn" data-head-btn="sort" onclick="importApps()" data-i18n-title="排序与筛选" title="排序与筛选" aria-label="排序与筛选">
           <svg viewBox="0 0 24 24" aria-hidden="true" class="nx-filter-ico"><path d="M3 7h18M3 12h18M3 17h18"/><circle cx="9" cy="7" r="2.4"/><circle cx="16" cy="12" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>
         </button>
       </div>

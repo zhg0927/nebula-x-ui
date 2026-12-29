@@ -642,7 +642,9 @@ ipcMain.handle('media:translate', async (_, text, from, to) => {
 // ---------- 在线游戏商店 ----------
 ipcMain.handle('store:status', () => storeOnline.status());
 ipcMain.handle('store:categories', () => storeOnline.categoryCounts());
-ipcMain.handle('store:list', (_, platform, q, page, pageSize) => storeOnline.listItems(platform, q, page, pageSize));
+ipcMain.handle('search:match-initials', (_, names, q) =>
+  (Array.isArray(names) ? names : []).map(n => media.matchesInitialsQuery(n, q)));
+ipcMain.handle('store:list', (_, platform, q, page, pageSize, sort) => storeOnline.listItems(platform, q, page, pageSize, sort));
 ipcMain.handle('store:build', async (_, source, mode) => {
   try { return await storeOnline.build(source, mode); }
   catch (e) { return { building: false, error: e.message }; }
@@ -736,7 +738,7 @@ ipcMain.handle('pcstore:sync', async () => {
   try { return await pcStore.syncLibrary(); }
   catch (e) { return { ok: false, error: e.message }; }
 });
-ipcMain.handle('pcstore:list', (_, platform, q, installedOnly, page, pageSize) => pcStore.listItems(platform, q, installedOnly, page, pageSize));
+ipcMain.handle('pcstore:list', (_, platform, q, installedOnly, page, pageSize, sort) => pcStore.listItems(platform, q, installedOnly, page, pageSize, sort));
 ipcMain.handle('pcstore:cover', async (_, url) => {
   try { return { ok: true, ...(await pcStore.proxyCover(url)) }; }
   catch (e) { return { ok: false, error: e.message }; }

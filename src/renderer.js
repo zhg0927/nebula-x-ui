@@ -26,12 +26,12 @@ const STUDY_URL = 'https://www.gamer520.com/';
 /* 在线商店状态 */
 const storeUI = {
   tab: 'retro',
-  platform: '', q: '', page: 1, pageSize: 12, pages: 1, total: 0,
+  platform: '', q: '', sort: 'default', page: 1, pageSize: 12, pages: 1, total: 0,
   items: [], cats: [], coverCache: {}, poll: 0, buildPoll: 0, listKey: '',
   status: null, loading: false, detailItem: null, activeJob: '', pendingEnter: false,
   gameIdx: { retro: 0, pc: 0 }, // 各市场上次选中的游戏位置，切回时恢复
   pc: {
-    platform: '', q: '', installedOnly: false, page: 1, pageSize: 12, pages: 1, total: 0,
+    platform: '', q: '', sort: 'default', installedOnly: false, page: 1, pageSize: 12, pages: 1, total: 0,
     items: [], coverCache: {}, status: null, loading: false,
     jobs: [], activeJob: '', steamCreds: null
   },
@@ -41,6 +41,10 @@ let storeSearching = false; // 电视式搜索进行中：全屏转圈并屏蔽�
 let storeListSeq = 0; // 怀旧商店列表请求序号，防止快速翻页时旧响应覆盖新页
 let pcListSeq = 0;    // PC 商店列表请求序号，同上
 let tvSearchQuery = '';
+let tvSearchScope = null;   // 本次搜索发起时的页面范围（当前页/当前商店标签）
+let localSearchQuery = '';  // 本地列表（我的游戏库/最近游玩/游戏收藏/我的应用）搜索词
+let localSearchIds = null;  // 本次本地搜索命中的 id 集合，null 表示未搜索
+let localSearchScope = '';  // 搜索结果所属范围，切换页面即失效
 let settingsLoading = false; // 设置页正在读取系统数据：遮罩转圈，加载完毕后再展示
 let settingsLoadSeq = 0;
 
@@ -362,6 +366,58 @@ function openHomeSort() {
   if (closeBtn) closeBtn.onclick = closeModal;
 }
 
+// 商店排序：仅作用于当前怀旧游戏商店或 PC 游戏商店，不影响我的游戏库排序
+function openStoreSort() {
+  if (overlayOpen()) return;
+  const isPc = storeUI.tab === 'pc';
+  const opts = isPc
+    ? [['default', t('默认排序')], ['name', t('按名称')], ['playtime', t('按游玩时长')]]
+    : [['default', t('默认排序')], ['name', t('按名称')], ['rating', t('按评分')], ['year', t('按年份')]];
+  const cur = (isPc ? storeUI.pc.sort : storeUI.sort) || 'default';
+  openModal(t('排序'), `
+    <p class="hint">${escapeAttr(t('选择当前商店的排序方式'))}</p>
+    <div class="sort-opts">
+      ${opts.map(([v, label]) => '<button class="btn' + (v === cur ? ' primary' : '') + '" data-store-sort="' + v + '">' + escapeAttr(label) + '</button>').join('')}
+    </div>
+    <div class="modal-actions"><button class="btn" id="sort-close">${escapeAttr(t('关闭'))}</button></div>
+  `);
+  $$('#modal-body [data-store-sort]').forEach(b => {
+    b.onclick = async () => {
+      const v = b.dataset.storeSort;
+      if (isPc) { storeUI.pc.sort = v; storeUI.pc.page = 1; }
+      else { storeUI.sort = v; storeUI.page = 1; }
+      closeModal();
+      if (isPc) await loadPcList(true); else await loadStoreList(true);
+      toast(t('排序已更新'));
+    };
+  });
+  const closeBtn = $('#sort-close');
+  if (closeBtn) closeBtn.onclick = closeModal;
+}
+
+// 右上角圆形按钮按页面与筛选显示，避免最近/收藏/应用/商店出现无关入口
+function updateToolbarVisibility() {
+  const apply = (view, allowed) => {
+    const head = document.querySelector('#view-' + view + ' #library-head');
+    if (!head) return;
+    head.querySelectorAll('[data-head-btn]').forEach(b => {
+      b.classList.toggle('hidden', !allowed.includes(b.dataset.headBtn));
+    });
+  };
+  // 我的游戏库（全部游戏）：导入、搜索、排序；最近游玩 / 游戏收藏：仅搜索
+  apply('home', filter === 'all' ? ['import', 'search', 'sort'] : ['search']);
+  // 游戏详情页（我的游戏库）：导入、搜索、排序
+  apply('detail', ['import', 'search', 'sort']);
+  // 游戏商店：下载、搜索、排序（不显示导入游戏）
+  apply('store', ['download', 'search', 'sort']);
+  // 我的应用：仅搜索
+  apply('apps', ['search']);
+}
+
+function localSearchActive(scope) {
+  return !!localSearchQuery && !!localSearchIds && localSearchScope === scope;
+}
+
 function visibleGames() {
   let list = games.slice();
   if (currentView === 'home' && homeCategory !== 'all') list = list.filter(g => matchHomeCategory(g, homeCategory));
@@ -369,6 +425,7 @@ function visibleGames() {
     list = list.filter(g => g.favorite);
   }
   if (filter === 'recent') list = list.filter(g => g.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed);
+  if (localSearchActive(currentView + ':' + filter)) list = list.filter(g => localSearchIds.has(g.id));
   const sort = settings.sortBy || 'name';
   if (sort === 'name') list.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'zh-CN'));
   if (sort === 'recent') list.sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0));
@@ -1801,9 +1858,11 @@ function renderGrid() {
   if (!list.length) {
     const empty = document.createElement('div');
     empty.className = 'empty';
-    empty.innerHTML = (currentView === 'home' && homeCategory !== 'all' && games.length)
-      ? t('当前分类暂无符合条件的游戏。')
-      : emptyLibraryHint(true);
+    empty.innerHTML = localSearchActive(currentView + ':' + filter)
+      ? t('没有匹配的游戏。')
+      : (currentView === 'home' && homeCategory !== 'all' && games.length)
+        ? t('当前分类暂无符合条件的游戏。')
+        : emptyLibraryHint(true);
     grid.appendChild(empty);
     renderHero();
     return;
@@ -1847,6 +1906,7 @@ function setSelected(i, rerender = true) {
 function render() {
   const titles = { all: t('我的游戏库'), recent: t('最近游玩'), favorites: t('游戏收藏') };
   $('#lib-title').textContent = titles[filter] || t('我的游戏库');
+  updateToolbarVisibility();
   const hero = document.querySelector('#hero');
   if (hero) {
     hero.classList.toggle('recent-mode', filter === 'recent');
@@ -1864,6 +1924,11 @@ function switchView(view) {
   if (lightboxOpen()) closeShotLightbox();
   const changed = currentView !== view;
   currentView = view;
+  // 本地搜索结果只属于发起页面，切换视图立即失效
+  localSearchQuery = '';
+  localSearchIds = null;
+  localSearchScope = '';
+  updateToolbarVisibility();
   if (view !== 'settings') netSpeedStop();
   $('#view-home').classList.toggle('hidden', view === 'settings' || view === 'detail' || view === 'store' || view === 'study' || view === 'apps');
   $('#app').classList.toggle('detail-mode', view === 'detail');
@@ -2275,15 +2340,18 @@ async function loadApps() {
 function renderApps() {
   const grid = $('#apps-grid');
   if (!grid) return;
-  grid.classList.toggle('empty-state', !appItems.length);
-  if (!appItems.length) {
+  const shown = localSearchActive('apps') ? appItems.filter(a => localSearchIds.has(a.id)) : appItems;
+  grid.classList.toggle('empty-state', !shown.length);
+  if (!shown.length) {
     const importKey = '<b data-pad-action="favorite">' + escapeAttr(padComboLabel('favorite')) + '</b>';
-    grid.innerHTML = '<div class="apps-empty">' + t('还没有应用，按 {importKey} 导入应用。', { importKey }) + '</div>';
+    grid.innerHTML = '<div class="apps-empty">' + (localSearchActive('apps')
+      ? t('没有匹配的应用。')
+      : t('还没有应用，按 {importKey} 导入应用。', { importKey })) + '</div>';
     updateAppsTitle(null);
     return;
   }
   const frag = document.createDocumentFragment();
-  for (const a of appItems) {
+  for (const a of shown) {
     const card = document.createElement('div');
     card.className = 'app-card';
     card.dataset.appId = a.id;
@@ -2498,7 +2566,7 @@ async function loadStoreList(force = false) {
   setStoreLoading('retro', true);
   let r;
   try {
-    r = await api.storeList(storeUI.platform, storeUI.q, storeUI.page, storeUI.pageSize);
+    r = await api.storeList(storeUI.platform, storeUI.q, storeUI.page, storeUI.pageSize, storeUI.sort || 'default');
   } catch (e) {
     if (seq !== storeListSeq) return;
     grid.classList.remove('loading');
@@ -2915,11 +2983,15 @@ function updateTvSearchDisplay() {
 function openTvSearch() {
   if (overlayOpen() || storeSearching) return;
   tvSearchQuery = '';
+  // 记录发起搜索的页面范围：当前页或当前商店标签，避免跨页误搜
+  tvSearchScope = currentView === 'store'
+    ? { view: 'store', tab: storeUI.tab }
+    : { view: currentView, filter: filter || '' };
   const keys = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
     .map(ch => '<button class="tv-key" data-tv="' + ch + '">' + ch + '</button>').join('') +
     '<button class="tv-key fn" data-tv="BACK">⌫ ' + escapeAttr(t('退格')) + '</button>' +
     '<button class="tv-key fn go" data-tv="SEARCH">' + escapeAttr(t('搜索')) + '</button>';
-  openModal(t('搜索游戏'),
+  openModal(currentView === 'apps' ? t('搜索应用') : t('搜索游戏'),
     '<div class="tv-search-box">' +
       '<div class="tv-search-display" id="tv-search-text"></div>' +
       '<div class="tv-search-keys">' + keys + '</div>' +
@@ -2936,26 +3008,49 @@ function tvSearchKey(k) {
 
 async function runTvSearch() {
   const q = tvSearchQuery.trim().toLowerCase();
-  // 留空直接搜索：清空筛选并显示当前商店全部游戏
-  const tab = storeUI.tab;
+  const scope = tvSearchScope || { view: currentView, tab: storeUI.tab, filter: filter || '' };
   storeSearching = true;
   const busy = $('#search-busy');
   if (busy) busy.classList.remove('hidden');
   closeModal();
   try {
-    if (tab === 'pc') {
-      storeUI.pc.q = q;
-      storeUI.pc.platform = '';
-      storeUI.pc.installedOnly = false;
-      storeUI.pc.page = 1;
-      await loadPcList(true);
-      toast(t('搜索完成，找到 ') + storeUI.pc.total + t(' 款游戏'));
+    if (scope.view === 'store') {
+      // 商店搜索只作用于当前怀旧游戏商店或 PC 游戏商店
+      if (scope.tab === 'pc') {
+        storeUI.pc.q = q;
+        storeUI.pc.platform = '';
+        storeUI.pc.installedOnly = false;
+        storeUI.pc.page = 1;
+        await loadPcList(true);
+        toast(t('搜索完成，找到 ') + storeUI.pc.total + t(' 款游戏'));
+      } else {
+        storeUI.q = q;
+        storeUI.platform = '';
+        storeUI.page = 1;
+        await loadStoreList(true);
+        toast(t('搜索完成，找到 ') + storeUI.total + t(' 款游戏'));
+      }
+    } else if (scope.view === 'apps') {
+      // 我的应用：只搜索应用列表
+      localSearchQuery = ''; localSearchIds = null; localSearchScope = '';
+      const candidates = appItems;
+      const hits = q && candidates.length ? await api.matchInitials(candidates.map(a => a.name || ''), q) : [];
+      localSearchQuery = q;
+      localSearchIds = q ? new Set(candidates.filter((_, i) => hits[i]).map(a => a.id)) : null;
+      localSearchScope = q ? 'apps' : '';
+      renderApps();
+      toast(t('搜索完成，找到 ') + (localSearchIds ? localSearchIds.size : appItems.length) + t(' 个应用'));
     } else {
-      storeUI.q = q;
-      storeUI.platform = '';
-      storeUI.page = 1;
-      await loadStoreList(true);
-      toast(t('搜索完成，找到 ') + storeUI.total + t(' 款游戏'));
+      // 我的游戏库 / 最近游玩 / 游戏收藏：只搜索当前页当前列表
+      localSearchQuery = ''; localSearchIds = null; localSearchScope = '';
+      const scopeKey = scope.view + ':' + (scope.filter || '');
+      const candidates = (currentView === scope.view && filter === (scope.filter || '')) ? visibleGames() : [];
+      const hits = q && candidates.length ? await api.matchInitials(candidates.map(g => g.name || ''), q) : [];
+      localSearchQuery = q;
+      localSearchIds = q ? new Set(candidates.filter((_, i) => hits[i]).map(g => g.id)) : null;
+      localSearchScope = q ? scopeKey : '';
+      render();
+      toast(t('搜索完成，找到 ') + visibleGames().length + t(' 款游戏'));
     }
   } catch (e) {
     toast(t('搜索失败：') + e.message);
@@ -3289,7 +3384,7 @@ async function loadPcList(force = false) {
   setStoreLoading('pc', true);
   let r;
   try {
-    r = await api.pcList(storeUI.pc.platform, storeUI.pc.q, storeUI.pc.installedOnly, storeUI.pc.page, storeUI.pc.pageSize);
+    r = await api.pcList(storeUI.pc.platform, storeUI.pc.q, storeUI.pc.installedOnly, storeUI.pc.page, storeUI.pc.pageSize, storeUI.pc.sort || 'default');
   } catch (e) {
     if (seq !== pcListSeq) return;
     grid.classList.remove('loading'); setStoreLoading('pc', false); storeUI.pc.loading = false;
