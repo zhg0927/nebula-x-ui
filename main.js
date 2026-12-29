@@ -430,10 +430,11 @@ function collectImportFiles(dir, out, depth) {
 }
 ipcMain.handle('games:pick-import', async (_, mode) => {
   const isFolder = mode === 'folder';
+  const isSingle = mode === 'single';
   const exts = Array.from(IMPORT_EXTS);
   const opts = {
     title: '导入游戏',
-    properties: isFolder ? ['openDirectory'] : ['openFile', 'multiSelections']
+    properties: isFolder ? ['openDirectory'] : (isSingle ? ['openFile'] : ['openFile', 'multiSelections'])
   };
   if (!isFolder) {
     opts.filters = [
@@ -451,6 +452,28 @@ ipcMain.handle('games:pick-import', async (_, mode) => {
     if (IMPORT_EXTS.has(path.extname(f).slice(1).toLowerCase())) files.push(f);
   }
   return { ok: true, files };
+});
+
+// 本地导入后的资料下载：模拟器游戏复用怀旧游戏商店下载完毕入库时的逻辑，
+// PC 游戏复用 PC 游戏商店下载完毕入库时的逻辑，保证与商店入库完全一致。
+ipcMain.handle('import:fetch-media', async (_, game, settings, lang) => {
+  try {
+    const cfg = settings || store.getSettings();
+    const g = game || {};
+    const targetLang = lang || media.readLanguage(cfg);
+    const target = store.getGames().find(x => x.id === g.id);
+    if (!target) return { ok: false, error: '游戏未在库中找到' };
+    const isRetro = !!(target.platformId && cores.PLATFORM_CORES[target.platformId]);
+    if (isRetro) {
+      const r = await storeOnline.fetchAndApplyRetroMedia(target, cfg, targetLang);
+      return { ok: !!r.mediaOk, path: 'retro', ...r };
+    }
+    const job = { phase: 'media', okCount: 0, warn: '' };
+    await pcStore.fetchAndApplyMedia(target, job, cfg, targetLang);
+    return { ok: !job.warn && !!job.okCount, path: 'pc', okCount: job.okCount || 0, warn: job.warn || '' };
+  } catch (e) {
+    return { ok: false, error: String(e.message || e).slice(0, 200) };
+  }
 });
 
 ipcMain.handle('games:export:path', (_, games, target) => {

@@ -4092,29 +4092,140 @@ function importPlatformOf(file) {
   return IMPORT_EXT_PLATFORM[ext] || 'pc';
 }
 
+// 导入后按平台分流下载资料：模拟器游戏走怀旧游戏商店入库链路，PC 游戏走 PC 游戏商店入库链路
+async function commitImportedGames(items) {
+  const existing = new Set(games.map(g => String(g.exePath || '').toLowerCase()));
+  const fresh = [];
+  let dup = 0;
+  for (const it of items) {
+    const key = String(it.path || '').toLowerCase();
+    if (!key || existing.has(key)) { dup++; continue; }
+    existing.add(key);
+    const plat = it.platformId || importPlatformOf(it.path);
+    const g = {
+      id: 'g' + Date.now() + Math.floor(Math.random() * 10000) + fresh.length,
+      name: String(it.name || '').trim() || String(it.path).split(/[\\/]/).pop().replace(/\.[^.]+$/, ''),
+      exePath: it.path, args: '', appId: '', cwd: '',
+      platformId: plat, platform: IMPORT_PLATFORM_NAME[plat] || 'PC',
+      favorite: false, lastPlayed: null, playtimeMinutes: 0, launchCount: 0,
+      addedAt: Date.now(), description: ''
+    };
+    games.push(g);
+    fresh.push(g);
+  }
+  if (!fresh.length) {
+    toast(t('没有新增游戏（已存在或文件无效）'));
+    return;
+  }
+  await api.saveGames(games);
+  closeModal();
+  selected = 0;
+  render();
+  toast(t('已导入 ') + fresh.length + t(' 款游戏') +
+    (dup ? (t('，跳过 ') + dup + t(' 个重复项')) : '') +
+    '，' + t('正在下载资料…'), true);
+
+  let okGames = 0, okCount = 0;
+  for (let i = 0; i < fresh.length; i++) {
+    toast(t('下载资料 ') + (i + 1) + '/' + fresh.length + '：' + fresh[i].name, true);
+    let r;
+    try { r = await api.importFetchMedia(fresh[i], settings, downloadLang()); }
+    catch (e) { r = { ok: false, error: e && e.message }; }
+    if (r && r.ok) { okGames++; okCount += (r.okCount || 0); }
+  }
+  games = await api.getGames();
+  render();
+  toast(t('资料下载完成：') + okGames + '/' + fresh.length + t(' 款游戏') + '，' + okCount + t(' 项素材') +
+    (okGames < fresh.length ? ('，' + (fresh.length - okGames) + t(' 款未找到资料，可在详情页手动补')) : ''));
+}
+
+// 手动添加游戏：直接弹框输入名称、选择游戏文件，旁边提供批量导入入口
 function openLocalImport() {
+  let picked = '';
+  let autoName = '';
+  const platOptions = () => IMPORT_PLATFORM_OPTIONS.map(([id, label]) =>
+    '<option value="' + id + '"' + (id === importPlatformOf(picked || 'a.exe') ? ' selected' : '') + '>' + escapeAttr(label) + '</option>').join('');
+  openModal(t('手动添加游戏'), `
+    <h2 style="font-size:14px;margin-bottom:10px">${escapeAttr(t('支持 PC 与全部怀旧游戏格式，选择后可自动下载资料'))}</h2>
+    <div class="form-grid" style="grid-template-columns:1fr">
+      <label>${escapeAttr(t('游戏名称'))}<input id="mi-name" type="text" data-input="text" placeholder="${escapeAttr(t('游戏名称'))}"></label>
+      <label>${escapeAttr(t('游戏文件'))}
+        <span class="mi-file-row">
+          <span id="mi-file" class="mi-file" title="">${escapeAttr(t('未选择游戏文件'))}</span>
+          <button class="btn" id="mi-pick" type="button">${escapeAttr(t('选择游戏文件'))}</button>
+        </span>
+      </label>
+      <label>${escapeAttr(t('平台'))}<select id="mi-plat" class="mi-plat">${platOptions()}</select></label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="mi-batch" type="button">${escapeAttr(t('批量导入'))}</button>
+      <button class="btn" id="mi-cancel" type="button">${escapeAttr(t('取消'))}</button>
+      <button class="btn primary" id="mi-save" type="button">${escapeAttr(t('导入'))}</button>
+    </div>
+  `);
+  $('#mi-pick').onclick = async () => {
+    let r;
+    try { r = await api.pickImport('single'); }
+    catch (e) { toast(t('导入失败：') + (e.message || t('未知错误'))); return; }
+    if (!r || !r.ok || !r.files || !r.files.length) return;
+    picked = r.files[0];
+    const base = String(picked).split(/[\\/]/).pop();
+    const nameEl = $('#mi-name');
+    if (!nameEl.value.trim() || nameEl.value.trim() === autoName) {
+      autoName = base.replace(/\.[^.]+$/, '');
+      nameEl.value = autoName;
+    }
+    const fileEl = $('#mi-file');
+    fileEl.textContent = base;
+    fileEl.title = picked;
+    $('#mi-plat').value = importPlatformOf(picked);
+    setFocus(nameEl);
+  };
+  $('#mi-batch').onclick = () => openBatchImport();
+  $('#mi-cancel').onclick = closeModal;
+  $('#mi-save').onclick = async () => {
+    const name = String($('#mi-name').value || '').trim();
+    if (!picked) { toast(t('请填写游戏名称和选择游戏文件')); return; }
+    if (!name) { toast(t('请填写游戏名称和选择游戏文件')); return; }
+    const btn = $('#mi-save');
+    setBtnLoading(btn, true);
+    try {
+      await commitImportedGames([{ name, path: picked, platformId: $('#mi-plat').value }]);
+    } finally { setBtnLoading(btn, false); }
+  };
+  setFocus($('#mi-name'));
+}
+
+// 批量导入：选择文件或文件夹后，列出游戏名称（可改）与游戏文件，再统一导入
+function openBatchImport() {
   let pending = [];
   const renderList = () => {
-    const box = $('#li-list');
+    const box = $('#bi-list');
     if (!box) return;
     if (!pending.length) {
       box.innerHTML = '<div class="li-empty">' + escapeAttr(t('未找到可导入的游戏文件')) + '</div>';
       return;
     }
-    box.innerHTML = pending.map((it, idx) =>
-      '<div class="li-row">' +
-        '<div class="li-name" title="' + escapeAttr(it.path) + '">' + escapeAttr(it.name) + '</div>' +
-        '<select class="li-plat" data-idx="' + idx + '">' +
-          IMPORT_PLATFORM_OPTIONS.map(([id, label]) =>
-            '<option value="' + id + '"' + (id === it.platformId ? ' selected' : '') + '>' + escapeAttr(label) + '</option>').join('') +
-        '</select>' +
-        '<button type="button" class="li-del" data-idx="' + idx + '" title="' + escapeAttr(t('移除')) + '">×</button>' +
-      '</div>'
-    ).join('');
-    $$('#li-list .li-plat').forEach(sel => {
+    box.innerHTML =
+      '<div class="bi-head"><span>' + escapeAttr(t('游戏名称')) + '</span><span>' + escapeAttr(t('游戏文件')) + '</span></div>' +
+      pending.map((it, idx) =>
+        '<div class="li-row bi-row">' +
+          '<input class="bi-name" type="text" data-input="text" data-idx="' + idx + '" value="' + escapeAttr(it.name) + '">' +
+          '<div class="bi-path" title="' + escapeAttr(it.path) + '">' + escapeAttr(it.path.split(/[\\/]/).pop()) + '</div>' +
+          '<select class="li-plat" data-idx="' + idx + '">' +
+            IMPORT_PLATFORM_OPTIONS.map(([id, label]) =>
+              '<option value="' + id + '"' + (id === it.platformId ? ' selected' : '') + '>' + escapeAttr(label) + '</option>').join('') +
+          '</select>' +
+          '<button type="button" class="li-del" data-idx="' + idx + '" title="' + escapeAttr(t('移除')) + '">×</button>' +
+        '</div>'
+      ).join('');
+    $$('#bi-list .bi-name').forEach(inp => {
+      inp.oninput = () => { pending[Number(inp.dataset.idx)].name = inp.value; };
+    });
+    $$('#bi-list .li-plat').forEach(sel => {
       sel.onchange = () => { pending[Number(sel.dataset.idx)].platformId = sel.value; };
     });
-    $$('#li-list .li-del').forEach(btn => {
+    $$('#bi-list .li-del').forEach(btn => {
       btn.onclick = () => { pending.splice(Number(btn.dataset.idx), 1); renderList(); };
     });
   };
@@ -4126,113 +4237,50 @@ function openLocalImport() {
       pending.push({ path: p, name: base.replace(/\.[^.]+$/, ''), platformId: importPlatformOf(p) });
     }
     renderList();
+    if (pending.length) setFocus($('#bi-save'));
   };
-  openModal(t('导入游戏'), `
-    <h2 style="font-size:14px;margin-bottom:10px">${escapeAttr(t('支持 PC 与全部怀旧游戏格式，选择后可自动下载资料'))}</h2>
+  openModal(t('批量导入游戏'), `
+    <h2 style="font-size:14px;margin-bottom:10px">${escapeAttr(t('选择游戏文件或文件夹，导入前可逐个修改游戏名称'))}</h2>
     <div class="modal-actions" style="justify-content:flex-start">
-      <button class="btn" id="li-files" type="button">${escapeAttr(t('选择游戏文件'))}</button>
-      <button class="btn" id="li-folder" type="button">${escapeAttr(t('选择文件夹'))}</button>
-      <button class="btn" id="li-manual" type="button">${escapeAttr(t('手动添加'))}</button>
+      <button class="btn" id="bi-files" type="button">${escapeAttr(t('选择游戏文件'))}</button>
+      <button class="btn" id="bi-folder" type="button">${escapeAttr(t('选择文件夹'))}</button>
     </div>
-    <div id="li-list" class="scan-list"></div>
+    <div id="bi-list" class="scan-list"></div>
     <div class="modal-actions">
-      <button class="btn" id="li-cancel" type="button">${escapeAttr(t('取消'))}</button>
-      <button class="btn primary" id="li-save" type="button">${escapeAttr(t('添加游戏并下载资料'))}</button>
+      <button class="btn" id="bi-cancel" type="button">${escapeAttr(t('取消'))}</button>
+      <button class="btn primary" id="bi-save" type="button">${escapeAttr(t('导入'))}</button>
     </div>
   `);
-  $('#li-files').onclick = async () => {
+  $('#bi-files').onclick = async () => {
     let r;
-    try { r = await api.pickImport('files'); } catch (e) { toast(t('导入失败：') + e.message); return; }
+    try { r = await api.pickImport('files'); }
+    catch (e) { toast(t('导入失败：') + (e.message || t('未知错误'))); return; }
     if (r && r.ok) addFiles(r.files);
   };
-  $('#li-folder').onclick = async () => {
+  $('#bi-folder').onclick = async () => {
     let r;
-    try { r = await api.pickImport('folder'); } catch (e) { toast(t('导入失败：') + e.message); return; }
+    try { r = await api.pickImport('folder'); }
+    catch (e) { toast(t('导入失败：') + (e.message || t('未知错误'))); return; }
     if (r && r.ok) {
       if (!r.files.length) toast(t('未找到可导入的游戏文件'));
       else addFiles(r.files);
     }
   };
-  $('#li-manual').onclick = () => openImport();
-  $('#li-cancel').onclick = closeModal;
-  $('#li-save').onclick = async () => {
-    const btn = $('#li-save');
+  $('#bi-cancel').onclick = closeModal;
+  $('#bi-save').onclick = async () => {
     if (!pending.length) { toast(t('未找到可导入的游戏文件')); return; }
+    const btn = $('#bi-save');
     setBtnLoading(btn, true);
-    const existing = new Set(games.map(g => String(g.exePath || '').toLowerCase()));
-    const fresh = [];
-    let dup = 0;
-    for (const it of pending) {
-      const key = it.path.toLowerCase();
-      if (existing.has(key)) { dup++; continue; }
-      existing.add(key);
-      const plat = it.platformId;
-      const g = {
-        id: 'g' + Date.now() + Math.floor(Math.random() * 10000) + fresh.length,
-        name: it.name, exePath: it.path, args: '', appId: '', cwd: '',
-        platformId: plat, platform: IMPORT_PLATFORM_NAME[plat] || 'PC',
-        favorite: false, lastPlayed: null, playtimeMinutes: 0, launchCount: 0,
-        addedAt: Date.now(), description: ''
-      };
-      games.push(g);
-      fresh.push(g);
-    }
-    if (!fresh.length) {
-      setBtnLoading(btn, false);
-      closeModal();
-      toast(t('没有新增游戏（已存在或文件无效）'));
-      return;
-    }
-    await api.saveGames(games);
-    setBtnLoading(btn, false);
-    closeModal();
-    selected = 0;
-    render();
-    toast(t('已导入 ') + fresh.length + t(' 款游戏') +
-      (dup ? (t('，跳过 ') + dup + t(' 个重复项')) : '') +
-      t('，正在下载资料并翻译为') + downloadLangLabel() + '…');
-    for (const g of fresh) await downloadMediaSilent(g);
+    try { await commitImportedGames(pending); }
+    finally { setBtnLoading(btn, false); }
   };
   renderList();
-  setFocus($('#li-files'));
+  setFocus($('#bi-files'));
 }
 
+// 手柄 X 键入口统一走「手动添加游戏」弹窗
 function openImport() {
-  openModal(t('手动导入游戏'), `
-    <h2 style="font-size:14px;margin-bottom:10px">手动添加</h2>
-    <div class="form-grid">
-      <label>游戏名称<input id="i-name" type="text" data-input="text"></label>
-      <label>启动程序<span class="input-row"><input id="i-exe" type="text" data-input="file"><button id="i-browse-native" class="mini-btn">浏览</button></span></label>
-    </div>
-    <div class="modal-actions"><button class="btn primary" id="i-save">添加游戏并下载资料</button></div>
-  `);
-
-  $('#i-browse-native').onclick = () => activatePathInput($('#i-exe'), 'file');
-  $('#i-save').onclick = async () => {
-    const btn = $('#i-save');
-    const name = $('#i-name').value.trim();
-    const exePath = $('#i-exe').value.trim();
-    if (!name || !exePath) { toast(t('请填写名称和启动程序')); return; }
-    setBtnLoading(btn, true);
-    const g = {
-      id: 'g' + Date.now() + Math.floor(Math.random() * 1000),
-      name, exePath,
-      args: '', appId: '',
-      cwd: '', platform: 'PC', favorite: false,
-      lastPlayed: null, playtimeMinutes: 0, launchCount: 0,
-      addedAt: Date.now(), description: ''
-    };
-    games.push(g);
-    await api.saveGames(games);
-    setBtnLoading(btn, false);
-    closeModal();
-    selected = 0;
-    render();
-    toast(t('已添加 ') + name + t('，正在下载资料并翻译为') + downloadLangLabel() + '…');
-    await downloadMediaSilent(g);
-  };
-
-  setFocus($('#i-name'));
+  openLocalImport();
 }
 
 function openPlatformScan() {

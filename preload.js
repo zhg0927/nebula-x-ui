@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('api', {
   exportGames: (games) => call('games:export', games),
   importGames: () => call('games:import'),
   pickImport: (mode) => call('games:pick-import', mode),
+  importFetchMedia: (game, settings, lang) => call('import:fetch-media', game, settings, lang),
 
   getSettings: () => call('settings:get'),
   saveSettings: (settings) => call('settings:save', settings),
