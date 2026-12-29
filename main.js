@@ -464,12 +464,17 @@ ipcMain.handle('import:fetch-media', async (_, game, settings, lang) => {
     const target = store.getGames().find(x => x.id === g.id);
     if (!target) return { ok: false, error: '游戏未在库中找到' };
     const isRetro = !!(target.platformId && cores.PLATFORM_CORES[target.platformId]);
+    // 本地导入严格按用户手动输入的游戏名查中文库，未命中再走 IGDB 翻译；保留原名
+    const importOpts = { localImport: true, kind: isRetro ? 'retro' : 'pc' };
     if (isRetro) {
-      const r = await storeOnline.fetchAndApplyRetroMedia(target, cfg, targetLang);
+      // 先按用户手动输入的游戏名查怀旧商店简体中文索引，未命中再由 fetchGameBundle 查 Bangumi / IGDB 翻译
+      const cn = targetLang === 'zh-CN' ? storeOnline.findChineseLocalized(target.name) : null;
+      const r = await storeOnline.fetchAndApplyRetroMedia(target, cfg, targetLang, null,
+        Object.assign({}, importOpts, cn || {}));
       return { ok: !!r.mediaOk, path: 'retro', ...r };
     }
     const job = { phase: 'media', okCount: 0, warn: '' };
-    await pcStore.fetchAndApplyMedia(target, job, cfg, targetLang);
+    await pcStore.fetchAndApplyMedia(target, job, cfg, targetLang, importOpts);
     return { ok: !job.warn && !!job.okCount, path: 'pc', okCount: job.okCount || 0, warn: job.warn || '' };
   } catch (e) {
     return { ok: false, error: String(e.message || e).slice(0, 200) };
