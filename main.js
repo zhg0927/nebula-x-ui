@@ -76,6 +76,22 @@ const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/zhg0927/nebula-x-u
 
 let win = null;
 
+// 把全屏前端可靠恢复到前台：游戏（尤其 RetroArch 全屏）关闭后，Windows 会把焦点交给桌面或其他窗口，
+// 仅 restore/show/focus 可能被系统前台锁拦截（窗口已显示但压在下面）。短暂置顶再取消以强制抢到 Z 序顶部。
+function bringFront() {
+  if (!win || win.isDestroyed()) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.setAlwaysOnTop(true);
+  win.focus();
+  setTimeout(() => {
+    if (win && !win.isDestroyed()) {
+      win.setAlwaysOnTop(false);
+      if (!win.isFocused()) win.focus();
+    }
+  }, 350);
+}
+
 protocol.registerSchemesAsPrivileged([
   { scheme: 'media', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } },
   { scheme: 'storecover', privileges: { bypassCSP: true, supportFetchAPI: true, standard: true } },
@@ -86,11 +102,7 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    if (win) {
-      if (win.isMinimized()) win.restore();
-      win.show();
-      win.focus();
-    }
+    bringFront();
   });
 }
 
@@ -164,10 +176,7 @@ function createWindow() {
   }
 
   win.loadFile(path.join(__dirname, 'src', 'index.html'));
-  win.once('ready-to-show', () => {
-    win.show();
-    win.focus();
-  });
+  win.once('ready-to-show', () => bringFront());
   win.on('closed', () => { win = null; });
 }
 
@@ -278,7 +287,7 @@ app.whenReady().then(() => {
     toast('已返回桌面，按 Ctrl+Alt+F 回到前端');
   });
   globalShortcut.register('Ctrl+Alt+F', () => {
-    if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+    bringFront();
   });
   globalShortcut.register('Ctrl+Alt+E', () => {
     launcher.openExplorer();
@@ -544,6 +553,7 @@ async function launchEmulator(game) {
       target.launchCount = (target.launchCount || 0) + 1;
       store.saveGames(games);
     }
+    bringFront();
     if (win && !win.isDestroyed()) win.webContents.send('game:exited', { id: game.id, minutes, error });
     if (!error) notify('游戏已关闭', (game.name || '游戏') + ' 本次游玩约 ' + minutes + ' 分钟');
   }, () => {
@@ -571,6 +581,7 @@ ipcMain.handle('game:launch', async (_, game) => {
       target.launchCount = (target.launchCount || 0) + 1;
       store.saveGames(games);
     }
+    bringFront();
     if (win && !win.isDestroyed()) {
       win.webContents.send('game:exited', { id: game.id, minutes, error });
     }
@@ -1034,7 +1045,7 @@ ipcMain.handle('app:export-log', async () => {
 });
 ipcMain.handle('app:minimize', () => { if (win) win.minimize(); return { ok: true }; });
 ipcMain.handle('app:desktop', () => { if (win) win.hide(); return { ok: true }; });
-ipcMain.handle('app:front', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } return { ok: true }; });
+ipcMain.handle('app:front', () => { bringFront(); return { ok: true }; });
 ipcMain.handle('app:explorer', () => ({ ok: launcher.openExplorer() }));
 ipcMain.handle('app:notify', (_, title, body) => { notify(title, body); return { ok: true }; });
 

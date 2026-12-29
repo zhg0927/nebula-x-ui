@@ -7420,8 +7420,9 @@ async function init() {
   });
   api.onGameExited(async (p) => {
     clearLaunchingUI();
-    games = await api.getGames();
+    // 先把前端恢复并抢到前台，再刷新游戏数据，避免资料读取延迟导致主界面迟迟不弹回
     await api.showFrontend();
+    games = await api.getGames();
     render();
     toast(p.error ? t('游戏启动异常：') + p.error : t('游戏已关闭，本次游玩约 ') + p.minutes + t(' 分钟'));
   });
