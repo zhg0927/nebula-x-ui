@@ -984,15 +984,18 @@
 }
 :root[data-theme="dark"] #view-settings .set-row input[type="checkbox"]:checked::after { background: #000000 !important; }
 :root[data-theme="light"] #view-settings .set-row input[type="checkbox"]:checked::after { background: #FFFFFF !important; }
-:root[data-theme="dark"] #view-store .store-card .store-have.downloaded,
-:root[data-theme="dark"] #view-store .store-card .store-have.in-library,
-:root[data-theme="light"] #view-store .store-card .store-have.downloaded,
-:root[data-theme="light"] #view-store .store-card .store-have.in-library {
-  background: var(--t-accent-bg) !important;
-  border-color: var(--t-border) !important;
+:root[data-theme="dark"] #view-store .store-card .store-have {
+  background: rgba(0, 0, 0, .62) !important;
+  border-color: rgba(255, 255, 255, .32) !important;
+  color: #FFFFFF !important;
 }
-:root[data-theme="dark"] #view-store .store-card .store-have svg,
-:root[data-theme="light"] #view-store .store-card .store-have svg { color: #FFFFFF !important; }
+:root[data-theme="light"] #view-store .store-card .store-have {
+  background: rgba(255, 255, 255, .84) !important;
+  border-color: rgba(17, 20, 24, .26) !important;
+  color: #111418 !important;
+}
+:root[data-theme="dark"] #view-store .store-card .store-have svg { color: #93faf7 !important; }
+:root[data-theme="light"] #view-store .store-card .store-have svg { color: #167a9c !important; }
 :root[data-theme="dark"] .pc-dl-progress,
 :root[data-theme="light"] .pc-dl-progress {
   background: var(--t-surface-2) !important;
@@ -1089,14 +1092,19 @@
   color: #111418 !important;
   text-shadow: none !important;
 }
-:root[data-theme="dark"] .game-card .fav-star,
-:root[data-theme="light"] .game-card .fav-star,
-:root[data-theme="dark"] #grid.favorites-mode .game-card.selected .fav-star,
-:root[data-theme="light"] #grid.favorites-mode .game-card.selected .fav-star {
-  color: var(--t-text) !important;
-  background: transparent !important;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .6) !important;
+:root[data-theme="dark"] .game-card .card-focus-check,
+:root[data-theme="dark"] .game-card .fav-star {
+  background: rgba(0, 0, 0, .6) !important;
+  border-color: rgba(255, 255, 255, .32) !important;
 }
+:root[data-theme="light"] .game-card .card-focus-check,
+:root[data-theme="light"] .game-card .fav-star {
+  background: rgba(255, 255, 255, .88) !important;
+  border-color: rgba(17, 20, 24, .26) !important;
+}
+:root[data-theme="light"] .game-card .card-focus-check svg { stroke: #111418 !important; }
+:root[data-theme="dark"] .game-card .fav-star svg,
+:root[data-theme="light"] .game-card .fav-star svg { fill: #FF4FD8 !important; }
 
 /* 网络页：状态条 / 开关 / 实时速率图 */
 :root[data-theme="dark"] #view-settings .set-panel[data-panel="network"] .nx-net-top,

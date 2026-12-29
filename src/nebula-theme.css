@@ -452,7 +452,31 @@ body {
   text-shadow: 0 2px 6px rgba(0, 0, 0, .85);
   pointer-events: none;
 }
-.game-card .fav-star { top: 8px; right: 10px; font-size: 18px; color: var(--accent3); }
+/* 封面左上角对勾（仅焦点时）/ 右上角爱心（收藏标志）：圆形磨砂徽章 */
+.game-card .card-focus-check,
+.game-card .fav-star {
+  position: absolute; z-index: 4;
+  display: flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; box-sizing: border-box;
+  border-radius: 50%;
+  background: rgba(10, 12, 24, .58);
+  border: 1px solid rgba(255, 255, 255, .34);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .38);
+  pointer-events: none;
+}
+.game-card .card-focus-check { top: 10px; left: 10px; display: none; }
+.game-card .card-focus-check svg {
+  width: 18px; height: 18px; fill: none; stroke: #FFFFFF;
+  stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.game-card.selected .card-focus-check,
+.game-card.gp-focus .card-focus-check { display: flex; }
+.game-card .fav-star { top: 10px; right: 10px; }
+.game-card .fav-star svg {
+  width: 17px; height: 17px; fill: #FF4FD8; stroke: none;
+  filter: drop-shadow(0 0 5px rgba(255, 79, 216, .55));
+}
 .game-card .plat-badge {
   top: 8px; left: 8px;
   height: 19px; border-radius: 999px;
@@ -477,22 +501,7 @@ body {
   outline: none !important; border: none !important; box-shadow: none !important;
 }
 .game-card.selected .name, .game-card.gp-focus .name { color: #fff; }
-/* 选中卡片左上角「已入库」小标志，替代白色圆形对勾 */
-.game-card .card-have-mark {
-  position: absolute; top: 8px; left: 8px; z-index: 3;
-  display: none; align-items: center;
-  height: 22px; padding: 0 9px;
-  border-radius: 6px;
-  background: rgba(19, 123, 193, .92);
-  border: 1px solid rgba(147, 250, 247, .45);
-  color: #FFFFFF;
-  font-size: 11px; font-weight: 700; line-height: 1;
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
-  pointer-events: none;
-}
-.game-card.selected .card-have-mark { display: inline-flex; }
-#grid .game-card .plat-badge, #grid .game-card .fav-star { display: none; }
+#grid .game-card .plat-badge { display: none; }
 .sort-opts { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
 .empty, .empty .empty { color: var(--muted); font-size: 15px; line-height: 1.8; }
 .empty b { color: var(--accent2); }

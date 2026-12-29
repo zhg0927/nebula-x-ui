@@ -1680,13 +1680,26 @@ function makeCoverNodes(g) {
   ph.textContent = (g.name || '?').slice(0, 1).toUpperCase();
   ph.style.display = 'none';
   img.onerror = () => { img.remove(); ph.style.display = 'flex'; };
-  const haveMark = document.createElement('span');
-  haveMark.className = 'card-have-mark';
-  haveMark.textContent = t('已入库');
+  // 左上角圆形对勾：仅当前焦点落在卡片上时显示（参考 Switch 封面焦点样式）
+  const focusCheck = document.createElement('span');
+  focusCheck.className = 'card-focus-check';
+  focusCheck.setAttribute('aria-hidden', 'true');
+  focusCheck.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.8 7.5"/></svg>';
   coverWrap.appendChild(img);
   coverWrap.appendChild(ph);
-  coverWrap.appendChild(haveMark);
+  coverWrap.appendChild(focusCheck);
   return coverWrap;
+}
+
+// 右上角圆形粉紫爱心：收藏标志（游戏库 / 最近游玩 / 游戏收藏统一显示）
+function appendFavHeart(coverWrap, g) {
+  if (!coverWrap || !g || !g.favorite) return;
+  const heart = document.createElement('span');
+  heart.className = 'fav-star';
+  heart.title = t('已收藏');
+  heart.setAttribute('aria-hidden', 'true');
+  heart.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 20.6s-7.4-4.7-9.5-9.1C.7 8 2.6 4.4 6.1 4.05c2.05-.2 3.75.85 4.65 2.2h.5c.9-1.35 2.6-2.4 4.65-2.2 3.5.35 5.4 3.95 3.6 7.45-2.1 4.4-9.5 9.1-9.5 9.1z"/></svg>';
+  coverWrap.appendChild(heart);
 }
 
 function renderRecentMode(grid, list) {
@@ -1695,7 +1708,9 @@ function renderRecentMode(grid, list) {
   shown.forEach((g, i) => {
     const card = document.createElement('div');
     card.className = 'game-card ' + (i === selected ? 'recent-hero selected' : 'recent-row');
-    card.appendChild(makeCoverNodes(g));
+    const coverWrap = makeCoverNodes(g);
+    appendFavHeart(coverWrap, g);
+    card.appendChild(coverWrap);
     if (i === selected) {
       const pct = recentPct(g, maxPlay);
       const shade = document.createElement('div');
@@ -1774,13 +1789,7 @@ function renderGrid() {
       name.className = 'name';
       name.textContent = g.name || t('未命名');
       card.appendChild(name);
-      if (g.favorite) {
-        const star = document.createElement('div');
-        star.className = 'fav-star';
-        star.textContent = '♥';
-        star.title = t('已收藏');
-        card.querySelector('.cover-wrap').appendChild(star);
-      }
+      appendFavHeart(card.querySelector('.cover-wrap'), g);
       card.onclick = () => { setSelected(i, false); setFocus(card); openDetail(g); };
       grid.appendChild(card);
     });
@@ -2306,20 +2315,22 @@ function deleteFocusedApp() {
 
 /* ---------- 在线游戏商店 ---------- */
 
-// 商店卡片状态小标志：已下载（未入库）/ 已入库，替代原先的对勾角标
+// 商店卡片状态角标：磨砂玻璃胶囊 + 线性图标 + 文案（已下载 / 已入库）
 function appendStoreHaveMarks(card, it) {
   if (it.have || it.installed) {
     const dl = document.createElement('span');
     dl.className = 'store-have downloaded';
     dl.title = t('已下载，未入库（点击入库）');
-    dl.textContent = t('已下载');
+    dl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 18h14"/></svg><span>' +
+      escapeAttr(t('已下载')) + '</span>';
     card.appendChild(dl);
   }
   if (it.inLibrary) {
     const lib = document.createElement('span');
     lib.className = 'store-have in-library';
     lib.title = t('已下载并入库');
-    lib.textContent = t('已入库');
+    lib.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.8 7.5"/></svg><span>' +
+      escapeAttr(t('已入库')) + '</span>';
     card.appendChild(lib);
   }
 }

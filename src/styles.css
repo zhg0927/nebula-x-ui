@@ -205,7 +205,6 @@ kbd, .pad-key {
 .game-card .cover-ph { flex: 0 0 auto; width: var(--cover-w); height: var(--cover-h); border-radius: 2px; background: linear-gradient(150deg, #4a4a4a, #333); display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 400; color: #8a8a8a; border: 0 solid transparent; }
 .game-card .name { display: none; }
 .game-card.selected .cover, .game-card.selected .cover-ph { border-width: 4px; border-color: var(--accent2); box-shadow: 0 8px 24px rgba(0,0,0,.55); }
-.game-card .fav-star { position: absolute; top: 6px; right: 9px; z-index: 2; color: var(--fav-star); font-size: 24px; line-height: 1; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.8); pointer-events: none; }
 /* 封面容器：让主机徽标精确贴合封面左上角 */
 .game-card .cover-wrap { position: relative; flex: 0 0 auto; width: var(--cover-w); height: var(--cover-h); }
 .game-card .cover-wrap .cover, .game-card .cover-wrap .cover-ph { width: 100%; height: 100%; }
@@ -777,13 +776,6 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .store-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 .store-card .name { min-height: 16px; font-size: 12px; font-weight: 600; line-height: 16px; color: #dfe4ec; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .store-desc { font-size: 10px; font-weight: 600; color: #8b95a4; line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.store-have { flex: 0 0 auto; width: 22px; height: 22px; margin-right: 2px; display: inline-flex; align-items: center; justify-content: center; }
-.store-have svg { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.store-have.downloaded { color: #ffb84d; }
-.store-have.downloaded svg rect { fill: rgba(255,184,77,.14); }
-.store-have.in-library { color: #59d98a; }
-.store-have.in-library svg .mark-bg { fill: currentColor; stroke: none; }
-.store-have.in-library svg .mark-tick { stroke: #1d2e25; stroke-width: 2.6; }
 .store-card.gp-focus { z-index: 3; outline: none !important; background: rgba(147,250,247,.09); border-color: var(--accent2); box-shadow: 0 0 0 2px rgba(147,250,247,.24), 0 0 6px rgba(147,250,247,.22); }
 .store-empty { grid-column: 1 / -1; grid-row: 1 / -1; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-size: 14px; font-weight: 500; padding: 10px; }
 .store-pager { flex: 0 0 auto; display: none; align-items: center; justify-content: center; gap: 7px; padding: 0 0 8px; }
