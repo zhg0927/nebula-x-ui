@@ -51,19 +51,19 @@
   /* 右下角常驻退出按钮：恢复 EJS 原右下角退出入口，点击走统一确定/取消确认弹窗 */
   #nx-emu-quit {
     position: fixed; right: 22px; bottom: 22px; z-index: 10010;
-    display: none; flex-direction: column; align-items: center; justify-content: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 6px; width: 92px; height: 92px; box-sizing: border-box;
-    border: 1px solid rgba(255, 255, 255, .2); border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .24); border-radius: 14px;
     background: rgba(20, 24, 34, .9); color: #e8edf5;
     font-size: 13px; font-weight: 600; cursor: pointer;
     box-shadow: 0 8px 24px rgba(0, 0, 0, .6);
     padding: 8px 6px; outline: none;
   }
-  body.nx-ejs-quit-ready #nx-emu-quit { display: flex; }
   body.nx-ejs-menu-open #nx-emu-quit,
   body.nx-ejs-exit-confirm-open #nx-emu-quit { display: none !important; }
   #nx-emu-quit:hover { background: rgba(37, 45, 64, .95); color: #fff; border-color: rgba(147, 250, 247, .55); }
-  #nx-emu-quit svg { width: 26px; height: 26px; flex: 0 0 26px; }
+  #nx-emu-quit svg { width: 28px; height: 28px; flex: 0 0 28px; fill: none; stroke: #e8edf5; stroke-width: 30; stroke-linecap: round; stroke-linejoin: round; }
+  #nx-emu-quit .nx-ejs-quit-text,
   #nx-emu-quit .ejs_menu_text,
   #nx-emu-quit .ejs_menu_text_right {
     position: static !important; display: block !important; float: none !important;
@@ -258,6 +258,10 @@
 </head>
 <body>
 <div id="game"></div>
+<button type="button" id="nx-emu-quit" aria-label="退出模拟器">
+  <svg viewBox="0 0 448 512" aria-hidden="true"><path d="M160 96H96c-17.7 0-32 14.3-32 32v256c0 17.7 14.3 32 32 32h64"/><path d="M224 256h160"/><path d="M320 176l64 80-64 80"/></svg>
+  <span class="nx-ejs-quit-text">退出模拟器</span>
+</button>
 <div id="loading"><div class="spin"></div><div class="msg" id="lmsg">正在加载内核…</div><div class="sub" id="lsub">首次加载可能需要几秒</div></div>
 <div id="err"><b id="etitle">启动失败</b><p id="emsg"></p><button id="ebtn">返回游戏库</button></div>
 <script>
@@ -469,6 +473,14 @@
       syncMenuFocus(emu);
       if (backToMenu && exitBtnEl && isShown(exitBtnEl)) setMenuFocus(exitBtnEl);
     }
+    // 右下角退出按钮是页面静态元素：不依赖 EJS 实例创建，页面加载即显示并可点击
+    const quitBtnEl = document.getElementById('nx-emu-quit');
+    if (quitBtnEl) {
+      quitBtnEl.addEventListener('click', ev => {
+        ev.stopPropagation();
+        openExitConfirm(window.EJS_emulator);
+      });
+    }
     // 启动即执行：彻底删除原触摸菜单条与唤出入口，把按钮重排为中央方形网格
     const ensureEjsMenuLayout = emu => {
       if (menuLayoutDone || !emu || !emu.elements || !emu.elements.menu) return;
@@ -505,19 +517,6 @@
       const sb = bb.settings && bb.settings[0];
       settingsBtnEl = Array.isArray(sb) ? sb[0] : sb;
       const nativeExitBtn = pickBtn(bb.exit);
-      // 右下角常驻退出按钮：复用 EJS 原生退出按钮（图标 + 文案），点击走统一确定/取消确认弹窗
-      if (nativeExitBtn && !document.getElementById('nx-emu-quit')) {
-        const quitBtn = nativeExitBtn.cloneNode(true);
-        quitBtn.id = 'nx-emu-quit';
-        quitBtn.className = 'nx-ejs-quit-btn';
-        quitBtn.setAttribute('type', 'button');
-        quitBtn.addEventListener('click', ev => {
-          ev.stopPropagation();
-          openExitConfirm(emu);
-        });
-        document.body.appendChild(quitBtn);
-        document.body.classList.add('nx-ejs-quit-ready');
-      }
       [...bar.querySelectorAll('.ejs_menu_button')]
         .filter(btn => !removedBtns.has(btn) && !btn.closest('#ejs_disksMenu'))
         .forEach(btn => {
@@ -793,8 +792,6 @@
       const emu = window.EJS_emulator;
       if (!emu) return;
       ensureEjsMenuLayout(emu);
-      // EJS 实例就绪即显示右下角退出按钮，不依赖 emu.started（部分内核/阶段该值一直为 false）
-      document.body.classList.add('nx-ejs-quit-ready');
       if (!emu.settingsLoaded) return;
       ensureGamepadSelection(emu);
       installMenuGamepad(emu);
