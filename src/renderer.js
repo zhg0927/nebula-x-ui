@@ -899,19 +899,44 @@ function navigate(dir) {
     return;
   }
 
-  // 模拟器配置：左核心类别 + 右当前核心/其他可下载核心/下载本类别内核，双列焦点互不串跳；
-  // 上下键逐项移动并由 ensureSettingsFocusVisible 滚动内层列表，左右键在两列间切换
+  // 模拟器配置：顶部「一键下载常用内核 / 安装运行环境（重新安装）」→ 左核心类别 + 右核心列表/下载本类别内核
+  // 顶部两个按钮与下方双列互相可达，双列内上下逐项移动，左右键在两列间切换
   if (currentView === 'settings' && !overlayOpen() && focusEl) {
+    const commonBtn = $('#cores-download-common');
+    const rtBtn = $('#cores-rt-btn');
+    const inCoresTop = focusEl === commonBtn || focusEl === rtBtn;
     const inEmuList = !!focusEl.closest('#emu-list');
     const inEmuDetail = !!focusEl.closest('.emu-detail');
-    if (inEmuList || inEmuDetail) {
+    if (inCoresTop || inEmuList || inEmuDetail) {
       const cards = $$('#emu-list .emu-card').filter(isShown);
       const rows = $$('#emu-rows .emu-row').filter(isShown);
       const catBtn = $('#cores-download-cat');
+      const activeCard = $('#emu-list .emu-card.active') || cards[0];
+      const firstRight = rows[0] || catBtn;
+      const topTarget = (rtBtn && !rtBtn.disabled) ? rtBtn : commonBtn;
+      if (inCoresTop) {
+        if (focusEl === commonBtn) {
+          if (topTarget && topTarget !== commonBtn && (dir === 'down' || dir === 'left' || dir === 'right')) setFocus(topTarget);
+          else if (dir === 'down') { const t = activeCard || firstRight; if (t) setFocus(t); }
+          return;
+        }
+        if (dir === 'up' || dir === 'left') {
+          if (commonBtn) setFocus(commonBtn);
+          return;
+        }
+        if (dir === 'down') { const t = activeCard || firstRight; if (t) setFocus(t); }
+        return;
+      }
       if (inEmuList) {
-        if (dir === 'up' || dir === 'down') {
+        if (dir === 'up') {
           const i = cards.indexOf(focusEl);
-          const ni = i + (dir === 'down' ? 1 : -1);
+          if (i <= 0) { if (topTarget) setFocus(topTarget); }
+          else setFocus(cards[i - 1]);
+          return;
+        }
+        if (dir === 'down') {
+          const i = cards.indexOf(focusEl);
+          const ni = i + 1;
           if (ni >= 0 && ni < cards.length) setFocus(cards[ni]);
           return;
         }
@@ -933,6 +958,7 @@ function navigate(dir) {
         if (ri >= 0) {
           const ni = ri + (dir === 'down' ? 1 : -1);
           if (ni >= 0 && ni < rightItems.length) setFocus(rightItems[ni]);
+          else if (dir === 'up' && ri === 0 && topTarget) setFocus(topTarget);
           return;
         }
         if (rows[0]) setFocus(rows[0]);
