@@ -478,7 +478,7 @@ ipcMain.handle('import:fetch-media', async (_, game, settings, lang) => {
       // 复用 retroMediaOpts（源站简体中文简介 + 英文 slug 对齐 IGDB/Steam 素材与截图），
       // 仅保留用户手动输入的游戏名不改；未命中商店条目时同样走商店自带回退流程。
       const item = await storeOnline.findStoreItemByName(target.name, targetLang);
-      const retroOpts = Object.assign({ keepName: true },
+      const retroOpts = Object.assign({ keepName: true, localImport: true, kind: 'retro' },
         item ? storeOnline.retroMediaOpts(item, targetLang) : {});
       const r = await storeOnline.fetchAndApplyRetroMedia(target, cfg, targetLang, null, retroOpts);
       return { ok: !!r.mediaOk, path: 'retro', ...r };
