@@ -521,17 +521,25 @@ async function launchEmulator(game) {
   const launchStatus = (text) => {
     if (win && !win.isDestroyed()) win.webContents.send('launch:status', text);
   };
+  // 自动安装本体/核心的 jobId 告知前端，纳入跨页面常驻进度跟踪；下载完全在主进程后台执行，
+  // 切换页面不会取消或暂停，直到本体与核心就绪后继续启动游戏
+  const stamp = Date.now().toString(36);
+  const runtimeJob = 'auto-runtime-' + stamp;
+  const coreJob = 'auto-core-' + stamp;
+  if (win && !win.isDestroyed()) {
+    win.webContents.send('launch:jobs', { runtimeJob, coreJob, core: resolved.core });
+  }
   // 首次游玩自动安装 RetroArch 本体，做到「打开就玩」
   if (!cores.runtimeStatus().ok) {
     launchStatus('首次运行：正在安装 RetroArch 运行环境（约 61MB），请稍候');
-    const ins = await cores.installRuntime();
+    const ins = await cores.installRuntime(false, runtimeJob);
     if (!ins.ok) {
       return { ok: false, error: 'RetroArch 运行环境安装失败：' + (ins.error || '请到 设置 → 模拟器配置 重试') };
     }
   }
   if (!resolved.status.upToDate) {
     launchStatus('首次运行：正在下载「' + resolved.core + '」核心，请稍候');
-    const ens = await cores.ensureCore(resolved.core);
+    const ens = await cores.ensureCore(resolved.core, coreJob);
     if (!ens.ok) {
       return { ok: false, error: '核心「' + resolved.core + '」准备失败：' + (ens.error || '请到 设置 → 模拟器配置 下载') };
     }

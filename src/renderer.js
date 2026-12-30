@@ -37,6 +37,9 @@ const storeUI = {
   },
   dl: { jobs: [], pollTimer: 0, rotateTimer: 0, showIndex: 0 }
 };
+// 跨页面常驻下载进度跟踪：所有下载都在主进程后台执行，切换视图不会取消或暂停；
+// 这里汇总 RetroArch 本体/核心下载与商店游戏下载，在任意页面展示实时进度
+const globalDl = { coreJobs: [], timer: 0 };
 let storeSearching = false; // 电视式搜索进行中：全屏转圈并屏蔽所有操作
 let storeListSeq = 0; // 怀旧商店列表请求序号，防止快速翻页时旧响应覆盖新页
 let pcListSeq = 0;    // PC 商店列表请求序号，同上
@@ -1925,6 +1928,8 @@ function switchView(view) {
   if (view === 'study') ensureStudyBrowser();
   if (view === 'apps') loadApps();
   updateGpHint();
+  // 切换页面不中断任何后台下载；确保跨页面进度浮层与轮询始终在跑
+  globalDlStart();
   if (changed && !overlayOpen()) { clearFocus(); setFocus(defaultFocus()); }
 }
 
@@ -3127,6 +3132,58 @@ function updateDownloadEntryBadge(active) {
     badge.classList.toggle('hidden', !active.length);
   });
 }
+function globalDlRender(items) {
+  const box = $('#nx-dl-status');
+  if (!box) return;
+  if (!items || !items.length) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  const cur = items[0];
+  const head = box.querySelector('.nx-dl-count');
+  const pctEl = box.querySelector('.nx-dl-pct');
+  const nameEl = box.querySelector('.nx-dl-name');
+  const stageEl = box.querySelector('.nx-dl-stage');
+  const bar = box.querySelector('.nx-dl-bar i');
+  if (head) head.textContent = t('下载中') + (items.length > 1 ? ' · ' + items.length : '');
+  if (nameEl) nameEl.textContent = cur.name;
+  if (stageEl) stageEl.textContent = cur.stage + (items.length > 1 ? ' · +' + (items.length - 1) : '');
+  if (pctEl) pctEl.textContent = Math.round(cur.pct) + '%';
+  if (bar) bar.style.width = Math.min(100, cur.pct) + '%';
+}
+function globalDlRegister(jobId, label) {
+  if (!jobId) return;
+  if (!globalDl.coreJobs.some(x => x.id === jobId)) globalDl.coreJobs.push({ id: jobId, label: label || '' });
+  globalDlStart();
+}
+function globalDlStart() {
+  if (globalDl.timer) return;
+  const tick = async () => {
+    const coreItems = [];
+    for (const item of globalDl.coreJobs.slice()) {
+      try {
+        const p = await api.coresProgress(item.id);
+        if (!p || p.phase === 'unknown' || p.phase === 'done' || p.phase === 'error') {
+          globalDl.coreJobs = globalDl.coreJobs.filter(x => x.id !== item.id);
+          continue;
+        }
+        const total = Number(p.total) || 0, got = Number(p.got) || 0;
+        coreItems.push({
+          name: item.label || p.core || t('内核下载'),
+          stage: p.phase === 'extracting' ? t('解压中') : t('下载中'),
+          pct: total ? Math.min(100, got / total * 100) : 0
+        });
+      } catch (e) { /* ignore */ }
+    }
+    const storeItems = storeUI.dl.jobs.filter(dlActive).map(j => ({
+      name: j.name || t('游戏下载'),
+      stage: dlTickerStatus(j),
+      pct: Math.max(0, Math.min(100, Number(j.progress) || 0))
+    }));
+    const all = coreItems.concat(storeItems);
+    globalDlRender(all);
+    globalDl.timer = all.length ? setTimeout(tick, 400) : 0;
+  };
+  globalDl.timer = setTimeout(tick, 100);
+}
 function renderDlQueueCard() {
   const box = $('#dl-queue-card');
   if (!box) return;
@@ -3173,6 +3230,7 @@ function renderDlQueueCard() {
   track.style.transform = 'translateY(-' + (idx * 32) + 'px)';
 }
 function dlStartPoll() {
+  globalDlStart();
   if (storeUI.dl.pollTimer) return;
   const tick = async () => {
     const active = storeUI.dl.jobs.filter(dlActive);
@@ -4010,6 +4068,7 @@ function openCoresModal() {
 }
 
 function coresProgressShow(jobId) {
+  globalDlRegister(jobId);
   const box = $('#cores-progress');
   if (!box) return;
   box.classList.remove('hidden');
@@ -7412,6 +7471,12 @@ async function init() {
   // 首次安装 RetroArch / 下载核心期间，把常驻提示更新为明确进度，避免误判为卡死
   if (api.onLaunchStatus) api.onLaunchStatus(text => {
     if (launchingGame && text) toast(text, true);
+  });
+  // 游戏库首次启动时自动下载 RetroArch 本体/核心：登记 jobId，切到任意页面都能看到进度并持续下载至完成
+  if (api.onLaunchJobs) api.onLaunchJobs((p) => {
+    if (!p) return;
+    if (p.runtimeJob) globalDlRegister(p.runtimeJob, 'RetroArch 运行环境');
+    if (p.coreJob) globalDlRegister(p.coreJob, '游戏核心「' + (p.core || '') + '」');
   });
   // 游戏进程真正启动后：停止开始游戏按钮转圈、关闭常驻提示，并把 UI 前端隐藏让出屏幕
   if (api.onGameStarted) api.onGameStarted(() => {

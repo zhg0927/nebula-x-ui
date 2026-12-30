@@ -1420,3 +1420,34 @@ select option, select optgroup { background: #000; color: #fff; }
   background: #0078d4; color: #fff;
   outline: none !important; box-shadow: none !important; filter: none;
 }
+
+/* 跨页面常驻下载进度浮层：游戏、核心、RetroArch 本体下载均不随页面切换中断，任意页面可见实时进度 */
+#nx-dl-status {
+  position: absolute; right: 24px; bottom: 124px; z-index: 35;
+  width: 336px; box-sizing: border-box; padding: 10px 14px;
+  background: rgba(20, 14, 44, .92);
+  border: 1px solid rgba(147, 250, 247, .34);
+  border-radius: 12px; box-shadow: 0 8px 26px rgba(0, 0, 0, .45);
+  backdrop-filter: blur(8px); pointer-events: none;
+}
+#nx-dl-status.hidden { display: none !important; }
+#nx-dl-status .nx-dl-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; font-weight: 700; color: #93faf7; margin-bottom: 4px;
+}
+#nx-dl-status .nx-dl-name {
+  font-size: 13px; font-weight: 700; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#nx-dl-status .nx-dl-stage {
+  font-size: 11px; color: #b8c0d4; margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#nx-dl-status .nx-dl-bar {
+  height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .14);
+  margin-top: 7px; overflow: hidden;
+}
+#nx-dl-status .nx-dl-bar i {
+  display: block; height: 100%; width: 0; border-radius: 999px;
+  background: linear-gradient(90deg, #7b5cff, #93faf7); transition: width .25s;
+}
