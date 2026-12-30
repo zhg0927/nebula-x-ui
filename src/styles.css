@@ -1421,16 +1421,27 @@ select option, select optgroup { background: #000; color: #fff; }
   outline: none !important; box-shadow: none !important; filter: none;
 }
 
-/* 跨页面常驻下载进度浮层：游戏、核心、RetroArch 本体下载均不随页面切换中断，任意页面可见实时进度 */
+/* 跨页面常驻下载进度浮层：游戏、核心、RetroArch 本体下载均不随页面切换中断，每个任务独立一个进度框 */
 #nx-dl-status {
   position: absolute; right: 24px; bottom: 124px; z-index: 35;
-  width: 336px; box-sizing: border-box; padding: 10px 14px;
+  width: 336px; max-height: calc(100vh - 160px); box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 8px;
+  overflow: hidden; pointer-events: none;
+}
+#nx-dl-status.hidden { display: none !important; }
+#nx-dl-status .nx-dl-card {
+  flex: 0 0 auto; box-sizing: border-box; padding: 10px 14px;
   background: rgba(20, 14, 44, .92);
   border: 1px solid rgba(147, 250, 247, .34);
   border-radius: 12px; box-shadow: 0 8px 26px rgba(0, 0, 0, .45);
-  backdrop-filter: blur(8px); pointer-events: none;
+  backdrop-filter: blur(8px);
 }
-#nx-dl-status.hidden { display: none !important; }
+#nx-dl-status .nx-dl-more {
+  flex: 0 0 auto; text-align: center; padding: 4px 10px;
+  font-size: 11px; font-weight: 600; color: #93faf7;
+  background: rgba(20, 14, 44, .82); border-radius: 999px;
+  border: 1px solid rgba(147, 250, 247, .22);
+}
 #nx-dl-status .nx-dl-head {
   display: flex; justify-content: space-between; align-items: center;
   font-size: 11px; font-weight: 700; color: #93faf7; margin-bottom: 4px;

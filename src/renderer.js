@@ -3051,7 +3051,8 @@ function dlNormalize(source, st) {
   o.source = source;
   if (source === 'retro') {
     o.progress = o.total ? Math.round((o.got || 0) / o.total * 1000) / 10 : 0;
-    o.name = o.name || o.title || '';
+    if (o.name || o.title) o.name = o.name || o.title;
+    else delete o.name;
   }
   return o;
 }
@@ -3135,19 +3136,40 @@ function updateDownloadEntryBadge(active) {
 function globalDlRender(items) {
   const box = $('#nx-dl-status');
   if (!box) return;
-  if (!items || !items.length) { box.classList.add('hidden'); return; }
+  if (!items || !items.length) {
+    box.classList.add('hidden');
+    if (box.dataset.sig !== 'empty') { box.dataset.sig = 'empty'; box.innerHTML = ''; }
+    return;
+  }
+  const MAX = 5;
+  const shown = items.slice(0, MAX);
+  const rest = items.length - shown.length;
+  const sig = shown.map(x => x.key).join('|') + (rest ? '+' + rest : '');
   box.classList.remove('hidden');
-  const cur = items[0];
-  const head = box.querySelector('.nx-dl-count');
-  const pctEl = box.querySelector('.nx-dl-pct');
-  const nameEl = box.querySelector('.nx-dl-name');
-  const stageEl = box.querySelector('.nx-dl-stage');
-  const bar = box.querySelector('.nx-dl-bar i');
-  if (head) head.textContent = t('下载中') + (items.length > 1 ? ' · ' + items.length : '');
-  if (nameEl) nameEl.textContent = cur.name;
-  if (stageEl) stageEl.textContent = cur.stage + (items.length > 1 ? ' · +' + (items.length - 1) : '');
-  if (pctEl) pctEl.textContent = Math.round(cur.pct) + '%';
-  if (bar) bar.style.width = Math.min(100, cur.pct) + '%';
+  if (box.dataset.sig !== sig) {
+    box.dataset.sig = sig;
+    box.innerHTML = shown.map(x =>
+      '<div class="nx-dl-card" data-key="' + escapeAttr(x.key) + '">' +
+        '<div class="nx-dl-head"><span class="nx-dl-count">' + t('下载中') + '</span><span class="nx-dl-pct"></span></div>' +
+        '<div class="nx-dl-name"></div>' +
+        '<div class="nx-dl-stage"></div>' +
+        '<div class="nx-dl-bar"><i></i></div>' +
+      '</div>').join('') +
+      (rest > 0 ? '<div class="nx-dl-more">' + t('另有 ') + rest + t(' 项下载中') + '</div>' : '');
+  }
+  shown.forEach((cur, i) => {
+    const card = box.children[i];
+    if (!card || !card.classList.contains('nx-dl-card')) return;
+    const pct = Math.max(0, Math.min(100, Number(cur.pct) || 0));
+    const pctEl = card.querySelector('.nx-dl-pct');
+    const nameEl = card.querySelector('.nx-dl-name');
+    const stageEl = card.querySelector('.nx-dl-stage');
+    const bar = card.querySelector('.nx-dl-bar i');
+    if (pctEl) pctEl.textContent = Math.round(pct) + '%';
+    if (nameEl) nameEl.textContent = cur.name;
+    if (stageEl) stageEl.textContent = cur.stage;
+    if (bar) bar.style.width = pct + '%';
+  });
 }
 function globalDlRegister(jobId, label) {
   if (!jobId) return;
@@ -3166,18 +3188,25 @@ function globalDlStart() {
           continue;
         }
         const total = Number(p.total) || 0, got = Number(p.got) || 0;
+        const tag = /运行环境/.test(item.label || '') ? t('运行环境') : t('内核');
         coreItems.push({
+          key: 'core:' + item.id,
           name: item.label || p.core || t('内核下载'),
-          stage: p.phase === 'extracting' ? t('解压中') : t('下载中'),
+          stage: tag + ' · ' + (p.phase === 'extracting' ? t('解压中') : t('下载中')),
           pct: total ? Math.min(100, got / total * 100) : 0
         });
       } catch (e) { /* ignore */ }
     }
-    const storeItems = storeUI.dl.jobs.filter(dlActive).map(j => ({
-      name: j.name || t('游戏下载'),
-      stage: dlTickerStatus(j),
-      pct: Math.max(0, Math.min(100, Number(j.progress) || 0))
-    }));
+    const storeItems = storeUI.dl.jobs.filter(dlActive).map(j => {
+      const tag = j.source === 'retro' ? t('怀旧')
+        : (j.platform === 'steam-client' ? 'Steam' : j.platform === 'epic-client' ? 'Epic' : t('PC'));
+      return {
+        key: dlJobKey(j),
+        name: j.name || t('游戏下载'),
+        stage: tag + ' · ' + dlTickerStatus(j),
+        pct: Math.max(0, Math.min(100, Number(j.progress) || 0))
+      };
+    });
     const all = coreItems.concat(storeItems);
     globalDlRender(all);
     globalDl.timer = all.length ? setTimeout(tick, 400) : 0;
