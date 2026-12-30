@@ -3144,22 +3144,25 @@ function globalDlRender(items) {
   const MAX = 5;
   const shown = items.slice(0, MAX);
   const rest = items.length - shown.length;
-  const sig = shown.map(x => x.key).join('|') + (rest ? '+' + rest : '');
+  const sig = (items.length > 1 ? 'M' + items.length : '') + '|' +
+    shown.map(x => x.key).join('|') + (rest ? '+' + rest : '');
   box.classList.remove('hidden');
   if (box.dataset.sig !== sig) {
     box.dataset.sig = sig;
-    box.innerHTML = shown.map(x =>
-      '<div class="nx-dl-card" data-key="' + escapeAttr(x.key) + '">' +
-        '<div class="nx-dl-head"><span class="nx-dl-count">' + t('下载中') + '</span><span class="nx-dl-pct"></span></div>' +
-        '<div class="nx-dl-name"></div>' +
-        '<div class="nx-dl-stage"></div>' +
-        '<div class="nx-dl-bar"><i></i></div>' +
-      '</div>').join('') +
-      (rest > 0 ? '<div class="nx-dl-more">' + t('另有 ') + rest + t(' 项下载中') + '</div>' : '');
+    box.innerHTML = (items.length > 1 ? '<div class="nx-dl-banner">' + t('同时下载 ') + items.length + t(' 项') + '</div>' : '') +
+      shown.map(x =>
+        '<div class="nx-dl-card" data-key="' + escapeAttr(x.key) + '">' +
+          '<div class="nx-dl-head"><span class="nx-dl-count">' + t('下载中') + '</span><span class="nx-dl-pct"></span></div>' +
+          '<div class="nx-dl-name"></div>' +
+          '<div class="nx-dl-stage"></div>' +
+          '<div class="nx-dl-bar"><i></i></div>' +
+        '</div>').join('') +
+      (rest > 0 ? '<div class="nx-dl-more">' + t('另有 ') + rest + t(' 项下载中，可在「下载管理」查看全部') + '</div>' : '');
   }
+  const cards = box.querySelectorAll('.nx-dl-card');
   shown.forEach((cur, i) => {
-    const card = box.children[i];
-    if (!card || !card.classList.contains('nx-dl-card')) return;
+    const card = cards[i];
+    if (!card) return;
     const pct = Math.max(0, Math.min(100, Number(cur.pct) || 0));
     const pctEl = card.querySelector('.nx-dl-pct');
     const nameEl = card.querySelector('.nx-dl-name');
@@ -3304,22 +3307,40 @@ function dlRenderDownloadsModal() {
     return true;
   }).sort((a, b) => (Number(dlActive(b)) - Number(dlActive(a))));
   if (!jobs.length) {
-    box.innerHTML = '<p class="hint">暂无下载任务。在怀旧游戏商店或 PC 游戏商店选择游戏下载，即可在此查看进度。</p>';
+    if (box.dataset.sig !== 'empty') {
+      box.dataset.sig = 'empty';
+      box.innerHTML = '<p class="hint">暂无下载任务。在怀旧游戏商店或 PC 游戏商店选择游戏下载，即可在此查看进度。</p>';
+    }
     return;
   }
-  box.innerHTML = jobs.map(j => {
-    const active = dlActive(j);
-    const isOfficialClient = j.platform === 'steam-client' || j.platform === 'epic-client';
-    const tag = j.source === 'retro' ? t('怀旧')
-      : (j.platform === 'steam-client' ? 'Steam' : j.platform === 'epic-client' ? 'Epic' : 'PC');
-    return '<div class="pc-dl-item">' +
-      '<div class="pc-dl-item-head"><span class="pc-badge ' + (j.source === 'retro' ? 'dl' : 'steam') + '">' + tag + '</span>' +
-      '<span class="pc-dl-name">' + escapeAttr(j.name) + '</span>' +
-      '<span class="pc-dl-tag ' + escapeAttr(j.phase) + '">' + escapeAttr(dlPhaseName(j)) + '</span></div>' +
-      dlBarHtml(j) +
-      (active && j.source === 'pc' && !isOfficialClient ? '<button class="btn sm pc-dl-item-cancel" data-dl-cancel="' + escapeAttr(j.id) + '">取消</button>' : '') +
-      '</div>';
-  }).join('');
+  const sig = jobs.map(j => dlJobKey(j) + '|' + j.phase + '|' + (dlActive(j) ? 1 : 0) + '|' + (j.platform || '')).join('||');
+  if (box.dataset.sig !== sig) {
+    box.dataset.sig = sig;
+    box.innerHTML = jobs.map(j => {
+      const active = dlActive(j);
+      const isOfficialClient = j.platform === 'steam-client' || j.platform === 'epic-client';
+      const tag = j.source === 'retro' ? t('怀旧')
+        : (j.platform === 'steam-client' ? 'Steam' : j.platform === 'epic-client' ? 'Epic' : 'PC');
+      return '<div class="pc-dl-item">' +
+        '<div class="pc-dl-item-head"><span class="pc-badge ' + (j.source === 'retro' ? 'dl' : 'steam') + '">' + tag + '</span>' +
+        '<span class="pc-dl-name">' + escapeAttr(j.name) + '</span>' +
+        '<span class="pc-dl-tag ' + escapeAttr(j.phase) + '">' + escapeAttr(dlPhaseName(j)) + '</span></div>' +
+        dlBarHtml(j) +
+        (active && j.source === 'pc' && !isOfficialClient ? '<button class="btn sm pc-dl-item-cancel" data-dl-cancel="' + escapeAttr(j.id) + '">取消</button>' : '') +
+        '</div>';
+    }).join('');
+    return;
+  }
+  // 进度刷新时只更新进度条与阶段文字，保留取消按钮 DOM，避免手柄焦点每 500ms 被重置
+  const items = box.querySelectorAll('.pc-dl-item');
+  jobs.forEach((j, i) => {
+    const el = items[i];
+    if (!el) return;
+    const bar = el.querySelector('.pc-dl-progress');
+    if (bar) bar.innerHTML = dlBarHtml(j);
+    const tag = el.querySelector('.pc-dl-tag');
+    if (tag) { tag.className = 'pc-dl-tag ' + escapeAttr(j.phase); tag.textContent = dlPhaseName(j); }
+  });
 }
 function openDownloads() {
   openModal(t('下载管理'), '<div id="dl-downloads-list" class="pc-downloads-list"></div>', true);
@@ -3643,8 +3664,14 @@ function pcRenderDetailJob() {
   const j = pcFindJob(storeUI.pc.activeJob);
   if (!j) {
     const btnLabel = item.inLibrary ? t('检测并更新资料') : (item.installed ? t('加入游戏库') : t('下载游戏并入库'));
-    state.innerHTML = '';
     const multi = !item.installed && !item.inLibrary && (item.sources || []).length > 1;
+    const idleKey = 'idle|' + item.id + '|' + btnLabel + '|' + multi;
+    if (state.dataset.boundKey !== 'idle') {
+      state.dataset.boundKey = 'idle';
+      state.innerHTML = '';
+    }
+    if (actions.dataset.boundKey === idleKey) return;
+    actions.dataset.boundKey = idleKey;
     if (multi) {
       actions.innerHTML = '<div class="modal-actions"><button class="btn" id="pc-dl-steam">从 Steam 下载</button>' +
         '<button class="btn primary" id="pc-dl-epic">从 Epic 下载</button></div>';
@@ -3656,8 +3683,15 @@ function pcRenderDetailJob() {
     }
     return;
   }
+  const actKey = j.id + '|' + j.phase + '|' + item.id +
+    (j.phase === 'need_steam_auth' ? '|' + ((storeUI.pc.steamCreds && storeUI.pc.steamCreds.username) || '') : '');
+  const rebuildActions = actions.dataset.boundKey !== actKey;
+  if (rebuildActions) actions.dataset.boundKey = actKey;
   if (j.phase === 'need_steam_auth') {
     const c = storeUI.pc.steamCreds || {};
+    const formKey = 'form|' + j.id + '|' + j.phase + '|' + (c.username || '');
+    if (state.dataset.boundKey === formKey) return;
+    state.dataset.boundKey = formKey;
     state.innerHTML = '<div class="pc-login-form">' +
       '<p class="hint">' + (c.username
         ? t('已加密记住上次填写的 Steam 下载凭据，可使用内置引擎下载；也可改用本机已登录的 Steam 客户端免填下载。')
@@ -3667,80 +3701,90 @@ function pcRenderDetailJob() {
       '<label>Steam Guard 验证码（选填）<input id="pc-dl-guard" type="text" data-input="text" autocomplete="off" placeholder="开启手机令牌时留空，稍后按提示输入"></label>' +
       '<label>安装目录（选填）<input id="pc-dl-dir" type="text" data-input="text" placeholder="留空则自动使用下载目录/Games"></label>' +
       '</div>';
-    actions.innerHTML = '<div class="modal-actions">' +
-      '<button class="btn" id="pc-dl-steam-client">' + t('用本机 Steam 客户端下载') + '</button>' +
-      (c.username ? '<button class="btn" id="pc-dl-creds-clear">' + t('清除已记住凭据') + '</button>' : '') +
-      '<button class="btn" id="pc-dl-back">' + t('返回') + '</button>' +
-      '<button class="btn primary" id="pc-dl-go">' + t('开始下载并入库') + '</button></div>';
-    $('#pc-dl-back').onclick = () => {
-      storeUI.pc.jobs = storeUI.pc.jobs.filter(x => x.id !== j.id);
-      storeUI.dl.jobs = storeUI.dl.jobs.filter(x => x.id !== j.id);
-      storeUI.pc.activeJob = '';
-      pcRenderDetailJob();
-      setFocus(focusables()[0]);
-    };
-    if ($('#pc-dl-creds-clear')) $('#pc-dl-creds-clear').onclick = async () => {
-      storeUI.pc.steamCreds = null;
-      await api.pcSteamCredsClear().catch(() => {});
-      pcRenderDetailJob();
-      setFocus($('#pc-dl-user'));
-    };
-    if ($('#pc-dl-steam-client')) $('#pc-dl-steam-client').onclick = async () => {
-      const app = (item.apps || []).find(a => a.source === 'steam' && a.appId);
-      if (!app) { toast(t('这款游戏没有 Steam 下载条目')); return; }
-      let r;
-      try { r = await api.pcSteamClientInstall(app.appId, item.name); }
-      catch (e) { toast(t('唤起 Steam 客户端失败：') + (e && e.message || e)); return; }
-      if (r && r.ok) {
-        if (r.job) dlAddJob('pc', { id: r.job, name: item.name, phase: 'queued',
-          step: t('已唤起 Steam 客户端，等待下载开始…'), progress: 0, platform: 'steam-client' });
-        toast(t('已唤起本机 Steam 客户端下载，进度可在下载管理中查看，完成后自动入库'));
-        closeModal();
-        return;
-      }
-      if (r && r.needLogin) {
-        let o = null;
-        try { o = await api.pcSteamClientOpen(); } catch (e) { /* ignore */ }
-        toast(o && o.ok ? t('已打开 Steam 客户端，请登录后重新点击下载') : ((r && r.error) || t('请先登录本机 Steam 客户端')));
-        return;
-      }
-      toast((r && r.error) || t('无法使用本机 Steam 客户端下载'));
-    };
-    $('#pc-dl-go').onclick = () => startPcDownload(item, {
-      platform: 'steam', username: $('#pc-dl-user').value.trim(), password: $('#pc-dl-pass').value,
-      guardCode: $('#pc-dl-guard').value.trim(), baseDir: $('#pc-dl-dir').value.trim()
-    });
+    if (rebuildActions) {
+      actions.innerHTML = '<div class="modal-actions">' +
+        '<button class="btn" id="pc-dl-steam-client">' + t('用本机 Steam 客户端下载') + '</button>' +
+        (c.username ? '<button class="btn" id="pc-dl-creds-clear">' + t('清除已记住凭据') + '</button>' : '') +
+        '<button class="btn" id="pc-dl-back">' + t('返回') + '</button>' +
+        '<button class="btn primary" id="pc-dl-go">' + t('开始下载并入库') + '</button></div>';
+      $('#pc-dl-back').onclick = () => {
+        storeUI.pc.jobs = storeUI.pc.jobs.filter(x => x.id !== j.id);
+        storeUI.dl.jobs = storeUI.dl.jobs.filter(x => x.id !== j.id);
+        storeUI.pc.activeJob = '';
+        pcRenderDetailJob();
+        setFocus(focusables()[0]);
+      };
+      if ($('#pc-dl-creds-clear')) $('#pc-dl-creds-clear').onclick = async () => {
+        storeUI.pc.steamCreds = null;
+        await api.pcSteamCredsClear().catch(() => {});
+        pcRenderDetailJob();
+        setFocus($('#pc-dl-user'));
+      };
+      if ($('#pc-dl-steam-client')) $('#pc-dl-steam-client').onclick = async () => {
+        const app = (item.apps || []).find(a => a.source === 'steam' && a.appId);
+        if (!app) { toast(t('这款游戏没有 Steam 下载条目')); return; }
+        let r;
+        try { r = await api.pcSteamClientInstall(app.appId, item.name); }
+        catch (e) { toast(t('唤起 Steam 客户端失败：') + (e && e.message || e)); return; }
+        if (r && r.ok) {
+          if (r.job) dlAddJob('pc', { id: r.job, name: item.name, phase: 'queued',
+            step: t('已唤起 Steam 客户端，等待下载开始…'), progress: 0, platform: 'steam-client' });
+          toast(t('已唤起本机 Steam 客户端下载，进度可在下载管理中查看，完成后自动入库'));
+          closeModal();
+          return;
+        }
+        if (r && r.needLogin) {
+          let o = null;
+          try { o = await api.pcSteamClientOpen(); } catch (e) { /* ignore */ }
+          toast(o && o.ok ? t('已打开 Steam 客户端，请登录后重新点击下载') : ((r && r.error) || t('请先登录本机 Steam 客户端')));
+          return;
+        }
+        toast((r && r.error) || t('无法使用本机 Steam 客户端下载'));
+      };
+      $('#pc-dl-go').onclick = () => startPcDownload(item, {
+        platform: 'steam', username: $('#pc-dl-user').value.trim(), password: $('#pc-dl-pass').value,
+        guardCode: $('#pc-dl-guard').value.trim(), baseDir: $('#pc-dl-dir').value.trim()
+      });
+    }
     return;
   }
   if (j.phase === 'need_guard') {
+    const guardKey = 'guard|' + j.id;
+    if (state.dataset.boundKey === guardKey) return;
+    state.dataset.boundKey = guardKey;
     state.innerHTML = pcDlBarHtml(j) +
       '<div class="pc-login-form"><label>Steam Guard 验证码<input id="pc-dl-guard-in" type="text" data-input="text" autocomplete="off" placeholder="输入手机令牌或邮箱验证码"></label></div>';
-    actions.innerHTML = '<div class="modal-actions"><button class="btn" id="pc-dl-cancel">取消</button>' +
-      '<button class="btn primary" id="pc-dl-guard-go">提交验证码</button></div>';
-    $('#pc-dl-guard-go').onclick = async () => {
-      const code = $('#pc-dl-guard-in').value.trim();
-      if (!code) return;
-      await api.pcSteamGuard(j.id, code);
-      j.phase = 'downloading';
-      pcRenderDetailJob();
-    };
-    $('#pc-dl-cancel').onclick = () => pcCancelJob(j.id);
+    if (rebuildActions) {
+      actions.innerHTML = '<div class="modal-actions"><button class="btn" id="pc-dl-cancel">取消</button>' +
+        '<button class="btn primary" id="pc-dl-guard-go">提交验证码</button></div>';
+      $('#pc-dl-guard-go').onclick = async () => {
+        const code = $('#pc-dl-guard-in').value.trim();
+        if (!code) return;
+        await api.pcSteamGuard(j.id, code);
+        j.phase = 'downloading';
+        pcRenderDetailJob();
+      };
+      $('#pc-dl-cancel').onclick = () => pcCancelJob(j.id);
+    }
     return;
   }
+  state.dataset.boundKey = 'bar|' + j.id;
   state.innerHTML = pcDlBarHtml(j) + (j.error ? '<p class="hint">' + escapeAttr(j.error) + '</p>' : '');
-  if (j.phase === 'done') {
-    actions.innerHTML = '<div class="modal-actions"><button class="btn primary" id="pc-dl-close">完成</button></div>';
-    $('#pc-dl-close').onclick = closeModal;
-  } else if (j.phase === 'error' || j.phase === 'canceled') {
-    actions.innerHTML = '<div class="modal-actions"><button class="btn" id="pc-dl-back">返回</button>' +
-      '<button class="btn primary" id="pc-dl-retry">重试下载</button></div>';
-    $('#pc-dl-back').onclick = () => { storeUI.pc.activeJob = ''; pcRenderDetailJob(); setFocus(focusables()[0]); };
-    $('#pc-dl-retry').onclick = () => { storeUI.pc.activeJob = ''; pcRenderDetailJob(); startPcDownload(item); };
-  } else {
-    actions.innerHTML = '<div class="modal-actions"><button class="btn" id="pc-dl-cancel">取消下载</button>' +
-      '<button class="btn" id="pc-dl-queue">查看下载队列</button></div>';
-    $('#pc-dl-cancel').onclick = () => pcCancelJob(j.id);
-    $('#pc-dl-queue').onclick = openDownloads;
+  if (rebuildActions) {
+    if (j.phase === 'done') {
+      actions.innerHTML = '<div class="modal-actions"><button class="btn primary" id="pc-dl-close">完成</button></div>';
+      $('#pc-dl-close').onclick = closeModal;
+    } else if (j.phase === 'error' || j.phase === 'canceled') {
+      actions.innerHTML = '<div class="modal-actions"><button class="btn" id="pc-dl-back">返回</button>' +
+        '<button class="btn primary" id="pc-dl-retry">重试下载</button></div>';
+      $('#pc-dl-back').onclick = () => { storeUI.pc.activeJob = ''; pcRenderDetailJob(); setFocus(focusables()[0]); };
+      $('#pc-dl-retry').onclick = () => { storeUI.pc.activeJob = ''; pcRenderDetailJob(); startPcDownload(item); };
+    } else {
+      actions.innerHTML = '<div class="modal-actions"><button class="btn" id="pc-dl-cancel">取消下载</button>' +
+        '<button class="btn" id="pc-dl-queue">查看下载队列</button></div>';
+      $('#pc-dl-cancel').onclick = () => pcCancelJob(j.id);
+      $('#pc-dl-queue').onclick = openDownloads;
+    }
   }
 }
 
