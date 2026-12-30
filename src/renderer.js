@@ -440,7 +440,7 @@ function focusables() {
   list = list.filter(el => {
     const rc = el.closest('.radio-card');
     const sr = el.closest('.scan-row');
-    return !(rc && rc !== el) && !(sr && sr !== el) && !el.closest('.nx-nav-sub');
+    return !(rc && rc !== el) && !(sr && sr !== el) && !el.closest('.nx-nav-sub') && !el.classList.contains('recent-play-btn');
   });
   // 底部六个菜单按钮不进入方向键候选列表，第一层菜单由方向键选择、A 确认进入
   return list;
@@ -640,6 +640,8 @@ function ensureSettingsFocusVisible(el) {
 }
 
 function setFocus(el) {
+  // 最近游玩「继续游玩」按钮仅作鼠标入口，手柄焦点始终落在大框卡片上
+  if (el && el.classList && el.classList.contains('recent-play-btn')) el = el.closest('.recent-hero') || el;
   if (!el || !isShown(el)) return;
   if (focusEl && focusEl !== el) focusEl.classList.remove('gp-focus');
   focusEl = el;
@@ -4754,21 +4756,6 @@ function bindDesignSettingsControls() {
       p.classList.add('active');
     };
   });
-  $$('.nx-pwr-profile').forEach(p => {
-    p.onclick = () => setTdp(Number(p.dataset.watts) || 28);
-  });
-  const tdp = $('#nx-tdp');
-  if (tdp) {
-    tdp.oninput = () => {
-      applyPowerModeUI(tdp.value);
-      clearTimeout(tdpTimer);
-      tdpTimer = setTimeout(() => setTdp(tdp.value), 220);
-    };
-    tdp.onchange = () => {
-      clearTimeout(tdpTimer);
-      setTdp(tdp.value);
-    };
-  }
   // 显示页：色彩模式 / 护眼 / HDR / 界面缩放 / 动态刷新率
   const colorMode = $('#nx-color-mode');
   if (colorMode) colorMode.onchange = async () => {
@@ -6353,36 +6340,14 @@ function setStatusBarIcon(id, name, hidden, dir) {
   if (img.getAttribute('src') !== src) img.setAttribute('src', src);
 }
 
-// TDP 档位与状态栏左上角模式徽章联动：8~12W 静音 / 13~22W 均衡 / 23~28W 野兽
-const POWER_MODE_LABELS = { quiet: '静音模式', balanced: '均衡模式', beast: '野兽模式' };
+// TDP 档位仅保留设置项的兼容计算，不再显示状态栏模式徽章或性能模式 UI
 function powerModeOfWatts(watts) {
   const w = Math.max(8, Math.min(28, Math.round(Number(watts) || 28)));
   return w <= 12 ? 'quiet' : (w <= 22 ? 'balanced' : 'beast');
 }
 function applyPowerModeUI(watts) {
-  const w = Math.max(8, Math.min(28, Math.round(Number(watts) || 28)));
-  const mode = powerModeOfWatts(w);
-  const rng = $('#nx-tdp');
-  if (rng) rng.value = String(w);
-  setUText('#nx-tdp-val', w + 'W');
-  const pct = ((w - 8) / 20) * 100;
-  const bar = $('#nx-tdp-bar');
-  if (bar) {
-    const fill = bar.querySelector('.bb-fill'), thumb = bar.querySelector('.bb-thumb');
-    if (fill) fill.style.width = pct + '%';
-    if (thumb) thumb.style.left = pct + '%';
-  }
-  $$('.nx-pwr-profile').forEach(p => p.classList.toggle('active', Number(p.dataset.watts) === w));
-  setStatusBarIcon('sb-mode', 'mode-' + mode);
-  const txt = $('#sb-mode-text');
-  if (txt) {
-    const label = POWER_MODE_LABELS[mode];
-    txt.dataset.i18n = label;
-    txt.textContent = t(label);
-  }
-  return mode;
+  return powerModeOfWatts(watts);
 }
-let tdpTimer = null;
 async function setTdp(watts, notify = true) {
   const w = Math.max(8, Math.min(28, Math.round(Number(watts) || 28)));
   const mode = applyPowerModeUI(w);
@@ -6545,10 +6510,15 @@ function refocusGameCard() {
   if (cards.length) setFocus(cards[Math.min(selected, cards.length - 1)]);
 }
 
-// 最近游玩页 Y：从最近游玩中移除（保留游戏本体在全部游戏库）
+// 最近游玩页 Y：从最近游玩中移除当前焦点所在游戏（保留游戏本体在全部游戏库）
 function removeRecentGame() {
   if (overlayOpen()) return;
-  const g = visibleGames()[selected];
+  const list = visibleGames();
+  const cards = $$('#grid .game-card');
+  const cardIdx = focusEl && focusEl.classList && focusEl.classList.contains('game-card')
+    ? cards.indexOf(focusEl) : -1;
+  const idx = cardIdx >= 0 ? cardIdx : selected;
+  const g = list[idx];
   if (!g) { toast(t('暂无最近游玩')); return; }
   confirmDialog(t('从最近游玩中移除'), t('确定将「{name}」从最近游玩中移除？游戏仍保留在全部游戏库中。', { name: g.name || '' }), async () => {
     const target = games.find(x => x.id === g.id);
@@ -6556,7 +6526,9 @@ function removeRecentGame() {
     target.lastPlayed = null;
     await api.saveGames(games);
     render();
-    refocusGameCard();
+    const nextCards = $$('#grid .game-card');
+    clearFocus();
+    if (nextCards.length) setFocus(nextCards[Math.min(idx, nextCards.length - 1)]);
     toast(t('已从最近游玩中移除'));
   });
 }

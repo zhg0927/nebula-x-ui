@@ -27,7 +27,6 @@
       <span id="status-clock" class="status-chip status-clock" data-i18n-title="当前时间" title="当前时间">
         <span class="chip-text">--:--</span>
       </span>
-      <span class="nx-mode-badge"><img id="sb-mode" src="assets/nx-icons/statusbar/mode-beast.png" alt="" aria-hidden="true"><span id="sb-mode-text" data-i18n="野兽模式">野兽模式</span></span>
       <img src="assets/logo.png" alt="NebulaX UI" class="brand-logo">
       <span class="brand-ver" id="brand-ver"></span>
     </div>
@@ -625,21 +624,6 @@
 
         <div class="set-panel hidden" data-panel="power">
           <h2 data-i18n="系统电源">系统电源</h2>
-          <div class="set-group">
-            <div class="set-group-title" data-i18n="性能模式">性能模式</div>
-            <div class="nx-pwr-profiles">
-              <button class="nx-pwr-profile" type="button" data-watts="8"><img class="nx-pwr-ico" src="assets/nx-icons/statusbar/mode-quiet.png" alt="" aria-hidden="true"><b data-i18n="静音">静音</b><em>8W</em></button>
-              <button class="nx-pwr-profile" type="button" data-watts="15"><img class="nx-pwr-ico" src="assets/nx-icons/statusbar/mode-balanced.png" alt="" aria-hidden="true"><b data-i18n="均衡">均衡</b><em>15W</em></button>
-              <button class="nx-pwr-profile active" type="button" data-watts="28"><img class="nx-pwr-ico" src="assets/nx-icons/statusbar/mode-beast.png" alt="" aria-hidden="true"><b data-i18n="野兽">野兽</b><em>28W</em></button>
-            </div>
-            <div class="set-row">
-              <div class="set-row-info"><div class="row-label" data-i18n="TDP 上限">TDP 上限</div></div>
-              <div class="set-row-ctrl nx-bright-ctrl">
-                <div class="brightness-bar win11" id="nx-tdp-bar"><div class="bb-track"><div class="bb-fill" style="width:100%"></div><div class="bb-thumb" style="left:100%"></div><input id="nx-tdp" type="range" min="8" max="28" step="1" value="28" data-i18n-aria="TDP 上限" aria-label="TDP 上限"></div></div>
-                <b id="nx-tdp-val">28W</b>
-              </div>
-            </div>
-          </div>
           <div class="set-group">
             <div class="set-group-title" data-i18n="电源操作">电源操作</div>
             <div class="nx-pwr-actions">
