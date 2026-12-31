@@ -41,6 +41,7 @@ contextBridge.exposeInMainWorld('api', {
   storeBuild: (source, mode) => call('store:build', source, mode),
   storeBuildProgress: () => call('store:build-progress'),
   storeCover: (url) => call('store:cover', url),
+  storeDetail: (slug, platform) => call('store:detail', slug, platform),
   storeDownload: (slug, platform) => call('store:download', slug, platform),
   storeProgress: (job) => call('store:progress', job),
   storeRemoveIndex: (slug, platform) => call('store:remove-index', slug, platform),

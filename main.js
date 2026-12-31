@@ -673,6 +673,10 @@ ipcMain.handle('store:cover', async (_, url) => {
   try { return { ok: true, ...(await storeOnline.proxyCover(url, store.getSettings())) }; }
   catch (e) { return { ok: false, error: e.message }; }
 });
+ipcMain.handle('store:detail', async (_, slug, platform) => {
+  try { return await storeOnline.detailItem(slug, platform, store.getSettings()); }
+  catch (e) { return { ok: false, error: e.message }; }
+});
 ipcMain.handle('store:download', (_, slug, platform) => {
   try { return { ok: true, ...storeOnline.startDownload(slug, platform, store.getSettings()) }; }
   catch (e) { return { ok: false, error: e.message }; }

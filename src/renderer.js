@@ -2680,6 +2680,8 @@ function openStoreDetail(idx) {
     : (it.have
       ? t('本地已有游戏文件但尚未加入游戏库，点击「加入游戏库」将复用该文件直接入库，并补齐封面、背景、图标、Logo 与所选语言简介。')
       : t('点击「下载游戏并入库」将在本界面内直接下载（可实时查看进度），完成后自动加入游戏库并补齐资料。'));
+  const zhUI = String(downloadLang()).startsWith('zh');
+  const desc = zhUI ? String(it.desc || '').trim() : '';
   storeUI.detailItem = it;
   storeUI.detailError = '';
   const running = storeUI.dl.jobs.find(x => x.source === 'retro' && dlActive(x) &&
@@ -2690,6 +2692,7 @@ function openStoreDetail(idx) {
       <div class="store-detail-cover">${cover ? '<img src="' + escapeAttr(cover) + '" alt="">' : '<div class="store-thumb-ph big">' + storeThumbIcon(it.platform) + '</div>'}</div>
       <div class="store-detail-info">
         <div class="store-detail-meta">${escapeAttr(meta)}</div>
+        <div class="store-detail-desc" id="store-detail-desc">${escapeAttr(desc)}</div>
         <p class="hint">${escapeAttr(detailTip)}</p>
         <div class="store-dl-state" id="store-dl-state"></div>
         <div id="store-dl-actions"></div>
@@ -2698,6 +2701,16 @@ function openStoreDetail(idx) {
   `, true);
   renderStoreDetailJob();
   setFocus(focusables()[0]);
+  // 简体/繁体界面：按需从源站详情页补全长简介、关于此游戏与常见问题（PlayRetroHub 才有）
+  if (zhUI && typeof api.storeDetail === 'function') {
+    api.storeDetail(it.slug, it.platform).then(d => {
+      if (!d || !d.ok || storeUI.detailItem !== it) return;
+      const box = $('#store-detail-desc');
+      if (!box) return;
+      const text = String(d.aboutZh || d.descZh || '').trim();
+      if (text) { box.textContent = text; box.scrollTop = 0; }
+    }).catch(() => {});
+  }
 }
 
 // 怀旧商店详情弹窗：与 PC 商店一致的状态区 + 操作区动态渲染

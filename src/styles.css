@@ -817,6 +817,11 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
 .store-detail-cover img { width: 190px; height: 260px; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 10px 26px rgba(0,0,0,.5); }
 .store-detail-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .store-detail-meta { color: var(--accent2); font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+.store-detail-desc { flex: 0 1 auto; max-height: 168px; overflow-y: auto; margin-bottom: 10px; padding-right: 6px; color: #cfd6df; font-size: 12.5px; line-height: 1.75; white-space: pre-line; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(147,250,247,.5) rgba(255,255,255,.06); }
+.store-detail-desc:empty { display: none; }
+.store-detail-desc::-webkit-scrollbar { width: 6px; }
+.store-detail-desc::-webkit-scrollbar-thumb { background: rgba(147,250,247,.45); border-radius: 3px; }
+.store-detail-desc::-webkit-scrollbar-track { background: rgba(255,255,255,.06); border-radius: 3px; }
 .store-dl-state { color: var(--muted); font-size: 12px; font-weight: 600; margin: 10px 0; min-height: 18px; }
 .store-detail .hint { line-height: 1.7; }
 
