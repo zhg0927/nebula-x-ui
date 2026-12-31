@@ -2833,7 +2833,7 @@ async function rebuildStoreIndex() {
     toast(t('请先在设置→数据管理→游戏商店数据管理中配置源站地址'));
     return;
   }
-  confirmDialog(t('更新怀旧游戏库'), t('从源站重新抓取游戏列表并覆盖旧游戏库，可能需要几分钟。是否开始？'), () => {
+  confirmDialog(t('更新怀旧游戏库'), t('从源站重新抓取游戏列表并覆盖旧游戏库，通常几秒到十几秒即可完成。是否开始？'), () => {
     storeUI.buildingLocal = true;
     toast(t('已开始抓取，可继续浏览其它页面'));
     // 抓取在主进程后台进行：不阻塞 UI，用轮询刷新进度，完成后刷新列表
