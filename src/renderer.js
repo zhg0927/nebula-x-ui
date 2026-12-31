@@ -2493,10 +2493,9 @@ async function resolveStoreCovers(items) {
     await Promise.all(urls.slice(i, i + 10).map(async url => {
       try {
         const r = await api.storeCover(url);
-        storeUI.coverCache[url] = (r && r.ok && r.url) ? r.url : '';
-      } catch (e) {
-        storeUI.coverCache[url] = '';
-      }
+        // 成功才写缓存；失败（网络抖动/临时 404）不缓存，下次进入列表还能重试
+        if (r && r.ok && r.url) storeUI.coverCache[url] = r.url;
+      } catch (e) { /* ignore */ }
     }));
   }
 }
@@ -2839,6 +2838,7 @@ async function rebuildStoreIndex() {
     // 抓取在主进程后台进行：不阻塞 UI，用轮询刷新进度，完成后刷新列表
     api.storeBuild(src, 'full').then(() => {
       storeUI.buildingLocal = false;
+      storeUI.coverCache = {};
       clearTimeout(storeUI.buildPoll);
       loadStoreStatus();
       loadStoreCats();
@@ -7574,7 +7574,12 @@ async function init() {
   }
   api.onToast(p => toast(p.message));
   // 主进程后台补齐游戏库里 PlayRetroHub 旧条目的封面/截图/中文资料后，刷新界面显示最新素材
-  if (api.onLibraryUpdated) api.onLibraryUpdated(() => {
+  if (api.onLibraryUpdated) api.onLibraryUpdated(payload => {
+    // 商店索引里的封面地址被修正（按 slug 拼接 404 的换成了源站真实封面）：清旧缓存并重载当前商店列表
+    if (payload && payload.coverFixed) {
+      storeUI.coverCache = {};
+      if (currentView === 'store') { try { loadStoreList(true); } catch (e) { /* ignore */ } }
+    }
     if (libraryRefreshTimer) return;
     libraryRefreshTimer = setTimeout(async () => {
       libraryRefreshTimer = null;

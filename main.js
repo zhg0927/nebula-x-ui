@@ -112,12 +112,15 @@ function toast(message) {
 
 // 游戏库素材自动补全：PlayRetroHub 源站下，旧下载的条目缺封面/截图或只有短简介时后台补齐并通知界面刷新
 function kickLibraryRepair() {
-  setTimeout(() => {
+  setTimeout(async () => {
     try {
       const cfg = store.getSettings();
-      storeOnline.repairLibrary(cfg, payload => {
+      const notify = payload => {
         if (win && !win.isDestroyed()) win.webContents.send('library:updated', payload || {});
-      }).catch(() => { /* 后台静默失败，下次再试 */ });
+      };
+      // 先把 PlayRetroHub 旧索引里按 slug 拼接导致 404 的封面换成源站目录里的真实封面，再修复库内旧游戏素材
+      try { await storeOnline.repairPrhCovers(cfg, notify); } catch (e) { /* 下次启动再试 */ }
+      try { await storeOnline.repairLibrary(cfg, notify); } catch (e) { /* 后台静默失败，下次再试 */ }
     } catch (e) { /* ignore */ }
   }, 1500);
 }
