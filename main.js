@@ -23,6 +23,8 @@ if (!fs.existsSync(newDataDir)) fs.mkdirSync(newDataDir, { recursive: true });
 app.setPath('userData', newDataDir);
 app.setName('NebulaX UI');
 app.setAppUserModelId('com.nebulax.ui');
+// 进程标题同步为软件名（部分进程查看工具/任务管理器列会读取该值）
+try { process.title = 'NebulaX UI'; } catch (e) { /* ignore */ }
 if (fs.existsSync(legacyDataDir) && path.resolve(legacyDataDir) !== path.resolve(newDataDir)) {
   const copyIfAbsent = (name) => {
     const src = path.join(legacyDataDir, name);
