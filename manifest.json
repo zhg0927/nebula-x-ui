@@ -1,28 +1,28 @@
 {
-  "version": "0.6.79",
+  "version": "0.6.80",
   "runtimeVersion": "0.6.0",
-  "generatedAt": "2026-12-31T06:35:34.966Z",
+  "generatedAt": "2026-12-31T07:05:21.029Z",
   "note": "NebulaX UI 在线更新清单，由 scripts/gen-manifest.js 生成",
   "files": {
     "app-version.json": {
-      "sha256": "577cb9f647e3061acbe77bab191b740f040d6402c9345e49aabb111c508352ce",
+      "sha256": "052978d03ccdcb756142a7ab658b8d72ceaa1e5f4026145f1548f1a71112dbd6",
       "size": 26
     },
     "main.js": {
-      "sha256": "f4b13f499a7894b486bfc97ea5e329055fe47a44bd8568209d46cc1a58a3dc16",
-      "size": 54647
+      "sha256": "5fe4b25d36f338234dd53830c9e9495e71f3f2f27f22c6f7758fb92682c1aa8d",
+      "size": 56205
     },
     "preload.js": {
-      "sha256": "3e3f54e42cf685a85eb806dcdc88bf56b7e7305f49af02a5ce4526fead76fb90",
-      "size": 8940
+      "sha256": "2933b740692d2153ab98ffb31744f38d3bde258a78b37007d3f4550460fb2bc7",
+      "size": 9032
     },
     "lib/store.js": {
       "sha256": "7155fc4bb967000d37d08cc56e998f8e7666cb3b3f2e096b8d387ef66a10f8f5",
       "size": 3863
     },
     "lib/media.js": {
-      "sha256": "aeeae5fca0d8bf1db2b51be56c3b38c066abceed8c81a3aa6a93ec1a3bb14557",
-      "size": 177611
+      "sha256": "a859a78f8ac36f513be55396c093d4ad5df9946761cddba141045c94644185e0",
+      "size": 178933
     },
     "lib/launcher.js": {
       "sha256": "901c2781ac38d31a4008d103b0eb5412e49b0d4cf8c9afa8ff0bdb6d4349915d",
@@ -49,8 +49,8 @@
       "size": 33116
     },
     "lib/store-online.js": {
-      "sha256": "d2d9b399ed9c1dec0d7e41c34e6a97812768d4c4a8741466f8ddfb6230e1119f",
-      "size": 65566
+      "sha256": "0192cd7a0b9103d9603ea411f9e728b619131716a606f1b1b20001795a3fa7af",
+      "size": 87069
     },
     "lib/pc-store.js": {
       "sha256": "1f4604826c563a564102949f767484ab3d849d3a0a6e86d1152d9a8aa200e611",
@@ -77,8 +77,8 @@
       "size": 63158
     },
     "src/renderer.js": {
-      "sha256": "b22c85997813a70fd970e8f1013f4dd12d42f314de22b4d6f04a6f6469764a8f",
-      "size": 336261
+      "sha256": "e09a81376da867e457fbf2f288023dd3adb35906059974edfdeb57eee1744b13",
+      "size": 337189
     },
     "src/styles.css": {
       "sha256": "33f25f8d3775d1ada8aa6c63a2891dd6f18b172ab77a76dc2a57bd437f6af06e",

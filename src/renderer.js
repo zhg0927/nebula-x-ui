@@ -2243,6 +2243,7 @@ function downloadLangLabel() {
 
 // 资料下载串行执行，避免详情页按钮与批量导入并发时互相覆盖同一份 games.json
 let mediaDownloadChain = Promise.resolve();
+let libraryRefreshTimer = null;
 function queueMediaDownload(fn) {
   const next = mediaDownloadChain.then(fn, fn);
   mediaDownloadChain = next.catch(() => {});
@@ -7572,6 +7573,24 @@ async function init() {
     });
   }
   api.onToast(p => toast(p.message));
+  // 主进程后台补齐游戏库里 PlayRetroHub 旧条目的封面/截图/中文资料后，刷新界面显示最新素材
+  if (api.onLibraryUpdated) api.onLibraryUpdated(() => {
+    if (libraryRefreshTimer) return;
+    libraryRefreshTimer = setTimeout(async () => {
+      libraryRefreshTimer = null;
+      try {
+        const prevVer = currentGame && currentGame.id ? (currentGame.mediaVersion || 0) : -1;
+        const prevId = currentGame && currentGame.id;
+        games = await api.getGames();
+        if (currentView === 'detail' && prevId) {
+          const cur = games.find(x => x.id === prevId);
+          if (cur && (cur.mediaVersion || 0) !== prevVer) { currentGame = cur; openDetail(cur); }
+        } else if (currentView === 'home' || currentView === 'recent' || currentView === 'favorites') {
+          render();
+        }
+      } catch (e) { /* ignore */ }
+    }, 600);
+  });
   // 硬件音量键 / 系统混音器改动音量时实时同步主音量显示与静音图标
   if (api.onAudioChanged) api.onAudioChanged(e => {
     if (!e || audioVolumeBusy || Date.now() < audioUserInteractingUntil) return;

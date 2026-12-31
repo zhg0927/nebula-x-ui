@@ -155,6 +155,7 @@ contextBridge.exposeInMainWorld('api', {
   onLaunchJobs: (cb) => ipcRenderer.on('launch:jobs', (_, payload) => cb(payload)),
   onGameStarted: (cb) => ipcRenderer.on('game:started', (_, payload) => cb(payload)),
   onGameExited: (cb) => ipcRenderer.on('game:exited', (_, payload) => cb(payload)),
+  onLibraryUpdated: (cb) => ipcRenderer.on('library:updated', (_, payload) => cb(payload)),
   onToast: (cb) => ipcRenderer.on('app:toast', (_, payload) => cb(payload)),
   onAudioChanged: (cb) => ipcRenderer.on('audio:changed', (_, payload) => cb(payload)),
   onAudioDeviceChanged: (cb) => ipcRenderer.on('audio:device-changed', (_, payload) => cb(payload)),

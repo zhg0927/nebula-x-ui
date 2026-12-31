@@ -110,6 +110,18 @@ function toast(message) {
   if (win && !win.isDestroyed()) win.webContents.send('app:toast', { message });
 }
 
+// 游戏库素材自动补全：PlayRetroHub 源站下，旧下载的条目缺封面/截图或只有短简介时后台补齐并通知界面刷新
+function kickLibraryRepair() {
+  setTimeout(() => {
+    try {
+      const cfg = store.getSettings();
+      storeOnline.repairLibrary(cfg, payload => {
+        if (win && !win.isDestroyed()) win.webContents.send('library:updated', payload || {});
+      }).catch(() => { /* 后台静默失败，下次再试 */ });
+    } catch (e) { /* ignore */ }
+  }, 1500);
+}
+
 // 不展示 Windows 系统通知（避免通知中心显示默认 Electron 发布者）
 function notify(title, body) { /* 已禁用系统通知 */ }
 
@@ -261,6 +273,8 @@ app.whenReady().then(() => {
   }
 
   createWindow();
+  // 启动后在后台补齐已下载怀旧游戏的封面/截图/中文资料（仅 PlayRetroHub 源站生效）
+  kickLibraryRepair();
 
   // 启动后台自动检查更新：延迟 6 秒，避免与片头动画/启动争抢资源
   if (app.isPackaged && !process.env.HF_DEBUG) {
@@ -481,7 +495,12 @@ ipcMain.handle('import:fetch-media', async (_, game, settings, lang) => {
       const retroOpts = Object.assign({ keepName: true, localImport: true, kind: 'retro' },
         item ? storeOnline.retroMediaOpts(item, targetLang) : {});
       const r = await storeOnline.fetchAndApplyRetroMedia(target, cfg, targetLang, null, retroOpts);
-      return { ok: !!r.mediaOk, path: 'retro', ...r };
+      // PlayRetroHub 源站下再用官网封面/截图与完整中文资料兜底（与商店下载、详情页「下载素材」一致）
+      const after = await storeOnline.afterPrhBundle(target, cfg, targetLang,
+        { okCount: r.okCount || 0, descOk: !!r.descOk, ok: !!r.mediaOk });
+      const okCount = Math.max(r.okCount || 0, (after && after.okCount) || 0);
+      const descOk = !!(r.descOk || (after && after.descOk));
+      return { ok: !!(r.mediaOk || (after && after.okCount)), path: 'retro', ...r, okCount, descOk };
     }
     // PC 游戏与 PC 商店入库走同一条资料链路：先按输入名解析 Steam 官方英文名/appId，
     // 再由 fetchAndApplyMedia 走完整 Steam + IGDB 素材/截图流程，保留用户原名。
@@ -615,7 +634,11 @@ ipcMain.handle('media:download', async (_, game, settings, source, types) => {
 ipcMain.handle('media:bundle', async (_, game, settings, lang, opts) => {
   try {
     const cfg = settings || store.getSettings();
-    return await media.fetchGameBundle(game || {}, cfg, lang || cfg.language, null, opts || {});
+    const useLang = lang || cfg.language;
+    const extra = await storeOnline.retroOptsForGame(game || {}, cfg, useLang);
+    const merged = Object.assign({}, opts || {}, extra || {});
+    const b = await media.fetchGameBundle(game || {}, cfg, useLang, null, merged);
+    return await storeOnline.afterPrhBundle(game || {}, cfg, useLang, b);
   } catch (e) {
     return { ok: false, error: e.message };
   }
@@ -665,7 +688,12 @@ ipcMain.handle('search:match-initials', (_, names, q) =>
   (Array.isArray(names) ? names : []).map(n => media.matchesInitialsQuery(n, q)));
 ipcMain.handle('store:list', (_, platform, q, page, pageSize, sort) => storeOnline.listItems(platform, q, page, pageSize, sort));
 ipcMain.handle('store:build', async (_, source, mode) => {
-  try { return await storeOnline.build(source, mode); }
+  try {
+    const r = await storeOnline.build(source, mode);
+    // 更新游戏库后，把游戏库里已有的旧下载条目按新索引自动补齐封面/截图/中文资料
+    if (r && !r.error) kickLibraryRepair();
+    return r;
+  }
   catch (e) { return { building: false, error: e.message }; }
 });
 ipcMain.handle('store:build-progress', () => storeOnline.status());
