@@ -430,7 +430,7 @@
   height: 100%;
   overflow: hidden;
 }
-#view-detail .detail-info-top { flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; gap: 20px; }
+#view-detail .detail-info-top { flex: 1 1 0; min-height: 0; display: flex; align-items: stretch; gap: 20px; }
 #view-detail .detail-info-text { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 #view-detail #detail-name {
   flex: 0 0 auto;
@@ -465,6 +465,7 @@
   box-shadow: none !important; filter: none;
 }
 #view-detail .detail-cover-actions {
+  flex: 0 0 auto;
   display: flex; flex-direction: row; flex-wrap: nowrap; gap: 10px;
   width: 100%; height: auto; align-items: stretch;
 }
