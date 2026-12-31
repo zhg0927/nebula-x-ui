@@ -280,7 +280,11 @@ function updateGpHint() {
   const hint = $('#gp-hint');
   if (!hint) return;
   const key = (txt, label) => '<span class="gp-key">' + hintKeyHtml(txt) + '</span><span>' + label + '</span>';
-  const list = gpHintItems()[currentView] || gpHintItems().home;
+  let list = gpHintItems()[currentView] || gpHintItems().home;
+  // 详情页简介获得焦点时，底部提示切换为滚动阅读（上下键滚动、到达首尾后离开）
+  if (currentView === 'detail' && focusEl && focusEl.id === 'detail-desc') {
+    list = [['↑↓', '滚动简介'], ['B', '返回'], ['LB/RB', '切换游戏']];
+  }
   hint.innerHTML = list.map(([txt, label]) => key(txt, label)).join('');
 }
 
@@ -646,6 +650,7 @@ function setFocus(el) {
   if (focusEl && focusEl !== el) focusEl.classList.remove('gp-focus');
   focusEl = el;
   el.classList.add('gp-focus');
+  if (currentView === 'detail') updateGpHint();
   if (!ensureSettingsFocusVisible(el)) {
     const recentGrid = el.closest && el.closest('#grid.recent-mode');
     if (recentGrid) {
@@ -796,6 +801,15 @@ function navigate(dir) {
     focusEl.dispatchEvent(new Event('input', { bubbles: true }));
     focusEl.dispatchEvent(new Event('change', { bubbles: true }));
     return;
+  }
+  // 详情页简介获得焦点时，上下键优先滚动阅读全文；到达首尾后再交给常规焦点移动
+  if (focusEl && focusEl.id === 'detail-desc' && (dir === 'up' || dir === 'down')) {
+    const max = focusEl.scrollHeight - focusEl.clientHeight;
+    if (max > 1) {
+      const step = Math.max(48, Math.round(focusEl.clientHeight * 0.7));
+      const next = Math.max(0, Math.min(max, focusEl.scrollTop + (dir === 'down' ? step : -step)));
+      if (next !== focusEl.scrollTop) { focusEl.scrollTop = next; return; }
+    }
   }
   let list = focusables();
   if (!list.length) return;
@@ -2114,6 +2128,7 @@ function openDetail(g) {
     desc.textContent = t('尚无简介，点击「下载素材」可自动获取并按所选语言翻译。');
     desc.classList.add('empty');
   }
+  desc.scrollTop = 0;
 
   const cover = $('#detail-cover');
   const coverPh = $('#detail-cover-ph');
