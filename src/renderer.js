@@ -2764,32 +2764,48 @@ async function startStoreDownload(item) {
   toast(t('正在下载 ') + (item.title || item.slug) + t(' 游戏，请到下载队列查看进度'));
 }
 
+// 怀旧游戏商店可选源站（设置 → 数据管理 → 游戏商店数据管理 → 怀旧游戏商店源站）
+const STORE_SOURCES = [
+  { url: 'https://retrogamesnexus.com', name: 'RetroGamesNexus' },
+  { url: 'https://playretrohub.com', name: 'PlayRetroHub' }
+];
+function normStoreSource(v) { return String(v || '').trim().replace(/\/+$/, '').toLowerCase(); }
+function storeSourceInfo(v) {
+  const k = normStoreSource(v);
+  return STORE_SOURCES.find(s => normStoreSource(s.url) === k) || null;
+}
+
 function openStoreSourceModal() {
-  const cur = String((settings && settings.storeSource) || '').trim();
+  const cur = (storeSourceInfo(settings && settings.storeSource) || STORE_SOURCES[0]).url;
   openModal(t('源站设置'), `
-    <p class="hint">${escapeAttr(t('设置怀旧游戏商店源站地址，留空则显示为空'))}</p>
-    <label class="u-url-label">${escapeAttr(t('源站地址'))}<input id="ss-url" type="text" data-input="text" placeholder="https://retrogamesnexus.com" value="${escapeAttr(cur)}"></label>
-    <div class="settings-actions">
-      <button class="btn" id="ss-cancel">${escapeAttr(t('取消'))}</button>
-      <button class="btn primary" id="ss-save">${escapeAttr(t('保存源站'))}</button>
+    <p class="hint">${escapeAttr(t('选择怀旧游戏商店源站，选择后可在商店点「更新游戏库」抓取游戏列表'))}</p>
+    <div class="source-opts">
+      ${STORE_SOURCES.map(s => '<button class="btn source-opt' + (s.url === cur ? ' primary' : '') + '" data-src="' + escapeAttr(s.url) + '">' +
+        '<span class="source-opt-name">' + escapeAttr(s.name) + '</span>' +
+        '<span class="source-opt-url">' + escapeAttr(s.url) + '</span></button>').join('')}
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="ss-cancel">${escapeAttr(t('关闭'))}</button>
     </div>
   `);
   $('#ss-cancel').onclick = closeModal;
-  $('#ss-save').onclick = saveStoreSource;
-  const input = $('#ss-url');
-  if (input) input.onkeydown = (e) => { if (e.key === 'Enter') saveStoreSource(); };
+  $$('#modal-body [data-src]').forEach(b => { b.onclick = () => saveStoreSource(b.dataset.src); });
 }
 
-async function saveStoreSource() {
-  const input = $('#ss-url');
-  if (!input) return;
-  settings.storeSource = input.value.trim();
+async function saveStoreSource(value) {
+  const url = String(value || '').trim().replace(/\/+$/, '');
+  if (!url) return;
+  const prev = String((settings && settings.storeSource) || '').trim().replace(/\/+$/, '');
+  settings.storeSource = url;
   try {
     await api.saveSettings(settings);
     closeModal();
     syncStoreSourceInput();
-    toast(settings.storeSource ? t('源站已保存，可在商店点「更新游戏库」开始抓取') : t('已清空源站，在线库将显示为空'));
-    loadStoreStatus();
+    toast(t('源站已保存，可在商店点「更新游戏库」开始抓取'));
+    const st = await loadStoreStatus();
+    const indexMismatch = !!(st && st.count && normStoreSource(st.source) !== normStoreSource(url));
+    // 切换源站后旧索引不属于新源站，直接询问是否立即重新抓取，避免商店继续显示旧源站内容
+    if (normStoreSource(prev) !== normStoreSource(url) || indexMismatch) rebuildStoreIndex();
   } catch (e) {
     toast(t('源站保存失败：') + (e && e.message ? e.message : t('未知错误')));
   }
@@ -4231,11 +4247,11 @@ function coresProgressShow(jobId) {
 
 function syncStoreSourceInput() {
   const desc = $('#ss-url-desc');
-  if (desc) {
-    const src = String((settings && settings.storeSource) || '').trim();
-    desc.textContent = src || t('未设置');
-    desc.title = src || '';
-  }
+  if (!desc) return;
+  const src = String((settings && settings.storeSource) || '').trim().replace(/\/+$/, '');
+  const info = storeSourceInfo(src);
+  desc.textContent = info ? (info.name + ' · ' + info.url) : (src || t('未设置'));
+  desc.title = src || '';
 }
 
 async function loadCoresPanel() {

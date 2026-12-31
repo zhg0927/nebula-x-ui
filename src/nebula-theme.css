@@ -504,6 +504,11 @@ body {
 .game-card.selected .name, .game-card.gp-focus .name { color: #fff; }
 #grid .game-card .plat-badge { display: none; }
 .sort-opts { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
+/* 怀旧游戏商店源站选择弹窗 */
+.source-opts { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 4px; }
+.source-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; text-align: left; padding: 11px 16px; line-height: 1.25; }
+.source-opt .source-opt-name { font-size: 16px; font-weight: 700; }
+.source-opt .source-opt-url { font-size: 12px; opacity: .72; letter-spacing: .2px; }
 .empty, .empty .empty { color: var(--muted); font-size: 15px; line-height: 1.8; }
 .empty b { color: var(--accent2); }
 
